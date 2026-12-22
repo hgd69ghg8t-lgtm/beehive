@@ -1,0 +1,91 @@
+# Beehive roadmap
+
+Everything on this roadmap is built except one item: the te reo Māori version, which needs a fluent speaker. What's left at the end is ideas, not commitments.
+
+## Where it stands
+
+14 floors, 114 reforms, 42 national briefings and 22 regional ones, 16 regions with 48 projects, 51 honours, 13 ministers, 6 election promises, term goals, 6 order paper events, a rival party, question time, debates, scandals, breaking news, 8 seasons, a constitution of 13 clauses, 6 challenge terms, an ending and a guided tour. One HTML file, no internet needed.
+
+Simulated players show how it paces. These are estimates from a bot, not real people:
+
+| Milestone | Active play | Casual play |
+|---|---|---|
+| First election | 28 to 38 min | a little over 1 h |
+| Level 10 | about 1 h 45 min | about 4 h |
+| First clause | 1 h 45 min to 2 h | about 4 h 30 min |
+| Constitution finished | 3 h 20 min to 4 h 40 min | about 16 h 20 min |
+
+Regional projects make the later game about a quarter faster than before. The low end of the finish is someone who waits to write two clauses at a time. The casual column comes from one simulated run, so treat it as rough.
+
+The biggest gap now: **the later game hasn't been reported on by a real player.** The numbers say it works. They can't say whether it's fun in hour four.
+
+## 1. Fix the middle (built, one part left)
+
+Head start, pacing and term goals are done, and the game runs in Chromium, Firefox and WebKit, which shares its engine with Safari. It has not been tried on a real Mac or iPhone.
+
+**Play test:** done, with no big problems reported. No timings or notes were passed on, so the pacing figures above are still from simulations. `PLAYTEST.pdf` is the guide to print for any later round.
+
+Casual players still wait 2 hours or more for some floors from level 9 up. Nobody raised it in the play test, though an hour's play wouldn't reach that far.
+
+## 2. The Opposition (built)
+
+| Feature | How it works |
+|---|---|
+| **A rival party** | The Other Lot appear after your first election. They rise when your approval drops, the longer you govern, and when you pass 75% (tall poppy syndrome). A 20 point lead wins your full seats, a close race costs some, and trailing costs up to half |
+| **Policy launches** | Every few minutes they surge for a while, so timing an election matters |
+| **Question time** | Three quick questions: answer, dodge or joke. The clock can be turned off |
+| **Scandals** | Unpopular choices can start one. Front up to end it, or ride it out and risk it growing |
+| **Minister trouble** | Ministers get 10% better with each election they serve through, up to 50%, and sometimes say the wrong thing on the radio |
+
+**In simulations:** active players average a lead of about 35 points and drop below the safe 20 about a fifth of the time. Casual players average a lead of about 5 and trail about a third of the time.
+
+**Added since:** 40 questions in place of 24. A leaders' debate, once a term, from the election screen. And a rival with a memory: break a promise, let a scandal blow up, skip question time, stand down a minister or upset a region, and they may bring it up at a policy launch.
+
+## 3. A proper ending (built)
+
+| Feature | How it works |
+|---|---|
+| **Write a constitution** | At 120 seats, trade every seat, your cabinet and the building for a clause that changes the rules for good. Each clause needs 40 more seats than the last, and doubling the seats earns an extra one. Eight finish the game, and there are 13 to find |
+| **Challenge terms** | From 61 seats, take on a restriction for a term. Six to choose from, and each one completed makes everything 10% faster for good |
+| **Your legacy** | A front page of headlines drawn from how you played, saved as a picture. Available any time in the Office tab |
+
+The ending is a real finish, and you can carry on afterwards.
+
+**Worth watching in a play test:** the second clause is the longest wait, at about an hour of active play. The first clause you choose may need to be stronger.
+
+## 4. Out of Wellington (built)
+
+| Feature | How it works |
+|---|---|
+| **Regions map** | 16 regions on a honeycomb shaped like the country, open from 10 seats. Each has a mood that drifts with your approval. The average mood moves where your approval settles |
+| **Local projects** | Three for each region, 48 in all, with bonuses that last through elections and conventions. Funding one cheers up its region and slightly annoys the rest. A region under 40 mood closes its projects until it cheers up |
+| **Regional briefings** | One for each region and six that can happen anywhere. They change the mood of that region |
+| **Ministerial travel** | Send a minister away for 4 minutes to lift a region's mood by 20, and go without their help |
+
+## Small things (built, one left)
+
+- **Name your prime minister** and **save to a file.**
+- **Breaking news.** 30 funny incidents that nudge your numbers, and headlines set off by what you do.
+- **Overheard quotes** from around the building, and from your own ministers.
+- **Seasons** tied to the date on the player's device, each with a small bonus.
+- **Text size** in three steps, and **high contrast.**
+- **Wellington weather:** rain, wind, day and night. It can be turned off.
+- **More sound**, with a volume slider.
+- **Not built: te reo Māori version.** It should be translated by a fluent speaker and not by machine.
+
+## Under the bonnet
+
+- **The tests are with the game.** `node tests/run.js` runs all eight, and `python3 tests/browsers.py firefox` plays it in another browser. They need Playwright and Selenium.
+- **The source is split** into `src/`. Edit there, then run `node build.js` to make `index.html`. Players only need `index.html`.
+- **Never break a save.** Add new floors, briefings and honours to the end of their lists, because saves refer to them by position.
+
+## Decisions for you
+
+1. **Does it stay a single offline file?** Installing it as a phone app, or having leaderboards, means putting it on a website. Everything so far works without that.
+2. **How pointed should the satire be?** It currently avoids real people and parties. I'd keep that: it ages better and doesn't take sides.
+
+## Not planned
+
+- Real politicians or parties
+- Paid upgrades, ads or timers you can pay to skip
+- Jokes at the expense of Māori culture, Te Tiriti or any community. The target is bureaucracy

@@ -1,0 +1,492 @@
+"use strict";
+/* ============ content: edit names, costs and jokes here ============ */
+// n = name, d = joke, c = first cost, r = forms per second each
+// u = reforms unlocked at 10 / 25 / 50 / 100 hired; each doubles that floor
+const DEPTS=[
+ {n:"Mailroom temp",d:"Contract ends Friday. Has ended every Friday since 2011.",c:15,r:.1,u:["A second letter opener","Internal mail, but with tracking","The good trolley","Permanent contract","Pigeonholes for the pigeonholes","Letters to the future"]},
+ {n:"Policy analyst",d:"Three degrees and a very good Keep Cup.",c:100,r:1,u:["Flat whites on the Terrace","Tracked changes","A1 paper for the framework","Option 2 (preferred)","Option 4 (Option 2 again)","A framework for frameworks"]},
+ {n:"Select committee",d:"Has read all 4,000 submissions. 3,900 were the same email.",c:1100,r:8,u:["Oral submissions by Zoom","A firmer chair","Reported back early","Minority view, stapled on","Submissions by carrier pigeon","The committee sits forever"]},
+ {n:"Press office",d:"The Minister is unavailable for comment on why.",c:12000,r:47,u:["Hi-vis for every occasion","Friday 4.55pm release","A bigger podium","Lines to take on the lines to take","A podium for the podium","No further questions"]},
+ {n:"Working group",d:"Formed to consider whether to form a working group.",c:130000,r:260,u:["Terms of reference","Post-it notes, four colours","Interim interim report","A sub-group","Terms of reference for the terms","The group that works"]},
+ {n:"External consultants",d:"Borrowed your watch. Invoiced you for the time.",c:1.4e6,r:1400,u:["Slide 47","The 2x2 matrix","Rebuild the capability you laid off","Review of consultant spending","Slide 4,700","They own the building now"]},
+ {n:"Crown entity",d:"At arm's length. Nobody will say whose arm.",c:3e6,r:7800,u:["Statement of intent","Board fees","Statement of the statement of intent","Merge two, get three","Longer arm","Entity of entities"]},
+ {n:"Agency rebrand",d:"New name, new koru-adjacent swoosh, same phone queue.",c:1.8e7,r:44000,u:["Lowercase logo","New lanyards","Brand guidelines, 140 pages","Change it back","A logo you can only hear","The name is a colour"]},
+ {n:"Harbour crossing business case",d:"Bridge, tunnel or both. Decision due 1989.",c:2e9,r:260000,u:["Artist's impression","Light rail, crossed out","Ferries, reconsidered","Indicative detailed business case","Ribbon, pre-cut","Harbour moved closer"]},
+ {n:"Royal commission",d:"Findings accepted in principle, which is not the same as accepted.",c:4e10,r:1.6e6,u:["Extended deadline","Volume nine","Extended deadline, extended","Implementation unit","Volume ninety-nine","Accepted in practice"]},
+ // the real building has four levels below ground, so these are basements
+ {n:"Crisis bunker",d:"Fully stocked for any emergency except lunch.",c:6e11,r:1e7,u:["Backup generator","Backup generator's backup","Muesli bars, 1994","The big map","A bigger map","Everything is under control"]},
+ {n:"Archive of lost submissions",d:"They were never lost. They were filed.",c:3.5e12,r:6.5e7,u:["A torch","The Dewey-ish decimal system","Archivist found alive","Microfiche","Box 7 of 90,000","Total recall"]},
+ {n:"Tunnel to the other building",d:"Officially a corridor. Ministers use it when it rains, or when journalists do.",c:1.4e13,r:4.3e8,u:["Better lighting","A travelator","Second tunnel, for the first tunnel","Express lane","Tunnel to Eketāhuna","Tunnel to last week"]},
+ {n:"Ministry of Everything",d:"Responsible for whatever is left. It turns out that's most of it.",c:6e13,r:2.9e9,u:["A portfolio of portfolios","Memorandum of misunderstanding","All-of-government everything","Everything else","And another thing","That's everything"]}
+];
+const LV=i=>i<10?String(i+1):"B"+(i-9);
+const TIERS=[{at:10,x:20},{at:25,x:150},{at:50,x:5000},{at:100,x:5e6},{at:150,x:5e9},{at:200,x:5e12}];
+const STAMPS=[
+ {id:"s0",n:"Self-inking stamp",c:100,m:2},
+ {id:"s1",n:"Both hands",c:1200,m:2},
+ {id:"s2",n:"Delegated authority",c:25000,p:.01},
+ {id:"s3",n:"Electronic signature",c:1.5e6,p:.02},
+ {id:"s4",n:"Pre-approved approvals",c:2e8,p:.03},
+ {id:"s5",n:"Stamp that stamps stamps",c:3e10,p:.04},
+ {id:"s6",n:"Rubber tree plantation",c:4e12,p:.05},
+ {id:"s7",n:"Ink pipeline",c:6e14,p:.06},
+ {id:"s8",n:"Consent by silence",c:9e16,p:.08}
+];
+// House-wide reforms. fx fields are explained at FX0 below.
+const HOUSE=[
+ {id:"h0",n:"Open-plan offices",c:5e4,d:"All floors process 10% more.",fx:{all:1.1}},
+ {id:"h1",n:"Hot-desking",c:4e5,d:"Hiring costs 5% less.",fx:{cost:.95}},
+ {id:"h2",n:"Regional roadshow",c:2e6,d:"Announcements lift approval by 2 more points.",fx:{ann:2}},
+ {id:"h3",n:"Revised standing orders",c:3e7,d:"Urgency lasts 15 seconds longer.",fx:{urgLen:15}},
+ {id:"h4",n:"Miro tree on the forecourt",c:5e7,d:"Kererū visit more often.",fx:{bird:.75}},
+ {id:"h5",n:"Talkback line",c:2e8,d:"Approval settles 5 points higher when left alone.",fx:{base:5}},
+ {id:"h6",n:"Night shift",c:1e9,d:"Work done while you're away runs 25 points faster.",fx:{away:.25}},
+ {id:"h7",n:"Shared services",c:1e10,d:"All floors process 15% more.",fx:{all:1.15}},
+ {id:"h8",n:"Overnight courier",c:5e10,d:"Work continues for 8 more hours while you're away.",fx:{cap:8}},
+ {id:"h9",n:"Thinner carpets",c:5e11,d:"Hiring costs 5% less.",fx:{cost:.95}},
+ {id:"h10",n:"Digital by default",c:1e13,d:"All floors process 20% more. The form is now a PDF of the form.",fx:{all:1.2}},
+ {id:"h11",n:"Four-day week",c:1e15,d:"All floors process 25% more. Nobody can explain it.",fx:{all:1.25}},
+ {id:"h12",n:"One source of truth",c:1e17,d:"All floors process 30% more. There are three of them.",fx:{all:1.3}}
+];
+// Partnership reforms: the first floor gains 1% for each person on the second
+const LINKS=[
+ {id:"y0",a:0,b:3,n:"Fan mail desk",c:3e5},{id:"y1",a:1,b:4,n:"Secondments",c:4e6},{id:"y2",a:2,b:6,n:"Annual review season",c:6e8},
+ {id:"y3",a:3,b:7,n:"Launch event",c:9e9},{id:"y4",a:5,b:8,n:"Peer review of the peer review",c:2e11},{id:"y5",a:7,b:9,n:"Commission stationery",c:3e12},
+ {id:"y6",a:9,b:11,n:"Exhibit A to Exhibit ZZZ",c:6e14},{id:"y7",a:0,b:13,n:"Ministry of Mail",c:8e16}
+];
+// f = seconds of production gained or lost, a = approval points
+const BRIEFS=[
+ {t:"Information request, day 19 of 20",p:"A journalist wants every email containing the word “yikes”.",o:[["Release it in full",{a:7,f:-20}],["Release it, mostly in black",{a:-6,f:90}]]},
+ {t:"The sausage rolls",p:"Caucus catering came to $4,200. Someone has the receipt.",o:[["Pay it back",{a:5,f:-40}],["Call it stakeholder engagement",{a:-7,f:80}]]},
+ {t:"Pothole reaches heritage age",p:"Locals have named it, and it has more followers than you.",o:[["Fill it, in hi-vis",{a:6,f:-45}],["Commission a pothole strategy",{a:-5,f:100}]]},
+ {t:"Bird of the Year dispute",p:"The losing bird's campaign manager alleges foreign votes.",o:[["Order a recount",{a:4,f:-15}],["Declare for the kākāpō",{a:-3,f:60}]]},
+ {t:"Butter is how much?",p:"A shopper has asked you to explain the price of 500 grams.",o:[["Take the question",{a:6,f:-30}],["Announce a dairy inquiry",{a:-4,f:85}]]},
+ {t:"Gusts of 130 at the airport",p:"Your flight circled twice and went back to Auckland.",o:[["Drive down and make a day of it",{a:5,f:-35}],["Work from the Koru lounge",{a:-4,f:70}]]},
+ {t:"A gumboot goes missing",p:"Taihape reports the loss of a very large corrugated gumboot.",o:[["Send a minister",{a:5,f:-25}],["Send a questionnaire",{a:-3,f:65}]]},
+ {t:"Microphone still on",p:"You were heard describing a question as “a bit of a shocker”.",o:[["Apologise at the next stand-up",{a:4,f:-20}],["Say it was taken out of context",{a:-6,f:75}]]},
+ {t:"The ferry has stopped",p:"It is between the islands. That is all anyone can confirm.",o:[["Fund the repair",{a:8,f:-70}],["Fund a report on ferries",{a:-7,f:110},"ferry"]]},
+ {t:"Pavlova origins summit",p:"Australia has sent a delegation and a dessert.",o:[["Refuse to try it",{a:7,f:-20}],["Sign a joint communiqué",{a:-6,f:95}]]},
+ {t:"Printer on level 4",p:"It prints only in Wingdings. Staff say it has improved clarity.",o:[["Replace it",{a:2,f:-15}],["Publish as is",{a:-3,f:70}]]},
+ {t:"School kids are visiting",p:"One has asked what you actually do.",o:[["Answer honestly",{a:6,f:-25}],["Give them forms to fill in",{a:-4,f:80}]]},
+ {t:"Daylight saving petition",p:"A farmer says the cows were not consulted.",o:[["Consult the cows",{a:5,f:-30}],["Note the petition",{a:-3,f:55}]]},
+ {t:"Lime scooter in the reflecting pool",p:"Third this week. The pool has been reclassified as parking.",o:[["Fish it out yourself",{a:5,f:-20}],["Start a scooter taskforce",{a:-4,f:75}]]},
+ {t:"The cones have multiplied",p:"There are 400 road cones on a street with no roadworks.",o:[["Collect them yourself",{a:5,f:-25}],["Add roadworks",{a:-5,f:90}]]},
+ {t:"Tie or no tie",p:"Debate on dress standards has entered its third hour.",o:[["Let people wear what they like",{a:4,f:-15}],["Refer it to a committee",{a:-3,f:65}]]},
+ {t:"Rugby on a sitting night",p:"The test kicks off at 7.05. So does the third reading.",o:[["Adjourn for the match",{a:7,f:-50}],["Stream it under the desk",{g:[{f:120},{a:-9}]}]]},
+ {t:"Penguin on the lawn",p:"Someone in a penguin suit is protesting on the lawn. Good points, actually.",o:[["Meet the penguin",{a:6,f:-25}],["Issue the penguin a form",{a:-4,f:80}]]},
+ {t:"Census form lost behind couch",p:"One household found theirs. It is from 2006.",o:[["Accept it warmly",{a:3,f:20}],["Fine them, with interest",{a:-6,f:110}]]},
+ {t:"Sheep on State Highway 1",p:"The sheep have right of way and appear to know it.",o:[["Wait it out",{a:4,f:-30}],["Consult on a sheep bypass",{a:-4,f:85}]]},
+ {t:"The big pineapple question",p:"A breakfast host wants your view on pineapple on pizza.",o:[["Give a straight answer",{g:[{a:10},{a:-8}]}],["Say it's a matter for councils",{a:-2,f:50}]]},
+ {t:"Leaked slide deck",p:"It has your name, a strategy and a typo in “public”.",o:[["Own the typo",{a:6,f:-20}],["Launch a leak inquiry",{a:-5,f:95}]]},
+ {t:"Sister city visit",p:"The delegation has brought a ceremonial giant spoon.",o:[["Return a larger spoon",{a:4,f:-40}],["Sign a spoon accord",{a:-2,f:60}]]},
+ {t:"Boat ramp opening",p:"It is lovely. It is also 40 metres from the water.",o:[["Extend the ramp",{a:6,f:-55}],["Wait for the tide",{g:[{a:8},{a:-6}]}]]},
+ {t:"Free lollies at the A&P show",p:"Your stall is between the alpacas and the tractor pull.",o:[["Judge the scones",{a:7,f:-35}],["Hand out surveys",{a:-3,f:70}]]},
+ {t:"Statue has a traffic cone hat",p:"It gets removed every Monday and returns every Friday.",o:[["Leave the hat on",{a:6,f:-10}],["Fund a hat removal officer",{a:-5,f:85}]]},
+ {t:"Hot pool shut for cleaning",p:"Locals say it was better with the algae.",o:[["Reopen it early",{a:5,f:-30}],["Rename it a wetland",{a:-4,f:75}]]},
+ {t:"Parking at the hospital",p:"A ticket now costs more than the car.",o:[["Make the first hour free",{a:8,f:-65}],["Add an app",{a:-6,f:105}]]},
+ {t:"Your old yearbook",p:"Voted “most likely to form a subcommittee”.",o:[["Post it yourself",{a:5,f:-10}],["Form a subcommittee",{a:-2,f:60}]]},
+ {t:"Supermarket stops selling the good chips",p:"A petition has 90,000 signatures and some tears.",o:[["Sign it",{a:6,f:-20}],["Open a chip inquiry",{a:-3,f:80}]]},
+ {t:"Alpine fault drill",p:"Everyone got under a desk. Two people liked it there.",o:[["Run it again properly",{a:4,f:-35}],["Mark it as passed",{a:-4,f:70}]]},
+ {t:"Lotto suggests a partnership",p:"They propose settling the budget by draw.",o:[["Buy a ticket",{g:[{f:300},{f:-120}]}],["Decline politely",{a:3}]]},
+ {t:"A seal in the car park",p:"It has taken your space and is asleep.",o:[["Cycle to work",{a:6,f:-20}],["Give the seal a lanyard",{a:2,f:25}]]},
+ {t:"The auditor would like a word",p:"The word is “receipts”.",o:[["Hand over everything",{a:5,f:-45}],["Hand over a very large box",{g:[{f:160},{a:-11}]}]]},
+ {t:"Fibre reaches the last farm",p:"The farmer has used it to email you about the fibre.",o:[["Visit for a cuppa",{a:6,f:-30}],["Put it in a press release",{a:-1,f:55}]]},
+ {t:"New stadium proposal",p:"It has a roof, or a price. Not both.",o:[["Say no, kindly",{a:-3,f:60}],["Commission a scale model",{a:3,f:-40},"stad"]]},
+ {t:"Consultants find an efficiency",p:"It is you.",o:[["Laugh along",{a:4,f:-15}],["Hire them to find another",{a:-5,f:110},"eff"]]},
+ {t:"Koha for the tea fund",p:"The staffroom tea fund is short by $11.40.",o:[["Cover it and stay for a cuppa",{a:5,f:-10}],["Commission a tea fund review",{a:-5,f:75},"tea"]]},
+ // follow-ups: these only appear after the choice that leads to them
+ {id:"stad",t:"The scale model is bigger than expected",p:"It seats 4,000. A band has asked to book it.",o:[["Book the band",{a:9,f:-40}],["Call it the stadium",{f:200,a:-4}]]},
+ {id:"eff",t:"They found another efficiency",p:"It is the invoice for the first one.",o:[["Pay both",{a:-2,f:-60}],["End the contract",{a:9,f:-20}]]},
+ {id:"tea",t:"The tea fund review reports back",p:"It cost $84,000 and recommends biscuits.",o:[["Accept the biscuits",{a:7,f:-30}],["Accept in principle",{a:-6,f:140}]]},
+ {id:"ferry",t:"The ferry report has arrived",p:"By ferry. It is late.",o:[["Fund the repair after all",{a:10,f:-70}],["Bet on fine weather",{g:[{f:220},{a:-12}]}]]}
+];
+const PARTNERS=[
+ {id:"farm",n:"Farmers for Fewer Forms",d:"Your own stamping counts triple. Floors process 10% less.",click:3,all:.9},
+ {id:"compost",n:"The Compost Party",d:"Approval slips at half speed. Hiring costs 10% more.",decay:.5,cost:1.1},
+ {id:"handshake",n:"The Handshake Party",d:"Everything processes 25% more. Kererū visit half as often.",all:1.25,bird:2},
+ {id:"tunnel",n:"Tunnels First",d:"Level 6 and up, and the basements, process 40% more. Levels 1 to 5 process 20% less.",hi:1.4,lo:.8}
+];
+const ALONE={id:"alone",n:"Govern alone",d:"You have the numbers. Everything processes 50% more, and there is nobody else to blame.",all:1.5};
+// Cabinet: one minister per seat threshold. They stay on through elections.
+const SLOTS=[1,10,25,45,61,90];
+const MINISTERS=[
+ {id:"stat",n:"Minister of Stationery",d:"Stamping by hand counts five times over.",fx:{click:5}},
+ {id:"auto",n:"Minister for Automatic Doors",d:"Stamps five forms a second on your behalf."},
+ {id:"freeze",n:"Minister for Hiring Freezes",d:"Hiring costs 10% less. The freeze has exceptions.",fx:{cost:.9}},
+ {id:"news",n:"Minister of Good News",d:"Announcements lift approval by 3 more points.",fx:{ann:3}},
+ {id:"pop",n:"Minister for Kissing Babies",d:"Approval settles 10 points higher when left alone.",fx:{base:10}},
+ {id:"bird",n:"Minister for Birds",d:"Kererū visit far more often and their fever lasts 10 seconds longer.",fx:{bird:.6,fever:10}},
+ {id:"whip",n:"Chief Whip",d:"Urgency costs 4 approval, not 8.",fx:{urgA:-4}},
+ {id:"house",n:"Leader of the House",d:"Urgency is ready a minute sooner.",fx:{urgCd:-60}},
+ {id:"over",n:"Minister of Overtime",d:"Work done while you're away runs 50 points faster, up to full speed.",fx:{away:.5}},
+ {id:"base",n:"Minister for Basements",d:"Basement floors process 60% more.",fx:{bm:1.6}},
+ {id:"deleg",n:"Minister of Delegation",d:"Passes reforms for you as soon as you can afford them."},
+ {id:"chief",n:"Chief of Staff",d:"Hires for you whenever someone costs under a tenth of your forms."},
+ {id:"diary",n:"Diary Secretary",d:"Answers briefings after 10 seconds, taking the more popular option."}
+];
+// Election promises: kept(state) is true, false, or null while undecided
+const hired=s=>s.own.reduce((a,b)=>a+b,0)-s.hs; // not counting the head start
+const PROMISES=[
+ {id:"tray",n:"Clear the in-tray",d:"Answer 8 briefings this term.",kept:s=>s.tb>=8||null,now:s=>`${Math.min(8,s.tb)} of 8 answered`},
+ {id:"steady",n:"Steady hands",d:"Never fall below 45% approval this term.",kept:s=>s.tlow>=45,now:s=>`Lowest so far ${Math.floor(s.tlow)}%`},
+ {id:"birds",n:"A home for every kererū",d:"Catch 5 kererū this term.",kept:s=>s.tk>=5||null,now:s=>`${Math.min(5,s.tk)} of 5 caught`},
+ {id:"order",n:"Do things properly",d:"Never go into urgency this term.",kept:s=>s.tu===0,now:s=>s.tu?"You went into urgency":"No urgency so far"},
+ {id:"jobs",n:"Two hundred jobs",d:"Hire 200 people this term.",kept:s=>hired(s)>=200||null,now:s=>`${Math.min(200,hired(s))} of 200 hired`},
+ {id:"build",n:"A hundred-day plan",d:"Pass 25 reforms this term.",kept:s=>s.ups.length-s.hr>=25||null,now:s=>`${Math.min(25,s.ups.length-s.hr)} of 25 passed`}
+];
+// Order paper: something is on in the capital for a minute, every few minutes
+const DAYS=[
+ {id:"budget",n:"Budget day",d:"hiring costs 20% less",fx:{cost:.8}},
+ {id:"recess",n:"Recess",d:"approval holds still",fx:{decay:0}},
+ {id:"south",n:"Southerly front",d:"nobody leaves the office, stamps count triple",fx:{click:3}},
+ {id:"weekend",n:"Long weekend",d:"approval climbs, floors process 25% less",fx:{all:.75,rise:.12}},
+ {id:"year",n:"End of financial year",d:"floors process 30% more, hiring costs 15% more",fx:{all:1.3,cost:1.15}},
+ {id:"estimates",n:"Estimates week",d:"level 6 and up process 50% more",fx:{hi:1.5}}
+];
+const HONOURS=[
+ ["First form","Stamp a form",s=>s.clicks>=1],
+ ["Services to stationery","Stamp 500 forms by hand",s=>s.clicks>=500],
+ ["Services to the wrist","Stamp 5,000 forms by hand",s=>s.clicks>=5000],
+ ["Fully staffed mailroom","Hire 25 mailroom temps",s=>s.own[0]>=25],
+ ["Group of groups","Hire 10 working groups",s=>s.own[4]>=10],
+ ["Billable century","Hire 100 of anything",s=>s.own.some(x=>x>=100)],
+ ["Lights on upstairs","Occupy all ten floors",s=>s.own.slice(0,10).every(x=>x>0)],
+ ["A round million","Process 1 million forms in total",s=>s.all>=1e6],
+ ["Paper mountain","Process 1 billion forms in total",s=>s.all>=1e9],
+ ["Visible from Picton","Process 1 trillion forms in total",s=>s.all>=1e12],
+ ["Honeymoon period","Reach 75% approval",s=>s.apv>=75],
+ ["Character building","Fall to 25% approval",s=>s.apv<=25],
+ ["Open and transparent","Answer 25 briefings",s=>s.briefs>=25],
+ ["Friend of the kererū","Catch 10 kererū",s=>s.birds>=10],
+ ["Second term","Win an election",s=>s.terms>=2],
+ ["Hold the balance","Hold 20 seats",s=>s.seats>=20],
+ ["Outright majority","Hold 61 seats",s=>s.seats>=61],
+ ["Awkward question time","Hold all 120 seats",s=>s.seats>=120],
+ ["Mind your head","Open the first basement",s=>s.own[10]>0],
+ ["Nowhere left to dig","Occupy all fourteen floors",s=>s.own.every(x=>x>0)],
+ ["Double century","Hire 200 of anything",s=>s.own.some(x=>x>=200)],
+ ["Reformer","Pass 50 reforms in one term",s=>s.ups.length>=50],
+ ["True to your word","Keep an election promise",s=>s.kept>=1],
+ ["Suspiciously reliable","Keep 5 election promises",s=>s.kept>=5],
+ ["Full cabinet","Fill all six cabinet seats",s=>s.cab.length>=6],
+ ["Calculated risk","Win a 50/50 briefing",s=>s.gwins>=1],
+ ["Inbox zero","Answer 100 briefings",s=>s.briefs>=100],
+ ["Miro berry regular","Catch 50 kererū",s=>s.birds>=50],
+ ["More forms than sand","Process 1 quadrillion forms in total",s=>s.all>=1e15],
+ ["Ten terms","Reach your tenth term",s=>s.terms>=10],
+ ["Overhang","Hold more than 120 seats",s=>s.seats>120],
+ ["Key performance indicated","Meet 10 term goals",s=>s.gdone>=10],
+ ["Clean sweep","Meet all three goals in one term",s=>s.sweeps>=1],
+ ["Overachiever","Sweep the goals in 5 terms",s=>s.sweeps>=5],
+ ["Point of order","Get all three right at question time",s=>s.aces>=1],
+ ["Hansard regular","Get all three right 10 times",s=>s.aces>=10],
+ ["Nothing to see here","End a scandal after it has grown",s=>s.weathered>=1],
+ ["Landslide","Win an election with a 60 point lead",s=>s.slides>=1],
+ ["Won from behind","Win seats while trailing in the polls",s=>s.upsets>=1],
+ ["Safe pair of hands","Keep a minister for 5 terms",s=>Object.values(s.exp).some(n=>n>=5)],
+ ["Founding document","Write your first clause",s=>s.laws.length>=1],
+ ["Fully drafted","Finish the constitution",s=>s.done],
+ ["Every last comma","Write all 13 clauses",s=>s.laws.length>=13],
+ ["Extra credit","Complete a challenge term",s=>s.chDone.length>=1],
+ ["Nothing left to prove","Complete all 6 challenge terms",s=>s.chDone.length>=6],
+ ["Big scissors","Fund a regional project",s=>s.works.some(n=>n>0)],
+ ["Something for everyone","Build a project in every region",s=>s.works.every(n=>n>0)],
+ ["Nation built","Build all 48 regional projects",s=>s.works.every(n=>n>=3)],
+ ["From cape to bluff","Have every region happy at once",s=>s.moods.every(m=>m>=REG.happy)],
+ ["Frequent flyer","Send ministers on 10 visits",s=>s.trips>=10],
+ ["Worm wrangler","Win all three rounds of a debate",s=>s.debates>=1]
+];
+const NEWS=[
+ [s=>s.all<100,["New government promises to hit the ground running. Ground closed for resealing.","Stamp a form to begin. The nation waits, but politely."]],
+ [s=>true,["Wellington wins windiest capital again. Trophy last seen over Miramar.","Report into delays delayed.","Minister rules nothing in, nothing out, nothing else.","Nation unites briefly over an underarm delivery.","Four seasons recorded in one day, two of them in one bus stop.","Poll finds 60% of voters support it, 60% oppose it, and nobody read it.","Local man says yeah, nah. Analysts divided.","Regional town adds second big fruit. First big fruit declines to comment.","Traffic update: Auckland.","Officials confirm the document exists, but not which document."]],
+ [s=>s.pm,["{PM} opens new door. Door had been open for some time.","Most voters can now spell {PM}, poll finds.","{PM} declines to rule out Tuesday.","Official portrait of {PM} hung slightly crooked. Inquiry to follow.","{PM} seen carrying own lunch. Analysts divided on the sandwich."]],
+ [s=>s.works.some(n=>n>0),["Regional project opened with large scissors. Scissors now a project.","Mayor describes new facility as “actually quite good”."]],
+ [s=>regOn()&&s.moods.some(m=>m<REG.grumpy),["Region writes strongly worded letter. Font described as furious."]],
+ [s=>s.trip,["Minister spotted in the regions, asking where the regions are."]],
+ [s=>s.pm&&oppOn(),["The Other Lot promise to do everything {PM} did, but later."]],
+ [s=>s.pm&&s.done,["School named after {PM}. Pupils ask who that is."]],
+ [s=>s.own[1]>9,["Policy analysts now outnumber policies.","Lambton Quay café introduces a fast lane for people with lanyards."]],
+ [s=>s.own[3]>4,["Press office denies issuing denial.","Record hi-vis shortage as ministers visit same digger."]],
+ [s=>s.own[5]>4,["Consultants recommend more consultants.","Savings review comes in slightly over the savings."]],
+ [s=>s.own[7]>0,["Agency unveils new name. Public still calling it the old, old name."]],
+ [s=>s.own[8]>0,["Harbour crossing now closer than ever, say people who have said that before."]],
+ [s=>s.own[9]>0,["Royal commission into royal commissions publishes volume one of forty."]],
+ [s=>s.apv>=65,["Voters describe the government as “not bad”, the highest praise available.","Approval soars. Opposition leader seen updating their CV."]],
+ [s=>s.apv<35,["Government asked to leave own barbecue.","Colleagues give leader full support, in the tone that means otherwise."]],
+ [s=>s.seats>=61,["Outright majority leaves the government with no one to blame. Search under way."]],
+ [s=>s.own[10]>0,["Officials deny existence of basement, then ask you to mind the step."]],
+ [s=>s.own[12]>0,["Tunnel users report good cellphone coverage and poor explanations."]],
+ [s=>s.own[13]>0,["Ministry of Everything asks what else there is."]],
+ [s=>s.cab.length>2,["Cabinet photo retaken after minister blinks. Minister stands by the blink."]],
+ [s=>s.promise,["Opposition asks how the promise is going. Government asks which promise."]],
+ [s=>oppOn()&&lead()<0,["The Other Lot measure the curtains. Curtains decline to comment.","Poll shows voters willing to try anything once."]],
+ [s=>oppOn()&&lead()>=0,["The Other Lot launch policy. It is the same policy, in a different font.","The Other Lot call for an inquiry into the lack of inquiries."]],
+ [s=>s.scandal,["Reporters camped outside the forecourt request a power point."]],
+ [s=>s.laws.length>0,["Constitutional lawyers spotted smiling. Public advised to remain calm.","Convention runs long after disagreement over the word “shall”."]],
+ [s=>s.done,["Constitution complete. Nation already asking about version two."]],
+ [s=>s.ch,["Government tries something difficult on purpose. Analysts request a chair."]],
+ [s=>s.seats>120,["Overhang seats now sitting in the corridor."]],
+ [s=>true,["Road cone celebrates tenth birthday at same intersection.","Scientists confirm the wind was, in fact, a bit much.","Cheese roll recognised as infrastructure in Southland.","Minister opens door. Photographer asks for it again, but slower."]]
+];
+
+// The Opposition. Points are poll points out of 100
+const RIVAL="The Other Lot";
+const OPP={start:35,rest:27,pull:.35, // where they settle: rest, plus pull for each point your approval is under 55
+  poppyAt:75,poppy:1.6, // tall poppy syndrome: extra for each point you are over 75
+  perTerm:1,perMinute:.1,maxPush:14,speed:.005, // they get stronger each term and the longer one runs
+  comeback:.35, // launches hit harder the further behind they are
+  launch:[12,24],every:[170,290], // policy launches: points gained, seconds between
+  askRight:-4,askWrong:3,skip:2,challenge:-6};
+const LAUNCHES=["promise two of everything","unveil a policy with a very good jingle","announce free parking, everywhere, somehow","pledge to fix the weather by winter","launch a plan to have a plan","visit a sheep, and the sheep likes them","propose a public holiday for each public holiday","release a costed budget, in crayon","offer every household a small ferry","promise fewer promises"];
+const pollX=lead=>lead>=60?1.1:lead>=20?1:Math.max(.5,.75+lead*.0125); // election result by poll lead
+// Question time: k is the reply that works. a = answer, d = dodge, j = joke
+const REPLIES={a:"Answer it straight",d:"Dodge it",j:"Make a joke"};
+const QUESTIONS=[
+ {q:"How many forms were processed last week?",k:"a",r:"You read out the number. It is a very large number."},
+ {q:"When will the new boat ramp open?",k:"a",r:"“Saturday.” The House is unsure how to respond to a date."},
+ {q:"Who approved the new letterhead?",k:"a",r:"“I did.” Somewhere, a chair creaks."},
+ {q:"How much did the lanyards cost?",k:"a",r:"“$3.20 each.” A front bench quietly puts away its follow-up."},
+ {q:"Has the pothole on Main Street been filled?",k:"a",r:"“Yes, on Tuesday.” You table a photo of the pothole."},
+ {q:"What time does the public counter close?",k:"a",r:"“Half past four.” It is the most useful thing said all day."},
+ {q:"Did the Minister read the report?",k:"a",r:"“Yes, twice.” There is a gasp from the gallery."},
+ {q:"How many people work on level 4?",k:"a",r:"You give the figure, then wave at them. They wave back."},
+ {q:"Will the Minister rule out ever changing anything?",k:"d",r:"“I don't deal in hypotheticals.” A classic, well delivered."},
+ {q:"Which of your colleagues is the least capable?",k:"d",r:"“I'm proud of the whole team.” The whole team breathes out."},
+ {q:"Will you resign if it rains on Saturday?",k:"d",r:"“The weather is a matter for forecasters.” Safe ground."},
+ {q:"Do you stand by every statement you have ever made?",k:"d",r:"“In the context in which they were made.” Textbook."},
+ {q:"Can you guarantee nothing will go wrong?",k:"d",r:"“We're focused on getting on with the job.” Nobody can object to that."},
+ {q:"Is it true you called the plan “a bit average”?",k:"d",r:"“I don't comment on private conversations.” The plan remains a bit average."},
+ {q:"If you had to scrap one region, which would it be?",k:"d",r:"“They're all my favourite.” Sixteen mayors put down their phones."},
+ {q:"Will you promise no new forms, ever, on your life?",k:"d",r:"“We'll announce our forms policy in due course.” There's a form for that."},
+ {q:"Has the Prime Minister considered being replaced by a sheep?",k:"j",r:"“I'd lose the preferred sheep poll.” Even the Speaker smiles."},
+ {q:"Why is the Minister's tie so loud?",k:"j",r:"“It has asked to be heard under standing orders.” Laughter, on both sides."},
+ {q:"Is the building really shaped like that on purpose?",k:"j",r:"“We asked for a hive of activity.” Groans, then applause."},
+ {q:"Who ate the last lamington?",k:"j",r:"“That's before the Privileges Committee.” There is coconut on your sleeve."},
+ {q:"Can the Prime Minister name a single good Wellington summer?",k:"j",r:"“Yes. It was a Thursday.” The capital nods in recognition."},
+ {q:"Does the Minister know what day it is?",k:"j",r:"“Recycling day. I'd check your benches.” Uproar."},
+ {q:"Is the Prime Minister secretly three kererū in a coat?",k:"j",r:"“Coo.” The clip is everywhere by dinner."},
+ {q:"How many meetings did the Minister hold last week?",k:"a",r:"“Eleven. Two were about meetings.” Honesty stuns the chamber."},
+ {q:"What does the new sign say?",k:"a",r:"“It says ‘Way out’.” Members make a note of it."},
+ {q:"How long is the walking track?",k:"a",r:"“Four kilometres. Five if you're lost.” The answer is adopted by the region."},
+ {q:"Which floor is the lost property office on?",k:"a",r:"“Level 2.” Three members leave at once."},
+ {q:"When was the photocopier last serviced?",k:"a",r:"“March.” The photocopier is given a moment of applause."},
+ {q:"Which of your promises do you regret most?",k:"d",r:"“I'm focused on the ones ahead.” So are the ones ahead."},
+ {q:"If the answer were yes, would you tell us?",k:"d",r:"“I refer the member to my earlier answer.” There was no earlier answer."},
+ {q:"Will you name the colleague who microwaved the fish?",k:"d",r:"“That's an operational matter.” Everyone looks at the same person."},
+ {q:"Are you certain you will win the next election?",k:"d",r:"“That's a matter for voters.” Voters are reported to be pleased."},
+ {q:"Would you swap jobs with the member opposite?",k:"d",r:"“I have full confidence in where we're both sitting.” Smooth."},
+ {q:"Who is your least favourite mayor?",k:"d",r:"“I look forward to working with all of them.” Relief is felt from cape to bluff."},
+ {q:"Can the Prime Minister moo?",k:"j",r:"“I'd want to see the herd's response first.” The rural benches are delighted."},
+ {q:"Is the building powered by hot air?",k:"j",r:"“Only on sitting days.” Even the vents seem pleased."},
+ {q:"Has the Prime Minister lost the remote again?",k:"j",r:"“It's under review. Or the cushion.” The nation checks its own couch."},
+ {q:"Does the Minister always wear odd socks?",k:"j",r:"“They're a coalition.” Order is not restored for some time."},
+ {q:"Why did the Minister cross the road?",k:"j",r:"“To announce the other side.” The Speaker needs a minute."},
+ {q:"Would the Minister like a biscuit?",k:"j",r:"“Is it a leading question or a gingernut?” The biscuit is tabled."}
+];
+// Scandals grow a step each time you ride one out
+// The debate, once a term: f = figures, v = vision, c = charm
+const DEBATE_REPLIES={f:"Give the figures",v:"Share a vision",c:"Be charming"};
+const DEBATE=[
+ {q:"“They've hired nobody and processed nothing!”",k:"f",r:"You read out the totals. It takes a while. Nobody asks for more."},
+ {q:"“This government has spent a billion on lanyards!”",k:"f",r:"“$3.20 each.” The fact checkers get an early night."},
+ {q:"“Waiting times have doubled, or tripled, or something!”",k:"f",r:"You have a chart. It's a good chart. The camera lingers on it."},
+ {q:"“Name one thing you have built!”",k:"f",r:"You name nine, with dates. The moderator thanks you to stop."},
+ {q:"“Where will this country even be in thirty years?”",k:"v",r:"“Roughly here, but with better bus stops.” Hope fills the hall."},
+ {q:"“They have no plan for our grandchildren!”",k:"v",r:"“They'll inherit a tidy filing system.” A grandparent wipes away a tear."},
+ {q:"“What does this government actually stand for?”",k:"v",r:"“A country where every form is the last form.” The hall stands for that too."},
+ {q:"“Nobody over there dares to dream!”",k:"v",r:"You describe a rail timetable so beautiful that people cheer."},
+ {q:"“My opponent has never even smiled!”",k:"c",r:"You smile. It polls extremely well."},
+ {q:"“Nobody would want to sit next to you on a bus!”",k:"c",r:"“I'd save you the window seat.” The hall says aww."},
+ {q:"“Your jacket is from last century!”",k:"c",r:"“So are my manners.” Applause, and one offer to buy the jacket."},
+ {q:"“You can't even make a decent cup of tea!”",k:"c",r:"“Come round and judge it.” The moderator asks if that includes them."}
+];
+// The rival remembers these and brings them up at a policy launch
+const GRUDGES={promise:"remind everyone about the promise you broke",blown:"replay your worst scandal, with music",skip:"film your empty chair at question time",sacked:"have lunch with the minister you stood down",grumpy:"hold a rally in a region you upset"};
+const SCANDALS=[
+ {n:"Lanyard-gate",s:["A blog says the gold lanyards were not in the budget.","The gold lanyards have their own hashtag.","Someone has made a gold lanyard costume.","The gold lanyards are leading the evening news."]},
+ {n:"The missing minutes",s:["A meeting has no minutes. It did have a cheese board.","The cheese board has minutes.","The cheese supplier is giving interviews.","A documentary about the cheese is in production."]},
+ {n:"The helicopter lunch",s:["You were seen landing near a pie shop.","The pie shop has put up a plaque.","The pie is now named after you.","Pie sales are being quoted in the House."]},
+ {n:"The wrong inbox",s:["You replied all.","The reply has been set to music.","The song has entered the charts.","The song has been certified gold."]},
+ {n:"The consultant's cousin",s:["A contract went to a consultant's cousin.","The cousin has a cousin.","Someone has drawn a chart of the cousins.","The cousins have hired a hall."]},
+ {n:"The spare office",s:["Reporters found an office with nobody in it.","The empty office has a higher budget than the full one.","The empty office has been promoted.","The empty office is polling ahead of two ministers."]}
+];
+// What each minister might say on breakfast radio
+const GAFFES={stat:"called email “a passing fad”",auto:"got stuck in a revolving door, live",freeze:"announced a hiring freeze and three vacancies",news:"described the bad news as “pre-good”",pop:"kissed a baby that turned out to be a pumpkin",bird:"named a favourite bird, and it was a seagull",whip:"read out the wrong list of names",house:"moved that breakfast be adjourned",over:"fell asleep during a question about overtime",base:"gave the exact location of the secret basement",deleg:"asked the host to answer for them",chief:"offered the host a job",diary:"turned up on the wrong day, to the wrong station"};
+
+// The constitution. Clauses are for good; fx works as it does for reforms, the rest are looked up with law(id)
+const CLAUSE_STEP=40; // each clause written makes the next one cost this many more seats
+const FINISHED=8; // clauses needed to finish it
+const CLAUSES=[
+ {id:"pencil",n:"Forms may be signed in pencil",d:"All floors process twice as much.",fx:{all:2}},
+ {id:"team",n:"The transition team never goes home",d:"Head starts are doubled, and never smaller than a 10 seat one."},
+ {id:"kettle",n:"Every floor is entitled to a kettle",d:"Hiring costs 15% less.",fx:{cost:.85}},
+ {id:"bolt",n:"Seats shall be bolted down",d:"Each of your first 120 seats adds 7%, not 5%."},
+ {id:"car",n:"There shall be a second ministerial car",d:"One extra cabinet seat, open from the start."},
+ {id:"bird",n:"Kererū are citizens",d:"Kererū visit twice as often and their fever lasts 15 seconds longer.",fx:{bird:.5,fever:15}},
+ {id:"stamp",n:"The stamp has standing",d:"Stamping by hand counts five times over.",fx:{click:5}},
+ {id:"round",n:"Approval shall be rounded up",d:"Approval settles 12 points higher and slips more slowly.",fx:{base:12,decay:.7}},
+ {id:"mind",n:"Urgency is a state of mind",d:"Urgency lasts 30 seconds longer and is ready 90 seconds sooner.",fx:{urgLen:30,urgCd:-90}},
+ {id:"calm",n:"No surprises",d:"Scandals can never grow past their first step."},
+ {id:"wit",n:"Wit is admissible",d:"Good replies at question time hurt your rivals twice as much."},
+ {id:"view",n:"A basement counts as a view",d:"Basement floors process three times as much.",fx:{bm:3}},
+ {id:"nap",n:"The right to put your feet up",d:"Work carries on at full speed for 16 more hours while you're away.",fx:{away:.5,cap:16}}
+];
+// Challenge terms: a restriction for one term. Each one completed adds 10% for good
+const CHALLENGES=[
+ {id:"lean",n:"No consultants",d:"Level 6 stays empty all term."},
+ {id:"hands",n:"Hands off",d:"You can't stamp forms yourself."},
+ {id:"grump",n:"Deeply unpopular",d:"Approval can't go above 40%."},
+ {id:"rise",n:"Pay rise",d:"Hiring costs twice as much.",fx:{cost:2}},
+ {id:"chairs",n:"Empty chairs",d:"Your ministers do nothing."},
+ {id:"quo",n:"Status quo",d:"You can't pass any reforms."}
+];
+// Headlines for the legacy page, best match first
+const LEGACY=[
+ [s=>s.done,s=>`Constitution finished after ${s.terms} terms. Pencil included.`],
+ [s=>s.chDone.length>=6,()=>pmOr("Prime Minister")+" completes every challenge, asks for harder ones"],
+ [s=>s.works.every(n=>n>=3),()=>"All 48 regional projects built. Ribbon supplier retires"],
+ [s=>s.works.reduce((a,b)=>a+b,0)>=10,s=>`${s.works.reduce((a,b)=>a+b,0)} regional projects opened, including one very large fruit or similar`],
+ [s=>s.birds>=50,s=>`${fmt(s.birds)} kererū caught. Kererū describe relationship as “fine”`],
+ [s=>s.weathered>=3,s=>`Government survives ${s.weathered} scandals, one of them about cheese`],
+ [s=>s.slides>=3,s=>`${s.slides} landslides recorded. Engineers relaxed about it`],
+ [s=>s.upsets>=1,()=>"Wins from behind, blames the polls anyway"],
+ [s=>s.aces>=5,s=>`Perfect at question time ${s.aces} times. Hansard runs out of commas`],
+ [s=>s.kept>=5,s=>`${s.kept} election promises kept. Voters unsure what to do now`],
+ [s=>s.own[13]>0||s.best>=13,()=>"Ministry of Everything opens in basement, asks what is left"],
+ [s=>s.clicks>=5000,s=>`Leader stamped ${fmt(s.clicks)} forms by hand. Wrist honoured`],
+ [s=>s.briefs>=50,s=>`${fmt(s.briefs)} briefings answered, most of them on purpose`],
+ [s=>s.own[5]>=50,()=>"Consultants leave building with good memories and the chairs"],
+ [s=>s.seats>=61,()=>"Outright majority leaves nobody else to blame"],
+ [s=>s.apv>=70,()=>"Voters call government “not bad”. Tears in the Cabinet room"],
+ [s=>s.apv<40,()=>"History will be kinder, says government, checking watch"],
+ [()=>true,()=>"Wind continues"],
+ [()=>true,()=>"Harbour crossing still being considered"],
+ [()=>true,()=>"Forms processed. Reasons for forms under review"],
+ [()=>true,()=>"Building remains hive shaped"]
+];
+
+/* ============ breaking news and quotes ============ */
+// Incidents that happen by themselves. a = approval, f = seconds of production, o = rival points
+const BREAKING=[
+ {t:"Sheep enters lobby, joins queue, is served before others",e:{a:2}},
+ {t:"Lift stops between levels 6 and 7. Occupants form a working group",e:{f:-20}},
+ {t:"Fire alarm turns out to be toast. Toast turns out to be excellent",e:{a:2}},
+ {t:"Minister waves at crowd. Crowd was waiting for a bus",e:{a:-1}},
+ {t:"Lost form found behind radiator, dated 1987. It is still valid",e:{f:60}},
+ {t:"Wind steals speech. Critics say it read better outside",e:{a:1}},
+ {t:"Seagull takes minister's chips live on air. Seagull up in the polls",e:{a:-1,o:-1}},
+ {t:"Nation's kettle boils at half-time. Lights dim, nobody minds",e:{f:-15,a:1}},
+ {t:"Printer apologises. Staff unsure how to respond",e:{f:45}},
+ {t:"Escaped goat found chairing meeting. Meeting finishes early",e:{f:70}},
+ {t:"Giant cheque too big for door. Ceremony moved to car park",e:{a:2,f:-20}},
+ {t:"Rivals launch new logo. It is a circle, but bolder",e:{o:2}},
+ {t:"Rivals' campaign bus gets lost, visits wrong island",e:{o:-3}},
+ {t:"Microphone left on. Minister heard complimenting everyone",e:{a:4}},
+ {t:"Microphone left on. Minister heard ranking the biscuits",e:{a:-2}},
+ {t:"Intern sends draft policy to entire country. Entire country suggests edits",e:{a:-2,f:60}},
+ {t:"Duck family crosses motorway. Productivity pauses, morale soars",e:{a:3,f:-20}},
+ {t:"Man returns library book after 41 years, asks about extension",e:{a:1}},
+ {t:"Stapler shortage enters third day. Paper clips called up",e:{f:-30}},
+ {t:"Emergency lamington drop reaches level 9",e:{a:2,f:30}},
+ {t:"Minister cuts ribbon, also tie",e:{a:1}},
+ {t:"Tractor parked in Prime Minister's spot. Tractor has a permit",e:{a:-1}},
+ {t:"Swimming pool opens. Nobody told the water",e:{a:-2}},
+ {t:"Weather presenter says “fine”. Umbrella sales collapse",e:{f:25}},
+ {t:"Security guard asks cabinet for ID. Cabinet fails to agree on one",e:{a:-1}},
+ {t:"Jigsaw donated to nation is missing one piece. Inquiry begins",e:{f:-25}},
+ {t:"Missing jigsaw piece found in minister's cardigan",e:{a:-1,f:30}},
+ {t:"Penguin seen near ferry terminal, better informed than the timetable",e:{a:2}},
+ {t:"Karaoke night raises record sum on condition it stops",e:{f:80}},
+ {t:"School kids tour building, find three rooms nobody knew about",e:{a:2,f:40}}
+];
+// Breaking news set off by something you did. {R} is a region, {N} a number
+const FLASH={
+  landslide:["Landslide confirmed. Geologists asked to stop ringing","Election night over by 7.04 pm. Snacks untouched"],
+  behind:["Winner trails in polls, wins anyway. Pollsters lie down in dark room"],
+  election:["Election result in. Returning officer returns","Voters return government, keep the receipt","Polling booth sausage named the real winner"],
+  blown:["Scandal explodes. Confetti cannon also a scandal"],
+  ended:["Government fronts up. Press gallery has nothing prepared"],
+  sacked:["Minister stood down, asks to keep the lanyard"],
+  aces:["Question time won three-nil. Rivals request a recount of the questions"],
+  urgency:["House sits late. Pizza order now needs its own bill"],
+  ribbon:["Ribbon cut in {R}. Ribbon industry reports strong quarter","{R} opens new facility. Mayor cries, blames the wind"],
+  grumpy:["{R} is not angry, just disappointed. It is also angry"],
+  bird:["Kererū seen leaving scene, wobbling"]
+};
+// Things overheard around the building. Shown like headlines
+const QUOTES=[
+ [s=>true,["Overheard in the lift: “I'm across it.” Nobody is across it.","Overheard on level 2: “Per my last email” has been said aloud.","Overheard in the café: “It's a flat white, not a commitment.”","Overheard on the stairs: “We'll circle back.” They are still circling.","Overheard at the lost property desk: “It's grey, and it's an umbrella.”","Overheard in the lobby: “Is this the queue, or are we just standing?”","Overheard on a ferry: “It'll be right.” It was adjacent to right.","Overheard at a barbecue: “I don't follow politics, but here's forty minutes on it.”","Overheard on hold: “Your call is important to us.” The music disagreed.","Note on the office fridge: “Whoever took my yoghurt, I have your extension number.”","Sign in the lift: “Out of order.” Lift works perfectly. Sign is under review.","Reply-all sent to 4,000 staff. 3,999 reply to all, asking people not to."]],
+ [s=>true,["Survey finds 9 in 10 people did not finish the","Local dog elected to school board on a platform of walks.","Weather forecast: yes.","Bach owner locates correct key on fourteenth attempt.","Trolley with good wheels found at supermarket. Police are guarding it.","Town's only traffic light changes. Crowd gathers.","Man reads terms and conditions, asks to speak to the author.","Neighbourhood sausage sizzle runs out of bread, invents dinner.","Council approves shorter meetings after nine-hour debate.","Expert says it depends. Second expert says that depends.","Nation agrees to talk about it after the long weekend.","Pie voted best pie. Losing pies gracious.","Gumboots left on porch overnight. Something now lives there.","Scientists confirm the good scissors were in the other drawer."]],
+ [s=>s.own[2]>9,["“I'll take that as a comment,” says select committee, of a sandwich.","Submission number 3,901 praised for being a drawing of a cat."]],
+ [s=>s.own[4]>9,["Working group finds its own terms of reference, frames them.","Overheard on level 5: “Let's set up a group to look at the group.”"]],
+ [s=>s.own[6]>4,["Level 7 orders a round table. It arrives square, pending consultation."]],
+ [s=>s.own[10]>0,["Basement staff ask what year it is. Reply is being drafted.","Overheard in B1: “Is that daylight, or a memo?”"]],
+ [s=>s.cab.includes("stat"),["“A pen is just a sword that has done the reading,” says Minister of Stationery."]],
+ [s=>s.cab.includes("auto"),["“I walked towards it with confidence,” says Minister for Automatic Doors, from hospital waiting room."]],
+ [s=>s.cab.includes("freeze"),["“The freeze is going well. We've hired six people to run it,” says minister."]],
+ [s=>s.cab.includes("news"),["“There's no bad news, only news with potential,” says Minister of Good News."]],
+ [s=>s.cab.includes("pop"),["“That one bit me,” says Minister for Kissing Babies. “I respect it.”"]],
+ [s=>s.cab.includes("bird"),["“They know where I live,” says Minister for Birds, looking up."]],
+ [s=>s.cab.includes("whip"),["“I've counted the votes twice and got two answers. Both are ours,” says Chief Whip."]],
+ [s=>s.cab.includes("over"),["“I'll sleep when it's gazetted,” says Minister of Overtime."]],
+ [s=>s.cab.includes("base"),["“It has great bones, and we've stopped asking whose,” says Minister for Basements."]],
+ [s=>s.cab.includes("deleg"),["“I'll let someone else answer that,” says Minister of Delegation, to applause."]],
+ [s=>s.cab.includes("diary"),["“You're booked in for a spontaneous moment at 2.15,” says Diary Secretary."]],
+ [s=>oppOn(),["“We'd do it all differently, but keep the lanyards,” say The Other Lot.","The Other Lot unveil shadow cabinet. It is mostly shadows.","The Other Lot promise a chicken in every pot, pending advice from the chickens."]],
+ [s=>s.pm,["“{PM} said hello to me once,” says local, for the ninth time today.","{PM} caught using the phrase “at the end of the day” at 9.15 am."]],
+ [s=>s.kept>2,["Another promise kept. Voters check it for a catch."]],
+ [s=>s.birds>9,["Kererū asks for government card. Request approved by accident."]],
+ [s=>s.weathered>0,["Old scandal seen at airport, looking well."]]
+];
+
+// Term goals. Each needs text, progress so far, and a target; g is the stored goal {k,i,n}
+const HEAD=8; // staff on level 1 per seat held
+const GOAL_PAY=600; // seconds of production paid out per goal
+const GOALS={
+ open:{t:g=>`Open level ${LV(g.i)}, the ${DEPTS[g.i].n.toLowerCase()}`,now:(s,g)=>Math.min(1,s.own[g.i])},
+ staff:{t:g=>`Have ${g.n} on level ${LV(g.i)}`,now:(s,g)=>s.own[g.i]},
+ stamp:{t:g=>`Stamp ${g.n} forms by hand`,now:s=>s.tc},
+ brief:{t:g=>`Answer ${g.n} briefings`,now:s=>s.tb},
+ bird:{t:g=>`Catch ${g.n} kererū`,now:s=>s.tk},
+ loved:{t:g=>`Reach ${g.n}% approval`,now:s=>Math.floor(s.apv)},
+ talk:{t:g=>`Make ${g.n} announcements`,now:s=>s.ta}
+};
+const SIDE_GOALS=[{k:"brief",n:5},{k:"stamp",n:300},{k:"loved",n:80},{k:"bird",n:3},{k:"talk",n:8}];
+
+/* ============ tour ============ */
+// at = element to point at, done(state) = the player did it, so move on
+const TOUCH=matchMedia("(hover:none)").matches;
+// The prime minister's name. Typed by the player, so use esc() wherever it goes into HTML
+const NAME_MAX=24;
+const tidyName=v=>typeof v==="string"?[...v.replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u2069]/g,"").replace(/\s+/g," ").trim()].slice(0,NAME_MAX).join("").trim():"";
+const pmOr=other=>S.pm||other;
+const withComma=()=>S.pm?", "+S.pm:"";
+const TOUR=[
+ {t:"Kia ora, Prime Minister",p:"Everything in this building runs on forms. You process them, spend them on staff, and try to stay popular while you do it. The tour takes about two minutes.",go:"Show me around",skip:"Skip the tour"},
+ {t:"Stamp some forms",at:()=>document.querySelector("#hiveSvg .bld"),p:()=>`${TOUCH?"Tap":"Click"} the Beehive to stamp a form. You need 15 to hire your first worker. You have ${Math.min(15,Math.floor(S.forms))}.`,done:s=>s.forms>=15||s.own[0]>0},
+ {t:"Hire a mailroom temp",tab:"hire",at:()=>deptEls[0].b,p:"Level 1 is empty. Spend your 15 forms here and someone will start work straight away.",done:s=>s.own[0]>0},
+ {t:"Forms now process themselves",at:()=>document.querySelector(".tally"),p:"Staff keep working while you do something else, even with the game closed. Each floor you open is faster than the one below, and the windows light up as it fills.",go:"Next"},
+ {t:"Watch your approval",at:()=>document.querySelector(".approval"),p:"Popular governments work faster. At the white line you run at normal speed. Above it you speed up, below it you slow down, and it slips if you do nothing.",go:"Next"},
+ {t:"Announce something",at:()=>$("announce"),p:"An announcement lifts approval for a few forms, once a minute. Try it now. If you're short, stamp a few more first.",done:s=>s.annCd>0},
+ {t:"You have a briefing",at:()=>$("tray"),enter(){if(S.brief===null){S.brief=BRIEFS.findIndex(b=>b.t==="School kids are visiting");S.briefAge=0;tray()}},p:"Problems land in your in-tray every minute or so. Most trade forms for approval, and each button shows what you gain or lose. Pick either one.",done:s=>s.brief===null},
+ {t:"Pass your first reform",at:()=>tab!=="ups"?$("t-ups"):$("ups").querySelector(".up")||$("passAll"),enter(){if(!S.gift&&!S.ups.length){S.gift=true;earn(100)}},p:()=>(tab!=="ups"?"Reforms make things permanently better for the rest of the term. Open the Reforms tab.":"Pass Self-inking stamp to double every stamp you make.")+(S.gift&&!S.ups.length?" Petty cash has given you 100 forms to cover it.":""),done:s=>s.ups.includes("s0")},
+ {t:"Win the House",tab:"elect",at:()=>$("chamber"),p:"This is the goal. Once you've processed about a million forms you can call an election. It resets your floors, but seats are yours for good and make everything faster. Hold 61 and you govern alone.",go:"Next"},
+ {t:()=>"Over to you"+withComma(),tab:"hire",at:()=>$("goals"),p:()=>`Three goals each term show you what to aim for, and each one pays out forms. Keep hiring, and open the next floor when you can afford it. ${TOUCH?"":"Press ? at any time for keyboard shortcuts. "}You can replay this tour from the Office tab.`,go:"Start governing"}
+];
+// One-off tips, each shown the first time it matters. over = no longer relevant
+const TIPS=[
+ {id:"bird",t:"A kererū!",when:()=>document.querySelector(".bird")?.getBoundingClientRect().top>0,over:()=>!document.querySelector(".bird"),p:"Catch it before it flies off. It carries either a sack of forms or a very productive mood."},
+ {id:"next",t:"Hire in bulk",at:()=>$("bulk"),when:()=>S.own[0]>=10&&tab==="hire",over:()=>tab!=="hire"||bulk!==1,p:"Every 10, 25, 50, 100, 150 and 200 staff on a floor unlocks a reform that doubles it. Choose Next reform to hire exactly enough."},
+ {id:"urg",t:"In a hurry?",at:()=>$("urgency"),when:()=>S.own[2]>=3&&S.urgCd<=0&&S.apv>=50,over:()=>S.urgCd>0,p:"Going into urgency triples everything for a short time, but it costs you approval. Best used when you're popular."},
+ {id:"day",t:"Something's on",at:()=>$("day"),when:()=>S.day,over:()=>!S.day,p:"The order paper changes the rules for a minute at a time. It's worth a glance before you spend big."},
+ {id:"elect",t:"You could win a seat",at:()=>$("t-elect"),when:()=>seatGain()>0,over:()=>tab==="elect",p:"You can call an election whenever you like. Waiting for 2 or 3 seats makes the reset more worthwhile, and higher approval wins more."},
+ {id:"opp",t:"You have a rival",at:()=>$("day"),when:()=>oppOn(),over:()=>!oppOn(),p:()=>`${RIVAL} rise in the polls when your approval drops, and the longer you govern. Their policy launches lift them for a few minutes, so watch when you call an election. The red marker shows where they are. A close race costs you seats, and falling behind costs more.`},
+ {id:"ask",t:"Question time",at:()=>$("ask"),when:()=>S.askT>15,over:()=>S.askT<=0,p:"Three quick questions. Plain ones want an answer, traps want a dodge, and silly ones want a joke. Do well and your rivals slip."},
+ {id:"scan",t:"A scandal has started",at:()=>$("tray"),when:()=>S.brief==="scandal",over:()=>!S.scandal,p:"It drains approval until you deal with it. Fronting up ends it now. Riding it out might work, or it might grow."},
+ {id:"reg",t:"The regions would like a word",at:()=>$("t-reg"),when:()=>regOn()&&tab!=="reg",over:()=>tab==="reg"||!regOn(),p:"Sixteen regions, each with a mood. Fund their projects for bonuses that last through elections and conventions, and send ministers to visit. Happy regions lift your approval."},
+ {id:"con",t:"Time to write a constitution",at:()=>$("t-elect"),when:()=>lawsDue()>0&&tab!=="elect",over:()=>tab==="elect"||!lawsDue(),p:()=>`You hold every seat in the House. In the Election tab you can trade them for clauses that change the rules for good. Write ${FINISHED} to finish the constitution, and the game.`},
+ {id:"dare",t:"Challenge terms",at:()=>$("t-elect"),when:()=>daresOn()&&tab!=="elect"&&!lawsDue(),over:()=>tab==="elect"||!daresOn(),p:"You can now take on a restriction for a term, such as no consultants. Each one you complete makes everything 10% faster for good. They're at the bottom of the Election tab."},
+ {id:"cab",t:"Appoint a minister",at:()=>$("t-cab"),when:()=>slots()>S.cab.length,over:()=>tab==="cab",p:"You've earned a cabinet seat. Each minister bends one rule in your favour, and they stay on through elections."}
+];
+
+/* ============ state ============ */

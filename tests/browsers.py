@@ -1,0 +1,59 @@
+# Plays the game in real Firefox or WebKit. python3 tests/browsers.py firefox|webkit (needs selenium)
+import sys,time,os
+from selenium import webdriver
+from selenium.webdriver.common.by import By
+from selenium.webdriver.common.action_chains import ActionChains
+from selenium.webdriver.common.keys import Keys
+k=sys.argv[1]; HERE=os.path.dirname(os.path.abspath(__file__)); OUT=os.path.join(HERE,'out'); os.makedirs(OUT,exist_ok=True); os.chdir(OUT); PAGE=os.path.join(OUT,'page-%s.html'%k); open(PAGE,'w').write(open(os.path.join(HERE,'..','index.html')).read().replace('<meta charset="utf-8">','<meta charset="utf-8"><script>window.ERR=[];Date.prototype.getMonth=()=>5;addEventListener("error",e=>ERR.push(e.message));addEventListener("unhandledrejection",e=>ERR.push(""+e.reason))</script>',1)); FF=os.environ.get('FIREFOX','firefox'); GD=os.environ.get('GECKODRIVER','geckodriver')
+if k=='firefox':
+    from selenium.webdriver.firefox.service import Service
+    o=webdriver.FirefoxOptions();o.add_argument('-headless');o.binary_location=FF
+    d=webdriver.Firefox(options=o,service=Service(GD))
+else:
+    from selenium.webdriver.webkitgtk.service import Service
+    o=webdriver.WebKitGTKOptions();o.binary_location='/usr/lib/x86_64-linux-gnu/webkit2gtk-4.1/MiniBrowser';o.add_argument('--automation')
+    d=webdriver.WebKitGTK(options=o,service=Service('/usr/bin/WebKitWebDriver'))
+ok=[];J=lambda s:d.execute_script('return window.eval(arguments[0])',s)
+def T(n,c): ok.append(bool(c)); print(('pass ' if c else 'FAIL ')+n)
+q=lambda s:d.find_element(By.CSS_SELECTOR,s)
+try:
+    d.set_window_size(1366,860); U='file://'+PAGE; d.get(U); time.sleep(.6)
+    print(k,d.capabilities.get('browserVersion'))
+    T('tour opens',J('!$("coach").hidden')); q('#coGo').click()
+    for i in range(15): q('#hive').click()
+    time.sleep(.4);T('15 stamps, tour moves on',J('S.tut')==2); q('.dept').click();time.sleep(.3);T('hire',J('S.own[0]')==1 and J('S.tut')==3)
+    q('#coGo').click();q('#coGo').click();time.sleep(.6)
+    T('card leaves the Beehive clickable',J('(()=>{const r=$("hive").getBoundingClientRect();return !!document.elementFromPoint(r.left+r.width/2,r.top+r.height/2).closest("#hive")})()'))
+    for i in range(4): q('#hive').click()
+    time.sleep(.3);q('#announce').click();time.sleep(.3);T('announce -> briefing',J('S.tut')==6);q('.choices button').click();time.sleep(.3)
+    q('#t-ups').click();time.sleep(.5);q('#ups .up').click();time.sleep(.3);T('reform',J('S.ups.length')==1);q('#coGo').click();time.sleep(.5);d.save_screenshot(k+'_goals.png')
+    T('goals listed',J('document.querySelectorAll("#goals p").length')==3);q('#coGo').click();time.sleep(.2);T('tour done',J('S.tut')==-1)
+    J('(S.tips=TIPS.map(t=>t.id),S.nextBird=1e9,S.nextDay=1e9,0)')
+    n=J('S.clicks');ActionChains(d).send_keys(Keys.SPACE).perform();time.sleep(.1);T('space stamps',J('S.clicks')==n+1)
+    n=J('S.clicks');a=ActionChains(d);a.click_and_hold(q('#hive')).pause(1.4).release().perform();time.sleep(.3);h=J('S.clicks')-n;time.sleep(.4);T('hold stamps %d then stops'%h,h>=3 and J('S.clicks')-n==h)
+    J('(S.forms=1e9,S.term=1e9,S.all=1e9,0)');ActionChains(d).send_keys('r').perform();time.sleep(.2);T('R passes reforms',J('S.ups.length')>3)
+    q('#t-elect').click();time.sleep(.4);d.save_screenshot(k+'_elect.png');q('#callEl').click();time.sleep(.2);q('[data-x=go]').click();time.sleep(.2);q('[data-x=compost]').click();time.sleep(.2);q('dialog .opt').click();time.sleep(.3)
+    T('election with head start',J('S.seats')>0 and J('S.own[0]')>0 and J('S.promise')); st=J('[S.seats,S.own[0]]')
+    d.get(U);time.sleep(.5);T('save survives reload',J('[S.seats,S.own[0]]')==st)
+    J('(S.seats=40,S.forms=1e12,S.tips=TIPS.map(t=>t.id),S.nextNews=1e9,paint(),0)');q('#t-reg').click();time.sleep(.3);q('[data-r="12"]').click();time.sleep(.2);q('#regFund').click();time.sleep(.2)
+    T('regions: pick and fund',J('S.works[12]')==1 and J('$("regName").textContent')=='West Coast');T('map keeps its shape',J('Math.abs(hexes[0].b.offsetHeight/hexes[0].b.offsetWidth-1.155)<.04'));d.save_screenshot(k+'_regions.png')
+    J('(breaking(),0)');T('breaking news',J('$("newsbar").classList.contains("breaking")'));J('(S.big=1,looks(),0)');time.sleep(.2);T('large text fits',J('document.documentElement.scrollWidth<=innerWidth'));J('(S.big=0,looks(),S.brief=null,S.forms=1e9,setTab("hire"),0)')
+    J('(S.askT=40,S.opp=40,S.nextMove=1e9,S.scandal=null,paint(),0)');q('#ask').click()
+    for i in range(3):
+        k2=J('QUESTIONS[round.pick[round.n]].k');q('[data-x=%s]'%k2).click();time.sleep(.1);q('[data-x=next]').click();time.sleep(.2)
+    T('question time',J('S.aces')==1 and J('S.opp')<30)
+    J('(S.scandal={i:0,at:0},S.brief="scandal",tray(),0)');q('.choices button').click();time.sleep(.1);T('scandal ended',J('S.scandal')is None)
+    J('(globalThis.KEEP=JSON.stringify(S),S.laws=CLAUSES.slice(0,7).map(c=>c.id),S.seats=420,S.ch=null,setTab("elect"),paint(),0)');q('#conB').click();time.sleep(.2);q('[data-x=go]').click();time.sleep(.3)
+    q('dialog [data-x]').click();time.sleep(.3);T('eighth clause ends it',J('S.done')is True);q('[data-x=leg]').click();time.sleep(1.2)
+    T('legacy picture',J("(()=>{const i=document.querySelector('.legacy');return i&&i.complete&&i.naturalWidth===1080&&i.src.length>30000})()")is True);d.save_screenshot('leg_'+sys.argv[1]+'.png')
+    q('button[data-x=x]').click();time.sleep(.3);J('(S=clean(JSON.parse(KEEP)),setTab("hire"),lights(),tray(),paint(),0)')
+    J('(S.pm="H\u0113mi",S.seats=33,window.BL=null,window.OU=URL.createObjectURL,URL.createObjectURL=b=>(window.BL=b,OU.call(URL,b)),HTMLAnchorElement.prototype.click=function(){},$("exp").click(),S.pm="",S.seats=1,0)')
+    J('((x=new DataTransfer())=>{x.items.add(new File([BL],"s.json"));$("file").files=x.files;$("file").dispatchEvent(new Event("change"))})()');time.sleep(.5);q('[data-x=y]').click();time.sleep(.2)
+    T('save file round trip',J('S.pm==="H\u0113mi"&&S.seats===33'))
+    T('kereru catch',J('(releaseBird(),document.querySelector(".bird").click(),S.birds)')==1)
+    J('(S.own=S.own.map(()=>40),lights(),paint(),0)');time.sleep(.4);d.save_screenshot(k+'_full.png')
+    T('basements drawn on the lawn',J('Math.abs(document.querySelector(".lawn").getBoundingClientRect().top-$("base").getBoundingClientRect().bottom+28)<3 && $("b3").getBoundingClientRect().height>5'))
+    for w in (1100,): d.set_window_size(w,760);time.sleep(.3);T('no sideways scroll',J('document.documentElement.scrollWidth<=innerWidth'))
+    T('no script errors '+str(J('ERR')),J('ERR.length')==0)
+finally:
+    d.quit(); print(k,sum(ok),'of',len(ok))

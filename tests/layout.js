@@ -1,0 +1,6 @@
+// Looks for anything that spills out of its box
+const {chromium,GAME,OLD}=require('./play');(async()=>{const b=await chromium.launch();const U=GAME;
+const set=p=>p.evaluate(()=>{Object.assign(S,{forms:4e16,term:9e16,all:3e17,own:[152,144,138,131,125,119,112,94,71,60,42,30,14,2],seats:63,terms:9,partner:'alone',cab:['stat','bird'],apv:68,hon:[...Array(28).keys()],day:'budget',dayT:50,nextBird:1e9});S.brief=BRIEFS.findIndex(b=>b.t.startsWith('The auditor'));lights();tray();paint()});
+for(const [n,w,h,o] of [['s1366',1366,768,{}],['s1100',1100,700,{}],['m390',390,844,{isMobile:true,hasTouch:true}],['m360',360,740,{isMobile:true,hasTouch:true}]]){const p=await(await b.newContext({viewport:{width:w,height:h},...o})).newPage();await p.goto(U);await set(p);await p.waitForTimeout(500);await p.screenshot({path:n+'.png',fullPage:n[0]=='m'});
+ console.log(n,'width',await p.evaluate(()=>document.documentElement.scrollWidth),'worst tray overflow',await p.evaluate(()=>{let w=[0];BRIEFS.forEach((B,i)=>{S.brief=i;tray();const d=$('tray').scrollHeight-$('tray').clientHeight;if(d>w[0])w=[d,B.t]});return w}),'tabs',await p.evaluate(()=>{const t=document.querySelector('.tabs');return t.scrollWidth-t.clientWidth}));}
+await b.close()})()

@@ -1,0 +1,13 @@
+// Runs every test, a few at a time. Run: node tests/run.js
+const {spawn}=require("child_process"),fs=require("fs"),path=require("path");
+const jobs=["rules","controls","tour","layout","opposition","ending","names-and-saves","regions"],AT_ONCE=4;
+let bad=0;const t0=Date.now();
+const run=n=>new Promise(done=>{
+  const p=spawn(process.execPath,[path.join(__dirname,n+".js")]);let out="";const stop=setTimeout(()=>{out+="\nCRASH took over 90 seconds";p.kill()},90000);
+  p.stdout.on("data",d=>out+=d);p.stderr.on("data",d=>out+=d);
+  p.on("close",code=>{clearTimeout(stop);fs.mkdirSync(path.join(__dirname,"out"),{recursive:true});fs.writeFileSync(path.join(__dirname,"out",n+".log"),out);
+    const wrong=out.split("\n").filter(l=>/^FAIL |CRASH|\bOFF\b|overlap%[1-9]|errs \[ ?['"]/.test(l)||/worst tray overflow \[ [1-9]/.test(l)),ok=code===0&&!wrong.length;
+    if(!ok)bad++;console.log(ok?"ok  ":"BAD ",n,wrong.slice(0,6).join("\n      "));done()});
+});
+(async()=>{const q=[...jobs];await Promise.all(Array.from({length:AT_ONCE},async()=>{while(q.length)await run(q.shift())}));
+  console.log(bad?bad+" of "+jobs.length+" failed. See tests/out":"All "+jobs.length+" passed",Math.round((Date.now()-t0)/1000)+"s");process.exit(bad?1:0)})();

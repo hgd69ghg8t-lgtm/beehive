@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en-NZ">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beehive: an idle game of government</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M4 29h24v-4H4zM7 23h18l-1-6H8zM9 15h14l-2-6H11zM13 7h6l-1-4h-4z' fill='%231E5A49'/%3E%3C/svg%3E">
+<style>
+/*STYLE*/</style>
+</head>
+<body>
+<div class="ring" id="ring" hidden></div>
+<aside class="coach" id="coach" aria-label="Tour" hidden>
+  <h2 id="coT"></h2><p id="coP"></p>
+  <div class="named" id="coName" hidden><label for="pmNew">What's your name, Prime Minister?</label><input id="pmNew" maxlength="24" autocomplete="off" spellcheck="false" enterkeyhint="done" placeholder="Leave blank to stay anonymous"></div>
+  <div class="cofoot"><span id="coN"></span><button id="coSkip"></button><button id="coGo"></button></div>
+</aside>
+<main class="game">
+  <section class="scene" id="scene" aria-label="The Beehive">
+    <svg class="hills" viewBox="0 0 800 260" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 120 L90 70 170 105 280 40 390 92 500 55 610 100 700 50 800 90V260H0Z" fill="#527C78"/>
+      <path d="M0 175 L120 125 240 165 360 130 520 170 650 118 800 160V260H0Z" fill="#2C5B54"/>
+      <g id="houses"></g>
+    </svg>
+    <div class="lawn"></div>
+    <div class="wx" id="wx" aria-hidden="true"><svg id="stars" viewBox="0 0 800 260" preserveAspectRatio="xMidYMin slice"></svg><div class="night" id="night"></div><div class="rainfall"><i></i></div><div class="gusts" id="gusts"></div></div>
+    <div class="tally">
+      <h1 class="count"><span id="count">0</span><small>forms to spend</small></h1>
+      <p class="rate" id="rate"></p>
+      <div class="boostrow"><span class="boost" id="boost" hidden></span></div>
+    </div>
+    <button class="hive" id="hive" aria-label="Stamp a form"><svg id="hiveSvg" viewBox="0 0 400 392" aria-hidden="true"></svg></button>
+    <div class="desk">
+      <div class="acts">
+        <button class="act" id="announce"><b>Announce something</b><span id="announceT"></span><i></i></button>
+        <button class="act" id="urgency"><b>Go into urgency</b><span id="urgencyT"></span><i></i></button>
+        <button class="act" id="ask" hidden><b>Question time</b><span id="askT"></span></button>
+      </div>
+      <div class="tray empty" id="tray"></div>
+    </div>
+    <div class="news" id="newsbar"><b>Breaking</b><span id="news"></span></div>
+  </section>
+
+  <section class="lobby" aria-label="Running the country">
+    <div class="top" id="top">
+    <div class="approval">
+      <div class="line"><b class="bal" id="bal"></b><b>Approval <span id="apv"></span></b><span id="apvx"></span></div>
+      <div class="meter"><i id="apvbar"></i><u id="oppMark" hidden></u></div>
+      <p class="day" id="day"></p>
+    </div>
+    <div class="tabs" role="tablist">
+      <button role="tab" id="t-hire" data-tab="hire" aria-controls="p-hire">Floors</button>
+      <button role="tab" id="t-ups" data-tab="ups" aria-controls="p-ups">Reforms<em id="upsN" hidden></em></button>
+      <button role="tab" id="t-cab" data-tab="cab" aria-controls="p-cab">Cabinet<em id="cabN" hidden></em></button>
+      <button role="tab" id="t-elect" data-tab="elect" aria-controls="p-elect">Election<em id="electN" hidden></em></button>
+      <button role="tab" id="t-reg" data-tab="reg" aria-controls="p-reg" hidden>Regions<em id="regN" hidden></em></button>
+      <button role="tab" id="t-hon" data-tab="hon" aria-controls="p-hon">Honours</button>
+      <button role="tab" id="t-set" data-tab="set" aria-controls="p-set">Office</button>
+    </div>
+    </div>
+    <div class="pane" id="p-hire" role="tabpanel" aria-labelledby="t-hire">
+      <div class="goals" id="goals"></div>
+      <div class="bulk" id="bulk"><span>Hire</span><button data-n="1">1</button><button data-n="10">10</button><button data-n="100">100</button><button data-n="next" title="Hire up to the next reform">Next reform</button><button data-n="max">Max</button></div>
+      <div id="depts"></div>
+    </div>
+    <div class="pane" id="p-ups" role="tabpanel" aria-labelledby="t-ups" hidden><button class="big" id="passAll" style="margin-top:0"></button><p id="upsNote" style="margin-bottom:6px"></p><div id="ups"></div></div>
+    <div class="pane" id="p-cab" role="tabpanel" aria-labelledby="t-cab" hidden><h2 id="cabTitle"></h2><p id="cabText" style="margin:4px 0 8px"></p><div id="cabs"></div></div>
+    <div class="pane" id="p-elect" role="tabpanel" aria-labelledby="t-elect" hidden>
+      <h2 id="elTitle"></h2>
+      <svg class="chamber" id="chamber" viewBox="0 0 430 232" role="img" aria-label="Seats in the House"></svg>
+      <p id="elText"></p>
+      <button class="big" id="callEl"></button>
+      <p id="elNext"></p>
+      <div id="polls"><h3>The polls</h3>
+        <div class="poll"><span>You</span><div><i id="pollA"></i></div><b id="pollAn"></b></div>
+        <div class="poll them"><span>The Other Lot</span><div><i id="pollB"></i></div><b id="pollBn"></b></div>
+        <p id="pollT" style="margin-top:8px"></p><div class="row"><button class="btn" id="chal"></button></div></div>
+      <div id="conBox" hidden><h3 id="conH"></h3><p id="conT"></p><button class="big" id="conB"></button><div id="conL"></div></div>
+      <h3>What an election does</h3>
+      <p>Your floors, reforms and forms reset. Your cabinet stays, and the more seats you hold, the more staff and reforms you start the next term with. Seats are kept for good, and each one adds 5% to everything you process. Seats past 120 are overhang and add 2%. Higher approval wins more seats, so go to the polls while people like you.</p>
+      <h3>This term's promise</h3>
+      <p id="elProm"></p>
+      <h3>This term's coalition</h3>
+      <p id="elPartner"></p>
+      <div id="dareBox" hidden><h3>Challenge terms</h3><p id="dareT" style="margin-bottom:6px"></p><div id="dares"></div><div class="row"><button class="btn" id="dareQ">Drop this term's challenge</button></div></div>
+    </div>
+    <div class="pane" id="p-reg" role="tabpanel" aria-labelledby="t-reg" hidden>
+      <h2>Regions</h2><p id="regText" style="margin-top:4px"></p>
+      <div class="mapbox"><div class="map" id="map"></div><ul class="legend"><li class="happy">Happy, 70 and up</li><li>Content</li><li class="grumpy">Grumpy, under 40: projects close</li></ul></div>
+      <div class="region"><div class="line"><h2 id="regName"></h2><b id="regMood"></b></div><div class="meter plain"><i id="regBar"></i></div>
+        <p id="regWhat"></p><ol id="regList"></ol><button class="big" id="regFund"></button>
+        <p>Funding a project cheers this region up by 12. The others notice, and drop by 1.</p>
+        <h3>Visit</h3><p id="regTrip"></p><div class="row" id="regSend"></div></div>
+    </div>
+    <div class="pane" id="p-hon" role="tabpanel" aria-labelledby="t-hon" hidden>
+      <h2 id="honTitle"></h2><p>Each honour adds 1% to everything you process.</p><div id="hons" style="margin-top:10px"></div>
+    </div>
+    <div class="pane" id="p-set" role="tabpanel" aria-labelledby="t-set" hidden>
+      <h2>Office</h2>
+      <div class="named"><label for="pmSet">Prime minister's name</label><input id="pmSet" maxlength="24" autocomplete="off" spellcheck="false" enterkeyhint="done" placeholder="Prime Minister"></div>
+      <dl class="keys" id="stats"></dl>
+      <h3>Settings</h3>
+      <div class="vol"><label for="vol">Sound volume</label><input type="range" id="vol" min="0" max="100" step="5"><b id="volN"></b></div>
+      <div class="row"><button class="btn" id="bigB"></button><button class="btn" id="hcB"></button><button class="btn" id="skyB"></button><button class="btn" id="numB"></button><button class="btn" id="papB"></button><button class="btn" id="relB"></button><button class="btn" id="keyB">Keyboard shortcuts</button><button class="btn" id="tourB">Replay the tour</button><button class="btn" id="legB">See your legacy</button></div>
+      <h3>Saved game</h3>
+      <p>Your game saves itself in this browser, so there's nothing you need to do. To keep a backup or carry on somewhere else, save it to a file and open that file there.</p>
+      <div class="row"><button class="btn" id="exp">Save to a file</button><button class="btn" id="imp">Open a saved file</button><button class="btn" id="wipe">Start over</button></div>
+      <input type="file" id="file" accept=".json,.txt,application/json,text/plain" aria-label="Saved game file" hidden>
+      <p class="fine">A work of satire. The parties, projects, headlines and briefings are invented, and nothing here is connected to the New Zealand Government. The kererū is real and does behave like that.</p>
+    </div>
+  </section>
+</main>
+<dialog id="dlg"></dialog>
+<div class="toast" id="toast" role="status"></div>
+<div class="sr" id="sr" role="status"></div>
+
+<script>
+/*SCRIPT*/</script>
+</body>
+</html>
