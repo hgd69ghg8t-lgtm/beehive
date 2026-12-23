@@ -2,13 +2,15 @@
 
 Stages 1 to 4 are built, apart from the te reo Māori version, which needs a fluent speaker. **Stage 5 is built, except the play test, which is yours to run.** Budget day, from stage 6, is built.
 
+**The Short Version (version 30) is built.** A phone layout, a clearer goal, a shorter constitution and a simpler Budget.
+
 **The Full Term (version 22) is built.** Later terms had shrunk to about 3 minutes, too short for a Budget, a promise or a debate to matter.
 
 **The Caretaker Update (version 19) is built.** Players said the game was overcrowded, so it does less at once. The rest of stages 6 and 7 are on hold until players say it feels right.
 
 ## Where it stands
 
-14 floors, 114 reforms, 42 national briefings and 22 regional ones, 16 regions with 48 projects, 51 honours, 13 ministers, 6 election promises, term goals, a rival party, question time, debates, scandals, breaking news, 8 seasons, a constitution of 13 clauses, 6 challenge terms, an ending and a guided tour. One HTML file, no internet needed.
+14 floors, 114 reforms, 42 national briefings and 22 regional ones, 16 regions with 48 projects, 51 honours, 13 ministers, 6 promises, term goals, a rival party, question time, debates, scandals, breaking news, 8 seasons, a constitution of 13 clauses (five finish the game), 6 challenge terms, an ending and a guided tour. One HTML file, no internet needed.
 
 Simulated players show how it paces. These are estimates from a bot, not real people:
 
@@ -42,16 +44,31 @@ From term 2, a term has three parts. A first term is as it was.
 
 **Hung Parliament (built, version 24).** From term 5 for new players, a result under 61 seats with a lead below 25 points hangs, and so does the first one that can. Until you sign you're a caretaker: floors at 75%, no reforms, urgency or Budget, and the term's clock waits. Partners offer `deal` instead of their usual terms and want three things from `wants`. You can refuse one, and each minute you hold out drops another (two at most) for 3 approval. Numbers are in `HUNG` in `src/content.js`. A save refers to demands by position, so don't reorder `wants`. Simulated active games hang 2 or 3 times, casual ones about 17.
 
-**Next, from the same plan:** finish the game at five clauses, then playtest with real people.
+## The Short Version (built, version 30)
 
-## Budget day: pick one of three (built, version 29)
+**Phone layout.** Used when the screen is up to 900px wide, or up to 500px tall. `shape()` in `src/game.js` decides, sets `.ph` (and `.side` when it's held sideways), and moves the few parts that sit somewhere else on a phone. The rest is the last section of `src/style.css`.
+
+- **The page never moves.** Only lists and boxes scroll. Two fingers can always zoom.
+- **Upright:** papers, approval, Progress and Settings along the top. The open tab in the middle. The Next bar, a stamp button and five tabs at the bottom.
+- **Sideways:** the building and Next bar on the left, the open tab on the right, tabs down the edge.
+- **The Beehive is a tab,** called `home`, which computers don't have. A dot on it means a briefing is waiting. In question time it counts down.
+- **A phone turns only when its width changes.** A shorter screen of the same width is the keyboard opening.
+- **Adding something?** Give it 44px to press, and run `tests/phone-sizes.js`, which looks for anything cut off, covered or too small at ten sizes.
+
+**A shorter walkthrough on phones,** after the owner found it long. A welcome, your name, then three steps: stamp, hire, and what the Next bar is for. The Next bar teaches reforms and more hiring. Cards and highlights appear in place and don't slide. Tips marked `dup` say what the Next bar already says, so phones skip them. Computers keep five steps.
+
+**A clearer goal.** A line on the main screen says what you're aiming for (`aimText()`), and the Next bar stays all game unless it's switched off in More options.
+
+**A simpler game.** Five clauses finish the constitution, one per convention. Promises are the first goal of a term, picked by the game. Challenge terms wait for the ending. Good news is free, and the free review has gone.
+
+## Budget day: pick one of three (built, version 30)
 
 Once a term, Treasury offers one Budget for speed, one for approval and one for style of play. There are nine, in `BUDGETS` in `src/content.js`, and each has something to gain and something to lose. Pressing a card delivers it until the next election.
 
 - **No second go.** The three are kept in the save (`S.offer`), so reloading doesn't change them. Last term's Budget isn't offered.
 - **Not during a campaign,** or players would keep the Lolly Scramble for polling day. Starting a campaign without a Budget warns you first.
 - **Never one that can't help.** Each has a `can` rule, and a gap is filled from another kind. A new challenge that switches something off may need one too.
-- **Saves use ids,** so don't change them. Saves from before version 29 can hold a five-way split, which keeps its bonuses until the election (`OLD_BUDGET`).
+- **Saves use ids,** so don't change them. Saves from before version 30 can hold a five-way split, which keeps its bonuses until the election (`OLD_BUDGET`).
 
 **Pacing.** Simulated full games, in hours of play, at least 20 of each. A single Budget here is taken every term, which the real rules don't allow.
 
@@ -85,7 +102,7 @@ Settings has only what people come for: the prime minister's name, sound, saving
 | **Question time at 2:00pm** | It arrives with 45 seconds on the clock and you choose when to go in. Miss it and you walk in unprepared: 5 approval lost, rivals up 4. The clock waits while a box is open or the game is in the background, and Settings can turn it off |
 | **Fewer interruptions** | Briefings and incidents come about half as often and count for more. The one-minute day events are gone, and rivals' launches are headlines, not pop-ups |
 | **Simpler hiring** | 1, 10, Max or Hire all |
-| **A gentler start** | New players meet Cabinet in term 2, the Budget in term 3, the rival and question time in term 4, regions from term 5 with 10 seats, and promises in term 6. Older saves, and anyone who skips the walkthrough, get everything as before |
+| **A gentler start** | New players meet Cabinet in term 2, the Budget in term 3, the rival and question time in term 4, regions from term 5 with 10 seats, and a promise among their goals in term 6. Older saves, and anyone who skips the walkthrough, get everything as before |
 
 **Measured the same way before and after,** in the middle of a game: 29 buttons on screen, down from 34. Things that turn up by themselves fell from one every 27 seconds to about one a minute, not counting the announcement and urgency timers. The target for buttons was about 20. Most of what's left is one Hire button per floor.
 
@@ -99,7 +116,7 @@ Head start, pacing and term goals are done, and the game runs in Chromium, Firef
 
 Casual players still wait nearly an hour and a half for some of the deepest floors. Stage 5's fix, saved-up announcements and Budget day each brought that down.
 
-**Walkthrough, rebuilt after feedback that it wasn't clear.** Five hands-on steps teach one loop: stamp, hire, get faster. In a first term, tabs and buttons turn up only when they matter, each with a short explanation. A Next bar shows one clear thing to do until the end of the second term.
+**Walkthrough, rebuilt after feedback that it wasn't clear.** On a computer, five hands-on steps teach one loop: stamp, hire, get faster. In a first term, tabs and buttons turn up only when they matter, each with a short explanation. A Next bar shows one clear thing to do, all game.
 
 **Goals keep coming.** Finish three and you get three harder ones, for as long as the term lasts. They sit under Progress, which leaves room for nine floors on the screen. After that the list scrolls, and moves down by itself when a new floor turns up. Each floor says what you have, and its button says what a hire adds and costs. The first set earns the extra seat. Later sets pay papers and 5 approval.
 
@@ -123,14 +140,14 @@ Casual players still wait nearly an hour and a half for some of the deepest floo
 
 **In simulations:** active players average a lead of about 21 points and are below the safe 20 about half the time. Casual players average about 13 and trail about a tenth of the time.
 
-**Added since:** 40 questions in place of 24. A leaders' debate, once a term, from the election screen. And a rival with a memory: break a promise, let a scandal blow up, skip question time, stand down a minister or upset a region, and they may bring it up at a policy launch.
+**Added since:** 40 questions in place of 24. A leaders' debate, once a term, from the election screen. And a rival with a memory: let a scandal blow up, skip question time, stand down a minister or upset a region, and they may bring it up at a policy launch.
 
 ## 3. A proper ending (built)
 
 | Feature | How it works |
 |---|---|
-| **Write a constitution** | At 120 seats, trade every seat, your cabinet and the building for a clause that changes the rules for good. Each clause needs 40 more seats than the last, and doubling the seats earns an extra one. Eight finish the game, and there are 13 to find |
-| **Challenge terms** | From 61 seats, take on a restriction for a term. Six to choose from, and each one completed makes everything 10% faster for good |
+| **Write a constitution** | At 120 seats, trade every seat, your cabinet and the building for a clause that changes the rules for good. Each clause needs 40 more seats than the last. Five finish the game, and there are 13 to find |
+| **Challenge terms** | After the ending, take on a restriction for a term. Six to choose from, and each one completed makes everything 10% faster for good |
 | **Your legacy** | A front page of headlines drawn from how you played, saved as a picture. Available any time in Record, under Progress |
 
 The ending is a real finish, and you can carry on afterwards.
@@ -167,7 +184,7 @@ New things to do in the long middle, where a term currently feels much like the 
 
 | Feature | What it does | Size |
 |---|---|---|
-| **Budget day (built, changed in version 29)** | From the second term, pick one of three Budgets, under Government. Each helps with one thing and costs you another until the next election | Medium |
+| **Budget day (built, changed in version 30)** | From the second term, pick one of three Budgets, under Government. Each helps with one thing and costs you another until the next election | Medium |
 | **Pass a bill** | Choose a bill and take it through first reading, select committee and third reading. Each step is a choice, and lobbyists turn up. It becomes law for that term, or dies in committee | Large |
 | **Stories that remember** | Briefings that run over three or four parts, where an early shortcut comes back later. Start with three stories | Medium |
 | **Coalition moods** | Your partner wants things. Keep them happy for a bigger bonus, or call their bluff | Medium |
@@ -185,7 +202,7 @@ New things to do in the long middle, where a term currently feels much like the 
 
 ## Announcements (built)
 
-- **Choose what to say:** good news, a new strategy (floors work 50% faster for a minute), a free review, or a swipe at The Other Lot. Each shows its result first.
+- **Choose what to say:** good news, which is free, a new strategy (floors work 50% faster for a minute), or a swipe at The Other Lot. Each shows its result first.
 - **Up to five can wait.** One is ready every minute, as before, so the number you can make hasn't changed. A new term starts with one.
 - **Repeats within 45 seconds are half strength.** One good news a minute works exactly as it always did.
 - **Not built yet:** announcements that come back later ("on track"), topics that suit the moment, and the Friday afternoon release.

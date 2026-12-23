@@ -25,7 +25,10 @@ It's free, and it saves as you go here too. The two versions keep separate saves
 
 **Version 30: The Short Version**
 
+- A layout made for phones, with tabs by your thumb. You can now run the country one-handed, as is tradition.
 - Treasury offers three Budgets a term. Pick one, and live with it.
+- The main screen shows what you're aiming for, and five clauses finish the constitution. Nobody was reading past five.
+- Promises are now one of your goals. Breaking them still costs nothing.
 
 Earlier releases are in the [change log](CHANGELOG.md).
 

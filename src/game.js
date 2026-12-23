@@ -1505,7 +1505,8 @@ function shape(){
   $("t-home").hidden=!p;css($("coach"),"width","");fitSig="";tourEl=null;
   if(!p&&tab==="home")setTab("hire");
 }
-addEventListener("resize",()=>{const was=phone+""+side;shape();if(was!==phone+""+side){paint();tour()}});
+const reshape=()=>{const was=phone+""+side;shape();if(was!==phone+""+side){paint();tour()}};
+addEventListener("resize",reshape);for(const q of [PHONE,SIDE])q.addEventListener("change",reshape); // Firefox and Safari can send "resize" before the queries above have caught up
 for(const ev of ["resize","scroll"])addEventListener(ev,()=>{if(!$("coach").hidden)tour()},{passive:true});
 const groundWatch=new ResizeObserver(ground);groundWatch.observe($("scene"));groundWatch.observe($("hive")); // the buttons below can change height too
 $("vol").oninput=e=>{S.vol=e.target.value/100;paint()};$("vol").onchange=()=>{if(S.vol)S.loud=S.vol;sound("ribbon");save()};
