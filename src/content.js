@@ -137,13 +137,27 @@ const PROMISES=[
 ];
 // Order paper: something is on in the capital for a minute, every few minutes
 const DAYS=[
- {id:"budget",n:"Budget day",d:"hiring costs 20% less",fx:{cost:.8}},
  {id:"recess",n:"Recess",d:"approval holds still",fx:{decay:0}},
  {id:"south",n:"Southerly front",d:"nobody leaves the office, stamps count triple",fx:{click:3}},
  {id:"weekend",n:"Long weekend",d:"approval climbs, floors process 25% less",fx:{all:.75,rise:.12}},
  {id:"year",n:"End of financial year",d:"floors process 30% more, hiring costs 15% more",fx:{all:1.3,cost:1.15}},
  {id:"estimates",n:"Estimates week",d:"level 6 and up process 50% more",fx:{hi:1.5}}
 ];
+// Budget day. Once a term, ten billion between five areas. The curve makes the first few billion in an area count for most
+const BUDGET={from:2,total:10,snub:2,curve:[0,1.5,2.8,4,5.1,6.1,7,7.8,8.6,9.3,10]};
+const AREAS=[
+ {id:"roads",n:"Roads and rail",fx:b=>({all:1+.02*b}),say:b=>`Floors ${r1(2*b)}% faster`,
+  top:["Big Budget for roads. Cones to get own ministry","New rail line to connect two car parks"],none:["Roads get nothing. Potholes promoted to landmarks","Rail funding fails to arrive, blames signals"]},
+ {id:"health",n:"Health",fx:b=>({base:1.5*b}),say:b=>`Approval settles ${r1(1.5*b)} higher`,
+  top:["Health the winner. Waiting list for the good news now open","Hospital to get new wing, and possibly the rest of the bird"],none:["Health gets nothing. Minister advised to lie down","Hospital vending machine named as key funding partner"]},
+ {id:"staff",n:"Public service",fx:b=>({cost:1-.02*b}),say:b=>`Hiring costs ${r1(2*b)}% less`,
+  top:["Public service grows. Second kettle confirmed","Budget funds 400 new lanyards, and people for them"],none:["Public service asked to do more with a pen","No money for staff. Staff write this up in triplicate"]},
+ {id:"birds",n:"Conservation",fx:b=>({bird:1-.05*b,fever:b}),say:b=>`Kererū ${Math.round(5*b)}% sooner, fever ${r1(b)}s longer`,
+  top:["Birds win Budget. Birds unaware","Conservation funding soars, lands heavily in tree"],none:["Nothing for the birds. Birds seen circling Treasury","Conservation told to make do with existing nature"]},
+ {id:"rain",n:"Rainy day fund",fx:b=>({away:.025*b,cap:.4*b}),say:b=>`Away work +${r1(2.5*b)} points, for ${r1(.4*b)}h longer`,
+  top:["Rainy day fund full. Wellington reports light drizzle, asks for it","Treasury saves so much it needs a bigger biscuit tin"],none:["Rainy day fund empty. Forecast: rain","Savings plan is a jar. The jar was borrowed"]}
+];
+const VERDICTS={even:["Budget pleases everyone equally, which is not very much","Fair Budget leaves commentators with an empty half hour"],all:["All ten billion on one thing. Treasury found hugging a calculator","Bold Budget has one page"],mix:["Budget passes. Pie chart described as “mostly pie”","Economists agree to disagree, for a fee","Budget lock-up ends. Two journalists still in there"]};
 const HONOURS=[
  ["First form","Stamp a form",s=>s.clicks>=1],
  ["Services to stationery","Stamp 500 forms by hand",s=>s.clicks>=500],
@@ -195,7 +209,9 @@ const HONOURS=[
  ["Nation built","Build all 48 regional projects",s=>s.works.every(n=>n>=3)],
  ["From cape to bluff","Have every region happy at once",s=>s.moods.every(m=>m>=REG.happy)],
  ["Frequent flyer","Send ministers on 10 visits",s=>s.trips>=10],
- ["Worm wrangler","Win all three rounds of a debate",s=>s.debates>=1]
+ ["Worm wrangler","Win all three rounds of a debate",s=>s.debates>=1],
+ ["Fiscal responsibility","Deliver 10 Budgets",s=>s.budgets>=10],
+ ["All eggs, one basket","Give one area the whole Budget",s=>!!s.budget&&s.budget.includes(BUDGET.total)]
 ];
 const NEWS=[
  [s=>s.all<100,["New government promises to hit the ground running. Ground closed for resealing.","Stamp a form to begin. The nation waits, but politely."]],
@@ -500,12 +516,15 @@ const TIPS=[
  {id:"reg",t:"The regions would like a word",at:()=>$("t-reg"),when:()=>regOn()&&tab!=="reg",over:()=>tab==="reg"||!regOn(),p:"Sixteen regions, each with a mood. Fund their projects for bonuses that last through elections and conventions, and send ministers to visit. Happy regions lift your approval."},
  {id:"con",t:"Time to write a constitution",at:()=>$("t-elect"),when:()=>lawsDue()>0&&tab!=="elect",over:()=>tab==="elect"||!lawsDue(),p:()=>`You hold every seat in the House. In the Election tab you can trade them for clauses that change the rules for good. Write ${FINISHED} to finish the constitution, and the game.`},
  {id:"dare",t:"Challenge terms",at:()=>$("t-elect"),when:()=>daresOn()&&tab!=="elect"&&!lawsDue(),over:()=>tab==="elect"||!daresOn(),p:"You can now take on a restriction for a term, such as no consultants. Each one you complete makes everything 10% faster for good. They're at the bottom of the Election tab."},
- {id:"cab",t:"Appoint a minister",at:()=>$("t-cab"),when:()=>slots()>S.cab.length,over:()=>tab==="cab",p:"You've earned a cabinet seat. Each minister bends one rule in your favour, and they stay on through elections."}
+ {id:"cab",t:"Appoint a minister",at:()=>$("t-cab"),when:()=>slots()>S.cab.length,over:()=>tab==="cab",p:"You've earned a cabinet seat. Each minister bends one rule in your favour, and they stay on through elections."},
+ {id:"bud",t:"It's Budget day",at:()=>$("t-cab"),when:()=>budgetDue()&&tab!=="cab",over:()=>tab==="cab"||!budgetDue(),p:"Once a term you split ten billion between five areas, and each one gives you a bonus until the next election. It's in the Cabinet tab."}
 ];
 
 /* ============ state ============ */
 // What's new, newest first. Give each release the next number: everyone sees the screen once per number
 const CHANGES=[
+ {v:18,add:["Budget day. Once a term, split ten billion between five areas for bonuses that last until the next election. It's in the Cabinet tab.","Two new honours for people who enjoy a Budget."],
+  better:["The Regions tab now shows before it opens, and says how many seats you need.","The old one-minute Budget day event has made way for the real thing."]},
  {v:17,add:["Choose what to announce: good news, a new strategy, a review, or a swipe at your rivals. Each one shows what you'd get first.","Announcements now save up. One is still ready every minute, and up to five can wait for a big day.","Every announcement makes the news."],
   better:["The Good news button beside it still announces in one press.","Repeating a topic within 45 seconds works half as well, so mix them up."]},
  {v:16,add:["Press Why? beside your forms to see what they're made of, and the best thing to do next.","Press Why? beside approval to see where it's heading, and what's taking it there."],

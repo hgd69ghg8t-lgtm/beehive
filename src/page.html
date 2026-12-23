@@ -61,7 +61,7 @@
       <button role="tab" id="t-ups" data-tab="ups" aria-controls="p-ups">Reforms<em id="upsN" hidden></em></button>
       <button role="tab" id="t-cab" data-tab="cab" aria-controls="p-cab">Cabinet<em id="cabN" hidden></em></button>
       <button role="tab" id="t-elect" data-tab="elect" aria-controls="p-elect">Election<em id="electN" hidden></em></button>
-      <button role="tab" id="t-reg" data-tab="reg" aria-controls="p-reg" hidden>Regions<em id="regN" hidden></em></button>
+      <button role="tab" id="t-reg" data-tab="reg" aria-controls="p-reg" hidden>Regions<em id="regN" hidden></em><em class="quiet lock" id="regK"><svg viewBox="0 0 10 12" width="10" height="12" role="img" aria-label="Locked"><path d="M2 5V3.5a3 3 0 0 1 6 0V5h1v7H1V5Zm1.5 0h3V3.500a1.500 1.500 0 0 0-3 0Z" fill="currentColor"/></svg></em></button>
       <button role="tab" id="t-hon" data-tab="hon" aria-controls="p-hon">Honours</button>
       <button role="tab" id="t-set" data-tab="set" aria-controls="p-set">Office</button>
     </div>
@@ -72,7 +72,7 @@
     </div>
     <div class="pane" id="p-goals" role="tabpanel" aria-labelledby="t-goals" hidden><h2 id="goalT"></h2><p id="goalP" style="margin:4px 0 12px"></p><div class="goals" id="goals"></div><div id="goalX"></div></div>
     <div class="pane" id="p-ups" role="tabpanel" aria-labelledby="t-ups" hidden><button class="big" id="passAll" style="margin-top:0"></button><p id="upsNote" style="margin-bottom:6px"></p><div id="ups"></div></div>
-    <div class="pane" id="p-cab" role="tabpanel" aria-labelledby="t-cab" hidden><h2 id="cabTitle"></h2><p id="cabText" style="margin:4px 0 8px"></p><div id="cabs"></div></div>
+    <div class="pane" id="p-cab" role="tabpanel" aria-labelledby="t-cab" hidden><div class="budget" id="bud" hidden><h2 id="budH"></h2><div id="budT"></div><button class="big" id="budB">Write the Budget</button><button class="btn" id="budS">Same as last term</button></div><h2 id="cabTitle"></h2><p id="cabText" style="margin:4px 0 8px"></p><div id="cabs"></div></div>
     <div class="pane" id="p-elect" role="tabpanel" aria-labelledby="t-elect" hidden>
       <h2 id="elTitle"></h2>
       <svg class="chamber" id="chamber" viewBox="0 0 430 232" role="img" aria-label="Seats in the House"></svg>
@@ -94,7 +94,7 @@
       <div id="dareBox" hidden><h3>Challenge terms</h3><p id="dareT" style="margin-bottom:6px"></p><div id="dares"></div><div class="row"><button class="btn" id="dareQ">Drop this term's challenge</button></div></div>
     </div>
     <div class="pane" id="p-reg" role="tabpanel" aria-labelledby="t-reg" hidden>
-      <h2>Regions</h2><p id="regText" style="margin-top:4px"></p>
+      <h2>Regions</h2><div id="regShut"><p id="regLock"></p><p>Then you can fund projects in sixteen regions, from Northland to Southland, for bonuses you keep for good. You can send ministers to visit, too.</p></div><p id="regText" style="margin-top:4px"></p>
       <div class="mapbox"><div class="map" id="map"></div><ul class="legend"><li class="happy">Happy, 70 and up</li><li>Content</li><li class="grumpy">Grumpy, under 40: projects close</li></ul></div>
       <div class="region"><div class="line"><h2 id="regName"></h2><b id="regMood"></b></div><div class="meter plain"><i id="regBar"></i></div>
         <p id="regWhat"></p><ol id="regList"></ol><button class="big" id="regFund"></button>

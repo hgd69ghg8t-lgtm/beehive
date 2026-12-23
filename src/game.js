@@ -6,6 +6,7 @@ const fresh=()=>({v:1,forms:0,term:0,all:0,clicks:0,own:DEPTS.map(()=>0),ups:[],
   laws:[],picks:0,done:false,ch:null,nextCh:null,chDone:[],
   opp:OPP.start,termT:0,nextMove:240,nextAsk:120,askT:0,chCd:0,scandal:null,nextGaffe:420,gaffe:null,exp:{},asked:[],aces:0,weathered:0,slides:0,upsets:0,relaxed:false,
   works:REGIONS.map(()=>0),moods:REGIONS.map(()=>REG.rest),trip:null,trips:0,place:null,debated:false,debates:0,grudges:[],incidents:0,nextNews:200,vol:.7,big:0,contrast:false,sky:true,
+  budget:null,lastBudget:null,budgets:0,
   best:-1,wait:0,goals:[],gsets:0,gdone:0,sweeps:0,hs:0,hr:0,tc:0,ta:0,
   tut:0,guide:1,gift:false,tips:[]}); // tut: tour step, or -1 when finished. guide: 1 shows things as they matter, 2 only says what is next, 0 is off
 let S=fresh(),bulk=1,tab="hire";
@@ -30,6 +31,7 @@ function clean(o){ // only accept well-formed values, so a mangled save can't br
   f.gaffe=typeof o.gaffe==="string"&&GAFFES[o.gaffe]&&Array.isArray(o.cab)&&o.cab.includes(o.gaffe)?o.gaffe:null;
   f.brief=o.brief==="scandal"&&f.scandal||o.brief==="gaffe"&&f.gaffe?o.brief:typeof o.brief==="number"&&BRIEFS[o.brief]?o.brief:null;
   const known=(list,v)=>Array.isArray(v)?[...new Set(v)].filter(id=>list.some(x=>x.id===id)):[];
+  const split=b=>Array.isArray(b)&&b.length===AREAS.length&&b.every(n=>Number.isInteger(n)&&n>=0)&&b.reduce((x,y)=>x+y,0)===BUDGET.total?[...b]:null;f.budget=split(o.budget);f.lastBudget=split(o.lastBudget);
   f.laws=known(CLAUSES,o.laws);f.chDone=known(CHALLENGES,o.chDone);f.done=!!o.done;
   f.picks=Math.min(CLAUSES.length-f.laws.length,Math.floor(num(o.picks,0,0,9)));
   f.ch=known(CHALLENGES,[o.ch])[0]||null;f.nextCh=known(CHALLENGES,[o.nextCh])[0]||null;
@@ -86,6 +88,7 @@ function seasoned(id){
 function sources(){
   const got=new Set(S.ups),o=[[partner().n,partner()]];
   if(S.ch!=="chairs")S.cab.forEach(id=>here(id)&&o.push([MINISTERS.find(m=>m.id===id).n,seasoned(id)]));
+  o.push(["The Budget",budgetFx()]);
   o.push(["The regions",regFx().fx],[season?.n,season?.fx]);CLAUSES.forEach(c=>law(c.id)&&o.push([c.n,c.fx]));
   const ch=CHALLENGES.find(c=>c.id===S.ch),day=DAYS.find(d=>d.id===S.day);o.push([ch?.n,ch?.fx]);HOUSE.forEach(u=>got.has(u.id)&&o.push([u.n,u.fx]));o.push([day?.n,day?.fx]);
   return o;
@@ -93,14 +96,14 @@ function sources(){
 let M={};
 function mults(){
   let staff=0;for(const n of S.own)staff+=n;
-  if(M.s===S&&M.u===S.ups&&M.un===S.ups.length&&M.o===S.own&&M.staff===staff&&M.h===S.hon.length&&M.st===S.seats&&M.p===S.partner&&M.c===S.cab&&M.cn===S.cab.length&&M.day===S.day&&M.e===S.exp&&M.l===S.laws&&M.ch===S.ch&&M.cd===S.chDone&&M.tr===S.trip&&M.rg===regFx()&&M.sn===season)return M;
+  if(M.s===S&&M.u===S.ups&&M.un===S.ups.length&&M.o===S.own&&M.staff===staff&&M.h===S.hon.length&&M.st===S.seats&&M.p===S.partner&&M.c===S.cab&&M.cn===S.cab.length&&M.day===S.day&&M.bg===S.budget&&M.e===S.exp&&M.l===S.laws&&M.ch===S.ch&&M.cd===S.chDone&&M.tr===S.trip&&M.rg===regFx()&&M.sn===season)return M;
   const got=new Set(S.ups),pm=perm(),fx={...FX0};let cm=1,cp=0;
   const add=o=>{if(o)for(const k in FX0)if(k in o)TIMES.has(k)?fx[k]*=o[k]:fx[k]+=o[k]};
   sources().forEach(x=>add(x[1]));
   fx.away=Math.min(1,fx.away);
   for(const u of STAMPS)if(got.has(u.id)){if(u.m)cm*=u.m;else cp+=u.p}
   const link=DEPTS.map(()=>1);LINKS.forEach(u=>{if(got.has(u.id))link[u.a]+=.01*S.own[u.b]});
-  return M={s:S,u:S.ups,un:S.ups.length,o:S.own,staff,h:S.hon.length,st:S.seats,p:S.partner,c:S.cab,cn:S.cab.length,day:S.day,e:S.exp,l:S.laws,ch:S.ch,cd:S.chDone,tr:S.trip,rg:regFx(),sn:season,fx,cm:cm*pm,cp,left:UPS.filter(u=>!got.has(u.id)),
+  return M={s:S,u:S.ups,un:S.ups.length,o:S.own,staff,h:S.hon.length,st:S.seats,p:S.partner,c:S.cab,cn:S.cab.length,day:S.day,bg:S.budget,e:S.exp,l:S.laws,ch:S.ch,cd:S.chDone,tr:S.trip,rg:regFx(),sn:season,fx,cm:cm*pm,cp,left:UPS.filter(u=>!got.has(u.id)),
     each:DEPTS.map((D,i)=>{let m=1;for(let k=0;k<TIERS.length;k++)if(got.has(`d${i}_${k}`))m*=2;
       return D.r*m*link[i]*fx.all*(i>4?fx.hi:fx.lo)*(i>9?fx.bm:1)*pm})};
 }
@@ -144,6 +147,7 @@ function electionDeal(g){ // [what, now, after]
   const after={...newTerm(),exp,chDone:won?[...S.chDone,S.ch]:S.chDone,ch:S.nextCh,seats:n,own:h.own,ups:h.ups,apv:promise()&&!promise().kept(S)?45:55};if(S.nextCh==="grump")after.apv=Math.min(40,after.apv);
   const [b2,f2,s2]=whatIf(after,()=>[bonus(),baseFps(),slots()]),o=[["Seats, kept for good",fmt(S.seats),fmt(n)],["Extra speed from seats",`+${bonus()}%`,`+${b2}%`]];
   if(s2>slots())o.push(["Cabinet seats",slots(),s2]);
+  if(S.budget)o.push(["Budget","Set","A new one"]);
   o.push(["Staff",fmt(sum(S.own)),fmt(h.hs)],["Reforms",S.ups.length,h.hr],["Forms to spend",fmt(S.forms,true),"0"],["Forms a second",rateFmt(baseFps(),true),rateFmt(f2,true)]);
   if(S.seats<REG.from&&n>=REG.from&&!regOn())o.push(["Regions map","Closed","Opens"]);
   return o;
@@ -474,7 +478,7 @@ const daresOn=()=>S.seats>=61||S.laws.length>0||S.chDone.length>0;
 const dareNeeds=()=>Math.max(5,Math.ceil(S.seats/10));
 const clauseNeeds=()=>HOUSE_SEATS+CLAUSE_STEP*S.laws.length; // seats for the next clause
 const lawsDue=()=>S.seats<clauseNeeds()?0:Math.min(CLAUSES.length-S.laws.length,1+Math.floor(Math.log2(S.seats/clauseNeeds()))); // double the seats, one more clause
-function newTerm(){return {forms:0,term:0,partner:null,urg:0,urgCd:0,annCd:ANN.every,annN:1,heard:{},plan:0,fever:0,brief:null,nextBrief:45,nextBird:60,
+function newTerm(){return {budget:null,forms:0,term:0,partner:null,urg:0,urgCd:0,annCd:ANN.every,annN:1,heard:{},plan:0,fever:0,brief:null,nextBrief:45,nextBird:60,
   promise:null,gsets:0,tb:0,tk:0,tu:0,tc:0,ta:0,tlow:100,follow:null,day:null,dayT:0,nextDay:150,
   opp:OPP.start,termT:0,nextMove:240,nextAsk:120,askT:0,chCd:0,scandal:null,gaffe:null,nextGaffe:420,trip:null,place:null,debated:false}}
 function convene(){
@@ -768,11 +772,11 @@ function paint(){
   txt($("day"),day?`${day.n}: ${day.d}. ${Math.ceil(S.dayT)}s left.`:oppOn()?`${RIVAL} are on ${Math.round(S.opp)}%. ${lead()>=0?"You lead":"You trail"} by ${Math.abs(Math.round(S.apv)-Math.round(S.opp))}.`:"Nothing special on the order paper.");cls($("day"),"on",day);
   const on=oppOn();$("oppMark").hidden=!on;if(on)css($("oppMark"),"left",Math.round(S.opp)+"%");
   $("ask").hidden=!on;if(on){cls($("ask").parentNode,"three",true);dis($("ask"),S.askT<=0);cls($("ask"),"live",S.askT>0);txt($("askT"),S.askT>0?`Starts without you in ${Math.ceil(S.askT)}s`:`Next sitting in ${wait(Math.max(1,S.nextAsk))}`)}else cls($("ask").parentNode,"three",false);
-  const free=slots()-S.cab.length;$("cabN").hidden=free<1;txt($("cabN"),String(free));
+  const free=slots()-S.cab.length+(budgetDue()?1:0);$("cabN").hidden=free<1;txt($("cabN"),String(free));
 
   const ready=S.ch==="quo"?[]:mults().left.filter(u=>u.show(S)),able=canPass(ready),can=able.length;
   $("upsN").hidden=!can;txt($("upsN"),String(can));
-  const rg=regOn();if($("t-reg").hidden===rg){$("t-reg").hidden=!rg;if(!rg&&tab==="reg")setTab("hire")}
+  const rg=regOn();reveal($("t-reg"),"elect");cls($("t-reg"),"shut",!rg);cls($("p-reg"),"shut",!rg);hid($("regK"),rg);if(!rg){$("regN").hidden=true;txt($("regLock"),`The map opens when you hold ${REG.from} seats. You have ${fmt(S.seats)} so far, and every election adds more.`)}
   if($("t-"+tab).hidden)setTab("hire");
   cls($("t-hire").parentNode,"seven",tabs.reduce((n,b)=>n+!b.hidden,0)>6);
   if(rg){const n=S.works.reduce((a,_,i)=>a+(S.works[i]<3&&workCost(i)<=S.forms),0);$("regN").hidden=!n;txt($("regN"),String(n))}
@@ -814,6 +818,7 @@ dis(el.b,!ok);cls(el.b,"can",ok);
   }
   if(tab==="ups"){dis($("passAll"),!can);txt($("passAll"),can?`Pass ${can===1?"the 1 reform":`all ${can} reforms`} you can afford${allGives?`: ${allGives}`:""}`:"No affordable reforms yet");txt($("upsNote"),`${S.ups.length} of ${UPS.length} passed this term.`)}
   if(tab==="cab"){
+    paintBudget();
     const n=slots(),sig=n+"|"+S.cab+"|"+JSON.stringify(S.exp)+"|"+(S.trip?S.trip.m+S.trip.i:"");
     txt($("cabTitle"),n?`Cabinet: ${S.cab.length} of ${n} ${n===1?"seat":"seats"} filled`:"No cabinet yet");
     const nx=SLOTS.find(x=>S.seats<x);txt($("cabText"),(n?"Ministers stay on through elections. They get 10% better with each election they serve through, up to 50%. Standing one down costs 5 approval and their experience.":"Win your first election to appoint a minister.")+(nx&&n?` The next cabinet seat opens at ${nx} seats in the House.`:""));
@@ -898,6 +903,7 @@ function nextUp(){
   const F=S.forms,fps=baseFps()*boostX(),click=clickVal();
   const buy=(c,t,o)=>{const left=c-F,n=Math.ceil(left/click);return {t,...o,x:F/c,ready:left<=0,n:left<=0?"Ready now":`${fmt(F)} of ${fmt(c,true)} forms`+(n<=99?`, ${n} more ${n===1?TAP.toLowerCase():TAP.toLowerCase()+"s"}`:fps>0&&left/fps<5400?`, about ${wait(left/fps)}`:"")}};
   if(slots()>S.cab.length)return {t:"Appoint a minister",n:"You have a free cabinet seat",tab:"cab",at:()=>$("t-cab"),x:1,ready:true};
+  if(budgetDue())return {t:"Write your Budget",n:"Free, and it helps all term",tab:"cab",at:()=>tab==="cab"?$("budB"):$("t-cab"),x:1,ready:true};
   const ref=S.ch==="quo"?[]:mults().left.filter(u=>u.show(S)).sort((a,b)=>a.c-b.c)[0];
   const pass=ref&&ref.c?()=>buy(ref.c,`Pass a reform: ${ref.n}`,{tab:"ups",at:()=>tab==="ups"?document.querySelector(`[data-u="${ref.id}"]`):$("t-ups")}):null;
   if(pass&&ref.c<=F)return pass();
@@ -1048,6 +1054,46 @@ function newsOnce(){ // waits its turn behind any other box
   try{localStorage.setItem(SEEN,CHANGES[0].v)}catch{}
   whatsNew(seen);
 }
+/* ---- Budget day ---- */
+const budgetDue=()=>S.terms>=BUDGET.from&&S.tut<0&&!S.budget&&!S.picks;
+const spent=B=>B.reduce((a,b)=>a+b,0),worth=n=>BUDGET.curve[n];
+function budgetFx(B=S.budget){return B?Object.assign({},...AREAS.map((A,i)=>A.fx(worth(B[i])))):null}
+const areaSays=(B,i)=>B[i]?AREAS[i].say(worth(B[i])):"Nothing";
+let budSig=null;
+function paintBudget(){
+  hid($("bud"),S.terms<BUDGET.from);const sig=S.terms+"|"+S.budget+"|"+S.lastBudget;if(sig===budSig)return;budSig=sig;
+  html($("budT"),S.budget?`<ul class="split">${AREAS.map((A,i)=>`<li><b>${A.n}, $${S.budget[i]}b</b><span>${areaSays(S.budget,i)}</span></li>`).join("")}</ul>`:"Split ten billion between five areas. It's free, and the bonuses last until the next election.");
+  hid($("budB"),!!S.budget);hid($("budS"),!!S.budget||!S.lastBudget);txt($("budH"),S.budget?"This term's Budget":"It's Budget day");
+}
+function writeBudget(){
+  if(!budgetDue()||$("dlg").open)return;
+  const B=[...(S.lastBudget||AREAS.map(()=>BUDGET.total/AREAS.length))];
+  show(`<h2>Budget day</h2><p>You have ten billion to split. The first few billion in an area do the most. Leave an area with nothing and it costs you ${BUDGET.snub} approval today.</p>
+   ${AREAS.map((A,i)=>`<div class="area" role="group" aria-label="${A.n}"><span><b>${A.n}</b><small></small></span><button data-x="-${i}" aria-label="Less for ${A.n}">\u2212</button><strong></strong><button data-x="+${i}" aria-label="More for ${A.n}">+</button></div>`).join("")}
+   <p class="left" id="budLeft" aria-live="polite"></p><button class="opt" data-x="go"><b>Deliver the Budget</b><span></span></button><button class="opt" data-x="no"><b>Not yet</b>The pie charts will keep.</button>`,x=>{
+    if(x==="no"){$("dlg").close();return}
+    if(x==="go"){if(spent(B)===BUDGET.total)deliver(B);return}
+    const i=+x[1],d=x[0]==="+"?1:-1;if(B[i]+d<0||(d>0&&spent(B)>=BUDGET.total))return;B[i]+=d;draw();
+  });
+  const d=$("dlg"),rows=[...d.querySelectorAll(".area")],off=(e,no)=>{cls(e,"off",no);e.setAttribute("aria-disabled",!!no)};
+  function draw(){
+    const left=BUDGET.total-spent(B),none=B.filter(n=>!n).length,go=d.querySelector("[data-x=go]"),f=baseFps(),gain=whatIf({budget:[B[0],0,0,0,0]},baseFps)-f;
+    rows.forEach((e,i)=>{const [less,more]=e.querySelectorAll("button");txt(e.querySelector("small"),areaSays(B,i)+(!i&&gain>0?`, +${rateFmt(gain,true)} a second`:""));txt(e.querySelector("strong"),`$${B[i]}b`);off(less,!B[i]);off(more,!left)});
+    txt(d.querySelector("#budLeft"),left?`$${left} billion left to spend`:"All spent. To give an area more, take some from another.");off(go,left>0);
+    txt(go.querySelector("span"),left?"Every billion needs a home first.":none?`${none} ${none===1?"area gets":"areas get"} nothing: \u2212${none*BUDGET.snub} approval today.`:"Every area gets something.");
+  }
+  draw();rows[0].querySelectorAll("button")[1].focus({preventScroll:true});
+}
+function deliver(B,quiet){
+  if(!budgetDue())return;const any=a=>a[Math.floor(Math.random()*a.length)],most=Math.max(...B),none=B.filter(n=>!n).length,top=B.indexOf(most);
+  S.budget=[...B];S.lastBudget=[...B];S.budgets++;if(none)opinion(-none*BUDGET.snub);
+  const heads=[any(most===BUDGET.total?VERDICTS.all:most-Math.min(...B)<2?VERDICTS.even:VERDICTS.mix)];
+  if(most-Math.min(...B)>1)heads.unshift(any(AREAS[top].top));if(none){const z=AREAS.filter((_,i)=>!B[i]);heads.push(any(any(z).none))}
+  sound("ribbon");strip(heads[0]+".");save();paint();
+  if(quiet){toast(`Same Budget, new cover.${none?` Approval down ${none*BUDGET.snub}.`:""}`);return}
+  show(`<h2>The Budget is delivered</h2><p>${none?`Approval drops ${none*BUDGET.snub} points, and your`:"Your"} bonuses are now working. They last until the next election.</p><h3 class="hh">The headlines</h3><ul class="heads">${heads.map(h=>`<li>${h}</li>`).join("")}</ul><button class="opt" data-x="ok"><b>Back to work</b></button>`,()=>$("dlg").close());
+  $("dlg").scrollTop=0;$("dlg").querySelector("[data-x=ok]").focus({preventScroll:true});
+}
 /* ---- the two "Why?" panels ---- */
 let why=null; // what the open panel shows, refreshed once a second
 function panel(body,buttons,act){
@@ -1057,19 +1103,20 @@ function panel(body,buttons,act){
 function paintWhy(){if(why&&$("dlg").open){html($("dlg").querySelector(".why-in"),why());const b=$("dlg").querySelector("[data-x=ann] span");if(b)txt(b,annReady())}}
 $("dlg").addEventListener("close",()=>{why=null;annOpen=false});
 function formSteps(){ // from staff alone to the full rate, one thing at a time, so the steps always multiply out exactly
-  const none={ups:[],apv:50,laws:[],seats:0,hon:[],chDone:[],partner:null,cab:[],works:S.works.map(()=>0),day:null},sn=season,o=[];
+  const none={ups:[],apv:50,laws:[],seats:0,hon:[],chDone:[],partner:null,cab:[],works:S.works.map(()=>0),budget:null,day:null},sn=season,o=[];
   const at=()=>whatIf(none,baseFps);season=null;
   try{
     let was=at();o.push(["Your staff",`${fmt(S.own.reduce((a,b)=>a+b,0))} people, before anything else`,was]);
     const put=(k,n,t)=>{if(k==="season")season=sn;else delete none[k];const now=at(),x=was?now/was:1;was=now;if(Math.abs(x-1)>.0005)o.push([n,t,x])};
     put("ups","Reforms",`${S.ups.length} passed`);put("apv","Approval",`${Math.round(S.apv)}%. Halfway is normal speed`);put("laws","The constitution",`${S.laws.length} written`);
     put("seats","Seats",`${fmt(S.seats)} in the House`);put("hon","Honours",`${S.hon.length} awarded`);put("chDone","Challenges",`${S.chDone.length} complete`);
-    put("partner","Coalition",partner().n);put("cab","Cabinet","Ministers who speed up the floors");put("works","Regional projects",`${built()} built`);put("season","The season",sn?.n);put("day","Order paper",DAYS.find(d=>d.id===S.day)?.n);
+    put("partner","Coalition",partner().n);put("cab","Cabinet","Ministers who speed up the floors");put("budget","The Budget","Until the next election");put("works","Regional projects",`${built()} built`);put("season","The season",sn?.n);put("day","Order paper",DAYS.find(d=>d.id===S.day)?.n);
     return o;
   }finally{season=sn}
 }
 function advice(){ // whatever pays for itself soonest, counting the wait to afford it
   if(slots()>S.cab.length)return {t:"Appoint a minister",n:"You have a free cabinet seat, and it costs nothing.",tab:"cab",at:()=>$("cabs").querySelector(".can")};
+  if(budgetDue())return {t:"Write your Budget",n:"It costs nothing, and its bonuses last until the next election.",tab:"cab",at:()=>$("budB")};
   const f=baseFps();if(!f)return null;let best=null;
   const put=(c,gain,t,tab,at)=>{if(!(gain>0))return;const back=c/gain,score=back+Math.max(0,c-S.forms)/f;if(!best||score<best.score)best={score,t,tab,at,n:`${S.forms>=c?"You can afford it now. It":`It costs ${fmt(c,true)} forms,`} adds ${rateFmt(gain,true)} a second and pays for itself in ${wait(Math.max(1,back))}.`}};
   DEPTS.forEach((D,i)=>{if(isOpen(i))put(costOf(i,1),deptEach(i),S.own[i]?`Hire on level ${LV(i)}, ${D.n.toLowerCase()}`:`Open level ${LV(i)}, ${D.n.toLowerCase()}`,"hire",()=>deptEls[i].b)});
@@ -1134,7 +1181,7 @@ hold($("hive"),stamp,180);
 $("hive").addEventListener("click",e=>{if(!held||!e.detail)stamp(e)});
 // after a mouse click, let go of the button so Space goes back to stamping
 document.addEventListener("click",e=>{if(e.detail&&!$("dlg").open)e.target.closest("button")?.blur()});
-const KEYS=[["Space","Stamp a form (or hold the mouse down)"],["1 to 9, 0","Hire on levels 1 to 10"],["Shift + 1 to 4","Hire in basements B1 to B4"],["M","Change how many you hire at once"],["H","Hire all: the best hires you can afford"],["R","Pass every reform you can afford"],["F","See where your forms come from"],["W","See why approval is moving"],["A","Choose something to announce, then 1 to 4"],["N","Announce good news straight away"],["U","Go into urgency"],["Z and X","Answer a briefing, left or right"],["K","Catch the kererū"],["T","Take question time"],["G","Go to the regions"],["C","Challenge your rivals' costings"],["Q and E","Previous and next tab"],["?","Show this list"]];
+const KEYS=[["Space","Stamp a form (or hold the mouse down)"],["1 to 9, 0","Hire on levels 1 to 10"],["Shift + 1 to 4","Hire in basements B1 to B4"],["M","Change how many you hire at once"],["H","Hire all: the best hires you can afford"],["R","Pass every reform you can afford"],["F","See where your forms come from"],["W","See why approval is moving"],["A","Choose something to announce, then 1 to 4"],["N","Announce good news straight away"],["B","Write the Budget, once a term"],["U","Go into urgency"],["Z and X","Answer a briefing, left or right"],["K","Catch the kererū"],["T","Take question time"],["G","Go to the regions"],["C","Challenge your rivals' costings"],["Q and E","Previous and next tab"],["?","Show this list"]];
 const keyList=()=>`<dl class="keys">${KEYS.map(k=>`<dt>${k[0]}</dt><dd>${k[1]}</dd>`).join("")}</dl>`;
 const help=()=>show(`<h2>Keyboard shortcuts</h2>${keyList()}<button class="opt" data-x="ok"><b>Close</b></button>`,()=>$("dlg").close());
 document.addEventListener("keydown",e=>{
@@ -1150,11 +1197,11 @@ document.addEventListener("keydown",e=>{
   }
   const go=k=>{const i=tabs.findIndex(b=>b.dataset.tab===tab);for(let n=1;n<tabs.length;n++){const b=tabs[(i+k*n+tabs.length*n)%tabs.length];if(!b.hidden){setTab(b.dataset.tab);break}}};
   const f={m:()=>{const b=[...document.querySelectorAll("#bulk [data-n]")],i=b.findIndex(x=>x.dataset.n===String(bulk));b[(i+1)%b.length].click()},
-    r:()=>shown("ups")&&passAll(),h:()=>shown("bulk")&&hireAll(),f:whyForms,w:whyApv,a:annMenu,n:()=>shown("desk")&&announce(),u:()=>shown("urg")&&urgency(),z:()=>answer(0),x:()=>answer(1),k:()=>document.querySelector(".bird")?.click(),t:askMe,c:challenge,g:()=>regOn()&&setTab("reg"),q:()=>go(-1),e:()=>go(1),"?":help}[e.key.toLowerCase()];
+    r:()=>shown("ups")&&passAll(),h:()=>shown("bulk")&&hireAll(),f:whyForms,w:whyApv,b:()=>budgetDue()&&writeBudget(),a:annMenu,n:()=>shown("desk")&&announce(),u:()=>shown("urg")&&urgency(),z:()=>answer(0),x:()=>answer(1),k:()=>document.querySelector(".bird")?.click(),t:askMe,c:challenge,g:()=>regOn()&&setTab("reg"),q:()=>go(-1),e:()=>go(1),"?":help}[e.key.toLowerCase()];
   if(f)f();
 });
 $("hive").addEventListener("keydown",e=>{if(e.repeat&&(e.key==="Enter"||e.key===" "))e.preventDefault()});
-$("whyF").onclick=whyForms;$("whyA").onclick=whyApv;$("announce").onclick=annMenu;$("annQ").onclick=()=>announce();$("urgency").onclick=urgency;$("callEl").onclick=callElection;
+$("budB").onclick=writeBudget;$("budS").onclick=()=>S.lastBudget&&deliver(S.lastBudget,true);$("whyF").onclick=whyForms;$("whyA").onclick=whyApv;$("announce").onclick=annMenu;$("annQ").onclick=()=>announce();$("urgency").onclick=urgency;$("callEl").onclick=callElection;
 $("tray").onclick=e=>{const b=e.target.closest("[data-k]");if(b)answer(+b.dataset.k)};
 $("ups").onclick=e=>{const b=e.target.closest("[data-u]");if(b)reform(b.dataset.u)};
 $("bulk").onclick=e=>{const b=e.target.closest("[data-n]");if(b)setBulk(+b.dataset.n||b.dataset.n)};$("hireAll").onclick=hireAll;

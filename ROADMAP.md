@@ -1,6 +1,6 @@
 # Beehive roadmap
 
-Stages 1 to 4 are built, apart from the te reo Māori version, which needs a fluent speaker. **Stage 5 is built, except the play test, which is yours to run.** Stages 6 and 7 are proposals.
+Stages 1 to 4 are built, apart from the te reo Māori version, which needs a fluent speaker. **Stage 5 is built, except the play test, which is yours to run.** Budget day, from stage 6, is built. The rest of stages 6 and 7 are proposals.
 
 ## Where it stands
 
@@ -10,12 +10,12 @@ Simulated players show how it paces. These are estimates from a bot, not real pe
 
 | Milestone | Active play | Casual play |
 |---|---|---|
-| First election | 32 to 42 min | about 1 h |
-| Level 10 | about 1 h 50 min | about 3 h |
-| First clause | 1 h 45 min to 2 h | about 4 h |
-| Constitution finished | 3 h 20 min to 5 h 30 min | 15 h to 16 h 30 min |
+| First election | 25 to 30 min | about 50 min |
+| Level 10 | about 1 h 30 min | about 2 h 50 min |
+| First clause | 1 h 30 min to 1 h 45 min | 3 h to 3 h 40 min |
+| Constitution finished | 3 h to 4 h 40 min | about 12 h |
 
-A simulated beginner who only follows the Next bar reaches a first election in about 17 to 41 minutes, depending on how much they click. The low end of the finish is someone who waits to write two clauses at a time. The casual column comes from four simulated runs, so treat it as rough.
+A simulated beginner who only follows the Next bar reaches a first election in about 18 to 43 minutes, depending on how much they click. The low end of the finish is someone who waits to write two clauses at a time. The casual column comes from two simulated runs, so treat it as rough.
 
 The biggest gap now: **the later game hasn't been reported on by a real player.** The numbers say it works. They can't say whether it's fun in hour four.
 
@@ -25,7 +25,7 @@ Head start, pacing and term goals are done, and the game runs in Chromium, Firef
 
 **Play test:** done, with no big problems reported. No timings or notes were passed on, so the pacing figures above are still from simulations. `PLAYTEST.pdf` is the guide to print for any later round.
 
-Casual players still wait about 2 hours for some of the deepest floors. Stage 5 has the details.
+Casual players still wait nearly an hour and a half for some of the deepest floors. Stage 5's fix, saved-up announcements and Budget day each brought that down.
 
 **Walkthrough, rebuilt after feedback that it wasn't clear.** Five hands-on steps teach one loop: stamp, hire, get faster. In a first term, tabs and buttons turn up only when they matter, each with a short explanation. A Next bar shows one clear thing to do until the end of the second term.
 
@@ -95,12 +95,12 @@ New things to do in the long middle, where a term currently feels much like the 
 
 | Feature | What it does | Size |
 |---|---|---|
-| **Budget day** | Once a term, split the Budget between five areas. Your split sets bonuses for the whole term, and the headlines have opinions. It replaces the short Budget day event | Medium |
+| **Budget day (built)** | From the second term, split ten billion between five areas in the Cabinet tab. The split sets bonuses until the next election, areas left with nothing cost 2 approval each, and the headlines have opinions. It replaced the short Budget day event | Medium |
 | **Pass a bill** | Choose a bill and take it through first reading, select committee and third reading. Each step is a choice, and lobbyists turn up. It becomes law for that term, or dies in committee | Large |
 | **Stories that remember** | Briefings that run over three or four parts, where an early shortcut comes back later. Start with three stories | Medium |
 | **Coalition moods** | Your partner wants things. Keep them happy for a bigger bonus, or call their bluff | Medium |
 
-**Build Budget day first.** It's the smallest, it gives every term its own shape, and it shows whether players want more decisions before the bigger bill feature is built.
+**Budget day came first** because it's the smallest. Ask players whether they change their split or just press "Same as last term". If they change it, they want more decisions, and bills are worth building.
 
 ## 7. Reasons to come back
 
@@ -121,9 +121,8 @@ New things to do in the long middle, where a term currently feels much like the 
 ## Suggested order
 
 1. A play test with new people, to finish stage 5
-2. Budget day (stage 6)
-3. Today's order paper and the scrapbook (stage 7)
-4. Pass a bill, stories and coalition moods, if Budget day goes down well
+2. Today's order paper and the scrapbook (stage 7)
+3. Pass a bill, stories and coalition moods, if Budget day goes down well
 
 ## Small things (built, one left)
 
@@ -138,13 +137,13 @@ New things to do in the long middle, where a term currently feels much like the 
 
 ## Under the bonnet
 
-- **The tests are with the game.** `node tests/run.js` runs all ten, and `python3 tests/browsers.py firefox` plays it in another browser. They need Playwright and Selenium.
+- **The tests are with the game.** `node tests/run.js` runs all eleven, and `python3 tests/browsers.py firefox` plays it in another browser. They need Playwright and Selenium.
 - **The source is split** into `src/`. Edit there, then run `node build.js` to make `index.html`. Players only need `index.html`.
 - **Never break a save.** Add new floors, briefings and honours to the end of their lists, because saves refer to them by position.
 
 ## Decisions for you
 
-Neither of these holds up stage 6.
+Neither of these holds up the next stage.
 
 1. **Does it stay a single offline file?** Installing it as a phone app, or having leaderboards, means putting it on a website. Everything so far works without that.
 2. **How pointed should the satire be?** It currently avoids real people and parties. I'd keep that: it ages better and doesn't take sides.
