@@ -164,3 +164,75 @@ function cleanTales(o,f,num){ // what a save says about stories, with anything o
   f.tales=[];for(const x of Array.isArray(o.tales)?o.tales:[]){const T=part(x);if(T&&T!==B&&!f.tales.some(y=>y.id===T.id))f.tales.push({id:T.id,b:x.b,r:at(T,x.r),w:num(x.w,0,0,TALE.wait[1])})}
   f.past={};f.spot={};if(o.past&&typeof o.past==="object")for(const id of Object.keys(o.past)){const T=taleOf(id),end=o.past[id];if(!T||typeof end!=="string"||!has(T.end,end))continue;f.past[id]=end;if(T.warn)f.spot[id]=at(T,o.spot?.[id])} // in the order they ended
 }
+
+/* ---- clues ---- */
+// Six small ones, in this order, each seen once. S.clue counts them. The second is a question in the House
+const CLUES=[
+ {t:"The mailroom has a question",p:"Des Patch can't find Paper 1. He says you stamped it very quickly.",when:s=>s.terms>=2,
+  o:[["Say you read every word",{a:2}],["Ask what it was",{a:-1}]],news:"Mailroom finds Paper 1 filed under “done”. Paper 1 not in “done”."},
+ {ask:true,when:s=>s.terms>=4,skip:"Junior minister asked if Paper 1 was read. Junior minister reads the question again."},
+ {t:"A call from the archive",p:"Archie Vist says Box 1 is open, and very light. It should have a paper in it.",when:s=>s.laws.length>=1,
+  o:[["Ask him to keep looking",{a:1}],["Tell him to close the box",{a:-1}]]},
+ {t:"Philippa Buster has read the rules",p:"A government's first paper is meant to be read out loud. Yours wasn't.",when:s=>s.laws.length>=2,
+  o:[["Promise to find it",{a:2}],["Say it was implied",{a:-2}]]},
+ {t:"Hugh Turn wants to see Paper 1",p:"He says he would have read it. He also says he would have signed it.",when:s=>s.laws.length>=3,
+  o:[["Release it, once it's found",{a:3}],["Release it, mostly in black",{a:-3,f:90}]]},
+ {t:"Archie Vist has found it",p:"It was on loan, to you. He'll bring it up when you write the last clause.",when:s=>s.laws.length>=4,
+  o:[["Ask what it says",{note:"makes a headline"},"Archivist asked what paper says. Archivist suggests reading it."],["Say you're busy",{note:"makes a headline"},"Prime Minister too busy for paper. Archivist says that's what happened last time."]]}
+];
+const CLUE_Q=QUESTIONS.findIndex(q=>q.clue);
+const clueDue=()=>S.done||S.tut>=0?null:CLUES[S.clue]?.when(S)?CLUES[S.clue]:null;
+const clueAsked=()=>!!clueDue()?.ask; // the next question time has the clue in it
+const clueBrief=()=>({...CLUES[S.clue],o:CLUES[S.clue].o.map(([t,e,n])=>[t,e,null,()=>clueSeen(n)])});
+function clueSeen(news=CLUES[S.clue].news){S.clue++;if(news)strip(news)}
+function clueSkip(){if(clueAsked())clueSeen(CLUES[S.clue].skip)} // a junior minister went, or nobody was ready, so it makes the news instead
+// Before the last clause, any you haven't seen come one at a time, then go()
+function cluesFirst(go){
+  if(S.brief==="clue"){S.brief=null;laterBrief();tray()}
+  const C=clueDue();if(!C){go();return}
+  const Q=QUESTIONS[CLUE_Q],o=C.ask?Object.entries(REPLIES).map(([k,t])=>[t,{},null,k]):clueBrief().o,next=()=>{save();paint();cluesFirst(go)};
+  show(`<p class="kick">Before the convention</p><h2 tabindex="-1">${C.ask?S.pm?Q.q.replace("the Prime Minister",()=>esc(S.pm)):Q.q:C.t}</h2>${C.ask?"":`<p>${C.p}</p>`}${o.map((x,i)=>`<button class="opt" data-x="${i}"><b>${x[0]}</b>${effect(x[1])}</button>`).join("")}`,i=>{
+    const [,e,,act]=o[i];
+    if(C.ask){clueSeen();if(act===Q.k){show(`<p class="kick">That worked</p><h2>${Q.r}</h2><button class="opt" data-x="next"><b>Next</b></button>`,next,true);return}}
+    else{if(e.f)earn(secs(e.f));opinion(e.a||0);act()}
+    next();
+  },true);
+}
+
+/* ---- the last scene ---- */
+// S.p1 is 0 until it has been played to the end. After that it also says what you told the archivist, and whether you read the new paper
+const P1={seen:1,claim:2,read:4};
+const COUNT=["No","One","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten","Eleven","Twelve","Thirteen"];
+const termsN=()=>`${fmt(S.terms)} ${S.terms===1?"term":"terms"}`;
+const INK=`<svg viewBox="0 0 120 92" aria-hidden="true"><g fill="none" stroke="currentColor"><rect x="3" y="3" width="114" height="86" rx="7" stroke-width="5"/><rect x="10" y="10" width="100" height="72" rx="3" stroke-width="1.6"/></g><path fill="currentColor" transform="translate(39 13) scale(1.32)" d="M4 29h24v-4H4zM7 23h18l-1-6H8zM9 15h14l-2-6H11zM13 7h6l-1-4h-4z"/><text x="60" y="73" text-anchor="middle" font-size="17" font-weight="900" letter-spacing="1.5" fill="currentColor">SIGNED</text></svg>`;
+function page(old,marks){ // the constitution, or Paper 1, which is the same thing
+  return `<div class="page${old?" old":""}"><b>${old?"Paper 1":"The constitution"}</b><ol>${S.laws.map(id=>`<li>${CLAUSES.find(c=>c.id===id).n}</li>`).join("")}</ol><div class="inks">${marks.map(m=>`<i class="ink ${m}">${INK}</i>`).join("")}</div></div>`;
+}
+function pastLines(){ // up to five endings, the latest first, with something that went well and something that didn't if there are any
+  const all=Object.keys(S.past).reverse().map(taleOf),is=(...k)=>all.find(T=>k.includes(S.past[T.id])),pick=[...new Set([is("good","open"),is("blow","own"),...all].filter(Boolean))].slice(0,5);
+  return all.filter(T=>pick.includes(T)).map(taleLast);
+}
+function ending(){
+  let flags=P1.seen;sound("bell");const ask=!S.told.includes("end");
+  const scene=(html,cb)=>{show(html,cb,true);$("dlg").scrollTop=0;$("dlg").querySelector("h2")?.focus({preventScroll:true})};
+  const h=t=>`<h2 tabindex="-1">${t}</h2>`,b=(x,t,d="")=>`<button class="opt" data-x="${x}"><b>${t}</b>${d}</button>`;
+  const one=()=>scene(`${h("The constitution is finished")}<p>${COUNT[S.laws.length]} clauses, in ${termsN()}. It needs your stamp, and then it's law.</p>${page(false,[])}${b("go","Stamp it")}`,()=>{
+    const d=$("dlg"),btn=d.querySelector(".opt");if(btn._used)return;btn._used=true;btn.setAttribute("aria-disabled",true);sound("stamp");
+    d.querySelector(".inks").innerHTML=`<i class="ink land">${INK}</i>`;const was=d.firstChild;setTimeout(()=>{if(d.open&&d.firstChild===was)two()},1100);
+  });
+  const two=()=>scene(`${h("It's already stamped")}<p>The ink won't take. There's a stamp under yours, and it's the same stamp.</p>${page(false,["under","fades"])}${b("go","Look closer")}`,three);
+  const three=()=>scene(`${h("Paper 1")}<p>Archie Vist has come up from the basement. He waits until you're sitting down.</p><p style="margin-top:8px">It's the constitution. Your ${COUNT[S.laws.length].toLowerCase()} clauses are all there, in your order. You stamped it on your first day, about a minute after you arrived.</p>${page(true,["under"])}${b("yes","Say you read it")}${b("no","Say you didn't")}`,x=>{
+    if(x==="yes")flags|=P1.claim;
+    scene(`${h(x==="yes"?"“Then you'll know how it ends,” says Archie Vist.":"“Nobody has,” says Archie Vist. “You're the first to say so.”")}${b("go","Ask what it means")}`,four);
+  });
+  const four=()=>{
+    const past=pastLines(),fell=S.fell?`The House lost confidence in you ${S.fell===1?"once":S.fell+" times"}. It has asked for it back.`:"",list=[...past,fell].filter(Boolean);
+    scene(`${h("It has been law the whole time")}<p>The elections, the ${fmt(S.all)} papers and the biscuits were all, strictly speaking, optional.</p>${list.length?`<h3>What you did with the time</h3><ul class="plain">${list.map(t=>`<li>${t}</li>`).join("")}</ul>`:""}${b("go","See the front page")}`,()=>legacy(six));
+  };
+  const six=()=>scene(`${h("There's a new paper on your desk")}<p>Des Patch says there's no rush.</p>${b("read","Read it first")}${b("stamp","Stamp it")}`,x=>{
+    if(x==="read")flags|=P1.read;else sound("stamp");
+    if(ask)S.told=[...S.told,"end"];const left=CLAUSES.length-S.laws.length;
+    scene(`${h(x==="read"?"“This paper confirms that you have read this paper.” You stamp it.":`Filed. See you in ${termsN()}.`)}${ask?`<p>${FORM.end}</p>`:""}${b("stay","Keep governing",left?`There ${left===1?"is 1 clause":`are ${left} clauses`} left to write, challenge terms to try, and always more papers.`:"There are always more papers.")}`,()=>{S.p1=flags;save();$("dlg").close();paint()});
+  });
+  one();
+}
