@@ -184,8 +184,8 @@ dialog .opt{display:block;width:100%;text-align:left;background:var(--mint);bord
 dialog .opt:hover{background:#B4D3C4}
 dialog .opt b{display:block;font-weight:800;font-size:17px}
 dialog :focus-visible{outline-color:var(--copper)}
-.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);opacity:0;background:var(--paper);color:var(--ink);padding:12px 18px 9px;border-radius:4px;font-weight:700;pointer-events:none;transition:.25s;z-index:20;width:max-content;max-width:calc(100% - 28px);box-shadow:0 6px 24px rgba(0,0,0,.35)}
-.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast{position:fixed;left:50%;top:5px;transform:translate(-50%,-20px);opacity:0;background:var(--paper);color:var(--ink);padding:12px 18px 9px;border-radius:4px;font-weight:700;pointer-events:none;transition:.25s;z-index:20;width:max-content;max-width:calc(100% - 28px);box-shadow:0 6px 24px rgba(0,0,0,.35)}
+.toast.low{top:auto;bottom:22px}.toast.show{opacity:1;transform:translate(-50%,0)}
 
 @media (max-width:900px){.bulk .all{width:100%;padding:8px 6px 5px}}
 .choices button.off{opacity:.78;cursor:not-allowed}.choices button.off:hover{background:var(--mint)}
@@ -242,7 +242,7 @@ dialog :focus-visible{outline-color:var(--copper)}
 @media (max-width:900px){
   .nx{position:fixed;left:0;right:0;bottom:0;z-index:12;padding:9px 14px 12px;box-shadow:0 -4px 14px rgba(9,32,30,.45)}
   .touring .hive{flex:none;height:min(46svh,380px)}
-  .guided .scene{height:calc(100svh - 62px)}.guided .lobby{padding-bottom:66px}.guided .toast{bottom:78px}
+  .guided .scene{height:calc(100svh - 62px)}.guided .lobby{padding-bottom:66px}.guided .toast.low{bottom:78px}
 }
 
 /* ---- weather ---- */
@@ -315,4 +315,4 @@ dialog :focus-visible{outline-color:var(--copper)}
 @keyframes fade{to{opacity:0}}
 @media (max-width:389px){.tabs{padding:0 5px}.tabs button{padding:13px 3px 10px;font-size:13.5px}.tabs .gear{padding:10px 3px 6px}}
 
-.bell{float:right;font-style:normal;font-size:15px;font-weight:700}.bell.soon{color:#A8321A}
+.tray h2:has(.bell){display:flex;justify-content:space-between;align-items:baseline}.bell{font-style:normal;font-size:15px;font-weight:700}.bell.soon{color:#A8321A}

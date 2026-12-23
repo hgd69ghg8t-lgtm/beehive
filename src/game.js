@@ -164,7 +164,6 @@ function costOf(i,n){
 }
 const nextTier=i=>TIERS.find(t=>t.at>S.own[i])?.at;
 function buyN(i,how=bulk){
-  if(how==="next")return nextTier(i)?nextTier(i)-S.own[i]:10;
   if(how!=="max")return how;
   let n=0,c=0;
   while(n<500){c+=unit(i,S.own[i]+n);if(c>S.forms)break;n++}
@@ -381,8 +380,9 @@ function brief(){ // the briefing on the desk: an ordinary one, the current scan
 }
 // Briefings come about half as often as the list was written for, so each one counts for more
 const bigBriefs=[],bigger=e=>e.g?{...e,g:e.g.map(bigger)}:{...e,...e.f?{f:e.f*2}:{},...e.a?{a:Math.sign(e.a)*Math.round(Math.abs(e.a)*1.5)}:{}};
+const laterBrief=()=>{S.nextBrief=GAP.brief+Math.random()*GAP.more},laterAsk=()=>{S.askT=0;S.nextAsk=GAP.ask+Math.random()*120};
 function late(){ // the bells stopped and you were somewhere else
-  const e=OPP.late;opinion(e.a);rival(e.o);S.askT=0;S.brief=null;S.nextAsk=GAP.ask+Math.random()*120;S.nextBrief=GAP.brief+Math.random()*GAP.more;
+  const e=OPP.late;opinion(e.a);rival(e.o);S.brief=null;laterAsk();laterBrief();
   sound("wrong");toast(`2:00pm. You walked in unprepared: ${effect(e)}.`);strip(LATE[Math.floor(Math.random()*LATE.length)]);tray();paint();
 }
 const remember=g=>{if(oppOn())S.grudges=[...S.grudges.filter(x=>x!==g),g].slice(-3)};
@@ -394,7 +394,7 @@ function answer(k){
   const short=priceOf(brief().o[k][1])-S.forms;if(short>0){toast(`You need ${fmt(Math.ceil(short))} more forms for that.`);return}
   if(typeof S.brief==="string"){
     const [,e,,act]=brief().o[k];if(e.f)earn(secs(e.f));opinion(e.a||0);rival(e.o||0);act();
-    if(S.brief==="gaffe")S.gaffe=null;if(S.brief==="ask"){S.askT=0;S.nextAsk=GAP.ask+Math.random()*120}S.brief=S.place=null;S.briefs++;S.tb++;S.nextBrief=GAP.brief+Math.random()*GAP.more;tray();paint();return;
+    if(S.brief==="gaffe")S.gaffe=null;if(S.brief==="ask")laterAsk();S.brief=S.place=null;S.briefs++;S.tb++;laterBrief();tray();paint();return;
   }
   const [,o,next]=brief().o[k];let e=o;
   // choices that cost you popularity can come back to bite
@@ -403,7 +403,7 @@ function answer(k){
   earn(secs(e.f||0));opinion(e.a||0);
   S.seen=[...S.seen,S.brief].slice(-14);S.lastBrief=S.brief;S.brief=null;S.briefs++;S.tb++;
   S.follow=next?BRIEFS.findIndex(b=>b.id===next):null;
-  S.nextBrief=GAP.brief+Math.random()*GAP.more;tray();paint();
+  laterBrief();tray();paint();
 }
 /* ---- question time ---- */
 let round=null;
@@ -451,8 +451,8 @@ function campaign(dt){ // the Opposition, question time, scandals and ministers 
   }
   if(S.scandal){opinion(-.02*(S.scandal.at+1)*dt)}
   if(!round&&S.brief!=="ask")S.nextAsk-=dt; // once it runs out, question time is next into the in-tray
-  // the clock waits while a box or a tip is open, or the game is in the background
-  if(S.brief==="ask"&&!S.relaxed&&!tip&&!$("dlg").open&&!document.hidden&&(S.askT-=Math.min(dt,1))<=0)late();
+  // the clock waits while a box, a tip or the walkthrough is open, or the game is in the background
+  if(S.brief==="ask"&&!S.relaxed&&!tip&&S.tut<0&&!$("dlg").open&&!document.hidden&&(S.askT-=Math.min(dt,1))<=0)late();
   if(S.cab.length&&!S.gaffe&&(S.nextGaffe-=dt)<=0){S.nextGaffe=480+Math.random()*300;S.gaffe=S.cab[Math.floor(Math.random()*S.cab.length)]}
 }
 function releaseBird(){
@@ -592,7 +592,8 @@ function toast(t){if(S.tut>0&&!/saves/.test(t))return; // the tour card has the 
 function nextToast(){
   const n=$("toast"),t=toasts.shift();toasting=!!t;
   if(!t){n.classList.remove("show");return}
-  n.textContent=t;n.classList.add("show");setTimeout(nextToast,toasts.length?1500:2800);
+  n.textContent=t;n.classList.toggle("low",innerWidth<=900&&scrollY>200);n.classList.add("show"); // on top of the headlines, or at the foot of the screen when a phone is down at the floors
+  setTimeout(nextToast,toasts.length?1500:2800);
 }
 
 /* ============ drawing ============ */
@@ -719,6 +720,7 @@ const txt=(n,t)=>{if(n._t===t)return;n._t=t;const c=n.firstChild;if(c&&c===n.las
 const cls=(n,c,on)=>{on=!!on;const k="_c"+c;if(n[k]!==on){n[k]=on;n.classList.toggle(c,on)}};
 const hid=(n,v)=>{if(n.hidden!==v)n.hidden=v},dis=(n,v)=>{if(n.disabled!==v)n.disabled=v};
 const css=(n,k,v)=>{if(n["_"+k]!==v){n["_"+k]=v;k[0]==="-"?n.style.setProperty(k,v):n.style[k]=v}};
+const step200=x=>`scaleX(${Math.round(x*200)/200})`; // steps too small to see, but far fewer redraws
 const ANN_BAR=$("announce").querySelector("i"),URG_BAR=$("urgency").querySelector("i");
 const html=(n,t)=>{if(n._h!==t){n._h=t;n.innerHTML=t}};
 // Rows get shorter until nine fill the screen. After that they keep their size and the list scrolls
@@ -772,10 +774,10 @@ function paint(){
   const off=(e,no)=>{cls(e,"off",no);if(e.getAttribute("aria-disabled")!==String(!!no))e.setAttribute("aria-disabled",!!no)};
   cls($("announce"),"off",S.annN<1);txt($("announceT"),annReady());hid($("annBox"),$("announce").hidden);hid($("annQ"),!S.ta&&early());off($("annQ"),annStop());
   const ag=Math.min((S.ch==="grump"?40:100)-S.apv,F.ann*annHalf(topic("good")));txt($("annQT"),ag<.05?"Full":`+${r1(ag)}`);if(annOpen)paintAnn();
-  css(ANN_BAR,"transform",`scaleX(${(S.annCd/ANN.every).toFixed(3)})`);
+  css(ANN_BAR,"transform",step200(S.annCd/ANN.every));
   dis($("urgency"),S.urgCd>0);
   txt($("urgencyT"),S.urgCd>0?`Ready in ${Math.ceil(S.urgCd)}s`:fps?`+${fmt(baseFps()*2*F.urgLen,true)} forms over ${F.urgLen}s, −${r1(F.urgA)} approval`:`Triple for ${F.urgLen}s, −${r1(F.urgA)} approval`);
-  css(URG_BAR,"transform",`scaleX(${(S.urgCd/F.urgCd).toFixed(3)})`);
+  css(URG_BAR,"transform",step200(S.urgCd/F.urgCd));
   trayFx();
   txt($("day"),oppOn()?`${RIVAL} are on ${Math.round(S.opp)}%. ${lead()>=0?"You lead":"You trail"} by ${Math.abs(Math.round(S.apv)-Math.round(S.opp))}.`:"");
   const on=oppOn();$("oppMark").hidden=!on;if(on)css($("oppMark"),"left",Math.round(S.opp)+"%");
@@ -820,8 +822,8 @@ dis(el.b,!ok);cls(el.b,"can",ok);
     if((S.ch==="quo"?"quo":sig)!==upsSig){upsSig=S.ch==="quo"?"quo":sig;$("ups").innerHTML=S.ch==="quo"?"<h2>No reforms this term</h2><p>That's the challenge.</p>":ready.length?ready.map(u=>`<button class="up" data-u="${u.id}"><span><b>${u.n}</b>${u.d}</span><span class="price">Pass for ${fmt(u.c,true)}<small></small></span></button>`).join(""):"<h2>No reforms on the table</h2><p>Hire 10 of any role to draft its first reform.</p>";upEls=[...$("ups").querySelectorAll(".up")];upsAt=0}
     if(Date.now()>=upsAt){upsAt=Date.now()+1000;upEls.forEach((b,k)=>txt(b.querySelector("small"),reformGives(ready[k])));allGives=can?result({ups:[...S.ups,...able.map(u=>u.id)]}):""}
     upEls.forEach((b,k)=>{const ok=ready[k].c<=S.forms;b.disabled=!ok;b.classList.toggle("can",ok)});
+    dis($("passAll"),!can);txt($("passAll"),can?`Pass ${can===1?"the 1 reform":`all ${can} reforms`} you can afford${allGives?`: ${allGives}`:""}`:"No affordable reforms yet");txt($("upsNote"),`${S.ups.length} of ${UPS.length} passed this term.`);
   }
-  if(tab==="ups"){dis($("passAll"),!can);txt($("passAll"),can?`Pass ${can===1?"the 1 reform":`all ${can} reforms`} you can afford${allGives?`: ${allGives}`:""}`:"No affordable reforms yet");txt($("upsNote"),`${S.ups.length} of ${UPS.length} passed this term.`)}
   if(tab==="bud")paintBudget();
   if(tab==="cab"){
     const n=slots(),sig=n+"|"+S.cab+"|"+JSON.stringify(S.exp)+"|"+(S.trip?S.trip.m+S.trip.i:"");
@@ -1057,7 +1059,7 @@ function away(sec){ // reduced speed and limited hours, both improvable
 const SEEN="beehive-seen";
 function whatsNew(seen=0){
   const part=(h,a)=>a?`<h3>${h}</h3><ul>${a.map(t=>`<li>${t}</li>`).join("")}</ul>`:"",body=c=>part("New",c.add)+part("Better",c.better)+part("Fixed",c.fix);
-  const fresh1=CHANGES.filter((c,i)=>!i||(seen&&c.v>seen)),old=CHANGES.filter(c=>!fresh1.includes(c)),ver=c=>`<p class="ver">Version ${c.v}</p>${c.n?`<h3 class="rel">${c.n}</h3>`:""}`;
+  const fresh1=CHANGES.filter((c,i)=>!i||(seen&&c.v>seen)),old=CHANGES.filter(c=>!fresh1.includes(c)),ver=c=>`<p class="ver">Version ${c.v}${c.n?`: ${c.n}`:""}</p>`;
   show(`<div class="log"><h2>What's new in Beehive</h2>${S.tut===0?"<p>First time here? Close this and a short walkthrough will show you how to play.</p>":""}${fresh1.map(c=>ver(c)+body(c)).join("")}${old.length?`<details><summary>Earlier updates</summary>${old.map(c=>ver(c)+body(c)).join("")}</details>`:""}</div><button class="opt" data-x="ok" autofocus style="margin-top:18px"><b>${S.tut===0?"Start playing":"Back to the game"}</b></button>`,()=>$("dlg").close());
 }
 function newsOnce(){ // waits its turn behind any other box

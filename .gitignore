@@ -1,0 +1,6 @@
+# Pictures and logs the tests leave behind
+tests/out/
+__pycache__/
+# Old source copies. Git keeps the history now
+*.zip
+node_modules/
