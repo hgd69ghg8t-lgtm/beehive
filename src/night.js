@@ -1,10 +1,10 @@
 
 /* ============ election night ============ */
 // The result is saved before any of this starts. It only shows what has already happened
-const NIGHT={few:3,start:900,each:900,slow:1600,last:3,close:8}; // fewest regions, then milliseconds: before the first, between them, and between the last few when it's close to 61
+const NIGHT={few:3,start:900,each:900,slow:1600,last:3,close:8,settle:400}; // fewest regions, then milliseconds: before the first, between them, and between the last few when it's close to 61. settle: how long the final screen ignores a second tap meant for Skip
 // What each region says when it goes well, in the same order as REGIONS
-const DECLARES=["Northland declares early, from a boat.","Auckland declares, once it finds a park.","Waikato declares by cycleway.","Bay of Plenty is with you. So is the kiwifruit.","Gisborne declares first, on principle.","Taranaki counts, surfs, then counts again.","Manawatū-Whanganui is with you, by a gumboot.","Hawke's Bay declares in a very nice font.","Wellington's result blew away. A copy was found.","Tasman walked its result in. It took three days.","Nelson declares in full sun, and mentions it.","Marlborough's result came on the ferry. It came.","West Coast's votes are in, and drying.","Canterbury goes straight for you.","Otago declares from a couch.","Southland declares over cheese rolls."];
-const DEPARTS=["{R} has voted for somebody else, and brought a plate.","{R} thanks you for your service, slowly.","{R} would like it known that it's not angry.","{R} asked for a recount, to enjoy it again."];
+const DECLARES=["Northland declares from a boat.","Auckland declares, once it finds a park.","Waikato declares by cycleway.","Bay of Plenty is with you. So is the kiwifruit.","Gisborne says it declared first, on principle.","Taranaki counts, surfs, then counts again.","Manawatū-Whanganui is with you, by a gumboot.","Hawke's Bay declares in a very nice font.","Wellington's result blew away. A copy was found.","Tasman walked its result in. It took three days.","Nelson declares in full sun, and mentions it.","Marlborough's result came on the ferry. It came.","West Coast's votes are in, and drying.","Canterbury goes straight for you.","Otago declares from a couch.","Southland declares over cheese rolls."];
+const DEPARTS=["{R} has voted for somebody else, and brought a plate.","{R} thanks you for your service, slowly.","{R} would like it known that it's not angry.","{R} asked for a recount, to enjoy it again.","{R} has gone another way, and left a note.","{R} says it's not you. It's quite a lot of you.","{R} has returned your hoardings, neatly stacked.","{R} wishes you well in whatever you do next."];
 const STAYS="{R} hasn't moved.";
 // Rounds a list of shares to whole numbers that add up to exactly total
 function wholeShares(raw,total){
@@ -45,18 +45,27 @@ function madeBy(snap=false){
   return o;
 }
 const signed=n=>n?`${n<0?"\u2212":"+"}${fmt(Math.abs(n))}`:"0";
-let eve=null;
-function night(change,before,next,o={}){ // o.lost and o.why: from tonight() and madeBy(), worked out before the term was reset
-  clearTimeout(eve?.timer);
-  const list=tonight(change,o.lost),e=eve={list,i:0,at:before,end:before+change,next,why:o.why||[],timer:0};
+let eve=null; // the night on screen now
+function hush(){clearTimeout(eve?.timer);eve=null} // whenever its box closes or gives way to another
+function night(change,before,next,lost,why){ // lost and why: worked out before the term was reset
+  const list=tonight(change,lost),e={list,i:0,at:before,change,end:before+change,next,why,done:0,timer:0};
   show(`<div class="eve"><header><h2 id="eveT">Election night</h2><p id="eveS">The polls have closed.</p></header>
    <svg class="chamber" id="eveC" viewBox="0 0 430 232" aria-hidden="true">${houseSvg("eveN","eveM")}</svg>
    <div class="booth" id="eveB"><div class="call" id="eveD"><p>Counting has started. So has the sausage sizzle.</p></div><ol class="ins" id="eveL"></ol></div>
-   <button class="opt go" data-x="skip" id="eveG"><b>Skip to the result</b></button></div>`,()=>{if(eve===e&&e.i<list.length)settle(e);else{eve=null;next()}},true);
-  e.seats=[...$("dlg").querySelectorAll(".seat")];e.seats.forEach((c,i)=>c.classList.toggle("held",i<before));tallyEve(e);
-  e.timer=setTimeout(()=>declare(e),NIGHT.start);
+   <button class="opt go" data-x="skip" id="eveG"><b>Skip to the result</b></button></div>`,()=>{
+    if(!e.done)settle(e);else if(performance.now()-e.done>NIGHT.settle){hush();next()}
+  },true);
+  eve=e;  e.seats=[...$("dlg").querySelectorAll(".seat")];e.seats.forEach((c,i)=>c.classList.toggle("held",i<before));tallyEve(e);
+  // make the card tall enough for the longest of tonight's lines, so nothing moves while it counts
+  const C=E("eveD"),B=E("eveB"),was=C.innerHTML;let tall=0;list.forEach((_,k)=>{C.innerHTML=callOf(e,k);tall=Math.max(tall,C.offsetHeight)});C.innerHTML=was;C.style.minHeight=tall+"px";
+  B.classList.toggle("short",B.scrollHeight>B.clientHeight+1); // no room for the list, so leave it out rather than cut it off
+  if(S.quick||calm.matches)settle(e);else{E("eveG").focus({preventScroll:true});e.timer=setTimeout(()=>declare(e),NIGHT.start)}
 }
 const E=id=>document.getElementById(id); // these come and go, so don't remember them
+function callOf(e,k){ // what the region that declares k-th says
+  const {region,seats}=e.list[k],n=REGIONS[region].n;
+  return `<h3>${n}<b>${signed(seats)}</b></h3><p>${seats>0?DECLARES[region]:(seats?DEPARTS[k%DEPARTS.length]:STAYS).replace("{R}",n)}</p>`;
+}
 function tallyEve(e){
   E("eveN").textContent=fmt(e.at,true);const left=61-e.at,over=e.at-HOUSE_SEATS;
   E("eveM").textContent=left>0?`${left} short of 61`:over>0?`${fmt(over)} in the corridor`:"A majority";
@@ -68,18 +77,18 @@ function seatsTo(e,to,mark){ // only touches the seats that change
   e.at=to;
 }
 function declare(e){
-  if(eve!==e||!$("dlg").open)return;if(document.hidden){e.timer=setTimeout(()=>declare(e),300);return} // it waits while you're away
+  if(eve!==e)return;if(document.hidden){e.timer=setTimeout(()=>declare(e),300);return} // it waits while you're away
   if(e.i>=e.list.length){settle(e);return}
-  const {region,seats}=e.list[e.i++],R=REGIONS[region],line=seats>0?DECLARES[region]:(seats?DEPARTS[e.i%DEPARTS.length]:STAYS).replace("{R}",R.n);
-  seatsTo(e,e.at+seats,true);tallyEve(e);E("eveS").textContent=`${e.i} of ${e.list.length} regions are in`;
-  E("eveD").className="call"+(seats<0?" out":"");E("eveD").innerHTML=`<h3>${R.n}<b>${signed(seats)}</b></h3><p>${line}</p>`;
-  E("eveL").insertAdjacentHTML("beforeend",`<li${seats<0?' class="out"':""}><span>${R.n}</span><b>${signed(seats)}</b></li>`);
+  const {region,seats}=e.list[e.i],says=callOf(e,e.i++);
+  seatsTo(e,e.at+seats,true);sound("count",2**(e.i/12));tallyEve(e);E("eveS").textContent=`${e.i} of ${e.list.length} regions are in`;
+  E("eveD").className="call"+(seats<0?" out":"");E("eveD").innerHTML=says;
+  E("eveL").insertAdjacentHTML("beforeend",`<li${seats<0?' class="out"':""}><span>${REGIONS[region].n}</span><b>${signed(seats)}</b></li>`);
   const left=e.list.length-e.i;e.timer=setTimeout(()=>declare(e),Math.abs(e.end-61)<=NIGHT.close&&left<=NIGHT.last?NIGHT.slow:NIGHT.each);
 }
 function settle(e){ // the final screen, however you got here
-  clearTimeout(e.timer);e.i=e.list.length;const change=e.end-(e.at0??=e.end-e.list.reduce((a,x)=>a+x.seats,0));
+  clearTimeout(e.timer);e.done=performance.now();sound("vote");
   seatsTo(e,e.end,false);tallyEve(e);const maj=e.end>=61;
-  E("eveT").textContent=outcome(change);E("eveS").textContent=`You hold ${fmt(e.end)} of 120.`;
+  E("eveT").textContent=outcome(e.change);E("eveS").textContent=`You hold ${fmt(e.end)} of 120.`;
   E("eveB").innerHTML=`<h3>What made it</h3><ul class="made">${e.why.map(([t,d,n])=>`<li${n<0?' class="out"':""}><span><b>${t}</b><small>${d}</small></span><strong>${signed(n)}</strong></li>`).join("")}</ul>`;
   E("eveG").classList.add("sign");E("eveG").innerHTML=`<b>${maj?"Form a government":S.talks?"Nobody has 61 seats":"Choose a partner"}</b>`;
   const h=E("eveT");h.tabIndex=-1;h.focus({preventScroll:true});

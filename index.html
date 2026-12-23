@@ -321,10 +321,10 @@ dialog h3{font-size:18px;font-weight:800;margin-top:14px}
 .welcome :is(.news,.tally){visibility:hidden}.welcome .lobby>*{visibility:hidden}.welcome :is(#t-set,.beta){visibility:visible}
 /* ---- election night: the whole screen is the House ---- */
 dialog.house,.ph dialog.house{inset:0;width:100%;max-width:none;height:100vh;height:100dvh;max-height:none;margin:0;border-radius:0;padding:0;background:var(--leather);color:var(--paper)}
-.eve{height:100%;max-width:1180px;margin:0 auto;display:grid;align-content:center;gap:18px 52px;padding:22px 28px 24px;grid-template:"head head" auto "seats booth" minmax(0,auto) "seats go" auto/minmax(0,1.35fr) minmax(0,1fr)}
+.eve{height:100%;max-width:1180px;margin:0 auto;display:grid;align-content:center;gap:18px 52px;padding:22px 28px 24px;grid-template:"head head" auto "seats booth" minmax(0,344px) "seats go" auto/minmax(0,1.35fr) minmax(0,1fr)}
 .eve header{grid-area:head}.eve h2{font-size:36px;margin:0}.eve h2:focus{outline:0}.eve header p{font-size:18px;font-weight:600;color:var(--mint);margin-top:4px}
 .eve .chamber{grid-area:seats;max-width:none;margin:0;align-self:center}.seat.fresh{fill:var(--paper)}.seat.lost{fill:#D9482B}
-.booth{grid-area:booth;min-height:324px;overflow:auto;overscroll-behavior:contain}
+.booth{grid-area:booth;min-height:0;overflow:auto;overscroll-behavior:contain}
 .call{background:var(--paper);color:var(--ink);border-top:6px solid var(--copper);border-radius:4px;padding:12px 16px 9px;min-height:98px}.call.out{border-color:#D9482B}
 .call h3{display:flex;justify-content:space-between;gap:12px;margin:0;font-size:22px;font-weight:900;line-height:1.15}.call p{margin-top:4px;line-height:1.3}
 .ins{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template:repeat(8,25px)/1fr 1fr;grid-auto-flow:column;gap:0 24px;font-size:15px}.ins li{display:flex;justify-content:space-between;gap:6px;white-space:nowrap;line-height:25px}
@@ -332,9 +332,15 @@ dialog.house,.ph dialog.house{inset:0;width:100%;max-width:none;height:100vh;hei
 .booth>h3{margin:0;font-size:20px}.made{list-style:none;margin:4px 0 0;padding:0}.made li{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:9px 0 6px;border-bottom:1px solid #34705D;line-height:1.25}
 .made span b,.made small{display:block}.made span b{color:var(--paper);font-weight:800}.made small{font-size:14.5px;color:#DCEAE3}.made strong{font-size:22px;font-weight:900}
 dialog .eve .go{grid-area:go;margin:0;padding:14px 16px 10px;text-align:center;color:var(--ink)}.eve :focus-visible{outline-color:var(--kowhai)}
-@media (max-width:900px) and (orientation:portrait){.eve{grid-template:"head" auto "seats" auto "booth" minmax(0,1fr) "go" auto/minmax(0,1fr);gap:10px;padding:calc(12px + env(safe-area-inset-top)) 16px calc(12px + env(safe-area-inset-bottom))}
-  .eve h2{font-size:27px}.eve header p{font-size:16px;margin-top:1px}.eve .chamber{max-width:430px;margin:0 auto}.booth{min-height:0}
+@media (max-width:900px) and (orientation:portrait){.eve{grid-template:"head" auto "seats" auto "booth" minmax(120px,1fr) "go" auto/minmax(0,1fr);gap:10px;padding:calc(12px + env(safe-area-inset-top)) 16px calc(12px + env(safe-area-inset-bottom))}
+  .eve h2{font-size:27px}.eve header p{font-size:16px;margin-top:1px}.eve .chamber{max-width:430px;margin:0 auto}
   .call{padding:9px 14px 6px;min-height:84px}.call h3{font-size:20px}.ins{margin-top:8px;font-size:14px;gap:0 18px;grid-template-rows:repeat(8,21px)}.ins li{line-height:22px}}
+/* a shadow at the edge while there is more of the list to scroll to */
+.booth{background:linear-gradient(var(--leather) 40%,transparent) top/100% 36px no-repeat local,linear-gradient(transparent,var(--leather) 60%) bottom/100% 36px no-repeat local,linear-gradient(#0E2F27,transparent) top/100% 12px no-repeat scroll,linear-gradient(transparent,#0E2F27) bottom/100% 12px no-repeat scroll}
+.booth.short .ins{display:none}
+.side dialog.house{border-top-width:6px}.side .eve{gap:6px 24px;padding:8px calc(16px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));grid-template:"head booth" auto "seats booth" minmax(0,1fr) "seats go" auto/minmax(0,1fr) minmax(0,1.1fr);align-content:stretch}
+.side .eve h2{font-size:23px}.side .eve header p{font-size:15px;margin:0}.side .eve .chamber{height:100%;min-height:0}
+.side .call{padding:6px 12px 3px;min-height:70px}.side .call h3{font-size:18px}.side .call p{margin-top:1px;font-size:15px}.side .ins{margin-top:5px;font-size:13.5px;gap:0 16px;grid-template-rows:repeat(8,19px)}.side .ins li{line-height:20px}
 /* ---- text size and contrast ---- */
 .big1 :is(.pane,.tray,.act,.news,.coach,dialog,.approval)>*{zoom:1.12}.big2 :is(.pane,.tray,.act,.news,.coach,dialog,.approval)>*{zoom:1.26}
 .big1 .tabs button{font-size:17px}.big2 .tabs button{font-size:18px}
@@ -657,6 +663,7 @@ html:not(.ph) .toast{left:28%}
           <button class="pn" role="switch" id="skyB" aria-labelledby="skyBN" aria-describedby="skyBD"><span class="w"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 15a4 4 0 0 1 .5-8 5.5 5.5 0 0 1 10.3 1.6A3.3 3.3 0 0 1 17.5 15z"/><path d="M8 19l-1 2M13 19l-1 2M18 19l-1 2"/></svg></span><span><b id="skyBN">Weather</b><small><span></span><span id="skyBD"></span></small></span></button>
           <button class="pn" role="switch" id="papB" aria-labelledby="papBN" aria-describedby="papBD"><span class="w"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M9 11h6M9 15h6"/></svg></span><span><b id="papBN">Flying paper</b><small><span></span><span id="papBD"></span></small></span></button>
           <button class="pn" role="switch" id="barB" aria-labelledby="barBN" aria-describedby="barBD"><span class="w"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h14M12 6l6 6-6 6"/></svg></span><span><b id="barBN">Next bar</b><small><span></span><span id="barBD"></span></small></span></button>
+          <button class="pn" role="switch" id="nitB" aria-labelledby="nitBN" aria-describedby="nitBD"><span class="w"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18a8 8 0 0 1 16 0M8.500 18a3.500 3.500 0 0 1 7 0"/></svg></span><span><b id="nitBN">Election night</b><small><span></span><span id="nitBD"></span></small></span></button>
         </div>
         <div class="trio"><button class="btn" id="newB">What's new</button><button class="btn" id="tourB">Replay the tour</button><button class="btn" id="keyB">Shortcuts</button></div>
         <button class="btn risk" id="wipe">Start over</button>
@@ -1729,20 +1736,20 @@ function drawWeather(){
 const SOUNDS={
   stamp:[[150,55,.07,.16,0,"triangle"]],buy:[[330,495,.12,.06]],bird:[[520,880,.25,.08]],bell:[[440,440,.5,.09]],
   ribbon:[[392,392,.14,.06],[523,523,.14,.06,.11],[659,659,.3,.07,.22]],
-  vote:[[262,262,.18,.07],[330,330,.18,.07,.15],[392,392,.18,.07,.3],[523,523,.55,.09,.45]],
+  count:[[262,262,.16,.035]],vote:[[262,262,.18,.07],[330,330,.18,.07,.15],[392,392,.18,.07,.3],[523,523,.55,.09,.45]],
   goal:[[523,523,.12,.05],[784,784,.28,.06,.1]],
   scandal:[[220,208,.3,.07,0,"triangle"],[185,155,.55,.08,.24,"triangle"]],
   wrong:[[196,147,.28,.07,0,"triangle"]],
   trip:[[349,440,.12,.05],[440,587,.2,.05,.12]]
 };
 let ac;
-function sound(kind){
+function sound(kind,k=1){ // k: how much higher to play it
   if(!S.vol)return;
   try{
     ac=ac||new (window.AudioContext||window.webkitAudioContext)();
     for(const [a,b,d,v,wait=0,shape="sine"] of SOUNDS[kind]){
       const t=ac.currentTime+wait,o=ac.createOscillator(),g=ac.createGain();
-      o.type=shape;o.frequency.setValueAtTime(a,t);o.frequency.exponentialRampToValueAtTime(b,t+d);
+      o.type=shape;o.frequency.setValueAtTime(a*k,t);o.frequency.exponentialRampToValueAtTime(b*k,t+d);
       g.gain.setValueAtTime(v*S.vol/.7,t);g.gain.exponentialRampToValueAtTime(.001*S.vol,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d);
     }
   }catch{}
@@ -1750,10 +1757,10 @@ function sound(kind){
 
 /* ============ election night ============ */
 // The result is saved before any of this starts. It only shows what has already happened
-const NIGHT={few:3,start:900,each:900,slow:1600,last:3,close:8}; // fewest regions, then milliseconds: before the first, between them, and between the last few when it's close to 61
+const NIGHT={few:3,start:900,each:900,slow:1600,last:3,close:8,settle:400}; // fewest regions, then milliseconds: before the first, between them, and between the last few when it's close to 61. settle: how long the final screen ignores a second tap meant for Skip
 // What each region says when it goes well, in the same order as REGIONS
-const DECLARES=["Northland declares early, from a boat.","Auckland declares, once it finds a park.","Waikato declares by cycleway.","Bay of Plenty is with you. So is the kiwifruit.","Gisborne declares first, on principle.","Taranaki counts, surfs, then counts again.","Manawatū-Whanganui is with you, by a gumboot.","Hawke's Bay declares in a very nice font.","Wellington's result blew away. A copy was found.","Tasman walked its result in. It took three days.","Nelson declares in full sun, and mentions it.","Marlborough's result came on the ferry. It came.","West Coast's votes are in, and drying.","Canterbury goes straight for you.","Otago declares from a couch.","Southland declares over cheese rolls."];
-const DEPARTS=["{R} has voted for somebody else, and brought a plate.","{R} thanks you for your service, slowly.","{R} would like it known that it's not angry.","{R} asked for a recount, to enjoy it again."];
+const DECLARES=["Northland declares from a boat.","Auckland declares, once it finds a park.","Waikato declares by cycleway.","Bay of Plenty is with you. So is the kiwifruit.","Gisborne says it declared first, on principle.","Taranaki counts, surfs, then counts again.","Manawatū-Whanganui is with you, by a gumboot.","Hawke's Bay declares in a very nice font.","Wellington's result blew away. A copy was found.","Tasman walked its result in. It took three days.","Nelson declares in full sun, and mentions it.","Marlborough's result came on the ferry. It came.","West Coast's votes are in, and drying.","Canterbury goes straight for you.","Otago declares from a couch.","Southland declares over cheese rolls."];
+const DEPARTS=["{R} has voted for somebody else, and brought a plate.","{R} thanks you for your service, slowly.","{R} would like it known that it's not angry.","{R} asked for a recount, to enjoy it again.","{R} has gone another way, and left a note.","{R} says it's not you. It's quite a lot of you.","{R} has returned your hoardings, neatly stacked.","{R} wishes you well in whatever you do next."];
 const STAYS="{R} hasn't moved.";
 // Rounds a list of shares to whole numbers that add up to exactly total
 function wholeShares(raw,total){
@@ -1794,18 +1801,27 @@ function madeBy(snap=false){
   return o;
 }
 const signed=n=>n?`${n<0?"\u2212":"+"}${fmt(Math.abs(n))}`:"0";
-let eve=null;
-function night(change,before,next,o={}){ // o.lost and o.why: from tonight() and madeBy(), worked out before the term was reset
-  clearTimeout(eve?.timer);
-  const list=tonight(change,o.lost),e=eve={list,i:0,at:before,end:before+change,next,why:o.why||[],timer:0};
+let eve=null; // the night on screen now
+function hush(){clearTimeout(eve?.timer);eve=null} // whenever its box closes or gives way to another
+function night(change,before,next,lost,why){ // lost and why: worked out before the term was reset
+  const list=tonight(change,lost),e={list,i:0,at:before,change,end:before+change,next,why,done:0,timer:0};
   show(`<div class="eve"><header><h2 id="eveT">Election night</h2><p id="eveS">The polls have closed.</p></header>
    <svg class="chamber" id="eveC" viewBox="0 0 430 232" aria-hidden="true">${houseSvg("eveN","eveM")}</svg>
    <div class="booth" id="eveB"><div class="call" id="eveD"><p>Counting has started. So has the sausage sizzle.</p></div><ol class="ins" id="eveL"></ol></div>
-   <button class="opt go" data-x="skip" id="eveG"><b>Skip to the result</b></button></div>`,()=>{if(eve===e&&e.i<list.length)settle(e);else{eve=null;next()}},true);
-  e.seats=[...$("dlg").querySelectorAll(".seat")];e.seats.forEach((c,i)=>c.classList.toggle("held",i<before));tallyEve(e);
-  e.timer=setTimeout(()=>declare(e),NIGHT.start);
+   <button class="opt go" data-x="skip" id="eveG"><b>Skip to the result</b></button></div>`,()=>{
+    if(!e.done)settle(e);else if(performance.now()-e.done>NIGHT.settle){hush();next()}
+  },true);
+  eve=e;  e.seats=[...$("dlg").querySelectorAll(".seat")];e.seats.forEach((c,i)=>c.classList.toggle("held",i<before));tallyEve(e);
+  // make the card tall enough for the longest of tonight's lines, so nothing moves while it counts
+  const C=E("eveD"),B=E("eveB"),was=C.innerHTML;let tall=0;list.forEach((_,k)=>{C.innerHTML=callOf(e,k);tall=Math.max(tall,C.offsetHeight)});C.innerHTML=was;C.style.minHeight=tall+"px";
+  B.classList.toggle("short",B.scrollHeight>B.clientHeight+1); // no room for the list, so leave it out rather than cut it off
+  if(S.quick||calm.matches)settle(e);else{E("eveG").focus({preventScroll:true});e.timer=setTimeout(()=>declare(e),NIGHT.start)}
 }
 const E=id=>document.getElementById(id); // these come and go, so don't remember them
+function callOf(e,k){ // what the region that declares k-th says
+  const {region,seats}=e.list[k],n=REGIONS[region].n;
+  return `<h3>${n}<b>${signed(seats)}</b></h3><p>${seats>0?DECLARES[region]:(seats?DEPARTS[k%DEPARTS.length]:STAYS).replace("{R}",n)}</p>`;
+}
 function tallyEve(e){
   E("eveN").textContent=fmt(e.at,true);const left=61-e.at,over=e.at-HOUSE_SEATS;
   E("eveM").textContent=left>0?`${left} short of 61`:over>0?`${fmt(over)} in the corridor`:"A majority";
@@ -1817,18 +1833,18 @@ function seatsTo(e,to,mark){ // only touches the seats that change
   e.at=to;
 }
 function declare(e){
-  if(eve!==e||!$("dlg").open)return;if(document.hidden){e.timer=setTimeout(()=>declare(e),300);return} // it waits while you're away
+  if(eve!==e)return;if(document.hidden){e.timer=setTimeout(()=>declare(e),300);return} // it waits while you're away
   if(e.i>=e.list.length){settle(e);return}
-  const {region,seats}=e.list[e.i++],R=REGIONS[region],line=seats>0?DECLARES[region]:(seats?DEPARTS[e.i%DEPARTS.length]:STAYS).replace("{R}",R.n);
-  seatsTo(e,e.at+seats,true);tallyEve(e);E("eveS").textContent=`${e.i} of ${e.list.length} regions are in`;
-  E("eveD").className="call"+(seats<0?" out":"");E("eveD").innerHTML=`<h3>${R.n}<b>${signed(seats)}</b></h3><p>${line}</p>`;
-  E("eveL").insertAdjacentHTML("beforeend",`<li${seats<0?' class="out"':""}><span>${R.n}</span><b>${signed(seats)}</b></li>`);
+  const {region,seats}=e.list[e.i],says=callOf(e,e.i++);
+  seatsTo(e,e.at+seats,true);sound("count",2**(e.i/12));tallyEve(e);E("eveS").textContent=`${e.i} of ${e.list.length} regions are in`;
+  E("eveD").className="call"+(seats<0?" out":"");E("eveD").innerHTML=says;
+  E("eveL").insertAdjacentHTML("beforeend",`<li${seats<0?' class="out"':""}><span>${REGIONS[region].n}</span><b>${signed(seats)}</b></li>`);
   const left=e.list.length-e.i;e.timer=setTimeout(()=>declare(e),Math.abs(e.end-61)<=NIGHT.close&&left<=NIGHT.last?NIGHT.slow:NIGHT.each);
 }
 function settle(e){ // the final screen, however you got here
-  clearTimeout(e.timer);e.i=e.list.length;const change=e.end-(e.at0??=e.end-e.list.reduce((a,x)=>a+x.seats,0));
+  clearTimeout(e.timer);e.done=performance.now();sound("vote");
   seatsTo(e,e.end,false);tallyEve(e);const maj=e.end>=61;
-  E("eveT").textContent=outcome(change);E("eveS").textContent=`You hold ${fmt(e.end)} of 120.`;
+  E("eveT").textContent=outcome(e.change);E("eveS").textContent=`You hold ${fmt(e.end)} of 120.`;
   E("eveB").innerHTML=`<h3>What made it</h3><ul class="made">${e.why.map(([t,d,n])=>`<li${n<0?' class="out"':""}><span><b>${t}</b><small>${d}</small></span><strong>${signed(n)}</strong></li>`).join("")}</ul>`;
   E("eveG").classList.add("sign");E("eveG").innerHTML=`<b>${maj?"Form a government":S.talks?"Nobody has 61 seats":"Choose a partner"}</b>`;
   const h=E("eveT");h.tabIndex=-1;h.focus({preventScroll:true});
@@ -1845,7 +1861,7 @@ const fresh=()=>({v:1,forms:0,term:0,all:0,clicks:0,own:DEPTS.map(()=>0),ups:[],
   works:REGIONS.map(()=>0),moods:REGIONS.map(()=>REG.rest),trip:[],trips:0,place:null,debated:false,debates:0,grudges:[],incidents:0,nextNews:200,vol:.7,loud:.7,big:0,contrast:false,sky:true,
   budget:null,lastBudget:null,offer:null,budgets:0,
   best:-1,wait:0,goals:[],gsets:0,gdone:0,sweeps:0,hs:0,hr:0,tc:0,ta:0,
-  gentle:false,told:[],tut:0,guide:1,bar:true,gift:false,tips:[]}); // tut: tour step, or -1 when finished. guide: 1 shows things as they matter in term 1, 2 and 0 show everything, and 0 is for people who already know the game. bar: the Next bar
+  quick:false,gentle:false,told:[],tut:0,guide:1,bar:true,gift:false,tips:[]}); // tut: tour step, or -1 when finished. guide: 1 shows things as they matter in term 1, 2 and 0 show everything, and 0 is for people who already know the game. bar: the Next bar
 let S=fresh(),bulk=1,tab="hire";
 
 function clean(o){ // only accept well-formed values, so a mangled save can't break the game
@@ -1892,7 +1908,7 @@ function clean(o){ // only accept well-formed values, so a mangled save can't br
   f.pending=!!o.pending;f.told=["vote","end"].filter(k=>Array.isArray(o.told)&&o.told.includes(k)); // where feedback has been mentioned
   f.vol=typeof o.vol==="number"?Math.min(1,f.vol):o.snd===false?0:.7; // older saves only had sound on or off
   f.loud=Math.min(1,num(o.loud,0))||f.vol||.7; // the volume to go back to after muting
-  f.big=Math.min(2,Math.floor(f.big));f.contrast=!!o.contrast;f.sky=o.sky!==false;f.debated=!!o.debated;
+  f.big=Math.min(2,Math.floor(f.big));f.contrast=!!o.contrast;f.quick=o.quick===true;f.sky=o.sky!==false;f.debated=!!o.debated;
   f.works=f.works.map((_,i)=>Math.floor(num(o.works?.[i],0,0,3)));f.moods=f.moods.map((_,i)=>num(o.moods?.[i],REG.rest,0,100));
   f.grudges=Array.isArray(o.grudges)?o.grudges.filter(g=>typeof g==="string"&&Object.hasOwn(GRUDGES,g)).slice(-3):[];
   // ministers away: one trip each, one visitor a region. Before version 20 this was a single trip, not a list
@@ -2486,7 +2502,7 @@ function pickLaw(){
 // Five clauses finish the game, and it ends once. Saves from when it took eight get their ending the next time they open
 function finish(){if(S.p1||S.picks||!S.done&&S.laws.length<FINISHED)return false;S.done=true;save();paint();ending();return true}
 // Whatever has to happen before play goes on: after opening a save, and after closing a box
-function carryOn(){if(paused)return;if(S.picks)pickLaw();else if(S.pending)coalition(0);else if(!finish())fall()}
+function carryOn(){if(paused)return;if(S.picks)pickLaw();else if(S.pending)coalition();else if(!finish())fall()}
 /* ---- legacy page ---- */
 const headlines=()=>LEGACY.filter(l=>l[0](S)).slice(0,5).map(l=>l[1](S));
 function drawLegacy(){
@@ -2546,7 +2562,7 @@ function runElection(snap=false){
   S.cab=S.cab.slice(0,slots()); // some ministers have lost their seats too
   if(hung){S.talks={t:0};S.brief="talks"}
   setGoals();
-  sound("vote");lights();tray();save();paint();night(g,before,()=>hung?hangs(g):coalition(g,before),{lost,why});flash(how);
+  lights();tray();save();paint();night(g,before,()=>{if(hung)hangs(g);else coalition(before);flash(how)},lost,why);
 }
 const outcome=g=>!g?"You won no new seats":g<0?`You lost ${seatsOf(-g)}`:`You won ${moreSeats(g)}`;
 function hangs(g){
@@ -2556,10 +2572,10 @@ function hangs(g){
     if(x==="talk")openTalks();else{$("dlg").close();setTab("hire")}
   });
 }
-function coalition(g,before=S.seats){
+function coalition(before=S.seats){ // only asks who with. The result has had its own screen
   const maj=S.seats>=61,first=maj&&before<61;
   const opts=(maj?[ALONE]:[]).concat(PARTNERS);
-  show(`<h2>${(first?"You can govern alone":g?outcome(g):"Form a government")+esc(withComma())}</h2>
+  show(`<h2>Form a government${esc(withComma())}</h2>
    <p>${maj?`You hold ${fmt(S.seats)} seats, an outright majority. ${first?"Under this voting system that was not supposed to happen. ":""}Partners are now optional.`:`You hold ${fmt(S.seats)} of 120 seats. You need 61 to govern alone, so choose a partner for this term.`}</p>
    ${opts.map(p=>`<button class="opt" data-x="${p.id}"><b>${p.n}</b>${p.d}</button>`).join("")}`,id=>{
     S.partner=id;S.pending=false;save();$("dlg").close();setTab("hire");paint();
@@ -2567,7 +2583,7 @@ function coalition(g,before=S.seats){
 }
 let must=false;
 function show(html,cb,forced=false){
-  const d=$("dlg");must=forced;d.innerHTML=html;cls(d,"wide3",!!d.querySelector(".buds"));cls(d,"house",!!d.querySelector(".eve"));d.onclick=e=>{const b=e.target.closest("[data-x]");if(b)cb(b.dataset.x)};
+  const d=$("dlg");hush();must=forced;d.innerHTML=html;cls(d,"wide3",!!d.querySelector(".buds"));cls(d,"house",!!d.querySelector(".eve"));d.onclick=e=>{const b=e.target.closest("[data-x]");if(b)cb(b.dataset.x)};
   if(!d.open){d.showModal();d.scrollTop=0}
   keepStill();
 }
@@ -2590,12 +2606,13 @@ document.addEventListener("touchmove",e=>{
   e.preventDefault();
 },{passive:false});
 $("dlg").addEventListener("cancel",e=>{if(must)e.preventDefault()});
-$("dlg").addEventListener("close",()=>{keepStill();if(round){clearTimeout(round.timer);round=null}carryOn()});
+$("dlg").addEventListener("close",()=>{if(!$("dlg").open)hush();keepStill();if(round){clearTimeout(round.timer);round=null}carryOn()});
 const toasts=[];let toasting=false;
 function toast(t){if(S.tut>0&&!/saves/.test(t))return; // the tour card has the floor
   if(!toasts.includes(t))toasts.push(t);if(!toasting)nextToast()} // messages queue instead of replacing each other
 const underNews=()=>css($("toast"),"top",Math.round(Math.max(5,...["mh","newsbar"].map($).filter(e=>e.getClientRects().length).map(e=>e.getBoundingClientRect().bottom+6)))+"px"); // whichever is lower and on screen. The bar grows with a long headline, so paint() checks again
 function nextToast(){
+  if(eve){setTimeout(nextToast,500);return} // nobody would see them behind election night
   const n=$("toast"),t=toasts.shift();toasting=!!t;
   if(!t){n.classList.remove("show");return}
   n.textContent=t;underNews();n.classList.add("show"); // just under the headlines, or a phone's top bar on the other tabs
@@ -2912,7 +2929,8 @@ const attr=(n,k,v)=>{v=String(v);if(n.getAttribute(k)!==v)n.setAttribute(k,v)};
 const SWITCHES={ // what each one says when it's on and off
   hcB:[()=>S.contrast,"Bolder colours","Usual colours"],relB:[()=>!S.relaxed,"Answers are timed","Take your time"],
   skyB:[()=>S.sky,"Rain, wind and dark","Always fine"],papB:[()=>S.paper,"Paper everywhere","A tidy office"],
-  barB:[()=>S.bar,"Says what to do next","You know what to do"]};
+  barB:[()=>S.bar,"Says what to do next","You know what to do"],
+  nitB:[()=>!S.quick,"Every region, one by one","Straight to the result"]};
 function savedText(){ // how long ago the browser last kept the game
   if(!canSave)return "This browser is blocking it. Save a copy to keep your game.";
   const s=Math.max(0,Math.round((Date.now()-savedAt)/1000)),m=Math.floor(s/60);
@@ -3271,7 +3289,8 @@ function panel(body,buttons,act){
   show(`<div class="why-in"></div>${buttons}<button class="opt" data-x="ok"><b>Back to the game</b></button>`,x=>{if(x==="ok")$("dlg").close();else act(x)});
   why=body;paintWhy();$("dlg").scrollTop=0;$("dlg").querySelector("[data-x=ok]").focus({preventScroll:true});
 }
-function paintWhy(){if(why&&$("dlg").open){html($("dlg").querySelector(".why-in"),why());const b=$("dlg").querySelector("[data-x=ann] span");if(b)txt(b,annReady())}}
+function paintWhy(){const n=why&&$("dlg").open&&$("dlg").querySelector(".why-in");if(n){html(n,why()); // another box may have just taken its place
+  const b=$("dlg").querySelector("[data-x=ann] span");if(b)txt(b,annReady())}}
 $("dlg").addEventListener("close",()=>{why=null;annOpen=false});
 function formSteps(){ // from staff alone to the full rate, one thing at a time, so the steps always multiply out exactly
   const none={ups:[],apv:50,laws:[],seats:0,hon:[],chDone:[],partner:null,cab:[],works:S.works.map(()=>0),budget:null},sn=season,o=[];
@@ -3339,7 +3358,7 @@ let last=Date.now();
 function loop(){
   if(paused)return;
   const now=Date.now(),dt=Math.max(0,(now-last)/1000);last=now;
-  if(dt>120)away(dt);else if(dt>0)step(dt);
+  if(dt>120)away(dt);else if(dt>0&&(!eve||eve.done))step(dt); // the new term starts once every region is in
   if(!document.hidden){fall();weather(dt);paint();tour();mentionForm()}
 }
 
@@ -3383,7 +3402,7 @@ $("bulk").onclick=e=>{const b=e.target.closest("[data-n]");if(b)setBulk(+b.datas
   b.onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){let j=i;do j=(j+d+set.length)%set.length;while(!ok(set[j]));setTab(id(set[j]));set[j].focus({preventScroll:true})}}}));
 $("passAll").onclick=()=>passAll();$("cabs").onclick=e=>{const b=e.target.closest("[data-m]");if(b)appoint(b.dataset.m)};
 const pickOne=(id,f)=>$(id).onclick=e=>{const b=e.target.closest("button");if(b){f([...$(id).children].indexOf(b));save();paint()}},flip=(id,f)=>$(id).onclick=()=>{f();save();paint()};
-pickOne("bigB",i=>{S.big=i;looks()});pickOne("numB",i=>S.num=i?"sci":"words");flip("hcB",()=>{S.contrast=!S.contrast;looks()});flip("skyB",()=>{S.sky=!S.sky;weather()});flip("papB",()=>S.paper=!S.paper);flip("barB",()=>S.bar=!S.bar);
+pickOne("bigB",i=>{S.big=i;looks()});pickOne("numB",i=>S.num=i?"sci":"words");flip("hcB",()=>{S.contrast=!S.contrast;looks()});flip("skyB",()=>{S.sky=!S.sky;weather()});flip("papB",()=>S.paper=!S.paper);flip("barB",()=>S.bar=!S.bar);flip("nitB",()=>S.quick=!S.quick);
 flip("relB",()=>{S.relaxed=!S.relaxed;if(S.brief==="ask")tray()});
 $("conB").onclick=convene;$("legB").onclick=legacy;$("dares").onclick=e=>{const b=e.target.closest("[data-c]");if(b){S.nextCh=S.nextCh===b.dataset.c?null:b.dataset.c;save();paint()}};$("dareQ").onclick=()=>{S.ch=null;toast("Challenge dropped. No harm done.");save();paint()};$("keyB").onclick=help;$("tourB").onclick=startTour;
 const rename=e=>{S.pm=tidyName(e.target.value);save()};
@@ -3433,7 +3452,7 @@ $("file").onchange=async e=>{
    <button class="opt" data-x="y"><b>Open the copy</b></button><button class="opt" data-x="n"><b>Keep playing this one</b></button>`,x=>{$("dlg").close();if(x==="y")useSave(game)});
 };
 $("wipe").onclick=()=>show(`<h2>Start over?</h2><p>This erases your seats, honours and papers in this browser. It can't be undone.</p><button class="opt" data-x="y"><b>Erase and start over</b></button><button class="opt" data-x="n"><b>Keep my game</b></button>`,x=>{
-  $("dlg").close();if(x==="y"){const {vol,loud,big,contrast,sky,relaxed,paper,num,told}=S;S=Object.assign(fresh(),{vol,loud,big,contrast,sky,relaxed,paper,num,told});toasts.length=0;tourAt=tip=null;replay=naming=false;lights();tray();setTab(phone?"home":"hire");save();toast("New government sworn in.")}});
+  $("dlg").close();if(x==="y"){const {vol,loud,big,contrast,sky,relaxed,paper,num,told,quick}=S;S=Object.assign(fresh(),{vol,loud,big,contrast,sky,relaxed,paper,num,told,quick});toasts.length=0;tourAt=tip=null;replay=naming=false;lights();tray();setTab(phone?"home":"hire");save();toast("New government sworn in.")}});
 addEventListener("pagehide",save);document.addEventListener("visibilitychange",()=>{if(document.hidden)save();else mine()});
 
 try{localStorage.setItem(TAB,ME)}catch{}

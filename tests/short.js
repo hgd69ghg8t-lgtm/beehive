@@ -8,7 +8,7 @@ const p=await open(),ev=(f,a)=>p.evaluate(f,a);let r;
 r=await ev(()=>{const o=[],look=n=>{const t=($('dlg').open?$('dlg'):document.querySelector('main')).innerText.replace(/1989|1994|2011/g,'');const m=t.match(/[^\n]{0,25}(?<![\d,.])\d{4,}[^\n]{0,20}/g);if(m)o.push([n,...m])};
  for(const seats of [1234,15642,2345678]){for(const t of ['hire','elect','cab','goals','rec','set']){load({seats,camp:0,term:1e40,laws:CLAUSES.slice(0,3).map(c=>c.id),done:true,ch:'rise',goals:[]});setTab(t);step(.1);paint();look(t+seats)}
   whyForms();look('forms'+seats);$('dlg').close();callElection();look('polls'+seats);$('dlg').close();convene();look('convention'+seats);$('dlg').close();S.camp=null;S.age=700;callElection();look('campaign'+seats);$('dlg').close();
-  S.camp=0;runElection();look('coalition'+seats);S.pending=false}
+  S.camp=0;runElection();settle(eve);look('night'+seats);dawn();look('coalition'+seats);S.pending=false}
  return o});T('big numbers have commas',!r.length,r.slice(0,6));
 r=await ev(()=>{load({seats:15642,camp:0});setTab('elect');paint();return [$('elText').textContent,$('chN').textContent,$('elDeal').textContent]});T('the Election tab says 15,522 overhang seats and +31,644%',/plus 15,522 overhang seats/.test(r[0])&&r[1]==='15,642'&&/\+3\d,\d{3}%/.test(r[2]),r);
 r=await ev(()=>{const ok=['v','ver','n','add','better','fix'];return CHANGES.flatMap(c=>Object.keys(c).filter(k=>!ok.includes(k)).map(k=>c.v+' '+k)).concat(CHANGES.filter(c=>!(c.add||c.better||c.fix)).map(c=>c.v+' says nothing'))});T('release notes only use fields the game shows',!r.length,r);
