@@ -1,6 +1,6 @@
 "use strict";
 /* ============ content: edit names, costs and jokes here ============ */
-// n = name, d = joke, c = first cost, r = forms per second each
+// n = name, d = joke, c = first cost, r = papers per second each
 // u = reforms unlocked at 10 / 25 / 50 / 100 hired; each doubles that floor
 const DEPTS=[
  {n:"Mailroom temp",d:"Contract ends Friday. Has ended every Friday since 2011.",c:15,r:.1,u:["A second letter opener","Internal mail, but with tracking","The good trolley","Permanent contract","Pigeonholes for the pigeonholes","Letters to the future"]},
@@ -45,7 +45,7 @@ const HOUSE=[
  {id:"h7",n:"Shared services",c:1e10,d:"All floors process 15% more.",fx:{all:1.15}},
  {id:"h8",n:"Overnight courier",c:5e10,d:"Work continues for 8 more hours while you're away.",fx:{cap:8}},
  {id:"h9",n:"Thinner carpets",c:5e11,d:"Hiring costs 5% less.",fx:{cost:.95}},
- {id:"h10",n:"Digital by default",c:1e13,d:"All floors process 20% more. The form is now a PDF of the form.",fx:{all:1.2}},
+ {id:"h10",n:"Digital by default",c:1e13,d:"All floors process 20% more. The paper is now a PDF of the paper.",fx:{all:1.2}},
  {id:"h11",n:"Four-day week",c:1e15,d:"All floors process 25% more. Nobody can explain it.",fx:{all:1.25}},
  {id:"h12",n:"One source of truth",c:1e17,d:"All floors process 30% more. There are three of them.",fx:{all:1.3}}
 ];
@@ -68,13 +68,13 @@ const BRIEFS=[
  {t:"The ferry has stopped",p:"It is between the islands. That is all anyone can confirm.",o:[["Fund the repair",{a:8,f:-70}],["Fund a report on ferries",{a:-7,f:110},"ferry"]]},
  {t:"Pavlova origins summit",p:"Australia has sent a delegation and a dessert.",o:[["Refuse to try it",{a:7,f:-20}],["Sign a joint communiqué",{a:-6,f:95}]]},
  {t:"Printer on level 4",p:"It prints only in Wingdings. Staff say it has improved clarity.",o:[["Replace it",{a:2,f:-15}],["Publish as is",{a:-3,f:70}]]},
- {t:"School kids are visiting",p:"One has asked what you actually do.",o:[["Answer honestly",{a:6,f:-25}],["Give them forms to fill in",{a:-4,f:80}]]},
+ {t:"School kids are visiting",p:"One has asked what you actually do.",o:[["Answer honestly",{a:6,f:-25}],["Give them a paper to read",{a:-4,f:80}]]},
  {t:"Daylight saving petition",p:"A farmer says the cows were not consulted.",o:[["Consult the cows",{a:5,f:-30}],["Note the petition",{a:-3,f:55}]]},
  {t:"Lime scooter in the reflecting pool",p:"Third this week. The pool has been reclassified as parking.",o:[["Fish it out yourself",{a:5,f:-20}],["Start a scooter taskforce",{a:-4,f:75}]]},
  {t:"The cones have multiplied",p:"There are 400 road cones on a street with no roadworks.",o:[["Collect them yourself",{a:5,f:-25}],["Add roadworks",{a:-5,f:90}]]},
  {t:"Tie or no tie",p:"Debate on dress standards has entered its third hour.",o:[["Let people wear what they like",{a:4,f:-15}],["Refer it to a committee",{a:-3,f:65}]]},
  {t:"Rugby on a sitting night",p:"The test kicks off at 7.05. So does the third reading.",o:[["Adjourn for the match",{a:7,f:-50}],["Stream it under the desk",{g:[{f:120},{a:-9}]}]]},
- {t:"Penguin on the lawn",p:"Someone in a penguin suit is protesting on the lawn. Good points, actually.",o:[["Meet the penguin",{a:6,f:-25}],["Issue the penguin a form",{a:-4,f:80}]]},
+ {t:"Penguin on the lawn",p:"Someone in a penguin suit is protesting on the lawn. Good points, actually.",o:[["Meet the penguin",{a:6,f:-25}],["Commission a paper on the penguin",{a:-4,f:80}]]},
  {t:"Census form lost behind couch",p:"One household found theirs. It is from 2006.",o:[["Accept it warmly",{a:3,f:20}],["Fine them, with interest",{a:-6,f:110}]]},
  {t:"Sheep on State Highway 1",p:"The sheep have right of way and appear to know it.",o:[["Wait it out",{a:4,f:-30}],["Consult on a sheep bypass",{a:-4,f:85}]]},
  {t:"The big pineapple question",p:"A breakfast host wants your view on pineapple on pizza.",o:[["Give a straight answer",{g:[{a:10},{a:-8}]}],["Say it's a matter for councils",{a:-2,f:50}]]},
@@ -105,9 +105,9 @@ const BRIEFS=[
 // and want three things for the term. Everyone drops the last one left for each minute you hold out
 const HUNG={lead:25,every:60,drops:2,cost:3,rival:2};
 const PARTNERS=[
- {id:"farm",n:"Farmers for Fewer Forms",d:"Your own stamping counts triple. Floors process 10% less.",click:3,all:.9,
+ {id:"farm",n:"Farmers for Fewer Papers",d:"Your own stamping counts triple. Floors process 10% less.",click:3,all:.9,
   dd:"Your own stamping counts four times over. Floors process 10% less.",deal:{click:4},wants:[
-   {n:"A paddock on the forecourt",d:"Levels 1 to 5 process 5% less.",fx:{lo:.95}},{n:"Gumboots in the House",d:"Approval slips 10% faster.",fx:{decay:1.1}},{n:"A form about having fewer forms",d:"Everything processes 5% less.",fx:{all:.95}}]},
+   {n:"A paddock on the forecourt",d:"Levels 1 to 5 process 5% less.",fx:{lo:.95}},{n:"Gumboots in the House",d:"Approval slips 10% faster.",fx:{decay:1.1}},{n:"A paper about having fewer papers",d:"Everything processes 5% less.",fx:{all:.95}}]},
  {id:"compost",n:"The Compost Party",d:"Approval slips at half speed. Hiring costs 10% more.",decay:.5,cost:1.1,
   dd:"Approval slips at a quarter of the speed. Hiring costs 10% more.",deal:{decay:.25},wants:[
    {n:"Worms on every floor",d:"Hiring costs 5% more.",fx:{cost:1.05}},{n:"The ministerial car becomes a bicycle",d:"Urgency takes 30 seconds longer to be ready.",fx:{urgCd:30}},{n:"Cabinet meets by candlelight",d:"Level 6 and up process 5% less.",fx:{hi:.95}}]},
@@ -123,7 +123,7 @@ const ALONE={id:"alone",n:"Govern alone",d:"You have the numbers. Everything pro
 const SLOTS=[1,10,25,45,61,90];
 const MINISTERS=[
  {id:"stat",n:"Minister of Stationery",d:"Stamping by hand counts five times over.",fx:{click:5}},
- {id:"auto",n:"Minister for Automatic Doors",d:"Stamps five forms a second on your behalf."},
+ {id:"auto",n:"Minister for Automatic Doors",d:"Stamps five papers a second on your behalf."},
  {id:"freeze",n:"Minister for Hiring Freezes",d:"Hiring costs 10% less. The freeze has exceptions.",fx:{cost:.9}},
  {id:"news",n:"Minister of Good News",d:"Announcements lift approval by 3 more points.",fx:{ann:3}},
  {id:"pop",n:"Minister for Kissing Babies",d:"Approval settles 10 points higher when left alone.",fx:{base:10}},
@@ -133,7 +133,7 @@ const MINISTERS=[
  {id:"over",n:"Minister of Overtime",d:"Work done while you're away runs 50 points faster, up to full speed.",fx:{away:.5}},
  {id:"base",n:"Minister for Basements",d:"Basement floors process 60% more.",fx:{bm:1.6}},
  {id:"deleg",n:"Minister of Delegation",d:"Passes reforms for you as soon as you can afford them."},
- {id:"chief",n:"Chief of Staff",d:"Hires for you whenever someone costs under a tenth of your forms."},
+ {id:"chief",n:"Chief of Staff",d:"Hires for you whenever someone costs under a tenth of your papers."},
  {id:"diary",n:"Diary Secretary",d:"Answers briefings after 10 seconds, taking the more popular option. Sends a junior minister to question time if you're about to miss it."}
 ];
 // The three parts of a term, in seconds. Starts with term 2: a first term stays simple. An election can be called at `call`,
@@ -178,16 +178,16 @@ const AREAS=[
 ];
 const VERDICTS={even:["Budget pleases everyone equally, which is not very much","Fair Budget leaves commentators with an empty half hour"],all:["All ten billion on one thing. Treasury found hugging a calculator","Bold Budget has one page"],mix:["Budget passes. Pie chart described as “mostly pie”","Economists agree to disagree, for a fee","Budget lock-up ends. Two journalists still in there"]};
 const HONOURS=[
- ["First form","Stamp a form",s=>s.clicks>=1],
- ["Services to stationery","Stamp 500 forms by hand",s=>s.clicks>=500],
- ["Services to the wrist","Stamp 5,000 forms by hand",s=>s.clicks>=5000],
+ ["First paper","Stamp a paper",s=>s.clicks>=1],
+ ["Services to stationery","Stamp 500 papers by hand",s=>s.clicks>=500],
+ ["Services to the wrist","Stamp 5,000 papers by hand",s=>s.clicks>=5000],
  ["Fully staffed mailroom","Hire 25 mailroom temps",s=>s.own[0]>=25],
  ["Group of groups","Hire 10 working groups",s=>s.own[4]>=10],
  ["Billable century","Hire 100 of anything",s=>s.own.some(x=>x>=100)],
  ["Lights on upstairs","Occupy all ten floors",s=>s.own.slice(0,10).every(x=>x>0)],
- ["A round million","Process 1 million forms in total",s=>s.all>=1e6],
- ["Paper mountain","Process 1 billion forms in total",s=>s.all>=1e9],
- ["Visible from Picton","Process 1 trillion forms in total",s=>s.all>=1e12],
+ ["A round million","Process 1 million papers in total",s=>s.all>=1e6],
+ ["Paper mountain","Process 1 billion papers in total",s=>s.all>=1e9],
+ ["Visible from Picton","Process 1 trillion papers in total",s=>s.all>=1e12],
  ["Honeymoon period","Reach 75% approval",s=>s.apv>=75],
  ["Character building","Fall to 25% approval",s=>s.apv<=25],
  ["Open and transparent","Answer 25 briefings",s=>s.briefs>=25],
@@ -206,7 +206,7 @@ const HONOURS=[
  ["Calculated risk","Win a 50/50 briefing",s=>s.gwins>=1],
  ["Inbox zero","Answer 100 briefings",s=>s.briefs>=100],
  ["Miro berry regular","Catch 50 kererū",s=>s.birds>=50],
- ["More forms than sand","Process 1 quadrillion forms in total",s=>s.all>=1e15],
+ ["More papers than sand","Process 1 quadrillion papers in total",s=>s.all>=1e15],
  ["Ten terms","Reach your tenth term",s=>s.terms>=10],
  ["Overhang","Hold more than 120 seats",s=>s.seats>120],
  ["Key performance indicated","Meet 10 term goals",s=>s.gdone>=10],
@@ -234,7 +234,7 @@ const HONOURS=[
  ["Confidence and supply","Sign a deal in a hung Parliament",s=>s.hungs>=1]
 ];
 const NEWS=[
- [s=>s.all<100,["New government promises to hit the ground running. Ground closed for resealing.","Stamp a form to begin. The nation waits, but politely."]],
+ [s=>s.all<100,["New government promises to hit the ground running. Ground closed for resealing.","Stamp a paper to begin. The nation waits, but politely."]],
  [s=>true,["Wellington wins windiest capital again. Trophy last seen over Miramar.","Report into delays delayed.","Minister rules nothing in, nothing out, nothing else.","Nation unites briefly over an underarm delivery.","Four seasons recorded in one day, two of them in one bus stop.","Poll finds 60% of voters support it, 60% oppose it, and nobody read it.","Local man says yeah, nah. Analysts divided.","Regional town adds second big fruit. First big fruit declines to comment.","Traffic update: Auckland.","Officials confirm the document exists, but not which document."]],
  [s=>s.pm,["{PM} opens new door. Door had been open for some time.","Most voters can now spell {PM}, poll finds.","{PM} declines to rule out Tuesday.","Official portrait of {PM} hung slightly crooked. Inquiry to follow.","{PM} seen carrying own lunch. Analysts divided on the sandwich."]],
  [s=>s.works.some(n=>n>0),["Regional project opened with large scissors. Scissors now a project.","Mayor describes new facility as “actually quite good”."]],
@@ -300,7 +300,7 @@ const pollX=lead=>lead>=60?1.1:lead>=20?1:Math.max(.5,.75+lead*.0125); // electi
 // Question time: k is the reply that works. a = answer, d = dodge, j = joke
 const REPLIES={a:"Answer it straight",d:"Dodge it",j:"Make a joke"};
 const QUESTIONS=[
- {q:"How many forms were processed last week?",k:"a",r:"You read out the number. It is a very large number."},
+ {q:"How many papers were processed last week?",k:"a",r:"You read out the number. It is a very large number."},
  {q:"When will the new boat ramp open?",k:"a",r:"“Saturday.” The House is unsure how to respond to a date."},
  {q:"Who approved the new letterhead?",k:"a",r:"“I did.” Somewhere, a chair creaks."},
  {q:"How much did the lanyards cost?",k:"a",r:"“$3.20 each.” A front bench quietly puts away its follow-up."},
@@ -315,7 +315,7 @@ const QUESTIONS=[
  {q:"Can you guarantee nothing will go wrong?",k:"d",r:"“We're focused on getting on with the job.” Nobody can object to that."},
  {q:"Is it true you called the plan “a bit average”?",k:"d",r:"“I don't comment on private conversations.” The plan remains a bit average."},
  {q:"If you had to scrap one region, which would it be?",k:"d",r:"“They're all my favourite.” Sixteen mayors put down their phones."},
- {q:"Will you promise no new forms, ever, on your life?",k:"d",r:"“We'll announce our forms policy in due course.” There's a form for that."},
+ {q:"Will you promise no new papers, ever, on your life?",k:"d",r:"“We'll announce our papers policy in due course.” There's a paper for that."},
  {q:"Has the Prime Minister considered being replaced by a sheep?",k:"j",r:"“I'd lose the preferred sheep poll.” Even the Speaker smiles."},
  {q:"Why is the Minister's tie so loud?",k:"j",r:"“It has asked to be heard under standing orders.” Laughter, on both sides."},
  {q:"Is the building really shaped like that on purpose?",k:"j",r:"“We asked for a hive of activity.” Groans, then applause."},
@@ -351,7 +351,7 @@ const DEBATE=[
  {q:"“Name one thing you have built!”",k:"f",r:"You name nine, with dates. The moderator thanks you to stop."},
  {q:"“Where will this country even be in thirty years?”",k:"v",r:"“Roughly here, but with better bus stops.” Hope fills the hall."},
  {q:"“They have no plan for our grandchildren!”",k:"v",r:"“They'll inherit a tidy filing system.” A grandparent wipes away a tear."},
- {q:"“What does this government actually stand for?”",k:"v",r:"“A country where every form is the last form.” The hall stands for that too."},
+ {q:"“What does this government actually stand for?”",k:"v",r:"“A country where every paper is the last paper.” The hall stands for that too."},
  {q:"“Nobody over there dares to dream!”",k:"v",r:"You describe a rail timetable so beautiful that people cheer."},
  {q:"“My opponent has never even smiled!”",k:"c",r:"You smile. It polls extremely well."},
  {q:"“Nobody would want to sit next to you on a bus!”",k:"c",r:"“I'd save you the window seat.” The hall says aww."},
@@ -376,7 +376,7 @@ const GAFFES={stat:"called email “a passing fad”",auto:"got stuck in a revol
 const CLAUSE_STEP=40; // each clause written makes the next one cost this many more seats
 const FINISHED=8; // clauses needed to finish it
 const CLAUSES=[
- {id:"pencil",n:"Forms may be signed in pencil",d:"All floors process twice as much.",fx:{all:2}},
+ {id:"pencil",n:"Papers may be signed in pencil",d:"All floors process twice as much.",fx:{all:2}},
  {id:"team",n:"The transition team never goes home",d:"Head starts are doubled, and never smaller than a 10 seat one."},
  {id:"kettle",n:"Every floor is entitled to a kettle",d:"Hiring costs 15% less.",fx:{cost:.85}},
  {id:"bolt",n:"Seats shall be bolted down",d:"Each of your first 120 seats adds 7%, not 5%."},
@@ -393,7 +393,7 @@ const CLAUSES=[
 // Challenge terms: a restriction for one term. Each one completed adds 10% for good
 const CHALLENGES=[
  {id:"lean",n:"No consultants",d:"Level 6 stays empty all term."},
- {id:"hands",n:"Hands off",d:"You can't stamp forms yourself."},
+ {id:"hands",n:"Hands off",d:"You can't stamp papers yourself."},
  {id:"grump",n:"Deeply unpopular",d:"Approval can't go above 40%."},
  {id:"rise",n:"Pay rise",d:"Hiring costs twice as much.",fx:{cost:2}},
  {id:"chairs",n:"Empty chairs",d:"Your ministers do nothing."},
@@ -412,7 +412,7 @@ const LEGACY=[
  [s=>s.aces>=5,s=>`Perfect at question time ${s.aces} times. Hansard runs out of commas`],
  [s=>s.kept>=5,s=>`${s.kept} election promises kept. Voters unsure what to do now`],
  [s=>s.own[13]>0||s.best>=13,()=>"Ministry of Everything opens in basement, asks what is left"],
- [s=>s.clicks>=5000,s=>`Leader stamped ${fmt(s.clicks)} forms by hand. Wrist honoured`],
+ [s=>s.clicks>=5000,s=>`Leader stamped ${fmt(s.clicks)} papers by hand. Wrist honoured`],
  [s=>s.briefs>=50,s=>`${fmt(s.briefs)} briefings answered, most of them on purpose`],
  [s=>s.own[5]>=50,()=>"Consultants leave building with good memories and the chairs"],
  [s=>s.seats>=61,()=>"Outright majority leaves nobody else to blame"],
@@ -420,7 +420,7 @@ const LEGACY=[
  [s=>s.apv<40,()=>"History will be kinder, says government, checking watch"],
  [()=>true,()=>"Wind continues"],
  [()=>true,()=>"Harbour crossing still being considered"],
- [()=>true,()=>"Forms processed. Reasons for forms under review"],
+ [()=>true,()=>"Papers processed. Reasons for papers under review"],
  [()=>true,()=>"Building remains hive shaped"]
 ];
 
@@ -431,7 +431,7 @@ const BREAKING=[
  {t:"Lift stops between levels 6 and 7. Occupants form a working group",e:{f:-20}},
  {t:"Fire alarm turns out to be toast. Toast turns out to be excellent",e:{a:2}},
  {t:"Minister waves at crowd. Crowd was waiting for a bus",e:{a:-1}},
- {t:"Lost form found behind radiator, dated 1987. It is still valid",e:{f:60}},
+ {t:"Lost paper found behind radiator, dated 1987. It is still valid",e:{f:60}},
  {t:"Wind steals speech. Critics say it read better outside",e:{a:1}},
  {t:"Seagull takes minister's chips live on air. Seagull up in the polls",e:{a:-1,o:-1}},
  {t:"Nation's kettle boils at half-time. Lights dim, nobody minds",e:{f:-15,a:1}},
@@ -461,7 +461,7 @@ const BREAKING=[
 // Breaking news set off by something you did. {R} is a region, {N} a number
 // Seconds between things: briefings, a random bit more, question times. bell: how long you have to get to the House
 const GAP={bell:45,brief:110,more:70,ask:330,news:300};
-// Announcements. One becomes ready each minute and up to `max` wait. a = share of the usual approval lift, c = seconds of forms it costs
+// Announcements. One becomes ready each minute and up to `max` wait. a = share of the usual approval lift, c = seconds of papers it costs
 const ANN={max:5,every:60,stale:45,plan:60,planX:1.5,planMax:300,swipe:10};
 const TOPICS=[
  {id:"good",n:"Good news",a:1,c:30,h:["Government announces plan to announce plan","Minister unveils sign. Sign says “coming soon”","New bus lane opened by ute","Prime Minister pleased with things, says Prime Minister","Hard hats worn at site with nothing overhead","Good news confirmed good by independent panel of staff"]},
@@ -520,7 +520,7 @@ const GOAL_PAY=600; // seconds of production paid out per goal
 const GOALS={
  open:{t:g=>`Open level ${LV(g.i)}, the ${DEPTS[g.i].n.toLowerCase()}`,now:(s,g)=>Math.min(1,s.own[g.i])},
  staff:{t:g=>`Have ${g.n} on level ${LV(g.i)}`,now:(s,g)=>s.own[g.i]},
- stamp:{t:g=>`Stamp ${g.n} forms by hand`,now:s=>s.tc},
+ stamp:{t:g=>`Stamp ${g.n} papers by hand`,now:s=>s.tc},
  brief:{t:g=>`Answer ${g.n} briefings`,now:s=>s.tb},
  bird:{t:g=>`Catch ${g.n} kererū`,now:s=>s.tk},
  loved:{t:g=>`Reach ${g.n}% approval`,now:s=>Math.floor(s.apv)},
@@ -540,12 +540,12 @@ const TAP=TOUCH?"Tap":"Click",tempsFor=()=>S.own[0]<3?costOf(0,1):0; // price of
 // The tour teaches one loop: stamp, hire, get faster. One instruction a card. bar = [so far, needed, what]
 const TOUR=[
  {t:"Kia ora, Prime Minister",p:"You run the country from this building, and the country runs on paperwork.",go:"Start",skip:"I know how to play"},
- {t:"Stamp 15 forms",at:()=>document.querySelector("#hiveSvg .bld"),p:TAP+" the Beehive. Each "+TAP.toLowerCase()+" stamps one form, and forms are what you spend.",bar:()=>[S.own[0]?15:S.forms,15,"forms"],done:s=>s.forms>=15||s.own[0]>0},
- {t:"Hire your first worker",tab:"hire",at:()=>deptEls[0].b,p:TAP+" Mailroom temp to spend your 15 forms. They'll stamp forms for you, even while you're away.",done:s=>s.own[0]>0},
- {t:()=>tab==="ups"||S.ups.length?"Pass this reform":"Open the Reforms tab",at:()=>tab!=="ups"?$("t-ups"):$("ups").querySelector(".up")||$("passAll"),enter(){if(!S.gift&&!S.ups.length){S.gift=true;earn(100)}},p:()=>tab!=="ups"?(S.gift&&!S.ups.length?"Petty cash has given you 100 forms. ":"")+"Spend forms here to get faster.":"Self-inking stamp makes every "+TAP.toLowerCase()+" worth twice as much.",done:s=>s.ups.includes("s0")},
+ {t:"Stamp 15 papers",at:()=>document.querySelector("#hiveSvg .bld"),p:TAP+" the Beehive. Each "+TAP.toLowerCase()+" stamps one paper, and papers are what you spend.",bar:()=>[S.own[0]?15:S.forms,15,"papers"],done:s=>s.forms>=15||s.own[0]>0},
+ {t:"Hire your first worker",tab:"hire",at:()=>deptEls[0].b,p:TAP+" Mailroom temp to spend your 15 papers. They'll stamp papers for you, even while you're away.",done:s=>s.own[0]>0},
+ {t:()=>tab==="ups"||S.ups.length?"Pass this reform":"Open the Reforms tab",at:()=>tab!=="ups"?$("t-ups"):$("ups").querySelector(".up")||$("passAll"),enter(){if(!S.gift&&!S.ups.length){S.gift=true;earn(100)}},p:()=>tab!=="ups"?(S.gift&&!S.ups.length?"The mailroom has found you 100 papers. ":"")+"Spend papers here to get faster.":"Self-inking stamp makes every "+TAP.toLowerCase()+" worth twice as much.",done:s=>s.ups.includes("s0")},
  {t:()=>S.own[0]<3&&S.forms<tempsFor()?"Stamp for another worker":"Hire another worker",tab:"hire",at:()=>S.own[0]<3&&S.forms<tempsFor()?document.querySelector("#hiveSvg .bld"):deptEls[0].b,
-  p:()=>S.own[0]<3&&S.forms<tempsFor()?"Each one costs a little more than the last. Your first worker is stamping too.":"You have enough forms. More workers means more forms every second.",
-  bar:()=>S.own[0]<3&&S.forms<tempsFor()?[S.forms,tempsFor(),"forms"]:[S.own[0],3,"workers"],done:s=>s.own[0]>=3},
+  p:()=>S.own[0]<3&&S.forms<tempsFor()?"Each one costs a little more than the last. Your first worker is stamping too.":"You have enough papers. More workers means more papers every second.",
+  bar:()=>S.own[0]<3&&S.forms<tempsFor()?[S.forms,tempsFor(),"papers"]:[S.own[0],3,"workers"],done:s=>s.own[0]>=3},
  {t:()=>"Over to you"+withComma(),tab:"hire",at:()=>$("nx").hidden?null:$("nx"),p:()=>"That's the whole game: stamp, hire, get faster, and win elections. "+(guided()?"If you're ever unsure, do what it says here. New things will be explained as they turn up.":"Your goals for the term are under Progress."),go:"Start governing"}
 ];
 // One-off tips, each shown the first time it matters. over = no longer relevant
@@ -553,10 +553,10 @@ const TIPS=[
  {id:"apv",t:"Voters have opinions",at:()=>document.querySelector(".approval"),when:()=>early()&&(S.own[1]>0||S.own[0]>=8),over:()=>!early(),p:"This is your approval. The higher it is, the faster everyone works. It slowly slips if you do nothing."},
  {id:"ann",t:"Lift your approval",go:"Later",at:()=>$("announce"),when:()=>early()&&S.tips.includes("apv")&&!S.ta&&!annStop(),over:()=>S.ta>0||!early(),p:()=>TAP+" Announce something, then choose what to say. A new one is ready every minute, and up to five can wait."},
  {id:"brief",t:"Your first briefing",go:"Later",at:()=>$("tray"),when:()=>early()&&S.brief!==null&&!S.briefs,over:()=>S.brief===null||!early(),p:"Someone needs a decision. The small print on each button shows what you gain and lose. There's no wrong answer."},
- {id:"house",t:"This is how you win",at:()=>$("t-elect"),when:()=>early()&&shown("elect")&&seatGain()<1&&tab!=="elect",over:()=>tab==="elect"||!early(),p:"Win elections to collect seats. Hold 61 of the 120 and you govern alone. Your first election opens at about a million forms, so keep growing."},
- {id:"goal",t:"Three things to aim for",at:()=>way("goals"),when:()=>early()&&shown("goals")&&tab!=="goals",over:()=>tab==="goals"||!early(),p:"Your goals are under Progress. Each one pays forms, and finishing all three wins you an extra seat."},
- {id:"bird",t:"A kererū!",when:()=>document.querySelector(".bird")?.getBoundingClientRect().top>0,over:()=>!document.querySelector(".bird"),p:"Catch it before it flies off. It carries either a sack of forms or a very productive mood."},
- {id:"next",t:"Hire faster",at:()=>$("bulk"),when:()=>S.own[0]>=10&&tab==="hire",over:()=>tab!=="hire"||bulk!==1,p:"You can now hire 10 at a time, or as many as you can afford with Max. “Hire all” spends your forms on the best hires across every floor."},
+ {id:"house",t:"This is how you win",at:()=>$("t-elect"),when:()=>early()&&shown("elect")&&seatGain()<1&&tab!=="elect",over:()=>tab==="elect"||!early(),p:"Win elections to collect seats. Hold 61 of the 120 and you govern alone. Your first election opens at about a million papers, so keep growing."},
+ {id:"goal",t:"Three things to aim for",at:()=>way("goals"),when:()=>early()&&shown("goals")&&tab!=="goals",over:()=>tab==="goals"||!early(),p:"Your goals are under Progress. Each one pays papers, and finishing all three wins you an extra seat."},
+ {id:"bird",t:"A kererū!",when:()=>document.querySelector(".bird")?.getBoundingClientRect().top>0,over:()=>!document.querySelector(".bird"),p:"Catch it before it flies off. It carries either a sack of papers or a very productive mood."},
+ {id:"next",t:"Hire faster",at:()=>$("bulk"),when:()=>S.own[0]>=10&&tab==="hire",over:()=>tab!=="hire"||bulk!==1,p:"You can now hire 10 at a time, or as many as you can afford with Max. “Hire all” spends your papers on the best hires across every floor."},
  {id:"urg",t:"In a hurry?",at:()=>$("urgency"),when:()=>S.own[2]>=3&&S.urgCd<=0&&S.apv>=50,over:()=>S.urgCd>0,p:"Going into urgency triples everything for a short time, but it costs you approval. Best used when you're popular."},
  {id:"elect",t:"You could win a seat",at:()=>$("t-elect"),when:()=>seatGain()>0,over:()=>tab==="elect",p:"You can call an election whenever you like. Waiting for 2 or 3 seats makes the reset more worthwhile, and higher approval wins more."},
  {id:"opp",t:"You have a rival",at:()=>$("day"),when:()=>oppOn(),over:()=>!oppOn(),p:()=>`${RIVAL} rise in the polls when your approval drops, and the longer you govern. Their policy launches lift them for a few minutes, so watch when you call an election. The red marker shows where they are. A close race costs you seats, and falling behind costs more.`},
@@ -573,6 +573,7 @@ const TIPS=[
 /* ============ state ============ */
 // What's new, newest first. Give each release the next number: everyone sees the screen once per number
 const CHANGES=[
+ {v:26,n:"Papers, Please Note",better:["Forms are now papers, which is what government calls them. You have exactly as many as before."]},
  {v:25,n:"The Floors, Tidied",better:["Hire all and every floor's button are now the same size, in one straight line, with the price first and what you get underneath.","1, 10 and Max are one switch, and Hire all sits beside it on phones too.","Floors that aren't open yet are just an outline."],fixed:["Long floor names and big numbers are no longer cut off."]},
  {v:24,n:"Hung Parliament",add:["Win a close election but end up with fewer than 61 seats, and nobody can govern alone. Your first one comes early. Partners offer better deals than usual, and want three things in return. You can agree to disagree on one.","Until you sign, you're in caretaker mode: floors work at 75%, with no reforms, urgency or Budget. Hold out, and partners drop a demand each minute, but you lose approval.","A new honour, and headlines from outside the talks."],
   better:["The election box warns you when a hung Parliament is likely."]},
@@ -587,12 +588,12 @@ const CHANGES=[
   better:["The Regions tab now shows before it opens, and says how many seats you need.","The old one-minute Budget day event has made way for the real thing."]},
  {v:17,add:["Choose what to announce: good news, a new strategy, a review, or a swipe at your rivals. Each one shows what you'd get first.","Announcements now save up. One is still ready every minute, and up to five can wait for a big day.","Every announcement makes the news."],
   better:["The Good news button beside it still announces in one press.","Repeating a topic within 45 seconds works half as well, so mix them up."]},
- {v:16,add:["Press Why? beside your forms to see what they're made of, and the best thing to do next.","Press Why? beside approval to see where it's heading, and what's taking it there."],
+ {v:16,add:["Press Why? beside your papers to see what they're made of, and the best thing to do next.","Press Why? beside approval to see where it's heading, and what's taking it there."],
   better:["Reforms, ministers, projects, urgency and elections all say what you'd get before you press.","If you've waited over half an hour for a new floor, the Treasury starts to chip in."],
   fix:["“Pass all” now counts only the reforms you can afford together."]},
  {v:15,better:["Floors no longer get squeezed. Nine show at once, and you scroll for the rest. The list moves down by itself when a new floor turns up.","The game does less work in the background, which helps older phones and batteries."],
   fix:["Announce something is back on its one-minute timer, and works at full approval again.","You can no longer pick a briefing choice you can't afford. It used to take you down to zero."]},
- {v:14,add:["Hire all: one button that spends your forms on the best hires across every floor.","This screen. It opens once after each update, and you can find it again in the Office tab."],
+ {v:14,add:["Hire all: one button that spends your papers on the best hires across every floor.","This screen. It opens once after each update, and you can find it again in the Office tab."],
   better:["Each floor now says what you have, and its button says what you'd get and what it costs.","When you hire, a note shows how many you just hired and how many you have now."]},
  {v:13,add:["Goals have their own tab, with progress bars."],better:["All your open floors fit on the screen at once on most screens."],
   fix:["Announce something now tells you why when it can't go ahead."]},

@@ -2,7 +2,7 @@
 
 **An idle game about running New Zealand from a round building.**
 
-Stamp forms. Hire people to stamp forms. Hire consultants to review the forms. Win an election, somehow. Be in the House by 2:00pm.
+Stamp papers. Hire people to stamp papers. Hire consultants to review the papers. Win an election, somehow. Be in the House by 2:00pm.
 
 ![The Beehive at night, with question time about to start and nine floors of staff to hire](docs/screenshot.png)
 
@@ -22,6 +22,10 @@ It's free, and it saves as you go here too. The two versions keep separate saves
 **Got an older version?** Replace your old `index.html` with the new one, using the same name and folder. Your government will carry on as if nothing happened, as governments do.
 
 ## Hot off the photocopier
+
+**Version 26**
+
+- Forms are now papers. A paper explaining this is on its way up to you.
 
 **Version 25: The Floors, Tidied**
 
