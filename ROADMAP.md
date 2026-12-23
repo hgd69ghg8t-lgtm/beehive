@@ -44,6 +44,10 @@ From term 2, a term has three parts. A first term is as it was.
 
 **Next, from the same plan:** finish the game at five clauses, then playtest with real people.
 
+## Feedback (built, version 27)
+
+“Tell the Beehive” in Settings is a link to a Google form (`FORM` in `src/content.js`). It fills in the version, term and type of device, and nothing else from the save. The device must be exactly Computer, Tablet or Mobile, because those are the form's own answers, so `device()` leaves it out when it isn't sure. The form is mentioned once after a player's first election, as a short message, and once in the ending. `S.told` remembers both, and starting over keeps it.
+
 ## The Caretaker Update (built)
 
 | Change | How it works |

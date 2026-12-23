@@ -65,7 +65,7 @@ h1,h2,h3,p{margin:0}
 .goals .dare{border-top:1px solid #34705D;padding-top:5px}
 #conL .hon{padding-right:8px}#conL .hon::after{content:none}
 .legacy{display:block;width:100%;border-radius:4px;margin:4px 0 2px}
-a.opt{color:inherit;text-decoration:none}
+a.opt,a.btn{color:inherit;text-decoration:none}a.btn{display:inline-block}
 dialog{max-height:calc(100dvh - 28px);overflow:auto}
 .up:disabled .price{opacity:1}
 dialog h2,dialog p,.coach h2,.toast{overflow-wrap:anywhere}
@@ -451,6 +451,9 @@ dialog :focus-visible{outline-color:var(--copper)}
       <h3>Look and sound</h3>
       <div class="vol"><label for="vol">Sound volume</label><input type="range" id="vol" min="0" max="100" step="5"><b id="volN"></b></div>
       <div class="row"><button class="btn" id="bigB"></button><button class="btn" id="hcB"></button><button class="btn" id="skyB"></button><button class="btn" id="numB"></button><button class="btn" id="papB"></button><button class="btn" id="relB"></button><button class="btn" id="keyB">Keyboard shortcuts</button><button class="btn" id="newB">What's new</button><button class="btn" id="tourB">Replay the tour</button><button class="btn" id="legB">See your legacy</button></div>
+      <h3>Feedback</h3>
+      <p id="formT">This opens a Google form in a new tab, so you'll need the internet. It fills in the game's version, your term and your type of device for you. Nothing else from your game is sent.</p>
+      <div class="row"><a class="btn" id="formB" target="_blank" rel="noopener noreferrer">Tell the Beehive</a></div>
       <h3>Saved game</h3>
       <p>Your game saves itself in this browser, so there's nothing you need to do. To keep a backup or carry on somewhere else, save it to a file and open that file there.</p>
       <div class="row"><button class="btn" id="exp">Save to a file</button><button class="btn" id="imp">Open a saved file</button><button class="btn" id="wipe">Start over</button></div>
@@ -1042,7 +1045,11 @@ const TIPS=[
 // ver is major.minor.fix. A release whose ver doesn't end in .0 is a fix, and doesn't open the screen by itself.
 // Players see the build count until SHOW_VER is true. Only the owner decides when that is
 const SHOW_VER=false;
+// The feedback form. The numbers are the form's own names for two of its questions
+const FORM={url:"https://docs.google.com/forms/d/e/1FAIpQLSf7CXhbALP9frjocFkzS1TwrVk9SF79pSDSEVCwradYfENaTg/viewform?usp=pp_url",device:"entry.1901406207",version:"entry.1381161421",
+  vote:"One election down. Any feedback? “Tell the Beehive” is in Settings.",end:"If you have thoughts on how it went, “Tell the Beehive” is in Settings. It's the one form here that gets read."};
 const CHANGES=[
+ {v:27,ver:"0.27.0",n:"Tell the Beehive",add:["There's a new “Tell the Beehive” button in Settings. Found a bug, got stuck or thought of a better joke? It opens a short form, and a real person reads the answers."]},
  {v:26,ver:"0.26.0",n:"Papers, Please Note",better:["Forms are now papers, which is what government calls them. You have exactly as many as before."]},
  {v:25,n:"The Floors, Tidied",better:["Hire all and every floor's button are now the same size, in one straight line, with the price first and what you get underneath.","1, 10 and Max are one switch, and Hire all sits beside it on phones too.","Floors that aren't open yet are just an outline."],fixed:["Long floor names and big numbers are no longer cut off."]},
  {v:24,n:"Hung Parliament",add:["Win a close election but end up with fewer than 61 seats, and nobody can govern alone. Your first one comes early. Partners offer better deals than usual, and want three things in return. You can agree to disagree on one.","Until you sign, you're in caretaker mode: floors work at 75%, with no reforms, urgency or Budget. Hold out, and partners drop a demand each minute, but you lose approval.","A new honour, and headlines from outside the talks."],
@@ -1260,7 +1267,7 @@ const fresh=()=>({v:1,forms:0,term:0,all:0,clicks:0,own:DEPTS.map(()=>0),ups:[],
   works:REGIONS.map(()=>0),moods:REGIONS.map(()=>REG.rest),trip:[],trips:0,place:null,debated:false,debates:0,grudges:[],incidents:0,nextNews:200,vol:.7,big:0,contrast:false,sky:true,
   budget:null,lastBudget:null,budgets:0,
   best:-1,wait:0,goals:[],gsets:0,gdone:0,sweeps:0,hs:0,hr:0,tc:0,ta:0,
-  gentle:false,tut:0,guide:1,gift:false,tips:[]}); // tut: tour step, or -1 when finished. guide: 1 shows things as they matter, 2 only says what is next, 0 is off
+  gentle:false,told:[],tut:0,guide:1,gift:false,tips:[]}); // tut: tour step, or -1 when finished. guide: 1 shows things as they matter, 2 only says what is next, 0 is off
 let S=fresh(),bulk=1,tab="hire";
 
 function clean(o){ // only accept well-formed values, so a mangled save can't break the game
@@ -1302,7 +1309,7 @@ function clean(o){ // only accept well-formed values, so a mangled save can't br
   if(!("guide" in o)){f.guide=f.tut>=0?1:0;if(f.tut>0)f.tut=-1} // saves from the old tour keep what they have on screen
   f.guide=Math.min(2,Math.floor(f.guide));
   f.tips=Array.isArray(o.tips)?TIPS.map(t=>t.id).filter(id=>o.tips.includes(id)):TIPS.map(t=>t.id);
-  f.pending=!!o.pending;
+  f.pending=!!o.pending;f.told=["vote","end"].filter(k=>Array.isArray(o.told)&&o.told.includes(k)); // where feedback has been mentioned
   f.vol=typeof o.vol==="number"?Math.min(1,f.vol):o.snd===false?0:.7; // older saves only had sound on or off
   f.big=Math.min(2,Math.floor(f.big));f.contrast=!!o.contrast;f.sky=o.sky!==false;f.debated=!!o.debated;
   f.works=f.works.map((_,i)=>Math.floor(num(o.works?.[i],0,0,3)));f.moods=f.moods.map((_,i)=>num(o.moods?.[i],REG.rest,0,100));
@@ -1845,8 +1852,8 @@ function pickLaw(){
   },true);
 }
 function ending(){
-  sound("bird");
-  show(`<h2>The constitution is finished</h2><p>${S.terms} terms, ${S.laws.length} clauses and ${fmt(S.all)} papers later, the country has it all in writing. Nobody has read it yet, but everyone agrees it's a good length.${S.pm?` ${esc(S.pm)} signed it on the first try.`:""}</p><p style="margin-top:8px">That's the end of the story. The building is still yours if you'd like to stay.</p>
+  sound("bird");const ask=!S.told.includes("end");if(ask){S.told=[...S.told,"end"];save()}
+  show(`<h2>The constitution is finished</h2><p>${S.terms} terms, ${S.laws.length} clauses and ${fmt(S.all)} papers later, the country has it all in writing. Nobody has read it yet, but everyone agrees it's a good length.${S.pm?` ${esc(S.pm)} signed it on the first try.`:""}</p><p style="margin-top:8px">That's the end of the story. The building is still yours if you'd like to stay.</p>${ask?`<p style="margin-top:8px">${FORM.end}</p>`:""}
    <button class="opt" data-x="leg"><b>See your legacy</b>The front page, ready to save as a picture.</button><button class="opt" data-x="stay"><b>Keep governing</b>There are ${CLAUSES.length-S.laws.length} clauses left to write, and always more papers.</button>`,x=>{if(x==="leg")legacy();else $("dlg").close()});
 }
 /* ---- legacy page ---- */
@@ -1935,7 +1942,7 @@ function nextToast(){
   const n=$("toast"),t=toasts.shift();toasting=!!t;
   if(!t){n.classList.remove("show");return}
   n.textContent=t;n.classList.toggle("low",innerWidth<=900&&scrollY>200);n.classList.add("show"); // on top of the headlines, or at the foot of the screen when a phone is down at the floors
-  setTimeout(nextToast,toasts.length?1500:2800);
+  setTimeout(nextToast,t===FORM.vote?6000:toasts.length?1500:2800);
 }
 
 /* ============ drawing ============ */
@@ -2218,7 +2225,7 @@ function paint(){
   }
   if(tab==="reg")paintRegions();
   if(tab==="hon"){txt($("honTitle"),`${S.hon.length} of ${HONOURS.length} honours`);[...$("hons").children].forEach((d,i)=>d.classList.toggle("no",!S.hon.includes(i)))}
-  if(tab==="set"){if(document.activeElement!==$("pmSet")&&$("pmSet").value!==S.pm)$("pmSet").value=S.pm;html($("stats"),[["Papers, all time",fmt(S.all)],["Papers, this term",fmt(S.term)],["Stamped by hand",fmt(S.clicks)],["Staff",fmt(S.own.reduce((a,b)=>a+b,0))],["Seats bonus","+"+Math.round((seatX(S.seats)-1)*100)+"%"],["Honours bonus","+"+S.hon.length+"%"],["Hiring cost",Math.round(F.cost*100)+"%"],["Speed while away",Math.round(F.away*100)+"%, up to "+F.cap+" hours"],["Briefings answered",S.briefs],["Kererū caught",S.birds],["Promises kept",S.kept],["Term goals met",S.gdone],["Perfect question times",S.aces],["Clauses written",S.laws.length],["Challenges complete",S.chDone.length],["Regional projects",built()],["Ministerial visits",S.trips],["Breaking news incidents",S.incidents]].map(x=>`<dt>${x[0]}</dt><dd>${x[1]}</dd>`).join(""));txt($("numB"),S.num==="sci"?"Show large numbers as words":"Show large numbers as 1.23e9");txt($("relB"),S.relaxed?"Put question time back on the clock":"Take the clock off question time");txt($("papB"),S.paper?"Turn flying paper off":"Turn flying paper on");txt($("skyB"),S.sky?"Turn weather off":"Turn weather on");txt($("bigB"),["Text size: normal","Text size: large","Text size: largest"][S.big]);txt($("hcB"),S.contrast?"Turn high contrast off":"Turn high contrast on");if(document.activeElement!==$("vol"))$("vol").value=Math.round(S.vol*100);txt($("volN"),S.vol?Math.round(S.vol*100)+"%":"Off")}
+  if(tab==="set"){const u=formUrl();if($("formB")._u!==u)$("formB").href=$("formB")._u=u;if(document.activeElement!==$("pmSet")&&$("pmSet").value!==S.pm)$("pmSet").value=S.pm;html($("stats"),[["Papers, all time",fmt(S.all)],["Papers, this term",fmt(S.term)],["Stamped by hand",fmt(S.clicks)],["Staff",fmt(S.own.reduce((a,b)=>a+b,0))],["Seats bonus","+"+Math.round((seatX(S.seats)-1)*100)+"%"],["Honours bonus","+"+S.hon.length+"%"],["Hiring cost",Math.round(F.cost*100)+"%"],["Speed while away",Math.round(F.away*100)+"%, up to "+F.cap+" hours"],["Briefings answered",S.briefs],["Kererū caught",S.birds],["Promises kept",S.kept],["Term goals met",S.gdone],["Perfect question times",S.aces],["Clauses written",S.laws.length],["Challenges complete",S.chDone.length],["Regional projects",built()],["Ministerial visits",S.trips],["Breaking news incidents",S.incidents]].map(x=>`<dt>${x[0]}</dt><dd>${x[1]}</dd>`).join(""));txt($("numB"),S.num==="sci"?"Show large numbers as words":"Show large numbers as 1.23e9");txt($("relB"),S.relaxed?"Put question time back on the clock":"Take the clock off question time");txt($("papB"),S.paper?"Turn flying paper off":"Turn flying paper on");txt($("skyB"),S.sky?"Turn weather off":"Turn weather on");txt($("bigB"),["Text size: normal","Text size: large","Text size: largest"][S.big]);txt($("hcB"),S.contrast?"Turn high contrast off":"Turn high contrast on");if(document.activeElement!==$("vol"))$("vol").value=Math.round(S.vol*100);txt($("volN"),S.vol?Math.round(S.vol*100)+"%":"Off")}
 }
 // Two of the tabs hold several sections. `tab` is always the section on screen
 const GROUPS={gov:["cab","bud","reg"],prog:["goals","hon"]},PANES=["hire","ups","cab","bud","reg","elect","goals","hon","set"],lastSub={};
@@ -2435,6 +2442,27 @@ function away(sec){ // reduced speed and limited hours, both improvable
   if($("dlg").open||S.pending||S.picks)return;
   show(`<h2>Back from the bach</h2><p>While you were away the public service kept going at ${Math.round(F.away*100)}% speed and processed <b>${fmt(g)}</b> papers.</p><button class="opt" data-x="ok"><b>Back to work</b></button>`,()=>$("dlg").close());
 }
+/* ---- feedback ---- */
+// Computer, Tablet or Mobile, which are the form's own answers, or nothing when it isn't clear
+function device(n=navigator){
+  const u=n.userAgent||"",touch=n.maxTouchPoints>1;
+  if(/TV|BRAVIA|Tizen|Web0S|PlayStation|Xbox|Nintendo/i.test(u))return "";
+  if(/iPad|Tablet|PlayBook|Silk(?!.*Mobile)/.test(u))return "Tablet";
+  if(/iPhone|iPod/.test(u)||/Mobile/.test(u)||n.userAgentData?.mobile)return "Mobile";
+  if(/Android/.test(u))return "Tablet";
+  if(/Macintosh/.test(u))return touch?"Tablet":"Computer"; // an iPad says it's a Mac, but Macs have no touchscreen
+  if(/Windows NT|CrOS/.test(u))return "Computer";
+  return /Linux/.test(u)&&!touch?"Computer":""; // Android tablets asking for the desktop site say they're Linux
+}
+// Only the version, the term and the kind of device. Never the prime minister's name, or anything else from the save
+function formUrl(n){
+  const d=device(n),add=(k,v)=>`&${k}=${encodeURIComponent(v)}`;
+  return FORM.url+(d?add(FORM.device,d):"")+add(FORM.version,`Version ${VERSION}${BETA?" Beta":""}, term ${S.terms}`);
+}
+function mentionForm(){ // once, after the first election, when nothing else is going on
+  if(S.terms!==2||S.age<10||S.told.includes("vote")||S.tut>=0||tip||toasting||held||$("dlg").open||document.hidden)return;
+  S.told=[...S.told,"vote"];save();toast(FORM.vote);
+}
 // What's new: once per release, to everyone. Kept outside the save, so starting over doesn't bring it back
 const SEEN=STORE+"seen";
 // Older entries had no version, so they count as 0.x
@@ -2566,7 +2594,7 @@ function loop(){
   if(paused)return;
   const now=Date.now(),dt=Math.max(0,(now-last)/1000);last=now;
   if(dt>120)away(dt);else if(dt>0)step(dt);
-  if(!document.hidden){weather(dt);paint();tour()}
+  if(!document.hidden){weather(dt);paint();tour();mentionForm()}
 }
 
 /* ============ wiring ============ */
@@ -2641,7 +2669,7 @@ $("file").onchange=async e=>{
    <button class="opt" data-x="y"><b>Open the saved game</b></button><button class="opt" data-x="n"><b>Keep playing this one</b></button>`,x=>{$("dlg").close();if(x==="y")useSave(game)});
 };
 $("wipe").onclick=()=>show(`<h2>Start over?</h2><p>This erases your seats, honours and papers in this browser. It can't be undone.</p><button class="opt" data-x="y"><b>Erase and start over</b></button><button class="opt" data-x="n"><b>Keep my game</b></button>`,x=>{
-  $("dlg").close();if(x==="y"){const {vol,big,contrast,sky,relaxed,paper,num}=S;S=Object.assign(fresh(),{vol,big,contrast,sky,relaxed,paper,num});toasts.length=0;tourAt=tip=null;replay=false;lights();tray();setTab("hire");save();toast("New government sworn in.")}});
+  $("dlg").close();if(x==="y"){const {vol,big,contrast,sky,relaxed,paper,num,told}=S;S=Object.assign(fresh(),{vol,big,contrast,sky,relaxed,paper,num,told});toasts.length=0;tourAt=tip=null;replay=false;lights();tray();setTab("hire");save();toast("New government sworn in.")}});
 addEventListener("pagehide",save);document.addEventListener("visibilitychange",()=>{if(document.hidden)save();else mine()});
 
 try{localStorage.setItem(TAB,ME)}catch{}
