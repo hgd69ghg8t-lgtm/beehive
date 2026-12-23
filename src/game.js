@@ -701,7 +701,7 @@ function fall(){
 }
 function runElection(snap=false){
   if(snap&&!fallDue())return;
-  const g=snap?snapGain():seatGain(),before=S.seats;if(g<1&&!snap)return;
+  const g=snap?snapGain():seatGain(),before=S.seats;if(g<1&&!snap)return;const why=madeBy(snap),lost=snap?Math.floor(seatGain(true)*CONF.half)-g:0;
   if(!snap&&promise()?.kept(S))S.kept++;
   const hung=willHang(g),how=snap?"fell":hung?"hung":!oppOn()?"election":lead()>=60?"landslide":lead()<0?"behind":"election";if(!snap&&oppOn()){if(lead()>=60)S.slides++;if(lead()<0)S.upsets++}
   const exp={...S.exp};S.cab.forEach(id=>exp[id]=Math.min(5,(exp[id]||0)+1));
@@ -711,7 +711,7 @@ function runElection(snap=false){
   S.cab=S.cab.slice(0,slots()); // some ministers have lost their seats too
   if(hung){S.talks={t:0};S.brief="talks"}
   setGoals();
-  sound("vote");lights();tray();save();paint();if(hung)hangs(g);else coalition(g,before);flash(how);
+  sound("vote");lights();tray();save();paint();night(g,before,()=>hung?hangs(g):coalition(g,before),{lost,why});flash(how);
 }
 const outcome=g=>!g?"You won no new seats":g<0?`You lost ${seatsOf(-g)}`:`You won ${moreSeats(g)}`;
 function hangs(g){
@@ -732,7 +732,7 @@ function coalition(g,before=S.seats){
 }
 let must=false;
 function show(html,cb,forced=false){
-  const d=$("dlg");must=forced;d.innerHTML=html;cls(d,"wide3",!!d.querySelector(".buds"));d.onclick=e=>{const b=e.target.closest("[data-x]");if(b)cb(b.dataset.x)};
+  const d=$("dlg");must=forced;d.innerHTML=html;cls(d,"wide3",!!d.querySelector(".buds"));cls(d,"house",!!d.querySelector(".eve"));d.onclick=e=>{const b=e.target.closest("[data-x]");if(b)cb(b.dataset.x)};
   if(!d.open){d.showModal();d.scrollTop=0}
   keepStill();
 }
@@ -848,13 +848,15 @@ function ground(){ // show dug-out basements, then line the lawn and hills up wi
   const sc=$("scene").getBoundingClientRect();if(!sc.height)return;const y=sc.bottom-$("base").getBoundingClientRect().bottom;
   document.querySelector(".lawn").style.height=y+28+"px";document.querySelector(".hills").style.bottom=y+10+"px";
 }
-function drawChamber(){
+function houseSvg(count,under){ // 120 seats, with a number in the middle and a few words below it
   const rows=[16,20,24,28,32],pts=[];
   rows.forEach((n,r)=>{for(let k=0;k<n;k++){const a=Math.PI*(1-k/(n-1)),R=88+r*28;pts.push([a,215+R*Math.cos(a),218-R*Math.sin(a)])}});
   pts.sort((a,b)=>b[0]-a[0]);
-  $("chamber").innerHTML=pts.map((p,i)=>`<circle class="seat" data-i="${i}" cx="${p[1].toFixed(1)}" cy="${p[2].toFixed(1)}" r="6"/>`).join("")+
-   `<text x="215" y="192" text-anchor="middle" fill="#FBFCF9" font-size="38" font-weight="900" id="chN"></text><text x="215" y="214" text-anchor="middle" fill="#CFE3D8" font-size="15" font-weight="600">61 to govern alone</text>`;
-  seatEls=[...document.querySelectorAll(".seat")];
+  return pts.map((p,i)=>`<circle class="seat" data-i="${i}" cx="${p[1].toFixed(1)}" cy="${p[2].toFixed(1)}" r="6"/>`).join("")+
+   `<text x="215" y="192" text-anchor="middle" fill="#FBFCF9" font-size="38" font-weight="900" id="${count}"></text><text x="215" y="214" text-anchor="middle" fill="#CFE3D8" font-size="15" font-weight="600" id="${under}">61 to govern alone</text>`;
+}
+function drawChamber(){
+  $("chamber").innerHTML=houseSvg("chN","chM");seatEls=[...$("chamber").querySelectorAll(".seat")];
 }
 const deptEls=[];
 function buildLists(){

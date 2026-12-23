@@ -319,6 +319,22 @@ dialog h3{font-size:18px;font-weight:800;margin-top:14px}
 /* ---- the first screen ---- */
 .welcome .night{opacity:.42!important}.welcome #stars{opacity:.75!important}.welcome .hive{pointer-events:none}
 .welcome :is(.news,.tally){visibility:hidden}.welcome .lobby>*{visibility:hidden}.welcome :is(#t-set,.beta){visibility:visible}
+/* ---- election night: the whole screen is the House ---- */
+dialog.house,.ph dialog.house{inset:0;width:100%;max-width:none;height:100vh;height:100dvh;max-height:none;margin:0;border-radius:0;padding:0;background:var(--leather);color:var(--paper)}
+.eve{height:100%;max-width:1180px;margin:0 auto;display:grid;align-content:center;gap:18px 52px;padding:22px 28px 24px;grid-template:"head head" auto "seats booth" minmax(0,auto) "seats go" auto/minmax(0,1.35fr) minmax(0,1fr)}
+.eve header{grid-area:head}.eve h2{font-size:36px;margin:0}.eve h2:focus{outline:0}.eve header p{font-size:18px;font-weight:600;color:var(--mint);margin-top:4px}
+.eve .chamber{grid-area:seats;max-width:none;margin:0;align-self:center}.seat.fresh{fill:var(--paper)}.seat.lost{fill:#D9482B}
+.booth{grid-area:booth;min-height:324px;overflow:auto;overscroll-behavior:contain}
+.call{background:var(--paper);color:var(--ink);border-top:6px solid var(--copper);border-radius:4px;padding:12px 16px 9px;min-height:98px}.call.out{border-color:#D9482B}
+.call h3{display:flex;justify-content:space-between;gap:12px;margin:0;font-size:22px;font-weight:900;line-height:1.15}.call p{margin-top:4px;line-height:1.3}
+.ins{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template:repeat(8,25px)/1fr 1fr;grid-auto-flow:column;gap:0 24px;font-size:15px}.ins li{display:flex;justify-content:space-between;gap:6px;white-space:nowrap;line-height:25px}
+.ins b,.made strong{font-weight:800;color:var(--kowhai)}:is(.ins,.made) .out :is(b,strong){color:#FFB09A}.made .out span b{color:inherit}
+.booth>h3{margin:0;font-size:20px}.made{list-style:none;margin:4px 0 0;padding:0}.made li{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:9px 0 6px;border-bottom:1px solid #34705D;line-height:1.25}
+.made span b,.made small{display:block}.made span b{color:var(--paper);font-weight:800}.made small{font-size:14.5px;color:#DCEAE3}.made strong{font-size:22px;font-weight:900}
+dialog .eve .go{grid-area:go;margin:0;padding:14px 16px 10px;text-align:center;color:var(--ink)}.eve :focus-visible{outline-color:var(--kowhai)}
+@media (max-width:900px) and (orientation:portrait){.eve{grid-template:"head" auto "seats" auto "booth" minmax(0,1fr) "go" auto/minmax(0,1fr);gap:10px;padding:calc(12px + env(safe-area-inset-top)) 16px calc(12px + env(safe-area-inset-bottom))}
+  .eve h2{font-size:27px}.eve header p{font-size:16px;margin-top:1px}.eve .chamber{max-width:430px;margin:0 auto}.booth{min-height:0}
+  .call{padding:9px 14px 6px;min-height:84px}.call h3{font-size:20px}.ins{margin-top:8px;font-size:14px;gap:0 18px;grid-template-rows:repeat(8,21px)}.ins li{line-height:22px}}
 /* ---- text size and contrast ---- */
 .big1 :is(.pane,.tray,.act,.news,.coach,dialog,.approval)>*{zoom:1.12}.big2 :is(.pane,.tray,.act,.news,.coach,dialog,.approval)>*{zoom:1.26}
 .big1 .tabs button{font-size:17px}.big2 .tabs button{font-size:18px}
@@ -1731,6 +1747,92 @@ function sound(kind){
     }
   }catch{}
 }
+
+/* ============ election night ============ */
+// The result is saved before any of this starts. It only shows what has already happened
+const NIGHT={few:3,start:900,each:900,slow:1600,last:3,close:8}; // fewest regions, then milliseconds: before the first, between them, and between the last few when it's close to 61
+// What each region says when it goes well, in the same order as REGIONS
+const DECLARES=["Northland declares early, from a boat.","Auckland declares, once it finds a park.","Waikato declares by cycleway.","Bay of Plenty is with you. So is the kiwifruit.","Gisborne declares first, on principle.","Taranaki counts, surfs, then counts again.","Manawatū-Whanganui is with you, by a gumboot.","Hawke's Bay declares in a very nice font.","Wellington's result blew away. A copy was found.","Tasman walked its result in. It took three days.","Nelson declares in full sun, and mentions it.","Marlborough's result came on the ferry. It came.","West Coast's votes are in, and drying.","Canterbury goes straight for you.","Otago declares from a couch.","Southland declares over cheese rolls."];
+const DEPARTS=["{R} has voted for somebody else, and brought a plate.","{R} thanks you for your service, slowly.","{R} would like it known that it's not angry.","{R} asked for a recount, to enjoy it again."];
+const STAYS="{R} hasn't moved.";
+// Rounds a list of shares to whole numbers that add up to exactly total
+function wholeShares(raw,total){
+  const o=raw.map(Math.floor);let left=total-o.reduce((a,b)=>a+b,0);const by=raw.map((x,i)=>[x-o[i],i]).sort((a,b)=>b[0]-a[0]);
+  for(let k=0;left>0;k++,left--)o[by[k%by.length][1]]++;
+  for(let k=by.length-1;left<0;k=(k||by.length)-1,left++)o[by[k][1]]--;
+  return o;
+}
+// Shares a change in seats between n regions, smallest first. Happier ones give more and lose fewer. who: which regions may declare, in the order that settles a tie
+function shareSeats(change,n,who=REGIONS.map((_,i)=>i),moods=null){
+  const up=change>=0,all=Math.abs(change),like=i=>!moods?1:(10+(up?moods[i]:100-moods[i]))**2;
+  const on=[...who].sort((a,b)=>like(b)-like(a)).slice(0,n);if(!on.length)return [];
+  if(all<=on.length)return on.map((region,k)=>({region,seats:k<all?(up?1:-1):0})).reverse();
+  const sum=on.reduce((a,i)=>a+like(i),0),part=wholeShares(on.map(i=>all*like(i)/sum),all);
+  part.forEach((n,k)=>{if(!n){part[part.indexOf(Math.max(...part))]--;part[k]=1}}); // everyone who declares has at least one
+  return on.map((region,k)=>({region,seats:(up?1:-1)*part[k]})).sort((a,b)=>Math.abs(a.seats)-Math.abs(b.seats));
+}
+const declaring=n=>Math.min(REGIONS.length,Math.max(NIGHT.few,n));
+function tonight(change,lost=0){ // who declares what. lost: seats a fallen government gives up, before it wins any back
+  const moods=regOn()?S.moods:null,who=REGIONS.map((_,i)=>[Math.random(),i]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+  const won=change+lost;if(!lost||!won)return shareSeats(change,declaring(Math.abs(change)),who,moods);
+  const n=declaring(lost+won),k=Math.min(lost,n-1,Math.max(1,n-won,Math.round(n*lost/(lost+won)))),out=shareSeats(-lost,k,who,moods);
+  return [...out,...shareSeats(won,n-k,who.filter(i=>!out.some(x=>x.region===i)),moods)];
+}
+// What made the result: [what, a few words more, seats]. They add up to the change in seats
+function madeBy(snap=false){
+  const o=[],add=(t,d,n)=>{if(n)o.push([t,d,n])},base=baseGain(),full=seatGain(snap);
+  if(base>0){
+    const x=base*(oppOn()?pollX(lead()):1),polled=Math.max(1,Math.floor(x+1e-9)),got=gainFrom(base,snap),l=lead();
+    add("Papers processed this term",`${fmt(S.term)}, at ${Math.round(S.apv)}% approval`,base);
+    add(l<0?"Trailing in the polls":polled<base?"A close race in the polls":"Your lead in the polls",`You ${Math.round(S.apv)}%, ${RIVAL} ${Math.round(S.opp)}%`,polled-base);
+    const by={};for(const [id,n] of S.memo)by[id]=(by[id]||0)+n;
+    const m=Object.entries(by).filter(e=>e[1]).map(([id,n])=>[memoSays(id),"Voters remembered",n]),v=vowMarks(snap),sum=marks(snap);if(v)m.push([`Your promise: ${promise().n}`,"Not kept",v]);
+    if(m.length){const k=sum?(markX(snap)-1)/sum:MARK.each,w=wholeShares(m.map(e=>x*e[2]*k),got-polled);m.forEach((e,i)=>add(e[0],e[1],w[i]))}
+    add(`Your promise: ${promise()?.n}`,"Kept",full-got-(swept()?1:0));if(swept())add("Goals","All three met",1);
+  }
+  if(snap){const half=Math.floor(full*CONF.half);add("No time to campaign","Half the usual seats",half-full);add("Losing the confidence of the House",`${Math.round(CONF.hit*100)}% of the seats you held`,snapGain()-half)}
+  return o;
+}
+const signed=n=>n?`${n<0?"\u2212":"+"}${fmt(Math.abs(n))}`:"0";
+let eve=null;
+function night(change,before,next,o={}){ // o.lost and o.why: from tonight() and madeBy(), worked out before the term was reset
+  clearTimeout(eve?.timer);
+  const list=tonight(change,o.lost),e=eve={list,i:0,at:before,end:before+change,next,why:o.why||[],timer:0};
+  show(`<div class="eve"><header><h2 id="eveT">Election night</h2><p id="eveS">The polls have closed.</p></header>
+   <svg class="chamber" id="eveC" viewBox="0 0 430 232" aria-hidden="true">${houseSvg("eveN","eveM")}</svg>
+   <div class="booth" id="eveB"><div class="call" id="eveD"><p>Counting has started. So has the sausage sizzle.</p></div><ol class="ins" id="eveL"></ol></div>
+   <button class="opt go" data-x="skip" id="eveG"><b>Skip to the result</b></button></div>`,()=>{if(eve===e&&e.i<list.length)settle(e);else{eve=null;next()}},true);
+  e.seats=[...$("dlg").querySelectorAll(".seat")];e.seats.forEach((c,i)=>c.classList.toggle("held",i<before));tallyEve(e);
+  e.timer=setTimeout(()=>declare(e),NIGHT.start);
+}
+const E=id=>document.getElementById(id); // these come and go, so don't remember them
+function tallyEve(e){
+  E("eveN").textContent=fmt(e.at,true);const left=61-e.at,over=e.at-HOUSE_SEATS;
+  E("eveM").textContent=left>0?`${left} short of 61`:over>0?`${fmt(over)} in the corridor`:"A majority";
+}
+function seatsTo(e,to,mark){ // only touches the seats that change
+  for(const c of e.now||[])c.classList.remove("fresh","lost");e.now=[];
+  const a=Math.min(HOUSE_SEATS,Math.min(e.at,to)),b=Math.min(HOUSE_SEATS,Math.max(e.at,to)),won=to>e.at;
+  for(let i=a;i<b;i++){const c=e.seats[i];c.classList.toggle("held",won);if(mark){c.classList.add(won?"fresh":"lost");e.now.push(c)}}
+  e.at=to;
+}
+function declare(e){
+  if(eve!==e||!$("dlg").open)return;if(document.hidden){e.timer=setTimeout(()=>declare(e),300);return} // it waits while you're away
+  if(e.i>=e.list.length){settle(e);return}
+  const {region,seats}=e.list[e.i++],R=REGIONS[region],line=seats>0?DECLARES[region]:(seats?DEPARTS[e.i%DEPARTS.length]:STAYS).replace("{R}",R.n);
+  seatsTo(e,e.at+seats,true);tallyEve(e);E("eveS").textContent=`${e.i} of ${e.list.length} regions are in`;
+  E("eveD").className="call"+(seats<0?" out":"");E("eveD").innerHTML=`<h3>${R.n}<b>${signed(seats)}</b></h3><p>${line}</p>`;
+  E("eveL").insertAdjacentHTML("beforeend",`<li${seats<0?' class="out"':""}><span>${R.n}</span><b>${signed(seats)}</b></li>`);
+  const left=e.list.length-e.i;e.timer=setTimeout(()=>declare(e),Math.abs(e.end-61)<=NIGHT.close&&left<=NIGHT.last?NIGHT.slow:NIGHT.each);
+}
+function settle(e){ // the final screen, however you got here
+  clearTimeout(e.timer);e.i=e.list.length;const change=e.end-(e.at0??=e.end-e.list.reduce((a,x)=>a+x.seats,0));
+  seatsTo(e,e.end,false);tallyEve(e);const maj=e.end>=61;
+  E("eveT").textContent=outcome(change);E("eveS").textContent=`You hold ${fmt(e.end)} of 120.`;
+  E("eveB").innerHTML=`<h3>What made it</h3><ul class="made">${e.why.map(([t,d,n])=>`<li${n<0?' class="out"':""}><span><b>${t}</b><small>${d}</small></span><strong>${signed(n)}</strong></li>`).join("")}</ul>`;
+  E("eveG").classList.add("sign");E("eveG").innerHTML=`<b>${maj?"Form a government":S.talks?"Nobody has 61 seats":"Choose a partner"}</b>`;
+  const h=E("eveT");h.tabIndex=-1;h.focus({preventScroll:true});
+}
 // Beta shares a web address with the live game, so everything it stores goes under its own names. build.js switches this on
 const BETA=false,STORE=BETA?"beehive-beta-":"beehive-";
 const KEY=STORE+"save-v1",els={},$=id=>els[id]||(els[id]=document.getElementById(id));
@@ -2434,7 +2536,7 @@ function fall(){
 }
 function runElection(snap=false){
   if(snap&&!fallDue())return;
-  const g=snap?snapGain():seatGain(),before=S.seats;if(g<1&&!snap)return;
+  const g=snap?snapGain():seatGain(),before=S.seats;if(g<1&&!snap)return;const why=madeBy(snap),lost=snap?Math.floor(seatGain(true)*CONF.half)-g:0;
   if(!snap&&promise()?.kept(S))S.kept++;
   const hung=willHang(g),how=snap?"fell":hung?"hung":!oppOn()?"election":lead()>=60?"landslide":lead()<0?"behind":"election";if(!snap&&oppOn()){if(lead()>=60)S.slides++;if(lead()<0)S.upsets++}
   const exp={...S.exp};S.cab.forEach(id=>exp[id]=Math.min(5,(exp[id]||0)+1));
@@ -2444,7 +2546,7 @@ function runElection(snap=false){
   S.cab=S.cab.slice(0,slots()); // some ministers have lost their seats too
   if(hung){S.talks={t:0};S.brief="talks"}
   setGoals();
-  sound("vote");lights();tray();save();paint();if(hung)hangs(g);else coalition(g,before);flash(how);
+  sound("vote");lights();tray();save();paint();night(g,before,()=>hung?hangs(g):coalition(g,before),{lost,why});flash(how);
 }
 const outcome=g=>!g?"You won no new seats":g<0?`You lost ${seatsOf(-g)}`:`You won ${moreSeats(g)}`;
 function hangs(g){
@@ -2465,7 +2567,7 @@ function coalition(g,before=S.seats){
 }
 let must=false;
 function show(html,cb,forced=false){
-  const d=$("dlg");must=forced;d.innerHTML=html;cls(d,"wide3",!!d.querySelector(".buds"));d.onclick=e=>{const b=e.target.closest("[data-x]");if(b)cb(b.dataset.x)};
+  const d=$("dlg");must=forced;d.innerHTML=html;cls(d,"wide3",!!d.querySelector(".buds"));cls(d,"house",!!d.querySelector(".eve"));d.onclick=e=>{const b=e.target.closest("[data-x]");if(b)cb(b.dataset.x)};
   if(!d.open){d.showModal();d.scrollTop=0}
   keepStill();
 }
@@ -2581,13 +2683,15 @@ function ground(){ // show dug-out basements, then line the lawn and hills up wi
   const sc=$("scene").getBoundingClientRect();if(!sc.height)return;const y=sc.bottom-$("base").getBoundingClientRect().bottom;
   document.querySelector(".lawn").style.height=y+28+"px";document.querySelector(".hills").style.bottom=y+10+"px";
 }
-function drawChamber(){
+function houseSvg(count,under){ // 120 seats, with a number in the middle and a few words below it
   const rows=[16,20,24,28,32],pts=[];
   rows.forEach((n,r)=>{for(let k=0;k<n;k++){const a=Math.PI*(1-k/(n-1)),R=88+r*28;pts.push([a,215+R*Math.cos(a),218-R*Math.sin(a)])}});
   pts.sort((a,b)=>b[0]-a[0]);
-  $("chamber").innerHTML=pts.map((p,i)=>`<circle class="seat" data-i="${i}" cx="${p[1].toFixed(1)}" cy="${p[2].toFixed(1)}" r="6"/>`).join("")+
-   `<text x="215" y="192" text-anchor="middle" fill="#FBFCF9" font-size="38" font-weight="900" id="chN"></text><text x="215" y="214" text-anchor="middle" fill="#CFE3D8" font-size="15" font-weight="600">61 to govern alone</text>`;
-  seatEls=[...document.querySelectorAll(".seat")];
+  return pts.map((p,i)=>`<circle class="seat" data-i="${i}" cx="${p[1].toFixed(1)}" cy="${p[2].toFixed(1)}" r="6"/>`).join("")+
+   `<text x="215" y="192" text-anchor="middle" fill="#FBFCF9" font-size="38" font-weight="900" id="${count}"></text><text x="215" y="214" text-anchor="middle" fill="#CFE3D8" font-size="15" font-weight="600" id="${under}">61 to govern alone</text>`;
+}
+function drawChamber(){
+  $("chamber").innerHTML=houseSvg("chN","chM");seatEls=[...$("chamber").querySelectorAll(".seat")];
 }
 const deptEls=[];
 function buildLists(){
