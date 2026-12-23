@@ -8,11 +8,16 @@ Stamp forms. Hire people to stamp forms. Hire consultants to review the forms. W
 
 ## Play
 
+**[▶ Play Beehive in your browser](https://hgd69ghg8t-lgtm.github.io/beehive/)**
+
+Nothing to download, and it saves as you go. Click the Beehive. You're the Prime Minister now. Congratulations, and sorry.
+
+### Play offline
+
 1. Open [`index.html`](index.html) and press the download button.
 2. Open the file you downloaded in your browser.
-3. Click the Beehive. You're the Prime Minister now. Congratulations, and sorry.
 
-It's free, it works offline, and it saves as you go.
+It's free, and it saves as you go here too. The two versions keep separate saves. To move your government across, save it to a file in Settings, then open that file in the other one.
 
 **Got an older version?** Replace your old `index.html` with the new one, using the same name and folder. Your government will carry on as if nothing happened, as governments do.
 
