@@ -1,23 +1,40 @@
 # Beehive roadmap
 
-Stages 1 to 4 are built, apart from the te reo Māori version, which needs a fluent speaker. **Stage 5 is built, except the play test, which is yours to run.** Budget day, from stage 6, is built. The rest of stages 6 and 7 are proposals.
+Stages 1 to 4 are built, apart from the te reo Māori version, which needs a fluent speaker. **Stage 5 is built, except the play test, which is yours to run.** Budget day, from stage 6, is built.
+
+**The Caretaker Update (version 19) is built.** Players said the game was overcrowded, so it does less at once. The rest of stages 6 and 7 are on hold until players say it feels right.
 
 ## Where it stands
 
-14 floors, 114 reforms, 42 national briefings and 22 regional ones, 16 regions with 48 projects, 51 honours, 13 ministers, 6 election promises, term goals, 6 order paper events, a rival party, question time, debates, scandals, breaking news, 8 seasons, a constitution of 13 clauses, 6 challenge terms, an ending and a guided tour. One HTML file, no internet needed.
+14 floors, 114 reforms, 42 national briefings and 22 regional ones, 16 regions with 48 projects, 51 honours, 13 ministers, 6 election promises, term goals, a rival party, question time, debates, scandals, breaking news, 8 seasons, a constitution of 13 clauses, 6 challenge terms, an ending and a guided tour. One HTML file, no internet needed.
 
 Simulated players show how it paces. These are estimates from a bot, not real people:
 
 | Milestone | Active play | Casual play |
 |---|---|---|
-| First election | 25 to 30 min | about 50 min |
-| Level 10 | about 1 h 30 min | about 2 h 50 min |
-| First clause | 1 h 30 min to 1 h 45 min | 3 h to 3 h 40 min |
-| Constitution finished | 3 h to 4 h 40 min | about 12 h |
+| First election | 25 to 30 min | 50 to 57 min |
+| Level 10 | about 1 h 30 min | about 3 h to 3 h 40 min |
+| First clause | 1 h 30 min to 1 h 45 min | 3 h 40 min to 4 h 30 min |
+| Constitution finished | 3 h to 5 h | about 13 to 14 h |
 
-A simulated beginner who only follows the Next bar reaches a first election in about 18 to 43 minutes, depending on how much they click. The low end of the finish is someone who waits to write two clauses at a time. The casual column comes from two simulated runs, so treat it as rough.
+A simulated beginner who only follows the Next bar reaches a first election in about 18 to 43 minutes, depending on how much they click. The low end of the finish is someone who waits to write two clauses at a time. The casual column comes from a few simulated runs, so treat it as rough. It is an hour or two longer than before the Caretaker Update.
 
 The biggest gap now: **the later game hasn't been reported on by a real player.** The numbers say it works. They can't say whether it's fun in hour four.
+
+## The Caretaker Update (built)
+
+| Change | How it works |
+|---|---|
+| **Five tabs, not eight** | Floors, Reforms, Government (Cabinet, Budget, Regions), Election and Progress (Goals, Honours). Settings is the cog. A plain dot marks a tab only when something there is worth your time |
+| **One thing at a time** | Briefings, question time, scandals and minister trouble take turns in the in-tray |
+| **Question time at 2:00pm** | It arrives with 45 seconds on the clock and you choose when to go in. Miss it and you walk in unprepared: 5 approval lost, rivals up 4. The clock waits while a box is open or the game is in the background, and Settings can turn it off |
+| **Fewer interruptions** | Briefings and incidents come about half as often and count for more. The one-minute day events are gone, and rivals' launches are headlines, not pop-ups |
+| **Simpler hiring** | 1, 10, Max or Hire all |
+| **A gentler start** | New players meet Cabinet in term 2, the Budget in term 3, the rival and question time in term 4, regions from term 5 with 10 seats, and promises in term 6. Older saves, and anyone who skips the walkthrough, get everything as before |
+
+**Measured the same way before and after,** in the middle of a game: 29 buttons on screen, down from 34. Things that turn up by themselves fell from one every 27 seconds to about one a minute, not counting the announcement and urgency timers. The target for buttons was about 20. Most of what's left is one Hire button per floor.
+
+**Ask players:** does it feel calmer, and does anything now feel hard to find?
 
 ## 1. Fix the middle (built, one part left)
 
@@ -29,7 +46,7 @@ Casual players still wait nearly an hour and a half for some of the deepest floo
 
 **Walkthrough, rebuilt after feedback that it wasn't clear.** Five hands-on steps teach one loop: stamp, hire, get faster. In a first term, tabs and buttons turn up only when they matter, each with a short explanation. A Next bar shows one clear thing to do until the end of the second term.
 
-**Goals keep coming.** Finish three and you get three harder ones, for as long as the term lasts. They have their own tab, which leaves room for nine floors on the screen. After that the list scrolls, and moves down by itself when a new floor turns up. Each floor says what you have, and its button says what a hire adds and costs. The first set earns the extra seat. Later sets pay forms and 5 approval.
+**Goals keep coming.** Finish three and you get three harder ones, for as long as the term lasts. They sit under Progress, which leaves room for nine floors on the screen. After that the list scrolls, and moves down by itself when a new floor turns up. Each floor says what you have, and its button says what a hire adds and costs. The first set earns the extra seat. Later sets pay forms and 5 approval.
 
 **The building** is drawn from a photo of the real one: nine glazed floors, and level 10 in the copper roof.
 
@@ -43,13 +60,13 @@ Casual players still wait nearly an hour and a half for some of the deepest floo
 
 | Feature | How it works |
 |---|---|
-| **A rival party** | The Other Lot appear after your first election. They rise when your approval drops, the longer you govern, and when you pass 75% (tall poppy syndrome). A 20 point lead wins your full seats, a close race costs some, and trailing costs up to half |
+| **A rival party** | The Other Lot appear after your first election, or in term 4 for new players. They rise when your approval drops, the longer you govern, and when you pass 75% (tall poppy syndrome). A 20 point lead wins your full seats, a close race costs some, and trailing costs up to half |
 | **Policy launches** | Every few minutes they surge for a while, so timing an election matters |
-| **Question time** | Three quick questions: answer, dodge or joke. The clock can be turned off |
+| **Question time** | Three quick questions at 2:00pm: answer, dodge or joke. The clocks can be turned off |
 | **Scandals** | Unpopular choices can start one. Front up to end it, or ride it out and risk it growing |
 | **Minister trouble** | Ministers get 10% better with each election they serve through, up to 50%, and sometimes say the wrong thing on the radio |
 
-**In simulations:** active players average a lead of about 35 points and drop below the safe 20 about a fifth of the time. Casual players average a lead of about 5 and trail about a third of the time.
+**In simulations:** active players average a lead of about 21 points and are below the safe 20 about half the time. Casual players average about 13 and trail about a tenth of the time.
 
 **Added since:** 40 questions in place of 24. A leaders' debate, once a term, from the election screen. And a rival with a memory: break a promise, let a scandal blow up, skip question time, stand down a minister or upset a region, and they may bring it up at a policy launch.
 
@@ -59,7 +76,7 @@ Casual players still wait nearly an hour and a half for some of the deepest floo
 |---|---|
 | **Write a constitution** | At 120 seats, trade every seat, your cabinet and the building for a clause that changes the rules for good. Each clause needs 40 more seats than the last, and doubling the seats earns an extra one. Eight finish the game, and there are 13 to find |
 | **Challenge terms** | From 61 seats, take on a restriction for a term. Six to choose from, and each one completed makes everything 10% faster for good |
-| **Your legacy** | A front page of headlines drawn from how you played, saved as a picture. Available any time in the Office tab |
+| **Your legacy** | A front page of headlines drawn from how you played, saved as a picture. Available any time in Settings |
 
 The ending is a real finish, and you can carry on afterwards.
 
@@ -69,7 +86,7 @@ The ending is a real finish, and you can carry on afterwards.
 
 | Feature | How it works |
 |---|---|
-| **Regions map** | 16 regions on a honeycomb shaped like the country, open from 10 seats. Each has a mood that drifts with your approval. The average mood moves where your approval settles |
+| **Regions map** | 16 regions on a honeycomb shaped like the country, open from 10 seats (and term 5 for new players). Each has a mood that drifts with your approval. The average mood moves where your approval settles |
 | **Local projects** | Three for each region, 48 in all, with bonuses that last through elections and conventions. Funding one cheers up its region and slightly annoys the rest. A region under 40 mood closes its projects until it cheers up |
 | **Regional briefings** | One for each region and six that can happen anywhere. They change the mood of that region |
 | **Ministerial travel** | Send a minister away for 4 minutes to lift a region's mood by 20, and go without their help |
@@ -95,7 +112,7 @@ New things to do in the long middle, where a term currently feels much like the 
 
 | Feature | What it does | Size |
 |---|---|---|
-| **Budget day (built)** | From the second term, split ten billion between five areas in the Cabinet tab. The split sets bonuses until the next election, areas left with nothing cost 2 approval each, and the headlines have opinions. It replaced the short Budget day event | Medium |
+| **Budget day (built)** | From the second term, split ten billion between five areas, under Government. The split sets bonuses until the next election, areas left with nothing cost 2 approval each, and the headlines have opinions. It replaced the short Budget day event | Medium |
 | **Pass a bill** | Choose a bill and take it through first reading, select committee and third reading. Each step is a choice, and lobbyists turn up. It becomes law for that term, or dies in committee | Large |
 | **Stories that remember** | Briefings that run over three or four parts, where an early shortcut comes back later. Start with three stories | Medium |
 | **Coalition moods** | Your partner wants things. Keep them happy for a bigger bonus, or call their bluff | Medium |
@@ -120,9 +137,10 @@ New things to do in the long middle, where a term currently feels much like the 
 
 ## Suggested order
 
-1. A play test with new people, to finish stage 5
-2. Today's order paper and the scrapbook (stage 7)
-3. Pass a bill, stories and coalition moods, if Budget day goes down well
+1. Hear back on the Caretaker Update, and fix whatever still feels busy
+2. A play test with new people, to finish stage 5
+3. Today's order paper and the scrapbook (stage 7)
+4. Pass a bill, stories and coalition moods, if Budget day goes down well. Each should replace something, not add to the pile
 
 ## Small things (built, one left)
 
@@ -137,7 +155,7 @@ New things to do in the long middle, where a term currently feels much like the 
 
 ## Under the bonnet
 
-- **The tests are with the game.** `node tests/run.js` runs all eleven, and `python3 tests/browsers.py firefox` plays it in another browser. They need Playwright and Selenium.
+- **The tests are with the game.** `node tests/run.js` runs all twelve, and `python3 tests/browsers.py firefox` plays it in another browser. They need Playwright and Selenium.
 - **The source is split** into `src/`. Edit there, then run `node build.js` to make `index.html`. Players only need `index.html`.
 - **Never break a save.** Add new floors, briefings and honours to the end of their lists, because saves refer to them by position.
 

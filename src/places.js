@@ -49,7 +49,7 @@ const LOCAL=[
  {t:"A&P show day",p:"{R} would like you to judge the sponge cakes. There are ninety.",o:[["Judge all ninety",{f:-45,a:4,m:16}],["Judge by email",{f:60,a:-3,m:-14}]]}
 ];
 const POSTCARDS=["with a cheese","sunburnt and in favour of everything","with forty submissions and a jar of chutney","having opened something","with a commemorative tea towel","and will not stop talking about the pies","with a sheep's phone number","in somebody else's jacket"];
-const regOn=()=>S.seats>=REG.from||S.laws.length>0||S.works.some(n=>n>0);
+const regOn=()=>S.seats>=REG.from&&opens("reg")||S.laws.length>0||S.works.some(n=>n>0);
 const built=()=>S.works.reduce((a,b)=>a+b,0);
 const workCost=i=>REG.cost*REG.grow**built()*REG.stage**S.works[i];
 const avgMood=()=>S.moods.reduce((a,b)=>a+b,0)/REGIONS.length;

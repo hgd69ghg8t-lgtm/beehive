@@ -123,7 +123,7 @@ const MINISTERS=[
  {id:"base",n:"Minister for Basements",d:"Basement floors process 60% more.",fx:{bm:1.6}},
  {id:"deleg",n:"Minister of Delegation",d:"Passes reforms for you as soon as you can afford them."},
  {id:"chief",n:"Chief of Staff",d:"Hires for you whenever someone costs under a tenth of your forms."},
- {id:"diary",n:"Diary Secretary",d:"Answers briefings after 10 seconds, taking the more popular option."}
+ {id:"diary",n:"Diary Secretary",d:"Answers briefings after 10 seconds, taking the more popular option. Sends a junior minister to question time if you're about to miss it."}
 ];
 // Election promises: kept(state) is true, false, or null while undecided
 const hired=s=>s.own.reduce((a,b)=>a+b,0)-s.hs; // not counting the head start
@@ -136,13 +136,6 @@ const PROMISES=[
  {id:"build",n:"A hundred-day plan",d:"Pass 25 reforms this term.",kept:s=>s.ups.length-s.hr>=25||null,now:s=>`${Math.min(25,s.ups.length-s.hr)} of 25 passed`}
 ];
 // Order paper: something is on in the capital for a minute, every few minutes
-const DAYS=[
- {id:"recess",n:"Recess",d:"approval holds still",fx:{decay:0}},
- {id:"south",n:"Southerly front",d:"nobody leaves the office, stamps count triple",fx:{click:3}},
- {id:"weekend",n:"Long weekend",d:"approval climbs, floors process 25% less",fx:{all:.75,rise:.12}},
- {id:"year",n:"End of financial year",d:"floors process 30% more, hiring costs 15% more",fx:{all:1.3,cost:1.15}},
- {id:"estimates",n:"Estimates week",d:"level 6 and up process 50% more",fx:{hi:1.5}}
-];
 // Budget day. Once a term, ten billion between five areas. The curve makes the first few billion in an area count for most
 const BUDGET={from:2,total:10,snub:2,curve:[0,1.5,2.8,4,5.1,6.1,7,7.8,8.6,9.3,10]};
 const AREAS=[
@@ -248,12 +241,12 @@ const NEWS=[
 
 // The Opposition. Points are poll points out of 100
 const RIVAL="The Other Lot";
-const OPP={start:35,rest:27,pull:.35, // where they settle: rest, plus pull for each point your approval is under 55
+const OPP={start:35,rest:24,pull:.35, // where they settle: rest, plus pull for each point your approval is under 55
   poppyAt:75,poppy:1.6, // tall poppy syndrome: extra for each point you are over 75
   perTerm:1,perMinute:.1,maxPush:14,speed:.005, // they get stronger each term and the longer one runs
   comeback:.35, // launches hit harder the further behind they are
-  launch:[12,24],every:[170,290], // policy launches: points gained, seconds between
-  askRight:-4,askWrong:3,skip:2,challenge:-6};
+  launch:[8,18],every:[260,420], // policy launches: points gained, seconds between
+  askRight:-6,askWrong:3,skip:2,late:{a:-5,o:4}};
 const LAUNCHES=["promise two of everything","unveil a policy with a very good jingle","announce free parking, everywhere, somehow","pledge to fix the weather by winter","launch a plan to have a plan","visit a sheep, and the sheep likes them","propose a public holiday for each public holiday","release a costed budget, in crayon","offer every household a small ferry","promise fewer promises"];
 const pollX=lead=>lead>=60?1.1:lead>=20?1:Math.max(.5,.75+lead*.0125); // election result by poll lead
 // Question time: k is the reply that works. a = answer, d = dodge, j = joke
@@ -328,6 +321,7 @@ const SCANDALS=[
  {n:"The spare office",s:["Reporters found an office with nobody in it.","The empty office has a higher budget than the full one.","The empty office has been promoted.","The empty office is polling ahead of two ministers."]}
 ];
 // What each minister might say on breakfast radio
+const LATE=["Prime Minister answers all three questions with “I'll have to come back to you on that”","Prime Minister arrives at question time holding someone else's lunch order","Officials found outside the House, still waving the briefing notes","Prime Minister reads out the parking receipt, asks for it to be tabled"];
 const GAFFES={stat:"called email “a passing fad”",auto:"got stuck in a revolving door, live",freeze:"announced a hiring freeze and three vacancies",news:"described the bad news as “pre-good”",pop:"kissed a baby that turned out to be a pumpkin",bird:"named a favourite bird, and it was a seagull",whip:"read out the wrong list of names",house:"moved that breakfast be adjourned",over:"fell asleep during a question about overtime",base:"gave the exact location of the secret basement",deleg:"asked the host to answer for them",chief:"offered the host a job",diary:"turned up on the wrong day, to the wrong station"};
 
 // The constitution. Clauses are for good; fx works as it does for reforms, the rest are looked up with law(id)
@@ -417,8 +411,10 @@ const BREAKING=[
  {t:"School kids tour building, find three rooms nobody knew about",e:{a:2,f:40}}
 ];
 // Breaking news set off by something you did. {R} is a region, {N} a number
+// Seconds between things: briefings, a random bit more, question times. bell: how long you have to get to the House
+const GAP={bell:45,brief:110,more:70,ask:330,news:300};
 // Announcements. One becomes ready each minute and up to `max` wait. a = share of the usual approval lift, c = seconds of forms it costs
-const ANN={max:5,every:60,stale:45,plan:60,planX:1.5,planMax:300,swipe:8};
+const ANN={max:5,every:60,stale:45,plan:60,planX:1.5,planMax:300,swipe:10};
 const TOPICS=[
  {id:"good",n:"Good news",a:1,c:30,h:["Government announces plan to announce plan","Minister unveils sign. Sign says “coming soon”","New bus lane opened by ute","Prime Minister pleased with things, says Prime Minister","Hard hats worn at site with nothing overhead","Good news confirmed good by independent panel of staff"]},
  {id:"plan",n:"A new strategy",a:.4,c:15,h:["Ten-year strategy to be ready in eleven years","Strategy has four pillars. Roof to follow","New roadmap launched. Road not included","Strategy praised for its font","Framework to guide framework, says framework","Action plan promises action, and a plan"]},
@@ -496,7 +492,7 @@ const TOUR=[
  {t:()=>S.own[0]<3&&S.forms<tempsFor()?"Stamp for another worker":"Hire another worker",tab:"hire",at:()=>S.own[0]<3&&S.forms<tempsFor()?document.querySelector("#hiveSvg .bld"):deptEls[0].b,
   p:()=>S.own[0]<3&&S.forms<tempsFor()?"Each one costs a little more than the last. Your first worker is stamping too.":"You have enough forms. More workers means more forms every second.",
   bar:()=>S.own[0]<3&&S.forms<tempsFor()?[S.forms,tempsFor(),"forms"]:[S.own[0],3,"workers"],done:s=>s.own[0]>=3},
- {t:()=>"Over to you"+withComma(),tab:"hire",at:()=>$("nx").hidden?null:$("nx"),p:()=>"That's the whole game: stamp, hire, get faster, and win elections. "+(guided()?"If you're ever unsure, do what it says here. New things will be explained as they turn up.":"Your goals for the term are on the Goals tab."),go:"Start governing"}
+ {t:()=>"Over to you"+withComma(),tab:"hire",at:()=>$("nx").hidden?null:$("nx"),p:()=>"That's the whole game: stamp, hire, get faster, and win elections. "+(guided()?"If you're ever unsure, do what it says here. New things will be explained as they turn up.":"Your goals for the term are under Progress."),go:"Start governing"}
 ];
 // One-off tips, each shown the first time it matters. over = no longer relevant
 const TIPS=[
@@ -504,25 +500,26 @@ const TIPS=[
  {id:"ann",t:"Lift your approval",go:"Later",at:()=>$("announce"),when:()=>early()&&S.tips.includes("apv")&&!S.ta&&!annStop(),over:()=>S.ta>0||!early(),p:()=>TAP+" Announce something, then choose what to say. A new one is ready every minute, and up to five can wait."},
  {id:"brief",t:"Your first briefing",go:"Later",at:()=>$("tray"),when:()=>early()&&S.brief!==null&&!S.briefs,over:()=>S.brief===null||!early(),p:"Someone needs a decision. The small print on each button shows what you gain and lose. There's no wrong answer."},
  {id:"house",t:"This is how you win",at:()=>$("t-elect"),when:()=>early()&&shown("elect")&&seatGain()<1&&tab!=="elect",over:()=>tab==="elect"||!early(),p:"Win elections to collect seats. Hold 61 of the 120 and you govern alone. Your first election opens at about a million forms, so keep growing."},
- {id:"goal",t:"Three things to aim for",at:()=>$("t-goals"),when:()=>early()&&shown("goals")&&tab!=="goals",over:()=>tab==="goals"||!early(),p:"Your goals have their own tab. Each one pays forms, and finishing all three wins you an extra seat."},
+ {id:"goal",t:"Three things to aim for",at:()=>way("goals"),when:()=>early()&&shown("goals")&&tab!=="goals",over:()=>tab==="goals"||!early(),p:"Your goals are under Progress. Each one pays forms, and finishing all three wins you an extra seat."},
  {id:"bird",t:"A kererū!",when:()=>document.querySelector(".bird")?.getBoundingClientRect().top>0,over:()=>!document.querySelector(".bird"),p:"Catch it before it flies off. It carries either a sack of forms or a very productive mood."},
- {id:"next",t:"Hire faster",at:()=>$("bulk"),when:()=>S.own[0]>=10&&tab==="hire",over:()=>tab!=="hire"||bulk!==1,p:"You can now hire several at once. “Next reform” hires just enough to unlock the next upgrade for that floor. “Hire all” spends your forms on the best hires across every floor."},
+ {id:"next",t:"Hire faster",at:()=>$("bulk"),when:()=>S.own[0]>=10&&tab==="hire",over:()=>tab!=="hire"||bulk!==1,p:"You can now hire 10 at a time, or as many as you can afford with Max. “Hire all” spends your forms on the best hires across every floor."},
  {id:"urg",t:"In a hurry?",at:()=>$("urgency"),when:()=>S.own[2]>=3&&S.urgCd<=0&&S.apv>=50,over:()=>S.urgCd>0,p:"Going into urgency triples everything for a short time, but it costs you approval. Best used when you're popular."},
- {id:"day",t:"Something's on",at:()=>$("day"),when:()=>S.day,over:()=>!S.day,p:"The order paper changes the rules for a minute at a time. It's worth a glance before you spend big."},
  {id:"elect",t:"You could win a seat",at:()=>$("t-elect"),when:()=>seatGain()>0,over:()=>tab==="elect",p:"You can call an election whenever you like. Waiting for 2 or 3 seats makes the reset more worthwhile, and higher approval wins more."},
  {id:"opp",t:"You have a rival",at:()=>$("day"),when:()=>oppOn(),over:()=>!oppOn(),p:()=>`${RIVAL} rise in the polls when your approval drops, and the longer you govern. Their policy launches lift them for a few minutes, so watch when you call an election. The red marker shows where they are. A close race costs you seats, and falling behind costs more.`},
- {id:"ask",t:"Question time",at:()=>$("ask"),when:()=>S.askT>15,over:()=>S.askT<=0,p:"Three quick questions. Plain ones want an answer, traps want a dodge, and silly ones want a joke. Do well and your rivals slip."},
+ {id:"ask",t:"Question time",go:"Later",at:()=>$("tray"),when:()=>S.brief==="ask",over:()=>S.brief!=="ask",p:"It starts at 2:00pm. Go in before then and your officials will have briefed you. Miss it and you walk in unprepared, which costs you. Plain questions want an answer, traps want a dodge, and silly ones want a joke. Do well and your rivals slip."},
  {id:"scan",t:"A scandal has started",at:()=>$("tray"),when:()=>S.brief==="scandal",over:()=>!S.scandal,p:"It drains approval until you deal with it. Fronting up ends it now. Riding it out might work, or it might grow."},
- {id:"reg",t:"The regions would like a word",at:()=>$("t-reg"),when:()=>regOn()&&tab!=="reg",over:()=>tab==="reg"||!regOn(),p:"Sixteen regions, each with a mood. Fund their projects for bonuses that last through elections and conventions, and send ministers to visit. Happy regions lift your approval."},
+ {id:"reg",t:"The regions would like a word",at:()=>way("reg"),when:()=>regOn()&&tab!=="reg",over:()=>tab==="reg"||!regOn(),p:"Under Government, there are now sixteen regions, each with a mood. Fund their projects for bonuses that last through elections and conventions, and send ministers to visit. Happy regions lift your approval."},
  {id:"con",t:"Time to write a constitution",at:()=>$("t-elect"),when:()=>lawsDue()>0&&tab!=="elect",over:()=>tab==="elect"||!lawsDue(),p:()=>`You hold every seat in the House. In the Election tab you can trade them for clauses that change the rules for good. Write ${FINISHED} to finish the constitution, and the game.`},
  {id:"dare",t:"Challenge terms",at:()=>$("t-elect"),when:()=>daresOn()&&tab!=="elect"&&!lawsDue(),over:()=>tab==="elect"||!daresOn(),p:"You can now take on a restriction for a term, such as no consultants. Each one you complete makes everything 10% faster for good. They're at the bottom of the Election tab."},
- {id:"cab",t:"Appoint a minister",at:()=>$("t-cab"),when:()=>slots()>S.cab.length,over:()=>tab==="cab",p:"You've earned a cabinet seat. Each minister bends one rule in your favour, and they stay on through elections."},
- {id:"bud",t:"It's Budget day",at:()=>$("t-cab"),when:()=>budgetDue()&&tab!=="cab",over:()=>tab==="cab"||!budgetDue(),p:"Once a term you split ten billion between five areas, and each one gives you a bonus until the next election. It's in the Cabinet tab."}
+ {id:"cab",t:"Appoint a minister",at:()=>way("cab"),when:()=>slots()>S.cab.length,over:()=>tab==="cab",p:"You've earned a cabinet seat. Each minister bends one rule in your favour, and they stay on through elections."},
+ {id:"bud",t:"It's Budget day",at:()=>way("bud"),when:()=>budgetDue()&&tab!=="bud",over:()=>tab==="bud"||!budgetDue(),p:"Once a term you split ten billion between five areas, and each one gives you a bonus until the next election. It's under Government."}
 ];
 
 /* ============ state ============ */
 // What's new, newest first. Give each release the next number: everyone sees the screen once per number
 const CHANGES=[
+ {v:19,n:"The Caretaker Update",add:["A calmer Beehive: fewer tabs, fewer interruptions, one thing at a time.","Cabinet, Budget and Regions are now under Government. Goals and Honours are under Progress. Settings is the cog.","Question time is at 2:00pm. Pick your moment to go in within 45 seconds, or walk in unprepared and lose approval."],
+  better:["Briefings and incidents are rarer, and each one counts for more. So do good answers in question time.","New players meet one new feature per term. If you're already playing, you keep everything.","Hiring is simpler: 1, 10, Max or Hire all.","One-minute day events have retired, and challenging costings is now part of a swipe at your rivals."]},
  {v:18,add:["Budget day. Once a term, split ten billion between five areas for bonuses that last until the next election. It's in the Cabinet tab.","Two new honours for people who enjoy a Budget."],
   better:["The Regions tab now shows before it opens, and says how many seats you need.","The old one-minute Budget day event has made way for the real thing."]},
  {v:17,add:["Choose what to announce: good news, a new strategy, a review, or a swipe at your rivals. Each one shows what you'd get first.","Announcements now save up. One is still ready every minute, and up to five can wait for a big day.","Every announcement makes the news."],

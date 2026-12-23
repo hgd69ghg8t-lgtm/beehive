@@ -20,7 +20,7 @@ let season=seasonOn(new Date());
 let wx="fine",wxLeft=150;
 function weather(dt=0){
   if((wxLeft-=dt)<=0){wxLeft=100+Math.random()*140;const r=Math.random();wx=r<.5?"fine":r<.75?"rain":"wind"}
-  const h=new Date(),t=h.getHours()+h.getMinutes()/60,night=t<5.5||t>=21?1:t<7.5?(7.5-t)/2:t>=18.5?(t-18.5)/2.5:0,south=S.day==="south",c="wx"+(!S.sky?" off":south?" rain wind":wx==="fine"?"":" "+wx);
+  const h=new Date(),t=h.getHours()+h.getMinutes()/60,night=t<5.5||t>=21?1:t<7.5?(7.5-t)/2:t>=18.5?(t-18.5)/2.5:0,c="wx"+(!S.sky?" off":wx==="fine"?"":" "+wx);
   if($("wx").className!==c)$("wx").className=c;
   css($("night"),"opacity",S.sky?(night*.62).toFixed(2):"0");css($("stars"),"opacity",S.sky?night.toFixed(2):"0");
 }

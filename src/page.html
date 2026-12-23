@@ -40,9 +40,8 @@
       <div class="acts">
         <div class="duo" id="annBox"><button class="act" id="announce"><b>Announce something</b><span id="announceT"></span><i></i></button><button class="act" id="annQ" aria-describedby="annQT" hidden><b>Good news</b><span id="annQT"></span></button></div>
         <button class="act" id="urgency"><b>Go into urgency</b><span id="urgencyT"></span><i></i></button>
-        <button class="act" id="ask" hidden><b>Question time</b><span id="askT"></span></button>
       </div>
-      <div class="tray empty" id="tray"></div>
+      <div class="traybox"><div class="tray empty" id="tray"></div></div>
     </div>
     <div class="news" id="newsbar"><b>Breaking</b><span id="news"></span></div>
   </section>
@@ -57,22 +56,28 @@
     <button class="nx" id="nx" hidden><span class="nxl">Next</span><span class="nxm"><b id="nxT"></b><span id="nxN"></span></span><i id="nxB"></i></button>
     <div class="tabs" role="tablist">
       <button role="tab" id="t-hire" data-tab="hire" aria-controls="p-hire">Floors</button>
-      <button role="tab" id="t-goals" data-tab="goals" aria-controls="p-goals">Goals<em class="quiet" id="goalN"></em></button>
-      <button role="tab" id="t-ups" data-tab="ups" aria-controls="p-ups">Reforms<em id="upsN" hidden></em></button>
-      <button role="tab" id="t-cab" data-tab="cab" aria-controls="p-cab">Cabinet<em id="cabN" hidden></em></button>
-      <button role="tab" id="t-elect" data-tab="elect" aria-controls="p-elect">Election<em id="electN" hidden></em></button>
-      <button role="tab" id="t-reg" data-tab="reg" aria-controls="p-reg" hidden>Regions<em id="regN" hidden></em><em class="quiet lock" id="regK"><svg viewBox="0 0 10 12" width="10" height="12" role="img" aria-label="Locked"><path d="M2 5V3.5a3 3 0 0 1 6 0V5h1v7H1V5Zm1.5 0h3V3.500a1.500 1.500 0 0 0-3 0Z" fill="currentColor"/></svg></em></button>
-      <button role="tab" id="t-hon" data-tab="hon" aria-controls="p-hon">Honours</button>
-      <button role="tab" id="t-set" data-tab="set" aria-controls="p-set">Office</button>
+      <button role="tab" id="t-ups" data-tab="ups" aria-controls="p-ups">Reforms<em class="dot" id="upsN" hidden><span class="sr">, some ready to pass</span></em></button>
+      <button role="tab" id="t-gov" data-tab="gov" aria-controls="subs">Government<em class="dot" id="govN" hidden><span class="sr">, something is waiting</span></em></button>
+      <button role="tab" id="t-elect" data-tab="elect" aria-controls="p-elect">Election<em class="dot" id="electN" hidden><span class="sr">, worth calling</span></em></button>
+      <button role="tab" id="t-prog" data-tab="prog" aria-controls="subs">Progress</button>
+      <button role="tab" id="t-set" data-tab="set" aria-controls="p-set" class="gear" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="6" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="12" cy="12" r="9.500" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="3.730 3.730"/></svg></button>
     </div>
+    </div>
+    <div class="subs" id="subs" role="tablist" hidden>
+      <button role="tab" id="t-cab" data-sub="cab" aria-controls="p-cab">Cabinet<em class="dot" id="cabN" hidden><span class="sr">, a seat is free</span></em></button>
+      <button role="tab" id="t-bud" data-sub="bud" aria-controls="p-bud">Budget<em class="dot" id="budN" hidden><span class="sr">, ready to write</span></em></button>
+      <button role="tab" id="t-reg" data-sub="reg" aria-controls="p-reg">Regions<em class="lock" id="regK"><svg viewBox="0 0 10 12" width="10" height="12" role="img" aria-label="Locked"><path d="M2 5V3.5a3 3 0 0 1 6 0V5h1v7H1V5Zm1.5 0h3V3.500a1.500 1.500 0 0 0-3 0Z" fill="currentColor"/></svg></em></button>
+      <button role="tab" id="t-goals" data-sub="goals" aria-controls="p-goals">Goals <span id="goalN"></span></button>
+      <button role="tab" id="t-hon" data-sub="hon" aria-controls="p-hon">Honours</button>
     </div>
     <div class="pane" id="p-hire" role="tabpanel" aria-labelledby="t-hire">
-      <div class="bulk" id="bulk"><span>Hire</span><button data-n="1">1</button><button data-n="10">10</button><button data-n="100">100</button><button data-n="next" title="Hire up to the next reform">Next reform</button><button data-n="max">Max</button><button class="all" id="hireAll" title="Spend your forms on the best hires across every floor"></button></div>
+      <div class="bulk" id="bulk"><span>Hire</span><button data-n="1">1</button><button data-n="10">10</button><button data-n="max">Max</button><button class="all" id="hireAll" title="Spend your forms on the best hires across every floor"></button></div>
       <div id="depts"></div>
     </div>
     <div class="pane" id="p-goals" role="tabpanel" aria-labelledby="t-goals" hidden><h2 id="goalT"></h2><p id="goalP" style="margin:4px 0 12px"></p><div class="goals" id="goals"></div><div id="goalX"></div></div>
     <div class="pane" id="p-ups" role="tabpanel" aria-labelledby="t-ups" hidden><button class="big" id="passAll" style="margin-top:0"></button><p id="upsNote" style="margin-bottom:6px"></p><div id="ups"></div></div>
-    <div class="pane" id="p-cab" role="tabpanel" aria-labelledby="t-cab" hidden><div class="budget" id="bud" hidden><h2 id="budH"></h2><div id="budT"></div><button class="big" id="budB">Write the Budget</button><button class="btn" id="budS">Same as last term</button></div><h2 id="cabTitle"></h2><p id="cabText" style="margin:4px 0 8px"></p><div id="cabs"></div></div>
+    <div class="pane" id="p-cab" role="tabpanel" aria-labelledby="t-cab" hidden><h2 id="cabTitle"></h2><p id="cabText" style="margin:4px 0 8px"></p><div id="cabs"></div></div>
+    <div class="pane" id="p-bud" role="tabpanel" aria-labelledby="t-bud" hidden><h2 id="budH"></h2><div id="budT"></div><button class="big" id="budB">Write the Budget</button><button class="btn" id="budS">Same as last term</button></div>
     <div class="pane" id="p-elect" role="tabpanel" aria-labelledby="t-elect" hidden>
       <h2 id="elTitle"></h2>
       <svg class="chamber" id="chamber" viewBox="0 0 430 232" role="img" aria-label="Seats in the House"></svg>
@@ -83,7 +88,7 @@
       <div id="polls"><h3>The polls</h3>
         <div class="poll"><span>You</span><div><i id="pollA"></i></div><b id="pollAn"></b></div>
         <div class="poll them"><span>The Other Lot</span><div><i id="pollB"></i></div><b id="pollBn"></b></div>
-        <p id="pollT" style="margin-top:8px"></p><div class="row"><button class="btn" id="chal"></button></div></div>
+        <p id="pollT" style="margin-top:8px"></p></div>
       <div id="conBox" hidden><h3 id="conH"></h3><p id="conT"></p><button class="big" id="conB"></button><div id="conL"></div></div>
       <h3>What an election does</h3>
       <p>Your floors, reforms and forms reset. Your cabinet stays, and the more seats you hold, the more staff and reforms you start the next term with. Seats are kept for good, and each one adds 5% to everything you process. Seats past 120 are overhang and add 2%. Higher approval wins more seats, so go to the polls while people like you.</p>
@@ -105,10 +110,10 @@
       <h2 id="honTitle"></h2><p>Each honour adds 1% to everything you process.</p><div id="hons" style="margin-top:10px"></div>
     </div>
     <div class="pane" id="p-set" role="tabpanel" aria-labelledby="t-set" hidden>
-      <h2>Office</h2>
+      <h2>Settings</h2>
       <div class="named"><label for="pmSet">Prime minister's name</label><input id="pmSet" maxlength="24" autocomplete="off" spellcheck="false" enterkeyhint="done" placeholder="Prime Minister"></div>
       <dl class="keys" id="stats"></dl>
-      <h3>Settings</h3>
+      <h3>Look and sound</h3>
       <div class="vol"><label for="vol">Sound volume</label><input type="range" id="vol" min="0" max="100" step="5"><b id="volN"></b></div>
       <div class="row"><button class="btn" id="bigB"></button><button class="btn" id="hcB"></button><button class="btn" id="skyB"></button><button class="btn" id="numB"></button><button class="btn" id="papB"></button><button class="btn" id="relB"></button><button class="btn" id="keyB">Keyboard shortcuts</button><button class="btn" id="newB">What's new</button><button class="btn" id="tourB">Replay the tour</button><button class="btn" id="legB">See your legacy</button></div>
       <h3>Saved game</h3>
