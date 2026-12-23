@@ -325,13 +325,13 @@ let sheets=0,queued=false;
 function stamp(e){
   if(S.ch==="hands"){if(!toasts.length&&!toasting)toast("No stamping by hand this term. That's the challenge.");return}
   const v=clickVal();earn(v);S.clicks++;S.tc++;sound("stamp");
-  const h=$("hive"),r=$("scene").getBoundingClientRect(),hr=h.getBoundingClientRect(),key=!e.clientX&&!e.clientY;
+  const far=phone&&!side&&tab!=="home",h=$("hive"),on=far?$("game"):$("scene"),r=on.getBoundingClientRect(),hr=(far?$("stampB"):h).getBoundingClientRect(),key=!e.clientX&&!e.clientY;
   h.classList.add("hit");clearTimeout(stamp.t);stamp.t=setTimeout(()=>h.classList.remove("hit"),70);
   if(S.paper&&sheets<24){
     const n=document.createElement("div");n.className="sheet";n.textContent="+"+(v<10?+v.toFixed(1):fmt(v,true));
     n.style.left=(key?hr.left+hr.width/2:e.clientX)-r.left-16+"px";n.style.top=(key?hr.top+hr.height/2:e.clientY)-r.top-26+"px";
     n.style.setProperty("--dx",(Math.random()*120-60)+"px");n.style.setProperty("--r",(Math.random()*50-25)+"deg");
-    sheets++;$("scene").append(n);setTimeout(()=>{n.remove();sheets--},950);
+    sheets++;on.append(n);setTimeout(()=>{n.remove();sheets--},950);
   }
   if(!queued){queued=true;requestAnimationFrame(()=>{queued=false;paint()})}
 }
@@ -552,7 +552,7 @@ function releaseBird(){
     else{const g=Math.max(50,baseFps()*300);earn(g);toast(`The kererū dropped a lost mailbag: ${fmt(g)} papers.`)}
     paint();
   };
-  $("scene").append(b);setTimeout(()=>b.remove(),15000);
+  $(phone?"game":"scene").append(b);setTimeout(()=>b.remove(),15000);
 }
 
 function callElection(){
@@ -698,9 +698,9 @@ function keepStill(){
 {const d=$("dlg"),shut=d.close.bind(d);d.close=()=>{shut();keepStill()}} // at once, so whatever comes next can move the page
 document.addEventListener("touchstart",e=>{swipeY=e.touches[0].clientY},{passive:true});
 document.addEventListener("touchmove",e=>{
-  if(pinned===null||e.touches.length>1||(window.visualViewport?.scale||1)>1.01||!e.cancelable)return;
+  if(pinned===null&&!phone||e.touches.length>1||(window.visualViewport?.scale||1)>1.01||!e.cancelable)return;
   if(Math.abs(e.touches[0].clientY-swipeY)<6||e.target.matches?.("[type=range]"))return; // a finger that wobbles is still a tap
-  const up=e.touches[0].clientY<swipeY,box=$("dlg").open?$("dlg"):$("coach");
+  const up=e.touches[0].clientY<swipeY,box=$("dlg").open?$("dlg"):pinned!==null?$("coach"):document.body;
   for(let el=e.target;el&&box.contains(el);el=el.parentElement){const room=el.scrollHeight-el.clientHeight;if(room>1&&/auto|scroll/.test(getComputedStyle(el).overflowY)&&(up?el.scrollTop<room-1:el.scrollTop>0))return}
   e.preventDefault();
 },{passive:false});
@@ -709,11 +709,11 @@ $("dlg").addEventListener("close",()=>{keepStill();if(round){clearTimeout(round.
 const toasts=[];let toasting=false;
 function toast(t){if(S.tut>0&&!/saves/.test(t))return; // the tour card has the floor
   if(!toasts.includes(t))toasts.push(t);if(!toasting)nextToast()} // messages queue instead of replacing each other
-const underNews=()=>css($("toast"),"top",$("toast").matches(".low")?"":Math.round(Math.max(5,$("newsbar").getBoundingClientRect().bottom+6))+"px"); // the bar grows with a long headline, so paint() checks again
+const underNews=()=>css($("toast"),"top",Math.round(Math.max(5,$(phone?"mh":"newsbar").getBoundingClientRect().bottom+6))+"px"); // the bar grows with a long headline, so paint() checks again
 function nextToast(){
   const n=$("toast"),t=toasts.shift();toasting=!!t;
   if(!t){n.classList.remove("show");return}
-  n.textContent=t;n.classList.toggle("low",innerWidth<=900&&scrollY>200);underNews();n.classList.add("show"); // just under the headlines, or at the foot of the screen when a phone is down at the floors
+  n.textContent=t;underNews();n.classList.add("show"); // just under the headlines, or a phone's top bar
   setTimeout(nextToast,t===FORM.vote?6000:toasts.length?1500:2800);
 }
 
@@ -795,7 +795,7 @@ let dug=-1;
 function ground(){ // show dug-out basements, then line the lawn and hills up with the foot of the building
   let n=0;for(let i=0;i<4;i++)if(S.own[10+i]>0)n=i+1;
   if(n!==dug){dug=n;for(let i=0;i<4;i++)$("b"+i).style.display=i<n?"":"none";$("hiveSvg").setAttribute("viewBox",`-22 0 444 ${392+n*21}`)}
-  const sc=$("scene").getBoundingClientRect(),y=sc.bottom-$("base").getBoundingClientRect().bottom;
+  const sc=$("scene").getBoundingClientRect();if(!sc.height)return;const y=sc.bottom-$("base").getBoundingClientRect().bottom;
   document.querySelector(".lawn").style.height=y+28+"px";document.querySelector(".hills").style.bottom=y+10+"px";
 }
 function drawChamber(){
@@ -853,29 +853,29 @@ function rowSays(i,n){ // what you have, and what the button would add
   html(el.rt,el.got?`<b class="note">+${GROUPED.format(el.got)} hired, now ${GROUPED.format(S.own[i])}</b>`:S.own[i]?`<b>${mini?"Have":"You have"} ${GROUPED.format(S.own[i])}</b>${slim?`, ${rateFmt(mine,true).replace(" ","\u00a0")}/s`:`, making ${rateFmt(mine,dense)} a second`}`:`<b>You have none yet</b>${helped(i)?`, Treasury pays ${Math.round(helped(i)*100)}%`:""}`);
 }
 rowText=()=>DEPTS.forEach((_,i)=>{if(!deptEls[i].b.hidden&&isOpen(i))rowSays(i,buyN(i))});
-const stuck=()=>$("top").offsetHeight||$("t-hire").parentNode.offsetHeight; // on a short screen only the tabs stay put, see the end of style.css
 function fit(n){
-  const sig=[n,innerWidth,innerHeight,S.big,$("nx").hidden,$("bulk").hidden,$("t-hire").parentNode.className].join();
+  const sig=[n,innerWidth,innerHeight,S.big,$("nx").hidden,$("bulk").hidden,$("depts").offsetWidth>0].join();
   if(sig!==fitSig){
-    fitSig=sig;const box=$("depts"),pane=$("p-hire"),phone=innerWidth<=900,z=[1,1.12,1.26][S.big],at=box.scrollTop,bar=$("nx").hidden?0:$("nx").offsetHeight;
+    fitSig=sig;const box=$("depts"),pane=$("p-hire"),z=[1,1.12,1.26][S.big],at=box.scrollTop;
     narrow=box.offsetWidth<530;cls(pane,"slim",narrow);mini=box.offsetWidth<300;cls(pane,"mini",mini); // by the width of the panel, so large text counts too
     deptEls.forEach(e=>e.n=null);if(rowText)rowText();
     cls(box,"dense",false);cls(box,"long",false);cls(box,"tiny",false);cls(pane,"tight",false);css(box,"--max","none");
-    const space=()=>phone?innerHeight-stuck()-(box.getBoundingClientRect().top-pane.getBoundingClientRect().top)-bar:pane.getBoundingClientRect().bottom-box.getBoundingClientRect().top-pane.scrollTop;
+    const space=()=>pane.getBoundingClientRect().bottom-box.getBoundingClientRect().top-pane.scrollTop;
     dense=box.getBoundingClientRect().height>space()-10;
-    if(dense){
+    if(dense&&phone){cls(box,"dense",true);cls(pane,"tight",true);css(box,"--rh",(side?48:58)+"px")} // the list scrolls, so every row can be a comfortable size
+    else if(dense){
       cls(box,"dense",true);cls(pane,"tight",true);const room=space()-6,all=room/n/z,long=n>NINE&&all<56;
       css(box,"--rh",Math.max(38,Math.min(60,Math.floor((long?(room-34*z)/NINE/z:all)*10)/10))+"px");
       // names that take two lines get their room from the rows that don't
       const nine=shownRows().slice(0,NINE),aim=long?room-34*z:room;
       const trim=()=>{for(let k=0;k<6;k++){const over=nine.at(-1).b.getBoundingClientRect().bottom-nine[0].b.getBoundingClientRect().top-aim,at=parseFloat(box.style.getPropertyValue("--rh"));if(over<=0||at<=34)return over<=0;css(box,"--rh",Math.max(34,at-Math.max(.5,over/n/z*(n>NINE?n/NINE:1)))+"px")}return false};
       if(!trim()){cls(box,"tiny",true);trim()}
-      cls(box,"long",long);css(box,"--foot",(phone?bar:0)+"px");if(long&&!phone){css(box,"--max",Math.floor(room/z)+"px");box.scrollTop=at}
+      cls(box,"long",long);css(box,"--foot","0px");if(long){css(box,"--max",Math.floor(room/z)+"px");box.scrollTop=at}
     }
-    css($("bulk"),"--gut",(phone||!box.classList.contains("long")?0:box.offsetWidth-box.clientWidth+8)+"px"); // keep Hire all in line with the buttons when the list has a scrollbar
+    css($("bulk"),"--gut",(!box.classList.contains("long")?0:box.offsetWidth-box.clientWidth+8)+"px"); // keep Hire all in line with the buttons when the list has a scrollbar
     below();
   }
-  if(rowsWere&&n>rowsWere&&n>NINE){clearTimeout(showT);showT=setTimeout(showNew,900)} // a new floor has turned up off the screen
+  if(rowsWere&&n>rowsWere&&(n>NINE||phone)){clearTimeout(showT);showT=setTimeout(showNew,900)} // a new floor has turned up off the screen
   rowsWere=n;
 }
 const shownRows=()=>deptEls.filter(e=>!e.b.hidden);
@@ -886,10 +886,9 @@ function below(){ // how many floors are still to come further down
 }
 const glide=(e,block)=>e.scrollIntoView({block,behavior:calm.matches?"auto":"smooth"});
 function showNew(){ // wait for a pause in hiring, so a button never moves from under someone's finger
-  if(tab!=="hire"||$("dlg").open||!$("depts").classList.contains("long"))return;
+  if(tab!=="hire"||$("dlg").open||!phone&&!$("depts").classList.contains("long"))return;
   if(held||Date.now()-lastHire<900){showT=setTimeout(showNew,400);return}
-  const y=$("depts").getBoundingClientRect();if(y.top>innerHeight*.8)return; // on a phone, they're up at the Beehive
-  glide(shownRows().at(-1).b,"end");
+  glide(shownRows().at(-1).b,phone?"nearest":"end");
 }
 const tabs=[...document.querySelectorAll("[data-tab]")],subs=[...document.querySelectorAll("[data-sub]")];
 let dealFor=-1,rateWas=null,perWas=0,frame=0; // each floor's rate is refreshed once a second, or at once when you hire
@@ -903,6 +902,13 @@ function paint(){
   const bs=[];if(S.fever>0)bs.push(`Kererū fever ×7, ${Math.ceil(S.fever)}s`);if(S.urg>0)bs.push(`Urgency ×3, ${Math.ceil(S.urg)}s`);
   if(S.plan>0)bs.push(`New strategy ×1.5, ${Math.ceil(S.plan)}s`);
   hid($("aim"),$("t-elect").hidden);if(!$("aim").hidden)txt($("aimT"),aimText());
+  if(phone){
+    const big=fmt(S.forms),r=rateFmt(rateWas||0),n=$("mhR");txt($("mhC"),big.length>13?fmt(S.forms,true):big);txt(n,rateWas?r.length>8?rateFmt(rateWas||0,true)+" a second":r+" papers a second":"papers to spend");cls(n,"fast",bs.length); // yellow while something is speeding you up
+    hid($("mhA"),!shown("apv"));txt($("mhV"),Math.round(S.apv)+"%");
+    const ask=S.brief==="ask"&&!S.relaxed;hid($("homeN"),S.brief===null||tab==="home");txt($("homeS"),ask?Math.ceil(S.askT)+"s":"");cls($("homeN"),"secs",ask);
+    hid($("stampB"),S.tut>=0||side||tab==="home");
+  }
+  hid($("campN"),!phone||S.camp===null||S.tut>=0||!!S.talks);if(!$("campN").hidden)txt($("campN"),S.camp>0?`Campaign: polls open in ${clock(S.camp)}`:"It's polling day. Go when you're ready");
   hid($("boost"),!bs.length);txt($("boost"),bs.join(" and "));
   txt($("apv"),Math.round(S.apv)+"%");txt($("apvx"),`Processing at ${Math.round(apvX()*100)}%`);css($("apvbar"),"transform",`scaleX(${(S.apv/100).toFixed(2)})`);
   css($("sock"),"transform",`rotate(${Math.round((65-S.apv)*1.1)}deg)`);
@@ -911,7 +917,7 @@ function paint(){
   cls($("announce"),"off",S.annN<1);txt($("announceT"),annReady());if(annOpen)paintAnn();
   css(ANN_BAR,"transform",step200(S.annCd/ANN.every));
   dis($("urgency"),S.urgCd>0||!!S.talks);
-  txt($("urgencyT"),S.talks?"Not in caretaker mode":S.urgCd>0?`Ready in ${Math.ceil(S.urgCd)}s`:fps?`+${fmt(baseFps()*2*F.urgLen,true)} papers over ${F.urgLen}s, −${r1(F.urgA)} approval`:`Triple for ${F.urgLen}s, −${r1(F.urgA)} approval`);
+  txt($("urgencyT"),S.talks?"Not in caretaker mode":S.urgCd>0?`Ready in ${Math.ceil(S.urgCd)}s`:phone&&S.big?`×3 for ${F.urgLen}s, −${r1(F.urgA)} approval`:fps?`+${fmt(baseFps()*2*F.urgLen,true)} papers over ${F.urgLen}s, −${r1(F.urgA)} approval`:`Triple for ${F.urgLen}s, −${r1(F.urgA)} approval`);
   css(URG_BAR,"transform",step200(S.urgCd/F.urgCd));
   trayFx();
   txt($("day"),oppOn()?`${RIVAL} are on ${Math.round(S.opp)}%. ${lead()>=0?"You lead":"You trail"} by ${Math.abs(Math.round(S.apv)-Math.round(S.opp))}.`:"");
@@ -1029,16 +1035,17 @@ function paintSettings(){
   for(const id in SWITCHES){const [on,yes,no]=SWITCHES[id],o=on();attr($(id),"aria-checked",o);txt($(id).querySelector("small span"),o?"On. ":"Off. ");txt($(id+"D"),o?yes:no)}
 }
 // Two of the tabs hold several sections. `tab` is always the section on screen
-const GROUPS={gov:["cab","bud","reg"],prog:["goals","hon","rec"]},PANES=["hire","ups","cab","bud","reg","elect","goals","hon","rec","set"],lastSub={};
+const GROUPS={gov:["cab","bud","reg"],prog:["goals","hon","rec"]},PANES=["home","hire","ups","cab","bud","reg","elect","goals","hon","rec","set"],lastSub={};
 const mainOf=t=>Object.keys(GROUPS).find(g=>GROUPS[g].includes(t))||t;
 const way=t=>{const g=mainOf(t);return g===t||mainOf(tab)===g?$("t-"+t):$("t-"+g)}; // the button to press next to get there
 const subsOf=g=>GROUPS[g].filter(t=>!$("t-"+t).hidden);
 function setTab(t){
+  if(t==="home"&&!phone)return; // a computer shows the Beehive all the time
   if(GROUPS[t]){const on=subsOf(t);t=on.find(x=>$(x+"N")?.matches(".dot:not([hidden])"))||(on.includes(lastSub[t])?lastSub[t]:on[0])||"hire"} // go where something is waiting, or back to where you were
   tab=t;const g=mainOf(t);if(g!==t)lastSub[g]=t;
   tabs.forEach(b=>{const on=b.dataset.tab===g;b.setAttribute("aria-selected",on);b.tabIndex=on?0:-1});
   subs.forEach(b=>{const on=b.dataset.sub===t;b.classList.toggle("away",mainOf(b.dataset.sub)!==g);b.setAttribute("aria-selected",on);b.tabIndex=on?0:-1});
-  $("subs").hidden=g===t;PANES.forEach(k=>$("p-"+k).hidden=k!==t);if(t==="set")save();paint(); // so what Settings says about saving is true
+  $("subs").hidden=g===t;$("game").classList.toggle("at-home",t==="home");PANES.forEach(k=>$("p-"+k).hidden=k!==t);if(t==="set")save();paint(); // so what Settings says about saving is true
 }
 function setBulk(n){bulk=n;document.querySelectorAll("#bulk [data-n]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.n===String(n)));paint()}
 function paintTerm(){ // where you are in the term
@@ -1048,7 +1055,7 @@ function paintTerm(){ // where you are in the term
   [...$("term").children].forEach((e,i)=>{
     const p=PHASES[[ph==="care"?"care":"first","gov",at===3?"poll":"camp"][i]],now=i===Math.min(at,2);cls(e,"now",now);
     css(e.firstElementChild,"transform",`scaleX(${i<Math.min(at,2)?1:i>at?0:Math.min(1,Math.max(0,fill[i])).toFixed(2)})`);
-    txt(e.lastElementChild,(innerWidth<=900||S.big?p.s:p.n)+(now&&left?` ${left}`:""));
+    txt(e.lastElementChild,(phone||S.big?p.s:p.n)+(now&&left?` ${left}`:""));
   });
 }
 const printed=[]; // topical headlines come from short lists, so rest each one for a while
@@ -1099,7 +1106,7 @@ function aimText(){
 function nextUp(){
   const F=S.forms,fps=baseFps()*boostX(),click=clickVal();
   const buy=(c,t,o)=>{const left=c-F,n=Math.ceil(left/click);return {t,...o,x:F/c,ready:left<=0,n:left<=0?"Ready now":`${fmt(F)} of ${fmt(c,true)} papers`+(n<=99?`, ${n} more ${n===1?TAP.toLowerCase():TAP.toLowerCase()+"s"}`:fps>0&&left/fps<5400?`, about ${wait(left/fps)}`:"")}};
-  if(S.talks)return {t:"Form a government",n:"You are in caretaker mode until you do",at:()=>$("tray"),x:1,ready:true};
+  if(S.talks)return {t:"Form a government",n:"You are in caretaker mode until you do",tab:"home",at:()=>$("tray"),x:1,ready:true};
   if(lawsDue())return {t:"Write a clause",n:`Your seats will buy clause ${S.laws.length+1}`+(S.done?"":` of ${FINISHED}`),tab:"elect",at:()=>tab==="elect"?$("conB"):$("t-elect"),x:1,ready:true};
   if(slots()>S.cab.length)return {t:"Appoint a minister",n:"You have a free cabinet seat",tab:"cab",at:()=>tab==="cab"?$("cabs").querySelector(".can"):way("cab"),x:1,ready:true};
   if(budgetDue())return {t:"Pick a Budget",n:"Treasury has three on the table",tab:"bud",at:()=>tab==="bud"?$("budB"):way("bud"),x:1,ready:true};
@@ -1110,7 +1117,7 @@ function nextUp(){
     if(i>=0&&workCost(i)<=F)return {t:"Fund a regional project",n:`In ${REGIONS[i].n}. The bonus is for good`,tab:"reg",go:()=>{regSel=i;paint()},at:()=>tab==="reg"?$("regFund"):way("reg"),x:1,ready:true}}
   const g=seatGain();if(g>0&&S.camp===0)return {t:"Open the polls",n:`Worth ${seatsOf(g)} now`,tab:"elect",at:()=>tab==="elect"?$("callEl"):$("t-elect"),x:1,ready:true};
   if(g>=(S.terms<=2?1:Math.max(3,Math.ceil(S.seats*.2)))&&S.camp===null&&canCall())return {t:"Call an election",n:`Worth ${seatsOf(g)} now. Waiting wins more`,tab:"elect",at:()=>tab==="elect"?$("callEl"):$("t-elect"),x:1,ready:true};
-  if(S.apv<45&&shown("desk")&&S.annN>0)return {t:"Announce something",n:"Approval is low, so work is slow",at:()=>$("announce"),x:1,ready:true};
+  if(S.apv<45&&shown("desk")&&S.annN>0)return {t:"Announce something",n:"Approval is low, so work is slow",tab:"home",at:()=>$("announce"),x:1,ready:true};
   const list=pass?[[rc,pass]]:[];
   const i=S.own.findIndex((n,i)=>!n&&isOpen(i));
   if(i>=0){const c=costOf(i,1);list.push([c,()=>buy(c,`Open level ${LV(i)}`,{tab:"hire",at:()=>tab==="hire"?deptEls[i].b:$("t-hire")})])}
@@ -1122,7 +1129,7 @@ function nextUp(){
 }
 let nxNow=null,nxEl=null;
 function paintNext(){
-  const hide=!guided()||(S.tut>=0&&S.tut<TOUR.length-1)||$("dlg").open||(S.tut<0&&tip&&innerWidth<=900);
+  const hide=!guided()||(S.tut>=0&&S.tut<TOUR.length-1)||!phone&&$("dlg").open;
   nxNow=hide?null:nextUp();const q=nxNow;
   if($("nx").hidden===!!q)$("nx").hidden=!q;
   cls(document.body,"guided",guided()&&S.tut<0);cls(document.body,"touring",S.tut>=0);
@@ -1134,44 +1141,49 @@ const smooth=()=>matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"s
 function goNext(){
   const q=nxNow;if(!q)return;if(q.tab&&q.tab!==tab)setTab(q.tab);q.go?.();
   const el=q.at();if(!el)return;
-  const r=el.getBoundingClientRect();if(r.top<130||r.bottom>innerHeight-80)el.scrollIntoView({block:"center",behavior:smooth()});
+  const r=el.getBoundingClientRect(),box=phone&&el.closest(".pane")?.getBoundingClientRect();if(box?r.top<box.top||r.bottom>box.bottom:!phone&&(r.top<130||r.bottom>innerHeight-80))el.scrollIntoView({block:"center",behavior:smooth()});
   el.classList.remove("wave");void el.offsetWidth;el.classList.add("wave");
 }
 
+let phone=false,side=false; // see shape()
 let tourAt=null,tourEl=null,ready=false,tip=null,tipGap=0;
 function endTour(skipped){const knows=skipped&&S.tut===0;if(knows){S.guide=0;S.bar=false;booted=false}S.tut=-1;tourAt=null;tipGap=Date.now()+4000;save();paint();tour();if(skipped)toast(knows?"Good to have you back. The tour is in Settings if you want it.":"Tour skipped. You can replay it from Settings.")}
-function nextStep(){if(S.tut<0)return;if(!S.tut)S.gentle=true;if(++S.tut>=TOUR.length)endTour();else{save();tour()}}
+// On a phone the welcome is two screens, then three steps: stamp, hire, and what the Next bar is for. It introduces reforms itself
+let naming=false,wantTab=null;
+const PH_STEPS=[1,2,5];
+function nextStep(){
+  if(S.tut<0)return;if(!S.tut&&phone&&!naming){naming=true;tour();$("pmNew").focus({preventScroll:true});return}
+  if(!S.tut)S.gentle=true;naming=false;if(phone&&S.tut===2)S.tut=4;if(++S.tut>=TOUR.length)endTour();else{save();tour()}}
+// Where to point for something that's on another tab: that tab's button
+function reach(el){
+  if(!phone||!el||el.getClientRects().length)return el;const p=el.closest(".pane");
+  return p&&p.id!=="p-home"?way(p.id.slice(2)):$("t-home");
+}
 function closeTip(){if(tip){S.tips.push(tip.id);tip=null;tipGap=Date.now()+8000;save();tour()}}
-function startTour(){S.guide=S.guide||2;if(S.terms<=2)S.bar=true;S.tut=1;tourAt=null;tip=null;replay=true;scrollTo(0,0);tour()}
+function startTour(){S.guide=S.guide||2;if(S.terms<=2)S.bar=true;S.tut=1;tourAt=null;tip=null;replay=true;naming=false;scrollTo(0,0);tour()}
 let replay=false;
-let seekAt=0;
 function tour(){
   const card=$("coach"),ring=$("ring");keepStill();
   if($("dlg").open||paused){hid(card,true);hid(ring,true);return}
   let c=null;
   if(S.tut>=0){
+    if(phone&&S.tut>2&&S.tut<TOUR.length-1)S.tut=TOUR.length-1; // two steps that only computers have
     c=TOUR[S.tut];
     if(tourAt!==S.tut){ // arriving at a step
-      tourAt=S.tut;if(!S.tut)$("pmNew").value=S.pm;if(c.tab)setTab(c.tab);if(c.enter)c.enter();
-      ready=!c.done||replay||c.done(S); // nothing left to do here, so offer a Next button
+      tourAt=S.tut;if(!S.tut)$("pmNew").value=S.pm;wantTab=null;if(c.enter)c.enter();
+      goTo(c);ready=!c.done||replay||c.done(S); // nothing left to do here, so offer a Next button
       paint();
       tourEl=null;
       $("sr").textContent=(typeof c.t==="function"?c.t():c.t)+". "+(typeof c.p==="function"?c.p():c.p);
     }else if(c.done&&!ready&&c.done(S)){nextStep();return}
-    // follow the target on phones. A tap can stop a scroll short, so look again shortly after
-    const el=c.at&&c.at(),again=el&&el===tourEl&&seekAt&&Date.now()>seekAt;
-    if(el&&innerWidth<=900&&el!==$("nx")&&(el!==tourEl||again)){
-      const r=el.getBoundingClientRect(),mid=(r.top+r.bottom)/2,out=mid<40||mid>innerHeight-40;seekAt=again?0:Date.now()+600;
-      if(!again||out){if(el.closest("#hiveSvg"))scrollTo({top:0,behavior:smooth()});else el.scrollIntoView({block:"center",behavior:smooth()})}
-    }
-    tourEl=el;
+    goTo(c);
   }else{
     replay=false;
     if(tip&&tip.over()){closeTip();return}
-    if(!tip&&Date.now()>tipGap){tip=TIPS.find(t=>!S.tips.includes(t.id)&&t.when())||null;if(tip)$("sr").textContent=tip.t+". "+(typeof tip.p==="function"?tip.p():tip.p)}
+    if(!tip&&Date.now()>tipGap){tip=TIPS.find(t=>!S.tips.includes(t.id)&&!(phone&&S.bar&&t.dup)&&t.when())||null;if(tip)$("sr").textContent=tip.t+". "+(typeof tip.p==="function"?tip.p():tip.p)}
     c=tip;
   }
-  if(!c){hid(card,true);hid(ring,true);return}
+  if(!c){hid(card,true);hid(ring,true);css($("scene"),"--card","");return}
   const on=S.tut>=0;card.hidden=false;
   txt($("coT"),typeof c.t==="function"?c.t():c.t);$("coName").hidden=S.tut!==0;txt($("coP"),typeof c.p==="function"?c.p():c.p);
   txt($("coN"),on&&S.tut?`${S.tut} of ${TOUR.length-1}`:"");
@@ -1180,7 +1192,31 @@ function tour(){
   $("coHow").hidden=!on||S.tut!==0;
   const bar=on&&c.bar&&!ready?c.bar():null;$("coBar").hidden=!bar;
   if(bar){const v=Math.min(bar[1],Math.floor(bar[0]));css($("coFill"),"transform",`scaleX(${(v/bar[1]).toFixed(3)})`);txt($("coBarT"),`${v} of ${bar[1]} ${bar[2]}`)}
-  placeCoach(c.at&&c.at(),on);keepStill();
+  const first=phone&&S.tut===0;cls(card,"first",first);cls(card,"name",first&&naming);
+  if(first){txt($("coGo"),naming?"Start":"Next");$("coName").hidden=!naming;$("coHow").hidden=$("coP").hidden=naming;if(naming){txt($("coT"),"What should we call you?");$("coSkip").hidden=true}}else $("coP").hidden=false;
+  if(on&&phone&&S.tut)txt($("coN"),`${PH_STEPS.indexOf(S.tut)+1} of ${PH_STEPS.length}`);
+  if(first){for(const k of ["left","top","bottom","right"])css(card,k,"");hid(ring,true)}else (phone?placeCard:placeCoach)(reach(c.at&&c.at()),on);keepStill();
+}
+function goTo(c){ // the tab a step needs, once each time that changes, so you're free to look around
+  const t=typeof c.tab==="function"?c.tab():c.tab;if(!t||t===wantTab)return;wantTab=t;if(phone&&tab!==t)justMoved=Date.now()+350;setTab(t);
+}
+let justMoved=0; // a quick tapper's last tap shouldn't land on whatever the next tab puts there
+document.addEventListener("click",e=>{if(e.isTrusted&&Date.now()<justMoved){e.stopPropagation();e.preventDefault()}},true);
+// On a phone the card sits just above the tabs, or higher if that would cover what it points at. Sideways, it takes the half you aren't using. Nothing scrolls or slides
+function placeCard(el,dim){
+  const card=$("coach"),ring=$("ring"),W=innerWidth,H=innerHeight,m=8,top=$("mh").getBoundingClientRect().bottom,foot=$("tabs").getBoundingClientRect();css(card,"right","");css(card,"bottom","");
+  const pane=el?.closest(".pane");if(el!==tourEl){tourEl=el;if(pane){const r=el.getBoundingClientRect(),q=pane.getBoundingClientRect();if(r.top<q.top||r.bottom>q.top+q.height*.5)pane.scrollTop+=r.top-q.top-14}}
+  const b=el&&el.getBoundingClientRect();ring.hidden=!b&&!dim;cls(ring,"dim",dim);cls(ring,"arrow",b&&b.top>44&&!el.closest("#tabs,#mh"));
+  const pad=b&&el.closest("#tabs,#mh")?0:4,q=b?{l:Math.max(3,b.left-pad),t:Math.max(3,b.top-pad),r:Math.min(W-3,b.right+pad),b:Math.min(H-3,b.bottom+pad)}:{l:W/2,t:H/2,r:W/2,b:H/2};
+  css(ring,"left",q.l+"px");css(ring,"top",q.t+"px");css(ring,"width",q.r-q.l+"px");css(ring,"height",q.b-q.t+"px");
+  if(side){
+    const mid=$("scene").getBoundingClientRect().right,left=b&&b.left>=mid-4&&!el.closest("#tabs,#mh"),x=left?m:mid+m,w=left?mid-2*m:foot.left-mid-2*m;
+    css(card,"width",w+"px");css(card,"left",x+"px");css(card,"top",Math.max(m,H-card.offsetHeight-m)+"px");return;
+  }
+  const w=Math.min(W-2*m,520);css(card,"width",w+"px");css(card,"left",(W-w)/2+"px");const h=card.offsetHeight;let y=foot.top-h-m;
+  css($("scene"),"--card",dim&&tab==="home"?h+m+"px":""); // the building makes room for it
+  if(b&&b.top<foot.top&&b.bottom+20>y&&b.top<y+h&&!el.closest("#hiveSvg")){cls(ring,"arrow",false);const over=b.top-h-26;y=over>=m?over:Math.max(m,Math.min(top+m,b.top-h-6))}
+  css(card,"top",Math.round(y)+"px");
 }
 function placeCoach(el,dim){
   const card=$("coach"),ring=$("ring"),W=innerWidth,H=innerHeight,w=card.offsetWidth,h=card.offsetHeight,g=16,m=12;
@@ -1413,7 +1449,7 @@ function hold(el,fn,ms){el.addEventListener("pointerdown",e=>{
   holdT=setTimeout(()=>{held=true;holdI=setInterval(()=>fn(e),ms)},400);
 })}
 for(const ev of ["pointerup","pointercancel","blur"])addEventListener(ev,()=>{clearTimeout(holdT);clearInterval(holdI)});
-hold($("hive"),stamp,180);
+hold($("hive"),stamp,180);hold($("stampB"),stamp,180);$("stampB").onclick=e=>{if(!held||!e.detail)stamp(e)};
 $("hive").addEventListener("click",e=>{if(!held||!e.detail)stamp(e)});
 // after a mouse click, let go of the button so Space goes back to stamping
 document.addEventListener("click",e=>{if(e.detail&&!$("dlg").open)e.target.closest("button,summary,a")?.blur()});
@@ -1437,13 +1473,13 @@ document.addEventListener("keydown",e=>{
   if(f)f();
 });
 $("hive").addEventListener("keydown",e=>{if(e.repeat&&(e.key==="Enter"||e.key===" "))e.preventDefault()});
-$("budB").onclick=pickBudget;$("aim").onclick=()=>$("t-elect").click();$("whyF").onclick=whyForms;$("whyA").onclick=whyApv;$("announce").onclick=annMenu;$("urgency").onclick=urgency;$("callEl").onclick=callElection;
+$("budB").onclick=pickBudget;$("aim").onclick=()=>$("t-elect").click();$("mhP").onclick=()=>{if(S.tut<0)whyForms()};$("mhA").onclick=()=>{if(S.tut<0)whyApv()};$("whyF").onclick=whyForms;$("whyA").onclick=whyApv;$("announce").onclick=annMenu;$("urgency").onclick=urgency;$("callEl").onclick=callElection;
 $("tray").onclick=e=>{const b=e.target.closest("[data-k]");if(b)answer(+b.dataset.k)};
 $("ups").onclick=e=>{const b=e.target.closest("[data-u]");if(b)reform(b.dataset.u)};
 $("bulk").onclick=e=>{const b=e.target.closest("[data-n]");if(b)setBulk(+b.dataset.n||b.dataset.n)};$("hireAll").onclick=hireAll;
 [tabs,subs].forEach(set=>set.forEach((b,i)=>{const id=b=>b.dataset.tab||b.dataset.sub,ok=b=>!b.hidden&&!b.classList.contains("away");
-  b.onclick=()=>{setTab(id(b));const y=document.querySelector(".lobby").offsetTop;if(innerWidth<=900&&scrollY>y)scrollTo(0,y)}; // on phones, start each tab from its top
-  b.onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){let j=i;do j=(j+d+set.length)%set.length;while(!ok(set[j]));setTab(id(set[j]));set[j].focus()}}}));
+  b.onclick=()=>{const t=id(b);if(phone&&mainOf(tab)===t)$("p-"+tab).scrollTo({top:0,behavior:smooth()});else setTab(t)}; // pressing the open tab goes back to its top
+  b.onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){let j=i;do j=(j+d+set.length)%set.length;while(!ok(set[j]));setTab(id(set[j]));set[j].focus({preventScroll:true})}}}));
 $("passAll").onclick=()=>passAll();$("cabs").onclick=e=>{const b=e.target.closest("[data-m]");if(b)appoint(b.dataset.m)};
 const pickOne=(id,f)=>$(id).onclick=e=>{const b=e.target.closest("button");if(b){f([...$(id).children].indexOf(b));save();paint()}},flip=(id,f)=>$(id).onclick=()=>{f();save();paint()};
 pickOne("bigB",i=>{S.big=i;looks()});pickOne("numB",i=>S.num=i?"sci":"words");flip("hcB",()=>{S.contrast=!S.contrast;looks()});flip("skyB",()=>{S.sky=!S.sky;weather()});flip("papB",()=>S.paper=!S.paper);flip("barB",()=>S.bar=!S.bar);
@@ -1455,6 +1491,21 @@ $("pmNew").onkeydown=e=>{if(e.key==="Enter"&&!e.isComposing){e.preventDefault();
 $("pmSet").onkeydown=e=>{if(e.key==="Enter"&&!e.isComposing)e.target.blur()};
 $("pmSet").onchange=()=>toast(S.pm?`The letterhead now says ${S.pm}.`:"The letterhead now just says Prime Minister.");
 $("nx").onclick=goNext;$("coGo").onclick=()=>S.tut>=0?nextStep():closeTip();$("coSkip").onclick=()=>endTour(true);
+/* ---- phones ---- */
+// Up to 900px wide, or up to 500px tall, the game is one tab at a time and the page never moves. style.css draws it from two classes, and a few parts change places here
+const PHONE=matchMedia("(max-width:900px),(max-height:500px)"),SIDE=matchMedia("(max-height:500px)");
+let shapedW=0;
+function shape(){
+  const p=PHONE.matches,s=p&&SIDE.matches;if(shapedW&&p===phone&&s===side)return;
+  if(shapedW===innerWidth&&TOUCH)return; // a phone that keeps its width hasn't turned: that's only the keyboard
+  shapedW=innerWidth;phone=p;side=s;const c=document.documentElement.classList;c.toggle("ph",p);c.toggle("side",s);
+  if(p){$("game").append($("campN"),$("nx"),$("stampB"),$("tabs"));$("mhI").append($("t-prog"),$("t-set"));$("mhA").append($("apvM"));$("elTerm").append($("term"),$("day"))}
+  else{$("top").append($("campN"),$("nx"),$("stampB"),$("tabs"));$("tabs").append($("t-prog"),$("t-set"));$("mrow").prepend($("apvM"));document.querySelector(".approval").append($("term"),$("day"))}
+  (s?$("p-home"):$("scene")).append(document.querySelector(".desk"));
+  $("t-home").hidden=!p;css($("coach"),"width","");fitSig="";tourEl=null;
+  if(!p&&tab==="home")setTab("hire");
+}
+addEventListener("resize",()=>{const was=phone+""+side;shape();if(was!==phone+""+side){paint();tour()}});
 for(const ev of ["resize","scroll"])addEventListener(ev,()=>{if(!$("coach").hidden)tour()},{passive:true});
 const groundWatch=new ResizeObserver(ground);groundWatch.observe($("scene"));groundWatch.observe($("hive")); // the buttons below can change height too
 $("vol").oninput=e=>{S.vol=e.target.value/100;paint()};$("vol").onchange=()=>{if(S.vol)S.loud=S.vol;sound("ribbon");save()};
@@ -1480,7 +1531,7 @@ $("file").onchange=async e=>{
    <button class="opt" data-x="y"><b>Open the copy</b></button><button class="opt" data-x="n"><b>Keep playing this one</b></button>`,x=>{$("dlg").close();if(x==="y")useSave(game)});
 };
 $("wipe").onclick=()=>show(`<h2>Start over?</h2><p>This erases your seats, honours and papers in this browser. It can't be undone.</p><button class="opt" data-x="y"><b>Erase and start over</b></button><button class="opt" data-x="n"><b>Keep my game</b></button>`,x=>{
-  $("dlg").close();if(x==="y"){const {vol,loud,big,contrast,sky,relaxed,paper,num,told}=S;S=Object.assign(fresh(),{vol,loud,big,contrast,sky,relaxed,paper,num,told});toasts.length=0;tourAt=tip=null;replay=false;lights();tray();setTab("hire");save();toast("New government sworn in.")}});
+  $("dlg").close();if(x==="y"){const {vol,loud,big,contrast,sky,relaxed,paper,num,told}=S;S=Object.assign(fresh(),{vol,loud,big,contrast,sky,relaxed,paper,num,told});toasts.length=0;tourAt=tip=null;replay=naming=false;lights();tray();setTab(phone?"home":"hire");save();toast("New government sworn in.")}});
 addEventListener("pagehide",save);document.addEventListener("visibilitychange",()=>{if(document.hidden)save();else mine()});
 
 try{localStorage.setItem(TAB,ME)}catch{}
@@ -1489,8 +1540,8 @@ let gone=0,newcomer=true;
 try{const raw=localStorage.getItem(KEY);if(raw){newcomer=false;S=clean(JSON.parse(raw));gone=(Date.now()-S.t)/1000}}catch{
   S=fresh();try{const bad=localStorage.getItem(KEY);if(bad)localStorage.setItem(KEY+"-unreadable",bad)}catch{} // keep a copy rather than overwrite it
 }
-looks();weather();setInterval(()=>{season=seasonOn(new Date())},600000);
-lights();tray();setBulk(1);setTab("hire");news();
+looks();shape();weather();setInterval(()=>{season=seasonOn(new Date())},600000);
+lights();tray();setBulk(1);setTab(phone?"home":"hire");news();
 if(gone>60)away(gone);
 if(!$("dlg").open)carryOn(); // if it is, closing it does this
 $("verS").textContent=`Version ${VERSION}${BETA?" Beta":""}`;if(newcomer){try{localStorage.setItem(SEEN,CHANGES[0].v)}catch{}}else newsOnce(); // nothing is news to a new player

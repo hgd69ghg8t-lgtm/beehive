@@ -61,7 +61,6 @@ h1,h2,h3,p{margin:0}
 a.opt,a.btn{color:inherit;text-decoration:none}a.btn{display:inline-block}
 dialog{max-height:calc(100dvh - 28px);overflow:auto}dialog,.coach{overscroll-behavior:contain}
 .held{overflow:hidden}/* the page behind an open box, see keepStill() */
-@media (max-width:900px){.held{scrollbar-gutter:stable}}
 .up:disabled .price{opacity:1}
 dialog h2,dialog p,.coach h2,.toast{overflow-wrap:anywhere}
 .named label{display:block;font-weight:700;font-size:16px;margin:10px 0 4px}
@@ -192,7 +191,7 @@ dialog .opt:hover{background:#B4D3C4}
 dialog .opt b{display:block;font-weight:800;font-size:17px}
 dialog :focus-visible{outline-color:var(--copper)}
 .toast{position:fixed;left:50%;top:5px;transform:translate(-50%,-20px);opacity:0;background:var(--ink);color:var(--paper);padding:12px 18px 9px;border-radius:4px;font-weight:700;pointer-events:none;transition:.25s;z-index:20;width:max-content;max-width:calc(100% - 28px);box-shadow:0 6px 24px rgba(0,0,0,.35)}
-.toast.low{top:auto;bottom:22px}.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
 
 
 .choices button.off{opacity:.78;cursor:not-allowed}.choices button.off:hover{background:var(--mint)}
@@ -222,7 +221,6 @@ dialog .gone{font-size:15px;color:#3D544F;margin-top:12px}dialog .later{backgrou
 .long .dept{scroll-margin-bottom:calc(38px + var(--foot))}
 .more{position:sticky;bottom:var(--foot);z-index:2;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:34px;padding-top:3px;background:var(--leather-deep);font-weight:800;font-size:15px;box-shadow:0 -10px 14px -6px rgba(9,32,30,.55)}
 .more[hidden]{display:none}.more i{border:7px solid transparent;border-top-color:var(--kowhai);border-bottom:0;margin-top:-3px}.more.end i{transform:rotate(180deg)}
-@media (max-width:900px){.long{max-height:none;overflow:visible;padding-right:0}}
 /* ---- what's new ---- */
 .log h3{font-size:16px;font-weight:800;margin:14px 0 2px}.log ul{margin:0;padding-left:20px;list-style:disc}.log li{margin:4px 0;line-height:1.35}.log summary{margin-top:16px;padding:6px 0;font-weight:800;cursor:pointer}.log .ver{font-size:19px;font-weight:900;margin-top:16px}
 /* ---- goals, and floors that fit the screen ---- */
@@ -263,11 +261,6 @@ dialog .gone{font-size:15px;color:#3D544F;margin-top:12px}dialog .later{backgrou
 @media (min-width:901px){.pre .approval{display:none}}
 @media (min-width:901px) and (max-height:720px){.nx{padding:6px 22px 7px}.nxm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nxm b,.nxm span{display:inline}.nxm b{margin-right:10px}
   .big2 .nx{padding-top:3px;padding-bottom:4px}.big2 .tabs button{padding-top:5px;padding-bottom:3px}.big2 .tabs .gear{padding:3px 6px 0}.big2 .approval{padding-top:8px;padding-bottom:6px}}
-@media (max-width:900px){
-  .nx{position:fixed;left:0;right:0;bottom:0;z-index:12;padding:9px 14px 12px;box-shadow:0 -4px 14px rgba(9,32,30,.45)}
-  .touring .hive{flex:none;height:min(46svh,380px)}
-  .guided .scene{height:calc(100svh - 62px)}.guided .lobby{padding-bottom:66px}.guided .toast.low{bottom:78px}
-}
 
 /* ---- weather ---- */
 .scene>.wx{position:absolute;inset:0;overflow:hidden;pointer-events:none}
@@ -312,32 +305,15 @@ dialog .gone{font-size:15px;color:#3D544F;margin-top:12px}dialog .later{backgrou
 .hc :is(.dept,.up,.hon,.rec dt,.rec dd,.region li,.goals .dare){border-color:#9FC2B4}
 .hc .act:disabled,.hc .act.off,.hc .tray.empty{background:#0A211B}.hc .wx,.hc .hills{opacity:.35}
 
-@media (min-width:901px){.toast{left:28%}}
+html:not(.ph) .toast{left:28%}
 @media (min-width:901px) and (max-width:1330px){.tabs{padding:0 10px}.tabs button{padding:10px 5px 7px;font-size:15px}}
-@media (max-width:900px){
-  .game{display:block;height:auto}
-  .scene{min-height:680px;height:100svh;max-height:820px}
-  .pane{overflow:visible;padding:14px 14px 40px}
-  .lobby{min-height:100svh}
-  .approval,.tabs{padding-left:14px;padding-right:14px}
-  .top{position:sticky;top:0;z-index:6;box-shadow:0 4px 12px rgba(9,32,30,.35)}
-  .approval{padding-top:10px;padding-bottom:4px}.approval b{font-size:17px}.bal{display:block}#apvx{display:none}.day{margin-top:5px!important}
-  .sw button{padding:12px 14px 9px}.bulk .all{padding:8px 4px 5px}.dept,.up{scroll-margin-top:200px}
-  .tabs{padding:0 8px;gap:0;justify-content:space-between}.tabs button{padding:13px 4px 10px;font-size:14px;white-space:nowrap}.tabs .gear{margin:0;padding:10px 4px 6px}.subs{margin:12px 14px 0}.subs button{padding:11px 6px 8px}.bulk span{display:none}
-  #announce,#urgency{grid-column:1/-1}
-  .traybox{height:204px}.big1 .traybox{height:270px}.big2 .traybox{height:360px}.lawn{height:372px}.hills{bottom:354px}
-  .desk{padding:0 12px 10px}
-  .news{height:66px;padding:3px 12px 0;font-size:14px;line-height:1.2}.news b{margin-right:9px;padding:4px 7px 2px;font-size:13px}.big1 .news{height:84px}.big2 .news{height:112px}
-}
-@media (max-width:420px){.price{width:132px;font-size:14px}}
-@media (min-width:901px) and (max-height:720px){.traybox{height:142px}.tally{padding-top:12px}}
+@media (min-width:901px) and (max-height:720px){.traybox{height:142px}.tally{padding-top:12px}html:not(.ph) .hive{min-height:140px}}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{transition:none!important}
   .bird{animation:none;left:12%}.bird svg,.bird .wing,.wx i,.wave,.new,.ring::after{animation:none!important}
   .sheet{animation-name:fade}
 }
 @keyframes fade{to{opacity:0}}
-@media (max-width:389px){.tabs{padding:0 5px}.tabs button{padding:13px 3px 10px;font-size:13.5px}.tabs .gear{padding:10px 3px 6px}}
 
 .tray h2:has(.bell){display:flex;justify-content:space-between;align-items:baseline}.bell{font-style:normal;font-size:15px;font-weight:700}.bell.soon{color:#A8321A}
 /* ---- the beta build says so ---- */
@@ -392,10 +368,87 @@ dialog .gone{font-size:15px;color:#3D544F;margin-top:12px}dialog .later{backgrou
 /* ---- three Budgets, stacked when there isn't room side by side ---- */
 @media (max-width:700px){.buds{grid-template-columns:1fr;gap:8px}dialog .bud{padding:12px 14px 8px}dialog .bud b{font-size:18px}.bud .joke{margin:1px 0 7px}.bud :is(.gain,.loss){padding:4px 0 1px}}
 @media (max-width:900px){:is(.big1,.big2) .buds{grid-template-columns:1fr;gap:8px}}
-/* ---- short screens, such as a phone on its side: only the tabs stay put ---- */
-@media (max-width:900px) and (max-height:500px){
-  .top{display:contents}.tabs{position:sticky;top:0;z-index:6;box-shadow:0 4px 12px rgba(9,32,30,.35)}.dept,.up{scroll-margin-top:60px}
+/* ---- phones: up to 900px wide or 500px tall. shape() sets .ph, and .side when it's held sideways ---- */
+.mh,.campn,.stampb,.ti,#t-home{display:none}
+.ph,.ph body{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;overflow:clip;overscroll-behavior:none;background:var(--leather-deep);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.ph .game{--l:env(safe-area-inset-left);--r:env(safe-area-inset-right);--b:env(safe-area-inset-bottom);position:relative;overflow:hidden;overflow:clip;height:100%;display:grid;
+  grid-template:"head head" auto "main main" minmax(0,1fr) "camp camp" auto "nx st" auto "tabs tabs" auto/minmax(0,1fr) auto}
+.ph :is(.scene,.lobby){grid-area:main;min-height:0;min-width:0}
+.ph:not(.side) .game:not(.at-home) .scene,.ph:not(.side) .at-home .lobby,.ph .top{display:none}
+/* the top bar */
+.ph .mh{grid-area:head;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr) auto;gap:0 10px;align-items:center;background:#0E2F27;color:var(--paper);padding:calc(5px + env(safe-area-inset-top)) calc(4px + var(--r)) 5px calc(12px + var(--l))}
+.mh>button{text-align:left;padding:4px 0 2px;min-height:44px;min-width:0;white-space:nowrap}.mh b{display:block;line-height:1.1}
+#mhC{font-size:20px;font-weight:900;letter-spacing:-.02em}.mh small{display:block;font-size:13px;line-height:1.25;color:var(--mint);margin-top:2px}.mh small.fast{color:var(--kowhai);font-weight:700}
+#mhA b{font-size:15px;font-weight:800}#mhA .meter{height:10px;margin-top:5px}
+.mhi{display:flex;grid-column:3}.mhi button{display:grid;place-items:center;width:44px;height:44px;padding:0;border-radius:4px;line-height:0}.mhi button[aria-selected=true]{color:var(--kowhai);background:var(--leather)}
+.mhi .ti{display:block;width:23px;height:23px;fill:currentColor}.mhi .tn{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.mhi .gear svg{width:24px;height:24px}
+/* tabs by your thumb */
+.ph .tabs{grid-area:tabs;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;background:#0E2F27;padding:0 var(--r) var(--b) var(--l);box-shadow:none}
+.ph .tabs button{display:grid;justify-items:center;align-content:center;gap:4px;min-height:54px;padding:6px 0 4px;border-radius:0;border-top:3px solid transparent;font-size:12.5px;line-height:1;letter-spacing:-.01em}
+.ph .tabs #t-home:not([hidden]){display:grid}.ph .tabs button[aria-selected=true]{border-top-color:var(--kowhai)}
+.ph .tabs .ti{display:block;width:23px;height:23px;fill:currentColor}
+.ph .tabs .dot{top:4px;right:auto;left:calc(50% + 10px);width:10px;height:10px}.dot.secs{width:auto!important;height:auto!important;padding:3px 5px 1px;border-radius:8px;color:var(--ink);font-size:11.5px;font-style:normal}.dot b{font-weight:800}
+/* what's next, and a stamp for when the Beehive is on another tab */
+.ph .nx{grid-area:nx;position:relative;margin:6px 8px;width:auto;min-width:0;gap:10px;padding:6px 10px 7px;min-height:48px;border-radius:4px;background:var(--leather);box-shadow:none}.ph .nxl{padding:5px 8px 2px}
+.ph .nxm{min-width:0}.ph .nxm b{font-size:15.5px;line-height:1.2}.ph .nxm span{display:block;font-size:13.5px;line-height:1.2}
+.ph .stampb{grid-area:st;display:grid;place-items:center;width:64px;margin:6px 8px 6px 0;border-radius:4px;background:var(--kowhai);color:var(--ink)}.stampb .ti{display:block;width:28px;height:28px;fill:currentColor}.ph .stampb:active{background:#FFD152}
+.ph .nx[hidden]+.stampb{grid-column:1/-1;width:auto;height:48px;margin-left:8px}
+.ph .campn{grid-area:camp;display:block;background:var(--kowhai);color:var(--ink);font-weight:800;font-size:14.5px;line-height:1.3;text-align:center;padding:5px 8px 2px}
+/* the Beehive tab */
+.ph .news{height:56px;min-height:0;padding:3px 12px 0;font-size:14px;line-height:1.2}.ph .news b{margin-right:9px;padding:4px 7px 2px;font-size:13px}.ph.big1 .news{height:72px}.ph.big2 .news{height:88px}
+.ph .tally{padding:0 12px}.ph .tally :is(.count,.rate){display:none}.ph .aim-line{margin-top:7px;padding:4px 12px 2px;font-size:14.5px;position:relative}.ph .aim-line::after{content:"";position:absolute;inset:-9px -12px -10px}
+.ph .boostrow{height:30px}.ph .boost{margin-top:4px;font-size:14px}
+.ph .hive{min-height:0}.ph:not(.side) .hive{min-height:112px}.ph:not(.side) .desk{flex:0 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain}.ph .beta{left:auto;right:8px;top:4px;margin:0;font-size:13px;padding:3px 8px 0}
+.ph .desk{padding:0 12px 8px;gap:8px}.ph .acts{gap:8px}.ph .act{padding:8px 11px 5px;min-height:58px}.ph .act b{font-size:15.5px;line-height:1.2}.ph .act span{font-size:13.5px;line-height:1.2;display:block}
+.ph .traybox{height:190px}.ph.big1 .traybox{height:214px}.ph.big2 .traybox{height:262px}.ph .tray{padding:11px 12px 10px}.ph .choices button{min-height:44px}
+.ph #p-home>*{zoom:1}
+/* the other tabs */
+.ph .pane{overflow:auto;overscroll-behavior:contain;padding:12px 14px 20px}.ph .subs{margin:10px 14px 0;flex:none}.ph .subs button{min-height:44px;padding:9px 4px 6px}.ph .subs:not([hidden])~.pane{padding-top:10px}
+.ph .long{max-height:none;overflow:visible;padding-right:0}.ph .bulk span{display:none}.ph .sw button{padding:12px 16px 9px;min-width:46px}.ph .bulk .all{min-height:44px;padding:7px 4px 4px}
+.ph :is(.dept,.up){scroll-margin:12px 0}.ph .dense .price{padding:7px 4px 4px}
+#elTerm:empty{display:none}.ph #elTerm{margin-bottom:12px}.ph #elTerm .day{margin-top:8px!important;min-height:0}.ph #elTerm .day:empty{display:none}.ph .term{margin-top:0}.ph .term span{height:26px}.ph .term b{line-height:28px}
+.ph .toast{font-size:15px;padding:11px 16px 8px}
+/* boxes come up from the bottom */
+.ph dialog{position:fixed;inset:auto 0 0;margin:0 auto;width:100%;max-width:640px;max-height:calc(100% - 28px - env(safe-area-inset-top));border-radius:12px 12px 0 0;border-top-width:8px;padding:18px 18px calc(16px + env(safe-area-inset-bottom))}
+.ph dialog .opt{min-height:44px}.ph dialog h2{font-size:26px}
+/* the walkthrough: nothing slides */
+.ph .coach{transition:none;padding:13px 16px 9px;max-width:none;max-height:calc(100% - 16px)}.ph .ring{transition:none}.ph .ring.arrow::after{animation:none}.ph :is(.new,.wave){animation:none}
+.ph .coach :is(#coGo,#coSkip){min-height:44px}.ph .cofoot{margin-top:8px}.ph .coach .cobar{margin-top:10px}
+.ph .coach.first:not([hidden]){inset:0;width:auto;max-width:none;max-height:none;border-radius:0;z-index:30;display:flex;flex-direction:column;padding:calc(24px + env(safe-area-inset-top)) calc(22px + env(safe-area-inset-right)) calc(18px + env(safe-area-inset-bottom)) calc(22px + env(safe-area-inset-left))}
+.ph .first h2{font-size:29px}.ph .first p{font-size:18px;line-height:1.4}.ph .first .how{margin-top:22px;gap:16px;font-size:18px}.ph .first .cofoot{margin-top:auto;padding-top:16px;flex:none}.ph .first #coGo{padding:15px 30px 12px;font-size:18px}
+.ph .name .named{margin-top:12px}.ph .name .named label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.ph .name .named input{font-size:20px;padding:13px}.ph .name .cofoot{margin-top:0}
+/* bigger words */
+.ph.big1 #mhC{font-size:21.5px}.ph.big1 .mh small{font-size:14px}.ph.big1 .nxm span{font-size:15px}.ph.big1 :is(#mhA b,.nxm b){font-size:17px}.ph.big1 .tabs button{font-size:13px}
+.ph.big2 #mhC{font-size:23px}.ph.big2 .mh small{font-size:14.5px;letter-spacing:-.01em}.ph.big2 .nxm span{font-size:16.5px}.ph.big2 :is(#mhA b,.nxm b){font-size:18px}.ph.big2 #mhA b{letter-spacing:-.02em}.ph.big2 .tabs button{font-size:13.5px;letter-spacing:-.03em}
+.ph.big1 .aim-line{font-size:16px}.ph.big2 .aim-line{font-size:17px}
+/* sideways: the Beehive on the left, the open tab on the right, tabs down the edge */
+.side .game{grid-template:"head head tabs" auto "scene main tabs" minmax(0,1fr) "camp main tabs" auto "nx main tabs" auto/minmax(0,44%) minmax(0,1fr) auto}
+.side .scene{grid-area:scene}.side .lobby{background:var(--leather)}
+.side .mh{padding:3px 8px 3px calc(12px + var(--l));grid-template-columns:minmax(0,1fr) minmax(0,.9fr) auto}
+.side .tabs{grid-template:repeat(5,minmax(0,1fr))/76px;padding:env(safe-area-inset-top) var(--r) var(--b) 0}.side .tabs button{min-height:44px;border-top:0;border-left:3px solid transparent;font-size:12px}.side .tabs button[aria-selected=true]{border-left-color:var(--kowhai)}
+.side .stampb{display:none}.side .nx{margin:6px 8px calc(6px + var(--b)) calc(8px + var(--l));min-height:44px}
+.side .news{height:44px;font-size:13px;line-height:1.15;padding-left:calc(12px + var(--l))}.side.big1 .news{height:56px}.side.big2 .news{height:66px}
+.side .aim-line{margin-top:4px}.side .boostrow{height:26px}.side .boost{margin-top:2px;font-size:13px}
+.side .pane{padding:10px 14px calc(14px + var(--b))}.side .subs{margin-top:8px}
+.side .desk{padding:0}.side .traybox,.side:is(.big1,.big2) .traybox{height:auto;min-height:150px}.side .tray{height:auto;min-height:150px}.side .tray.empty{min-height:0}
+.side dialog{inset:0 0 0 auto;margin:0;width:58%;max-width:none;height:100%;max-height:none;border-radius:0;padding:16px calc(20px + env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) 20px}
+.side .coach.first:not([hidden]){padding-top:16px}.side .first h2{font-size:25px}.side .first p{font-size:17px}.side .first .how{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:14px;font-size:16px}
+/* small phones */
+@media (max-width:374px){
+  .ph:not(.side) #mhC{font-size:18px}.ph:not(.side) .mh small{font-size:12px;letter-spacing:-.01em}.ph:not(.side) .mh{gap:0 6px;padding-left:10px}.ph:not(.side) .mhi button{width:44px}.ph:not(.side) .tabs button{font-size:11.5px;letter-spacing:-.025em}
+  .ph.big2:not(.side) .traybox{height:282px}
+  .ph:is(.big1,.big2):not(.side) .mh{grid-template-columns:minmax(0,1fr) auto}.ph:is(.big1,.big2):not(.side) #mhA{grid-column:1/-1;grid-row:2;display:flex;align-items:center;gap:12px;min-height:44px}.ph:is(.big1,.big2):not(.side) #mhA .meter{flex:1;margin:0}.ph:is(.big1,.big2):not(.side) .mhi{grid-column:auto}
 }
-@media (min-width:901px) and (max-height:500px){
-  .scene,.lobby{overflow-y:auto}.top{display:contents}.tabs{position:sticky;top:0;z-index:6;flex-wrap:nowrap;padding:0 6px;gap:0}.tabs button{padding:10px 4px 7px;font-size:14px}.pane{flex:none;overflow:visible}
-}
+@media (max-width:345px){.ph:not(.side) .traybox{height:206px}.ph.big1:not(.side) .traybox{height:274px}.ph.big2:not(.side) .traybox{height:308px}}
+@media (max-width:600px){.side .game{grid-template-columns:minmax(0,38%) minmax(0,1fr) auto}.side .tabs{grid-template-columns:66px}.side .tabs button{font-size:11px;letter-spacing:-.02em}.side .nxl{display:none}.side:is(.big1,.big2) .nxm b{font-size:15.5px}.side:is(.big1,.big2) .nxm span{font-size:13.5px}.side.big2 .aim-line{font-size:14.5px}}
+.ph .touring .scene{padding-bottom:var(--card,0)}.ph .touring .desk{display:none}.side .touring .scene{padding-bottom:0}
+.ph .buds{grid-template-columns:1fr;gap:8px}.side .tabs .dot.secs{left:auto;right:3px;top:2px}
+/* short phones: what's speeding you up sits over the sky, so the building keeps its room */
+@media (max-height:680px){.ph:not(.side) .boostrow{height:0;overflow:visible;position:relative;z-index:2}.ph:not(.side) .aim-line{margin-top:5px}.ph:not(.side) .tray{padding:8px 11px}.ph:not(.side) .desk{gap:6px;padding-bottom:4px}}
+.ph:is(.big1,.big2):not(.side) .boostrow{height:0;overflow:visible;position:relative;z-index:2}.ph:is(.big1,.big2) .desk{gap:6px;padding-bottom:4px}
+.ph.big2 .first :is(p,.how){font-size:20px}.ph :is(.big1,.big2) .name .named input,.ph.big2 .name .named input{font-size:18px}
+.ph .pane :is(button:not(.dept),summary,a.opt,input:not([type=file])){min-height:44px}
+.ph .tabs .dot.secs{left:auto;right:2px}
+@media (max-width:345px){.ph:not(.side):not(.big1):not(.big2) #mhA b{font-size:13.5px;letter-spacing:-.02em}}
+@media (max-width:600px){.side:is(.big1,.big2) .tabs button{font-size:11px;letter-spacing:-.02em}.side .boostrow{height:0;overflow:visible;position:relative;z-index:2}.side.big2 .news{height:60px}.side .aim-line{margin-top:3px}.side .hive{min-height:44px}}
+@media (max-width:700px){.side.big2 :is(.deal,#p-elect table) :is(td,th){padding-left:3px;padding-right:3px;font-size:13px}.side.big2 .term b{font-size:11.5px;letter-spacing:-.03em}.side.big2 .term{gap:3px}.side.big2 .term .now{flex:1.7}}

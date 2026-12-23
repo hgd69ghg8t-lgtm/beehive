@@ -24,6 +24,6 @@ for(const [n,o] of [['desktop',{}],['phone',{viewport:{width:360,height:640},isM
  for(const big of [0,2]){await q.evaluate(big=>{hang({big});looks()},big);T(`${n} text ${big}: result fits`,await fits());if(!big)await q.screenshot({path:`hung result ${n}.png`});
   await q.evaluate(()=>{pick('talk')});T(`${n} text ${big}: talks fit`,await fits());if(!big)await q.screenshot({path:`hung talks ${n}.png`});
   await q.evaluate(()=>{pick('compost');pick('1')});T(`${n} text ${big}: demands fit`,await fits());if(!big)await q.screenshot({path:`hung deal ${n}.png`});
-  await q.evaluate(()=>{pick('back');pick('wait');scrollTo(0,0);paint()});T(`${n} text ${big}: in-tray fits`,await q.evaluate(()=>$('tray').scrollHeight<=$('tray').clientHeight+1&&document.documentElement.scrollWidth<=innerWidth));if(!big)await q.screenshot({path:`hung tray ${n}.png`})}
+  await q.evaluate(()=>{pick('back');pick('wait');if(phone)setTab('home');paint()});T(`${n} text ${big}: in-tray fits`,await q.evaluate(()=>$('tray').scrollHeight<=$('tray').clientHeight+1&&document.documentElement.scrollWidth<=innerWidth));if(!big)await q.screenshot({path:`hung tray ${n}.png`})}
 }
 console.log('FAILED',bad,'errs',errs);await b.close();process.exit(bad||errs.length?1:0)})().catch(e=>{console.log('CRASH',e.message);process.exit(1)});

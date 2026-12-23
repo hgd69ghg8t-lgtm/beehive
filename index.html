@@ -2,7 +2,7 @@
 <html lang="en-NZ">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Beehive: an idle game of government</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M4 29h24v-4H4zM7 23h18l-1-6H8zM9 15h14l-2-6H11zM13 7h6l-1-4h-4z' fill='%231E5A49'/%3E%3C/svg%3E">
 <style>
@@ -69,7 +69,6 @@ h1,h2,h3,p{margin:0}
 a.opt,a.btn{color:inherit;text-decoration:none}a.btn{display:inline-block}
 dialog{max-height:calc(100dvh - 28px);overflow:auto}dialog,.coach{overscroll-behavior:contain}
 .held{overflow:hidden}/* the page behind an open box, see keepStill() */
-@media (max-width:900px){.held{scrollbar-gutter:stable}}
 .up:disabled .price{opacity:1}
 dialog h2,dialog p,.coach h2,.toast{overflow-wrap:anywhere}
 .named label{display:block;font-weight:700;font-size:16px;margin:10px 0 4px}
@@ -200,7 +199,7 @@ dialog .opt:hover{background:#B4D3C4}
 dialog .opt b{display:block;font-weight:800;font-size:17px}
 dialog :focus-visible{outline-color:var(--copper)}
 .toast{position:fixed;left:50%;top:5px;transform:translate(-50%,-20px);opacity:0;background:var(--ink);color:var(--paper);padding:12px 18px 9px;border-radius:4px;font-weight:700;pointer-events:none;transition:.25s;z-index:20;width:max-content;max-width:calc(100% - 28px);box-shadow:0 6px 24px rgba(0,0,0,.35)}
-.toast.low{top:auto;bottom:22px}.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
 
 
 .choices button.off{opacity:.78;cursor:not-allowed}.choices button.off:hover{background:var(--mint)}
@@ -230,7 +229,6 @@ dialog .gone{font-size:15px;color:#3D544F;margin-top:12px}dialog .later{backgrou
 .long .dept{scroll-margin-bottom:calc(38px + var(--foot))}
 .more{position:sticky;bottom:var(--foot);z-index:2;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:34px;padding-top:3px;background:var(--leather-deep);font-weight:800;font-size:15px;box-shadow:0 -10px 14px -6px rgba(9,32,30,.55)}
 .more[hidden]{display:none}.more i{border:7px solid transparent;border-top-color:var(--kowhai);border-bottom:0;margin-top:-3px}.more.end i{transform:rotate(180deg)}
-@media (max-width:900px){.long{max-height:none;overflow:visible;padding-right:0}}
 /* ---- what's new ---- */
 .log h3{font-size:16px;font-weight:800;margin:14px 0 2px}.log ul{margin:0;padding-left:20px;list-style:disc}.log li{margin:4px 0;line-height:1.35}.log summary{margin-top:16px;padding:6px 0;font-weight:800;cursor:pointer}.log .ver{font-size:19px;font-weight:900;margin-top:16px}
 /* ---- goals, and floors that fit the screen ---- */
@@ -271,11 +269,6 @@ dialog .gone{font-size:15px;color:#3D544F;margin-top:12px}dialog .later{backgrou
 @media (min-width:901px){.pre .approval{display:none}}
 @media (min-width:901px) and (max-height:720px){.nx{padding:6px 22px 7px}.nxm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nxm b,.nxm span{display:inline}.nxm b{margin-right:10px}
   .big2 .nx{padding-top:3px;padding-bottom:4px}.big2 .tabs button{padding-top:5px;padding-bottom:3px}.big2 .tabs .gear{padding:3px 6px 0}.big2 .approval{padding-top:8px;padding-bottom:6px}}
-@media (max-width:900px){
-  .nx{position:fixed;left:0;right:0;bottom:0;z-index:12;padding:9px 14px 12px;box-shadow:0 -4px 14px rgba(9,32,30,.45)}
-  .touring .hive{flex:none;height:min(46svh,380px)}
-  .guided .scene{height:calc(100svh - 62px)}.guided .lobby{padding-bottom:66px}.guided .toast.low{bottom:78px}
-}
 
 /* ---- weather ---- */
 .scene>.wx{position:absolute;inset:0;overflow:hidden;pointer-events:none}
@@ -320,32 +313,15 @@ dialog .gone{font-size:15px;color:#3D544F;margin-top:12px}dialog .later{backgrou
 .hc :is(.dept,.up,.hon,.rec dt,.rec dd,.region li,.goals .dare){border-color:#9FC2B4}
 .hc .act:disabled,.hc .act.off,.hc .tray.empty{background:#0A211B}.hc .wx,.hc .hills{opacity:.35}
 
-@media (min-width:901px){.toast{left:28%}}
+html:not(.ph) .toast{left:28%}
 @media (min-width:901px) and (max-width:1330px){.tabs{padding:0 10px}.tabs button{padding:10px 5px 7px;font-size:15px}}
-@media (max-width:900px){
-  .game{display:block;height:auto}
-  .scene{min-height:680px;height:100svh;max-height:820px}
-  .pane{overflow:visible;padding:14px 14px 40px}
-  .lobby{min-height:100svh}
-  .approval,.tabs{padding-left:14px;padding-right:14px}
-  .top{position:sticky;top:0;z-index:6;box-shadow:0 4px 12px rgba(9,32,30,.35)}
-  .approval{padding-top:10px;padding-bottom:4px}.approval b{font-size:17px}.bal{display:block}#apvx{display:none}.day{margin-top:5px!important}
-  .sw button{padding:12px 14px 9px}.bulk .all{padding:8px 4px 5px}.dept,.up{scroll-margin-top:200px}
-  .tabs{padding:0 8px;gap:0;justify-content:space-between}.tabs button{padding:13px 4px 10px;font-size:14px;white-space:nowrap}.tabs .gear{margin:0;padding:10px 4px 6px}.subs{margin:12px 14px 0}.subs button{padding:11px 6px 8px}.bulk span{display:none}
-  #announce,#urgency{grid-column:1/-1}
-  .traybox{height:204px}.big1 .traybox{height:270px}.big2 .traybox{height:360px}.lawn{height:372px}.hills{bottom:354px}
-  .desk{padding:0 12px 10px}
-  .news{height:66px;padding:3px 12px 0;font-size:14px;line-height:1.2}.news b{margin-right:9px;padding:4px 7px 2px;font-size:13px}.big1 .news{height:84px}.big2 .news{height:112px}
-}
-@media (max-width:420px){.price{width:132px;font-size:14px}}
-@media (min-width:901px) and (max-height:720px){.traybox{height:142px}.tally{padding-top:12px}}
+@media (min-width:901px) and (max-height:720px){.traybox{height:142px}.tally{padding-top:12px}html:not(.ph) .hive{min-height:140px}}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{transition:none!important}
   .bird{animation:none;left:12%}.bird svg,.bird .wing,.wx i,.wave,.new,.ring::after{animation:none!important}
   .sheet{animation-name:fade}
 }
 @keyframes fade{to{opacity:0}}
-@media (max-width:389px){.tabs{padding:0 5px}.tabs button{padding:13px 3px 10px;font-size:13.5px}.tabs .gear{padding:10px 3px 6px}}
 
 .tray h2:has(.bell){display:flex;justify-content:space-between;align-items:baseline}.bell{font-style:normal;font-size:15px;font-weight:700}.bell.soon{color:#A8321A}
 /* ---- the beta build says so ---- */
@@ -400,13 +376,90 @@ dialog .gone{font-size:15px;color:#3D544F;margin-top:12px}dialog .later{backgrou
 /* ---- three Budgets, stacked when there isn't room side by side ---- */
 @media (max-width:700px){.buds{grid-template-columns:1fr;gap:8px}dialog .bud{padding:12px 14px 8px}dialog .bud b{font-size:18px}.bud .joke{margin:1px 0 7px}.bud :is(.gain,.loss){padding:4px 0 1px}}
 @media (max-width:900px){:is(.big1,.big2) .buds{grid-template-columns:1fr;gap:8px}}
-/* ---- short screens, such as a phone on its side: only the tabs stay put ---- */
-@media (max-width:900px) and (max-height:500px){
-  .top{display:contents}.tabs{position:sticky;top:0;z-index:6;box-shadow:0 4px 12px rgba(9,32,30,.35)}.dept,.up{scroll-margin-top:60px}
+/* ---- phones: up to 900px wide or 500px tall. shape() sets .ph, and .side when it's held sideways ---- */
+.mh,.campn,.stampb,.ti,#t-home{display:none}
+.ph,.ph body{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;overflow:clip;overscroll-behavior:none;background:var(--leather-deep);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.ph .game{--l:env(safe-area-inset-left);--r:env(safe-area-inset-right);--b:env(safe-area-inset-bottom);position:relative;overflow:hidden;overflow:clip;height:100%;display:grid;
+  grid-template:"head head" auto "main main" minmax(0,1fr) "camp camp" auto "nx st" auto "tabs tabs" auto/minmax(0,1fr) auto}
+.ph :is(.scene,.lobby){grid-area:main;min-height:0;min-width:0}
+.ph:not(.side) .game:not(.at-home) .scene,.ph:not(.side) .at-home .lobby,.ph .top{display:none}
+/* the top bar */
+.ph .mh{grid-area:head;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr) auto;gap:0 10px;align-items:center;background:#0E2F27;color:var(--paper);padding:calc(5px + env(safe-area-inset-top)) calc(4px + var(--r)) 5px calc(12px + var(--l))}
+.mh>button{text-align:left;padding:4px 0 2px;min-height:44px;min-width:0;white-space:nowrap}.mh b{display:block;line-height:1.1}
+#mhC{font-size:20px;font-weight:900;letter-spacing:-.02em}.mh small{display:block;font-size:13px;line-height:1.25;color:var(--mint);margin-top:2px}.mh small.fast{color:var(--kowhai);font-weight:700}
+#mhA b{font-size:15px;font-weight:800}#mhA .meter{height:10px;margin-top:5px}
+.mhi{display:flex;grid-column:3}.mhi button{display:grid;place-items:center;width:44px;height:44px;padding:0;border-radius:4px;line-height:0}.mhi button[aria-selected=true]{color:var(--kowhai);background:var(--leather)}
+.mhi .ti{display:block;width:23px;height:23px;fill:currentColor}.mhi .tn{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.mhi .gear svg{width:24px;height:24px}
+/* tabs by your thumb */
+.ph .tabs{grid-area:tabs;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;background:#0E2F27;padding:0 var(--r) var(--b) var(--l);box-shadow:none}
+.ph .tabs button{display:grid;justify-items:center;align-content:center;gap:4px;min-height:54px;padding:6px 0 4px;border-radius:0;border-top:3px solid transparent;font-size:12.5px;line-height:1;letter-spacing:-.01em}
+.ph .tabs #t-home:not([hidden]){display:grid}.ph .tabs button[aria-selected=true]{border-top-color:var(--kowhai)}
+.ph .tabs .ti{display:block;width:23px;height:23px;fill:currentColor}
+.ph .tabs .dot{top:4px;right:auto;left:calc(50% + 10px);width:10px;height:10px}.dot.secs{width:auto!important;height:auto!important;padding:3px 5px 1px;border-radius:8px;color:var(--ink);font-size:11.5px;font-style:normal}.dot b{font-weight:800}
+/* what's next, and a stamp for when the Beehive is on another tab */
+.ph .nx{grid-area:nx;position:relative;margin:6px 8px;width:auto;min-width:0;gap:10px;padding:6px 10px 7px;min-height:48px;border-radius:4px;background:var(--leather);box-shadow:none}.ph .nxl{padding:5px 8px 2px}
+.ph .nxm{min-width:0}.ph .nxm b{font-size:15.5px;line-height:1.2}.ph .nxm span{display:block;font-size:13.5px;line-height:1.2}
+.ph .stampb{grid-area:st;display:grid;place-items:center;width:64px;margin:6px 8px 6px 0;border-radius:4px;background:var(--kowhai);color:var(--ink)}.stampb .ti{display:block;width:28px;height:28px;fill:currentColor}.ph .stampb:active{background:#FFD152}
+.ph .nx[hidden]+.stampb{grid-column:1/-1;width:auto;height:48px;margin-left:8px}
+.ph .campn{grid-area:camp;display:block;background:var(--kowhai);color:var(--ink);font-weight:800;font-size:14.5px;line-height:1.3;text-align:center;padding:5px 8px 2px}
+/* the Beehive tab */
+.ph .news{height:56px;min-height:0;padding:3px 12px 0;font-size:14px;line-height:1.2}.ph .news b{margin-right:9px;padding:4px 7px 2px;font-size:13px}.ph.big1 .news{height:72px}.ph.big2 .news{height:88px}
+.ph .tally{padding:0 12px}.ph .tally :is(.count,.rate){display:none}.ph .aim-line{margin-top:7px;padding:4px 12px 2px;font-size:14.5px;position:relative}.ph .aim-line::after{content:"";position:absolute;inset:-9px -12px -10px}
+.ph .boostrow{height:30px}.ph .boost{margin-top:4px;font-size:14px}
+.ph .hive{min-height:0}.ph:not(.side) .hive{min-height:112px}.ph:not(.side) .desk{flex:0 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain}.ph .beta{left:auto;right:8px;top:4px;margin:0;font-size:13px;padding:3px 8px 0}
+.ph .desk{padding:0 12px 8px;gap:8px}.ph .acts{gap:8px}.ph .act{padding:8px 11px 5px;min-height:58px}.ph .act b{font-size:15.5px;line-height:1.2}.ph .act span{font-size:13.5px;line-height:1.2;display:block}
+.ph .traybox{height:190px}.ph.big1 .traybox{height:214px}.ph.big2 .traybox{height:262px}.ph .tray{padding:11px 12px 10px}.ph .choices button{min-height:44px}
+.ph #p-home>*{zoom:1}
+/* the other tabs */
+.ph .pane{overflow:auto;overscroll-behavior:contain;padding:12px 14px 20px}.ph .subs{margin:10px 14px 0;flex:none}.ph .subs button{min-height:44px;padding:9px 4px 6px}.ph .subs:not([hidden])~.pane{padding-top:10px}
+.ph .long{max-height:none;overflow:visible;padding-right:0}.ph .bulk span{display:none}.ph .sw button{padding:12px 16px 9px;min-width:46px}.ph .bulk .all{min-height:44px;padding:7px 4px 4px}
+.ph :is(.dept,.up){scroll-margin:12px 0}.ph .dense .price{padding:7px 4px 4px}
+#elTerm:empty{display:none}.ph #elTerm{margin-bottom:12px}.ph #elTerm .day{margin-top:8px!important;min-height:0}.ph #elTerm .day:empty{display:none}.ph .term{margin-top:0}.ph .term span{height:26px}.ph .term b{line-height:28px}
+.ph .toast{font-size:15px;padding:11px 16px 8px}
+/* boxes come up from the bottom */
+.ph dialog{position:fixed;inset:auto 0 0;margin:0 auto;width:100%;max-width:640px;max-height:calc(100% - 28px - env(safe-area-inset-top));border-radius:12px 12px 0 0;border-top-width:8px;padding:18px 18px calc(16px + env(safe-area-inset-bottom))}
+.ph dialog .opt{min-height:44px}.ph dialog h2{font-size:26px}
+/* the walkthrough: nothing slides */
+.ph .coach{transition:none;padding:13px 16px 9px;max-width:none;max-height:calc(100% - 16px)}.ph .ring{transition:none}.ph .ring.arrow::after{animation:none}.ph :is(.new,.wave){animation:none}
+.ph .coach :is(#coGo,#coSkip){min-height:44px}.ph .cofoot{margin-top:8px}.ph .coach .cobar{margin-top:10px}
+.ph .coach.first:not([hidden]){inset:0;width:auto;max-width:none;max-height:none;border-radius:0;z-index:30;display:flex;flex-direction:column;padding:calc(24px + env(safe-area-inset-top)) calc(22px + env(safe-area-inset-right)) calc(18px + env(safe-area-inset-bottom)) calc(22px + env(safe-area-inset-left))}
+.ph .first h2{font-size:29px}.ph .first p{font-size:18px;line-height:1.4}.ph .first .how{margin-top:22px;gap:16px;font-size:18px}.ph .first .cofoot{margin-top:auto;padding-top:16px;flex:none}.ph .first #coGo{padding:15px 30px 12px;font-size:18px}
+.ph .name .named{margin-top:12px}.ph .name .named label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.ph .name .named input{font-size:20px;padding:13px}.ph .name .cofoot{margin-top:0}
+/* bigger words */
+.ph.big1 #mhC{font-size:21.5px}.ph.big1 .mh small{font-size:14px}.ph.big1 .nxm span{font-size:15px}.ph.big1 :is(#mhA b,.nxm b){font-size:17px}.ph.big1 .tabs button{font-size:13px}
+.ph.big2 #mhC{font-size:23px}.ph.big2 .mh small{font-size:14.5px;letter-spacing:-.01em}.ph.big2 .nxm span{font-size:16.5px}.ph.big2 :is(#mhA b,.nxm b){font-size:18px}.ph.big2 #mhA b{letter-spacing:-.02em}.ph.big2 .tabs button{font-size:13.5px;letter-spacing:-.03em}
+.ph.big1 .aim-line{font-size:16px}.ph.big2 .aim-line{font-size:17px}
+/* sideways: the Beehive on the left, the open tab on the right, tabs down the edge */
+.side .game{grid-template:"head head tabs" auto "scene main tabs" minmax(0,1fr) "camp main tabs" auto "nx main tabs" auto/minmax(0,44%) minmax(0,1fr) auto}
+.side .scene{grid-area:scene}.side .lobby{background:var(--leather)}
+.side .mh{padding:3px 8px 3px calc(12px + var(--l));grid-template-columns:minmax(0,1fr) minmax(0,.9fr) auto}
+.side .tabs{grid-template:repeat(5,minmax(0,1fr))/76px;padding:env(safe-area-inset-top) var(--r) var(--b) 0}.side .tabs button{min-height:44px;border-top:0;border-left:3px solid transparent;font-size:12px}.side .tabs button[aria-selected=true]{border-left-color:var(--kowhai)}
+.side .stampb{display:none}.side .nx{margin:6px 8px calc(6px + var(--b)) calc(8px + var(--l));min-height:44px}
+.side .news{height:44px;font-size:13px;line-height:1.15;padding-left:calc(12px + var(--l))}.side.big1 .news{height:56px}.side.big2 .news{height:66px}
+.side .aim-line{margin-top:4px}.side .boostrow{height:26px}.side .boost{margin-top:2px;font-size:13px}
+.side .pane{padding:10px 14px calc(14px + var(--b))}.side .subs{margin-top:8px}
+.side .desk{padding:0}.side .traybox,.side:is(.big1,.big2) .traybox{height:auto;min-height:150px}.side .tray{height:auto;min-height:150px}.side .tray.empty{min-height:0}
+.side dialog{inset:0 0 0 auto;margin:0;width:58%;max-width:none;height:100%;max-height:none;border-radius:0;padding:16px calc(20px + env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) 20px}
+.side .coach.first:not([hidden]){padding-top:16px}.side .first h2{font-size:25px}.side .first p{font-size:17px}.side .first .how{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:14px;font-size:16px}
+/* small phones */
+@media (max-width:374px){
+  .ph:not(.side) #mhC{font-size:18px}.ph:not(.side) .mh small{font-size:12px;letter-spacing:-.01em}.ph:not(.side) .mh{gap:0 6px;padding-left:10px}.ph:not(.side) .mhi button{width:44px}.ph:not(.side) .tabs button{font-size:11.5px;letter-spacing:-.025em}
+  .ph.big2:not(.side) .traybox{height:282px}
+  .ph:is(.big1,.big2):not(.side) .mh{grid-template-columns:minmax(0,1fr) auto}.ph:is(.big1,.big2):not(.side) #mhA{grid-column:1/-1;grid-row:2;display:flex;align-items:center;gap:12px;min-height:44px}.ph:is(.big1,.big2):not(.side) #mhA .meter{flex:1;margin:0}.ph:is(.big1,.big2):not(.side) .mhi{grid-column:auto}
 }
-@media (min-width:901px) and (max-height:500px){
-  .scene,.lobby{overflow-y:auto}.top{display:contents}.tabs{position:sticky;top:0;z-index:6;flex-wrap:nowrap;padding:0 6px;gap:0}.tabs button{padding:10px 4px 7px;font-size:14px}.pane{flex:none;overflow:visible}
-}
+@media (max-width:345px){.ph:not(.side) .traybox{height:206px}.ph.big1:not(.side) .traybox{height:274px}.ph.big2:not(.side) .traybox{height:308px}}
+@media (max-width:600px){.side .game{grid-template-columns:minmax(0,38%) minmax(0,1fr) auto}.side .tabs{grid-template-columns:66px}.side .tabs button{font-size:11px;letter-spacing:-.02em}.side .nxl{display:none}.side:is(.big1,.big2) .nxm b{font-size:15.5px}.side:is(.big1,.big2) .nxm span{font-size:13.5px}.side.big2 .aim-line{font-size:14.5px}}
+.ph .touring .scene{padding-bottom:var(--card,0)}.ph .touring .desk{display:none}.side .touring .scene{padding-bottom:0}
+.ph .buds{grid-template-columns:1fr;gap:8px}.side .tabs .dot.secs{left:auto;right:3px;top:2px}
+/* short phones: what's speeding you up sits over the sky, so the building keeps its room */
+@media (max-height:680px){.ph:not(.side) .boostrow{height:0;overflow:visible;position:relative;z-index:2}.ph:not(.side) .aim-line{margin-top:5px}.ph:not(.side) .tray{padding:8px 11px}.ph:not(.side) .desk{gap:6px;padding-bottom:4px}}
+.ph:is(.big1,.big2):not(.side) .boostrow{height:0;overflow:visible;position:relative;z-index:2}.ph:is(.big1,.big2) .desk{gap:6px;padding-bottom:4px}
+.ph.big2 .first :is(p,.how){font-size:20px}.ph :is(.big1,.big2) .name .named input,.ph.big2 .name .named input{font-size:18px}
+.ph .pane :is(button:not(.dept),summary,a.opt,input:not([type=file])){min-height:44px}
+.ph .tabs .dot.secs{left:auto;right:2px}
+@media (max-width:345px){.ph:not(.side):not(.big1):not(.big2) #mhA b{font-size:13.5px;letter-spacing:-.02em}}
+@media (max-width:600px){.side:is(.big1,.big2) .tabs button{font-size:11px;letter-spacing:-.02em}.side .boostrow{height:0;overflow:visible;position:relative;z-index:2}.side.big2 .news{height:60px}.side .aim-line{margin-top:3px}.side .hive{min-height:44px}}
+@media (max-width:700px){.side.big2 :is(.deal,#p-elect table) :is(td,th){padding-left:3px;padding-right:3px;font-size:13px}.side.big2 .term b{font-size:11.5px;letter-spacing:-.03em}.side.big2 .term{gap:3px}.side.big2 .term .now{flex:1.7}}
 </style>
 </head>
 <body>
@@ -422,7 +475,12 @@ dialog .gone{font-size:15px;color:#3D544F;margin-top:12px}dialog .later{backgrou
   <div class="named" id="coName" hidden><label for="pmNew">What's your name, Prime Minister?</label><input id="pmNew" maxlength="24" autocomplete="off" spellcheck="false" enterkeyhint="done" placeholder="Leave blank to stay anonymous"></div>
   <div class="cofoot"><span id="coN"></span><button id="coSkip"></button><button id="coGo"></button></div>
 </aside>
-<main class="game">
+<main class="game" id="game">
+  <header class="mh" id="mh">
+    <button id="mhP"><b id="mhC"></b><small id="mhR"></small><span class="sr">See where your papers come from</span></button>
+    <button id="mhA"><b>Approval <span id="mhV"></span></b><span class="sr">See why it's moving</span></button>
+    <div class="mhi" id="mhI" role="tablist" aria-label="Progress and Settings"></div>
+  </header>
   <section class="scene" id="scene" aria-label="The Beehive">
     <svg class="hills" viewBox="0 0 800 260" preserveAspectRatio="none" aria-hidden="true">
       <path d="M0 120 L90 70 170 105 280 40 390 92 500 55 610 100 700 50 800 90V260H0Z" fill="#527C78"/>
@@ -452,17 +510,20 @@ dialog .gone{font-size:15px;color:#3D544F;margin-top:12px}dialog .later{backgrou
     <div class="top" id="top">
     <div class="approval">
       <div class="line"><b class="bal" id="bal"></b><b>Approval <span id="apv"></span></b><span id="apvx"></span></div>
-      <div class="mrow"><div class="meter"><i id="apvbar"></i><u id="oppMark" hidden></u></div><button class="why" id="whyA" aria-label="See why approval is moving" hidden>Why?</button></div>
+      <div class="mrow" id="mrow"><div class="meter" id="apvM"><i id="apvbar"></i><u id="oppMark" hidden></u></div><button class="why" id="whyA" aria-label="See why approval is moving" hidden>Why?</button></div>
       <div class="term" id="term" aria-label="Parts of this term" hidden><span><i></i><b></b></span><span><i></i><b></b></span><span><i></i><b></b></span></div>
       <p class="day" id="day"></p>
     </div>
+    <div class="campn" id="campN" hidden></div>
     <button class="nx" id="nx" hidden><span class="nxl">Next</span><span class="nxm"><b id="nxT"></b><span id="nxN"></span></span><i id="nxB"></i></button>
-    <div class="tabs" role="tablist">
-      <button role="tab" id="t-hire" data-tab="hire" aria-controls="p-hire">Floors</button>
-      <button role="tab" id="t-ups" data-tab="ups" aria-controls="p-ups">Reforms<em class="dot" id="upsN" hidden><span class="sr">, some ready to pass</span></em></button>
-      <button role="tab" id="t-gov" data-tab="gov" aria-controls="subs">Government<em class="dot" id="govN" hidden><span class="sr">, something is waiting</span></em></button>
-      <button role="tab" id="t-elect" data-tab="elect" aria-controls="p-elect">Election<em class="dot" id="electN" hidden><span class="sr">, worth calling</span></em></button>
-      <button role="tab" id="t-prog" data-tab="prog" aria-controls="subs">Progress</button>
+    <button class="stampb" id="stampB" aria-label="Stamp a paper"><svg class="ti" viewBox="0 0 32 32" aria-hidden="true"><path d="M12 4h8v7l-2 5h7v6H7v-6h7l-2-5zM7 25h18v3H7z"/></svg></button>
+    <div class="tabs" id="tabs" role="tablist" aria-label="Main">
+      <button role="tab" id="t-home" data-tab="home" aria-controls="p-home" hidden><svg class="ti" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 29h24v-4H4zM7 23h18l-1-6H8zM9 15h14l-2-6H11zM13 7h6l-1-4h-4z"/></svg>Beehive<em class="dot" id="homeN" hidden><b id="homeS"></b><span class="sr">, a briefing is waiting</span></em></button>
+      <button role="tab" id="t-hire" data-tab="hire" aria-controls="p-hire"><svg class="ti" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 5h24v6H4zM4 13h24v6H4zM4 21h24v6H4z"/></svg>Floors</button>
+      <button role="tab" id="t-ups" data-tab="ups" aria-controls="p-ups"><svg class="ti" viewBox="0 0 32 32" aria-hidden="true"><path fill-rule="evenodd" d="M7 3h13l6 6v20H7zm4 10v3h11v-3zm0 6v3h11v-3z"/></svg>Reforms<em class="dot" id="upsN" hidden><span class="sr">, some ready to pass</span></em></button>
+      <button role="tab" id="t-gov" data-tab="gov" aria-controls="subs"><svg class="ti" viewBox="0 0 32 32" aria-hidden="true"><circle cx="10" cy="11" r="5"/><circle cx="22" cy="11" r="5"/><path d="M1 28c0-7 4-10 9-10s9 3 9 10zM21 28c0-4-1-7-3-9 1-1 3-1 4-1 5 0 9 3 9 10z"/></svg>Government<em class="dot" id="govN" hidden><span class="sr">, something is waiting</span></em></button>
+      <button role="tab" id="t-elect" data-tab="elect" aria-controls="p-elect"><svg class="ti" viewBox="0 0 32 32" aria-hidden="true"><path fill-rule="evenodd" d="M5 14h22v14H5zM9 17v2h14v-2zM11 3h10v9H11z"/></svg>Election<em class="dot" id="electN" hidden><span class="sr">, worth calling</span></em></button>
+      <button role="tab" id="t-prog" data-tab="prog" aria-controls="subs"><svg class="ti" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="12" r="9"/><path d="M10 20l-2 10 8-4 8 4-2-10z"/></svg><span class="tn">Progress</span></button>
       <button role="tab" id="t-set" data-tab="set" aria-controls="p-set" class="gear" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="6" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="12" cy="12" r="9.500" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="3.730 3.730"/></svg></button>
     </div>
     </div>
@@ -474,6 +535,7 @@ dialog .gone{font-size:15px;color:#3D544F;margin-top:12px}dialog .later{backgrou
       <button role="tab" id="t-hon" data-sub="hon" aria-controls="p-hon">Honours</button>
       <button role="tab" id="t-rec" data-sub="rec" aria-controls="p-rec">Record</button>
     </div>
+    <div class="pane" id="p-home" role="tabpanel" aria-labelledby="t-home" hidden></div>
     <div class="pane" id="p-hire" role="tabpanel" aria-labelledby="t-hire">
       <div class="bulk" id="bulk"><span>Hire</span><div class="sw" role="group" aria-label="How many to hire at once"><button data-n="1">1</button><button data-n="10">10</button><button data-n="max">Max</button></div><button class="all" id="hireAll" title="Spend your papers on the best hires across every floor"></button></div>
       <div id="depts"></div>
@@ -483,6 +545,7 @@ dialog .gone{font-size:15px;color:#3D544F;margin-top:12px}dialog .later{backgrou
     <div class="pane" id="p-cab" role="tabpanel" aria-labelledby="t-cab" hidden><h2 id="cabTitle"></h2><p id="cabText" style="margin:4px 0 8px"></p><div id="cabs"></div></div>
     <div class="pane" id="p-bud" role="tabpanel" aria-labelledby="t-bud" hidden><h2 id="budH"></h2><div id="budT"></div><button class="big" id="budB">See the three Budgets</button></div>
     <div class="pane" id="p-elect" role="tabpanel" aria-labelledby="t-elect" hidden>
+      <div id="elTerm"></div>
       <h2 id="elTitle"></h2>
       <svg class="chamber" id="chamber" viewBox="0 0 430 232" role="img" aria-label="Seats in the House"></svg>
       <p id="elText"></p>
@@ -1122,17 +1185,17 @@ const TAP=TOUCH?"Tap":"Click",tempsFor=()=>S.own[0]<3?costOf(0,1):0; // price of
 // The tour teaches one loop: stamp, hire, get faster. One instruction a card. bar = [so far, needed, what]
 const TOUR=[
  {t:"Kia ora, Prime Minister",p:"Papers win seats, and 61 seats let you govern alone. The game ends when you finish a constitution.",go:"Start",skip:"I know how to play"},
- {t:"Stamp 15 papers",at:()=>document.querySelector("#hiveSvg .bld"),p:TAP+" the Beehive. Each "+TAP.toLowerCase()+" stamps one paper, and papers are what you spend.",bar:()=>[S.own[0]?15:S.forms,15,"papers"],done:s=>s.forms>=15||s.own[0]>0},
- {t:"Hire your first worker",tab:"hire",at:()=>deptEls[0].b,p:TAP+" Mailroom temp to spend your 15 papers. They'll stamp papers for you, even while you're away.",done:s=>s.own[0]>0},
+ {t:"Stamp 15 papers",tab:"home",at:()=>document.querySelector("#hiveSvg .bld"),p:()=>phone?"Tap the Beehive. Papers are what you spend.":TAP+" the Beehive. Each "+TAP.toLowerCase()+" stamps one paper, and papers are what you spend.",bar:()=>[S.own[0]?15:S.forms,15,"papers"],done:s=>s.forms>=15||s.own[0]>0},
+ {t:"Hire your first worker",tab:"hire",at:()=>deptEls[0].b,p:()=>phone?"Tap Mailroom temp. They'll stamp for you, even while you're away.":TAP+" Mailroom temp to spend your 15 papers. They'll stamp papers for you, even while you're away.",done:s=>s.own[0]>0},
  {t:()=>tab==="ups"||S.ups.length?"Pass this reform":"Open the Reforms tab",at:()=>tab!=="ups"?$("t-ups"):$("ups").querySelector(".up")||$("passAll"),enter(){if(!S.gift&&!S.ups.length){S.gift=true;earn(100)}},p:()=>tab!=="ups"?(S.gift&&!S.ups.length?"The mailroom has found you 100 papers. ":"")+"Spend papers here to get faster.":"Self-inking stamp makes every "+TAP.toLowerCase()+" worth twice as much.",done:s=>s.ups.includes("s0")},
- {t:()=>S.own[0]<3&&S.forms<tempsFor()?"Stamp for another worker":"Hire another worker",tab:"hire",at:()=>S.own[0]<3&&S.forms<tempsFor()?document.querySelector("#hiveSvg .bld"):deptEls[0].b,
+ {t:()=>S.own[0]<3&&S.forms<tempsFor()?"Stamp for another worker":"Hire another worker",tab:()=>S.own[0]<3&&S.forms<tempsFor()?"home":"hire",at:()=>S.own[0]<3&&S.forms<tempsFor()?document.querySelector("#hiveSvg .bld"):deptEls[0].b,
   p:()=>S.own[0]<3&&S.forms<tempsFor()?"Each one costs a little more than the last. Your first worker is stamping too.":"You have enough papers. More workers means more papers every second.",
   bar:()=>S.own[0]<3&&S.forms<tempsFor()?[S.forms,tempsFor(),"papers"]:[S.own[0],3,"workers"],done:s=>s.own[0]>=3},
- {t:()=>"Over to you"+withComma(),tab:"hire",at:()=>$("nx").hidden?null:$("nx"),p:()=>"That's the whole game: stamp, hire, get faster, and win elections. "+(guided()?"If you're ever unsure, do what it says here. New things will be explained as they turn up.":"Your goals for the term are under Progress."),go:"Start governing"}
+ {t:()=>"Over to you"+withComma(),tab:"hire",at:()=>$("nx").hidden?null:$("nx"),p:()=>phone&&guided()?"Not sure what to do? It's always here. New things are explained as they turn up.":"That's the whole game: stamp, hire, get faster, and win elections. "+(guided()?"If you're ever unsure, do what it says here. New things will be explained as they turn up.":"Your goals for the term are under Progress."),go:"Start governing"}
 ];
-// One-off tips, each shown the first time it matters. over = no longer relevant
+// One-off tips, each shown the first time it matters. over = no longer relevant. dup = the Next bar says it too, so phones leave it to that
 const TIPS=[
- {id:"apv",t:"Voters have opinions",at:()=>document.querySelector(".approval"),when:()=>early()&&(S.own[1]>0||S.own[0]>=8),over:()=>!early(),p:"This is your approval. The higher it is, the faster everyone works. It slowly slips if you do nothing."},
+ {id:"apv",t:"Voters have opinions",at:()=>phone?$("mhA"):document.querySelector(".approval"),when:()=>early()&&(S.own[1]>0||S.own[0]>=8),over:()=>!early(),p:"This is your approval. The higher it is, the faster everyone works. It slowly slips if you do nothing."},
  {id:"ann",t:"Lift your approval",go:"Later",at:()=>$("announce"),when:()=>early()&&S.tips.includes("apv")&&!S.ta&&!annStop(),over:()=>S.ta>0||!early(),p:()=>TAP+" Announce something, then choose what to say. A new one is ready every minute, and up to five can wait."},
  {id:"brief",t:"Your first briefing",go:"Later",at:()=>$("tray"),when:()=>early()&&S.brief!==null&&!S.briefs,over:()=>S.brief===null||!early(),p:"Someone needs a decision. The small print on each button shows what you gain and lose. There's no wrong answer."},
  {id:"house",t:"This is how you win",at:()=>$("t-elect"),when:()=>early()&&shown("elect")&&seatGain()<1&&tab!=="elect",over:()=>tab==="elect"||!early(),p:"Win elections to collect seats. Hold 61 of the 120 and you govern alone. Your first election opens at about a million papers, so keep growing."},
@@ -1140,16 +1203,16 @@ const TIPS=[
  {id:"bird",t:"A kererū!",when:()=>document.querySelector(".bird")?.getBoundingClientRect().top>0,over:()=>!document.querySelector(".bird"),p:"Catch it before it flies off. It carries either a sack of papers or a very productive mood."},
  {id:"next",t:"Hire faster",at:()=>$("bulk"),when:()=>S.own[0]>=10&&tab==="hire",over:()=>tab!=="hire"||bulk!==1,p:"You can now hire 10 at a time, or as many as you can afford with Max. “Hire all” spends your papers on the best hires across every floor."},
  {id:"urg",t:"In a hurry?",at:()=>$("urgency"),when:()=>S.own[2]>=3&&S.urgCd<=0&&S.apv>=50,over:()=>S.urgCd>0,p:"Going into urgency triples everything for a short time, but it costs you approval. Best used when you're popular."},
- {id:"elect",t:"You could win a seat",at:()=>$("t-elect"),when:()=>seatGain()>0,over:()=>tab==="elect",p:"You can call an election whenever you like. Waiting for 2 or 3 seats makes the reset more worthwhile, and higher approval wins more."},
- {id:"opp",t:"You have a rival",at:()=>$("day"),when:()=>oppOn(),over:()=>!oppOn(),p:()=>`${RIVAL} rise in the polls when your approval drops, and the longer you govern. Their policy launches lift them for a few minutes, so watch when you call an election. The red marker shows where they are. A close race costs you seats, and falling behind costs more.`},
+ {id:"elect",dup:true,t:"You could win a seat",at:()=>$("t-elect"),when:()=>seatGain()>0,over:()=>tab==="elect",p:"You can call an election whenever you like. Waiting for 2 or 3 seats makes the reset more worthwhile, and higher approval wins more."},
+ {id:"opp",t:"You have a rival",at:()=>phone?$("mhA"):$("day"),when:()=>oppOn(),over:()=>!oppOn(),p:()=>`${RIVAL} rise in the polls when your approval drops, and the longer you govern. Their policy launches lift them for a few minutes, so watch when you call an election. The red marker shows where they are. A close race costs you seats, and falling behind costs more.`},
  {id:"ask",t:"Question time",go:"Later",at:()=>$("tray"),when:()=>S.brief==="ask",over:()=>S.brief!=="ask",p:"It starts at 2:00pm. Go in before then and your officials will have briefed you. Miss it and you walk in unprepared, which costs you. Plain questions want an answer, traps want a dodge, and silly ones want a joke. Do well and your rivals slip."},
  {id:"scan",t:"A scandal has started",at:()=>$("tray"),when:()=>S.brief==="scandal",over:()=>!S.scandal,p:"It drains approval until you deal with it. Fronting up ends it now. Riding it out might work, or it might grow."},
  {id:"reg",t:"The regions would like a word",at:()=>way("reg"),when:()=>regOn()&&tab!=="reg",over:()=>tab==="reg"||!regOn(),p:"Under Government, there are now sixteen regions, each with a mood. Fund their projects for bonuses that last through elections and conventions, and send ministers to visit. Happy regions lift your approval."},
- {id:"con",t:"Time to write a constitution",at:()=>$("t-elect"),when:()=>lawsDue()>0&&tab!=="elect",over:()=>tab==="elect"||!lawsDue(),p:()=>`You hold enough seats. In the Election tab you can trade them all for a clause that changes the rules for good. Write ${FINISHED}, one at a time, to finish the constitution, and the game.`},
+ {id:"con",dup:true,t:"Time to write a constitution",at:()=>$("t-elect"),when:()=>lawsDue()>0&&tab!=="elect",over:()=>tab==="elect"||!lawsDue(),p:()=>`You hold enough seats. In the Election tab you can trade them all for a clause that changes the rules for good. Write ${FINISHED}, one at a time, to finish the constitution, and the game.`},
  {id:"dare",t:"Challenge terms",at:()=>$("t-elect"),when:()=>daresOn()&&tab!=="elect"&&!lawsDue(),over:()=>tab==="elect"||!daresOn(),p:"You can now take on a restriction for a term, such as no consultants. Each one you complete makes everything 10% faster for good. They're at the bottom of the Election tab."},
- {id:"cab",t:"Appoint a minister",at:()=>way("cab"),when:()=>slots()>S.cab.length,over:()=>tab==="cab",p:"You've earned a cabinet seat. Each minister bends one rule in your favour, and they stay on through elections."},
+ {id:"cab",dup:true,t:"Appoint a minister",at:()=>way("cab"),when:()=>slots()>S.cab.length,over:()=>tab==="cab",p:"You've earned a cabinet seat. Each minister bends one rule in your favour, and they stay on through elections."},
  {id:"term",t:"A term now has three parts",at:()=>$("term"),when:()=>S.terms>=TERM.from&&!$("term").hidden,over:()=>S.camp!==null,p:()=>"In your first 100 days, reforms cost 25% less and approval holds up better. Then you govern. From 7 minutes in you can call an election, which starts a 3 minute campaign. The polls wait for you."},
- {id:"bud",t:"It's Budget day",at:()=>way("bud"),when:()=>budgetDue()&&tab!=="bud",over:()=>tab==="bud"||!budgetDue(),p:"Once a term Treasury offers three Budgets, and you pick one. Each helps with one thing and costs you another, until the next election. Pick before the campaign starts. It's under Government."}
+ {id:"bud",dup:true,t:"It's Budget day",at:()=>way("bud"),when:()=>budgetDue()&&tab!=="bud",over:()=>tab==="bud"||!budgetDue(),p:"Once a term Treasury offers three Budgets, and you pick one. Each helps with one thing and costs you another, until the next election. Pick before the campaign starts. It's under Government."}
 ];
 
 /* ============ state ============ */
@@ -1699,13 +1762,13 @@ let sheets=0,queued=false;
 function stamp(e){
   if(S.ch==="hands"){if(!toasts.length&&!toasting)toast("No stamping by hand this term. That's the challenge.");return}
   const v=clickVal();earn(v);S.clicks++;S.tc++;sound("stamp");
-  const h=$("hive"),r=$("scene").getBoundingClientRect(),hr=h.getBoundingClientRect(),key=!e.clientX&&!e.clientY;
+  const far=phone&&!side&&tab!=="home",h=$("hive"),on=far?$("game"):$("scene"),r=on.getBoundingClientRect(),hr=(far?$("stampB"):h).getBoundingClientRect(),key=!e.clientX&&!e.clientY;
   h.classList.add("hit");clearTimeout(stamp.t);stamp.t=setTimeout(()=>h.classList.remove("hit"),70);
   if(S.paper&&sheets<24){
     const n=document.createElement("div");n.className="sheet";n.textContent="+"+(v<10?+v.toFixed(1):fmt(v,true));
     n.style.left=(key?hr.left+hr.width/2:e.clientX)-r.left-16+"px";n.style.top=(key?hr.top+hr.height/2:e.clientY)-r.top-26+"px";
     n.style.setProperty("--dx",(Math.random()*120-60)+"px");n.style.setProperty("--r",(Math.random()*50-25)+"deg");
-    sheets++;$("scene").append(n);setTimeout(()=>{n.remove();sheets--},950);
+    sheets++;on.append(n);setTimeout(()=>{n.remove();sheets--},950);
   }
   if(!queued){queued=true;requestAnimationFrame(()=>{queued=false;paint()})}
 }
@@ -1926,7 +1989,7 @@ function releaseBird(){
     else{const g=Math.max(50,baseFps()*300);earn(g);toast(`The kererū dropped a lost mailbag: ${fmt(g)} papers.`)}
     paint();
   };
-  $("scene").append(b);setTimeout(()=>b.remove(),15000);
+  $(phone?"game":"scene").append(b);setTimeout(()=>b.remove(),15000);
 }
 
 function callElection(){
@@ -2072,9 +2135,9 @@ function keepStill(){
 {const d=$("dlg"),shut=d.close.bind(d);d.close=()=>{shut();keepStill()}} // at once, so whatever comes next can move the page
 document.addEventListener("touchstart",e=>{swipeY=e.touches[0].clientY},{passive:true});
 document.addEventListener("touchmove",e=>{
-  if(pinned===null||e.touches.length>1||(window.visualViewport?.scale||1)>1.01||!e.cancelable)return;
+  if(pinned===null&&!phone||e.touches.length>1||(window.visualViewport?.scale||1)>1.01||!e.cancelable)return;
   if(Math.abs(e.touches[0].clientY-swipeY)<6||e.target.matches?.("[type=range]"))return; // a finger that wobbles is still a tap
-  const up=e.touches[0].clientY<swipeY,box=$("dlg").open?$("dlg"):$("coach");
+  const up=e.touches[0].clientY<swipeY,box=$("dlg").open?$("dlg"):pinned!==null?$("coach"):document.body;
   for(let el=e.target;el&&box.contains(el);el=el.parentElement){const room=el.scrollHeight-el.clientHeight;if(room>1&&/auto|scroll/.test(getComputedStyle(el).overflowY)&&(up?el.scrollTop<room-1:el.scrollTop>0))return}
   e.preventDefault();
 },{passive:false});
@@ -2083,11 +2146,11 @@ $("dlg").addEventListener("close",()=>{keepStill();if(round){clearTimeout(round.
 const toasts=[];let toasting=false;
 function toast(t){if(S.tut>0&&!/saves/.test(t))return; // the tour card has the floor
   if(!toasts.includes(t))toasts.push(t);if(!toasting)nextToast()} // messages queue instead of replacing each other
-const underNews=()=>css($("toast"),"top",$("toast").matches(".low")?"":Math.round(Math.max(5,$("newsbar").getBoundingClientRect().bottom+6))+"px"); // the bar grows with a long headline, so paint() checks again
+const underNews=()=>css($("toast"),"top",Math.round(Math.max(5,$(phone?"mh":"newsbar").getBoundingClientRect().bottom+6))+"px"); // the bar grows with a long headline, so paint() checks again
 function nextToast(){
   const n=$("toast"),t=toasts.shift();toasting=!!t;
   if(!t){n.classList.remove("show");return}
-  n.textContent=t;n.classList.toggle("low",innerWidth<=900&&scrollY>200);underNews();n.classList.add("show"); // just under the headlines, or at the foot of the screen when a phone is down at the floors
+  n.textContent=t;underNews();n.classList.add("show"); // just under the headlines, or a phone's top bar
   setTimeout(nextToast,t===FORM.vote?6000:toasts.length?1500:2800);
 }
 
@@ -2169,7 +2232,7 @@ let dug=-1;
 function ground(){ // show dug-out basements, then line the lawn and hills up with the foot of the building
   let n=0;for(let i=0;i<4;i++)if(S.own[10+i]>0)n=i+1;
   if(n!==dug){dug=n;for(let i=0;i<4;i++)$("b"+i).style.display=i<n?"":"none";$("hiveSvg").setAttribute("viewBox",`-22 0 444 ${392+n*21}`)}
-  const sc=$("scene").getBoundingClientRect(),y=sc.bottom-$("base").getBoundingClientRect().bottom;
+  const sc=$("scene").getBoundingClientRect();if(!sc.height)return;const y=sc.bottom-$("base").getBoundingClientRect().bottom;
   document.querySelector(".lawn").style.height=y+28+"px";document.querySelector(".hills").style.bottom=y+10+"px";
 }
 function drawChamber(){
@@ -2227,29 +2290,29 @@ function rowSays(i,n){ // what you have, and what the button would add
   html(el.rt,el.got?`<b class="note">+${GROUPED.format(el.got)} hired, now ${GROUPED.format(S.own[i])}</b>`:S.own[i]?`<b>${mini?"Have":"You have"} ${GROUPED.format(S.own[i])}</b>${slim?`, ${rateFmt(mine,true).replace(" ","\u00a0")}/s`:`, making ${rateFmt(mine,dense)} a second`}`:`<b>You have none yet</b>${helped(i)?`, Treasury pays ${Math.round(helped(i)*100)}%`:""}`);
 }
 rowText=()=>DEPTS.forEach((_,i)=>{if(!deptEls[i].b.hidden&&isOpen(i))rowSays(i,buyN(i))});
-const stuck=()=>$("top").offsetHeight||$("t-hire").parentNode.offsetHeight; // on a short screen only the tabs stay put, see the end of style.css
 function fit(n){
-  const sig=[n,innerWidth,innerHeight,S.big,$("nx").hidden,$("bulk").hidden,$("t-hire").parentNode.className].join();
+  const sig=[n,innerWidth,innerHeight,S.big,$("nx").hidden,$("bulk").hidden,$("depts").offsetWidth>0].join();
   if(sig!==fitSig){
-    fitSig=sig;const box=$("depts"),pane=$("p-hire"),phone=innerWidth<=900,z=[1,1.12,1.26][S.big],at=box.scrollTop,bar=$("nx").hidden?0:$("nx").offsetHeight;
+    fitSig=sig;const box=$("depts"),pane=$("p-hire"),z=[1,1.12,1.26][S.big],at=box.scrollTop;
     narrow=box.offsetWidth<530;cls(pane,"slim",narrow);mini=box.offsetWidth<300;cls(pane,"mini",mini); // by the width of the panel, so large text counts too
     deptEls.forEach(e=>e.n=null);if(rowText)rowText();
     cls(box,"dense",false);cls(box,"long",false);cls(box,"tiny",false);cls(pane,"tight",false);css(box,"--max","none");
-    const space=()=>phone?innerHeight-stuck()-(box.getBoundingClientRect().top-pane.getBoundingClientRect().top)-bar:pane.getBoundingClientRect().bottom-box.getBoundingClientRect().top-pane.scrollTop;
+    const space=()=>pane.getBoundingClientRect().bottom-box.getBoundingClientRect().top-pane.scrollTop;
     dense=box.getBoundingClientRect().height>space()-10;
-    if(dense){
+    if(dense&&phone){cls(box,"dense",true);cls(pane,"tight",true);css(box,"--rh",(side?48:58)+"px")} // the list scrolls, so every row can be a comfortable size
+    else if(dense){
       cls(box,"dense",true);cls(pane,"tight",true);const room=space()-6,all=room/n/z,long=n>NINE&&all<56;
       css(box,"--rh",Math.max(38,Math.min(60,Math.floor((long?(room-34*z)/NINE/z:all)*10)/10))+"px");
       // names that take two lines get their room from the rows that don't
       const nine=shownRows().slice(0,NINE),aim=long?room-34*z:room;
       const trim=()=>{for(let k=0;k<6;k++){const over=nine.at(-1).b.getBoundingClientRect().bottom-nine[0].b.getBoundingClientRect().top-aim,at=parseFloat(box.style.getPropertyValue("--rh"));if(over<=0||at<=34)return over<=0;css(box,"--rh",Math.max(34,at-Math.max(.5,over/n/z*(n>NINE?n/NINE:1)))+"px")}return false};
       if(!trim()){cls(box,"tiny",true);trim()}
-      cls(box,"long",long);css(box,"--foot",(phone?bar:0)+"px");if(long&&!phone){css(box,"--max",Math.floor(room/z)+"px");box.scrollTop=at}
+      cls(box,"long",long);css(box,"--foot","0px");if(long){css(box,"--max",Math.floor(room/z)+"px");box.scrollTop=at}
     }
-    css($("bulk"),"--gut",(phone||!box.classList.contains("long")?0:box.offsetWidth-box.clientWidth+8)+"px"); // keep Hire all in line with the buttons when the list has a scrollbar
+    css($("bulk"),"--gut",(!box.classList.contains("long")?0:box.offsetWidth-box.clientWidth+8)+"px"); // keep Hire all in line with the buttons when the list has a scrollbar
     below();
   }
-  if(rowsWere&&n>rowsWere&&n>NINE){clearTimeout(showT);showT=setTimeout(showNew,900)} // a new floor has turned up off the screen
+  if(rowsWere&&n>rowsWere&&(n>NINE||phone)){clearTimeout(showT);showT=setTimeout(showNew,900)} // a new floor has turned up off the screen
   rowsWere=n;
 }
 const shownRows=()=>deptEls.filter(e=>!e.b.hidden);
@@ -2260,10 +2323,9 @@ function below(){ // how many floors are still to come further down
 }
 const glide=(e,block)=>e.scrollIntoView({block,behavior:calm.matches?"auto":"smooth"});
 function showNew(){ // wait for a pause in hiring, so a button never moves from under someone's finger
-  if(tab!=="hire"||$("dlg").open||!$("depts").classList.contains("long"))return;
+  if(tab!=="hire"||$("dlg").open||!phone&&!$("depts").classList.contains("long"))return;
   if(held||Date.now()-lastHire<900){showT=setTimeout(showNew,400);return}
-  const y=$("depts").getBoundingClientRect();if(y.top>innerHeight*.8)return; // on a phone, they're up at the Beehive
-  glide(shownRows().at(-1).b,"end");
+  glide(shownRows().at(-1).b,phone?"nearest":"end");
 }
 const tabs=[...document.querySelectorAll("[data-tab]")],subs=[...document.querySelectorAll("[data-sub]")];
 let dealFor=-1,rateWas=null,perWas=0,frame=0; // each floor's rate is refreshed once a second, or at once when you hire
@@ -2277,6 +2339,13 @@ function paint(){
   const bs=[];if(S.fever>0)bs.push(`Kererū fever ×7, ${Math.ceil(S.fever)}s`);if(S.urg>0)bs.push(`Urgency ×3, ${Math.ceil(S.urg)}s`);
   if(S.plan>0)bs.push(`New strategy ×1.5, ${Math.ceil(S.plan)}s`);
   hid($("aim"),$("t-elect").hidden);if(!$("aim").hidden)txt($("aimT"),aimText());
+  if(phone){
+    const big=fmt(S.forms),r=rateFmt(rateWas||0),n=$("mhR");txt($("mhC"),big.length>13?fmt(S.forms,true):big);txt(n,rateWas?r.length>8?rateFmt(rateWas||0,true)+" a second":r+" papers a second":"papers to spend");cls(n,"fast",bs.length); // yellow while something is speeding you up
+    hid($("mhA"),!shown("apv"));txt($("mhV"),Math.round(S.apv)+"%");
+    const ask=S.brief==="ask"&&!S.relaxed;hid($("homeN"),S.brief===null||tab==="home");txt($("homeS"),ask?Math.ceil(S.askT)+"s":"");cls($("homeN"),"secs",ask);
+    hid($("stampB"),S.tut>=0||side||tab==="home");
+  }
+  hid($("campN"),!phone||S.camp===null||S.tut>=0||!!S.talks);if(!$("campN").hidden)txt($("campN"),S.camp>0?`Campaign: polls open in ${clock(S.camp)}`:"It's polling day. Go when you're ready");
   hid($("boost"),!bs.length);txt($("boost"),bs.join(" and "));
   txt($("apv"),Math.round(S.apv)+"%");txt($("apvx"),`Processing at ${Math.round(apvX()*100)}%`);css($("apvbar"),"transform",`scaleX(${(S.apv/100).toFixed(2)})`);
   css($("sock"),"transform",`rotate(${Math.round((65-S.apv)*1.1)}deg)`);
@@ -2285,7 +2354,7 @@ function paint(){
   cls($("announce"),"off",S.annN<1);txt($("announceT"),annReady());if(annOpen)paintAnn();
   css(ANN_BAR,"transform",step200(S.annCd/ANN.every));
   dis($("urgency"),S.urgCd>0||!!S.talks);
-  txt($("urgencyT"),S.talks?"Not in caretaker mode":S.urgCd>0?`Ready in ${Math.ceil(S.urgCd)}s`:fps?`+${fmt(baseFps()*2*F.urgLen,true)} papers over ${F.urgLen}s, −${r1(F.urgA)} approval`:`Triple for ${F.urgLen}s, −${r1(F.urgA)} approval`);
+  txt($("urgencyT"),S.talks?"Not in caretaker mode":S.urgCd>0?`Ready in ${Math.ceil(S.urgCd)}s`:phone&&S.big?`×3 for ${F.urgLen}s, −${r1(F.urgA)} approval`:fps?`+${fmt(baseFps()*2*F.urgLen,true)} papers over ${F.urgLen}s, −${r1(F.urgA)} approval`:`Triple for ${F.urgLen}s, −${r1(F.urgA)} approval`);
   css(URG_BAR,"transform",step200(S.urgCd/F.urgCd));
   trayFx();
   txt($("day"),oppOn()?`${RIVAL} are on ${Math.round(S.opp)}%. ${lead()>=0?"You lead":"You trail"} by ${Math.abs(Math.round(S.apv)-Math.round(S.opp))}.`:"");
@@ -2403,16 +2472,17 @@ function paintSettings(){
   for(const id in SWITCHES){const [on,yes,no]=SWITCHES[id],o=on();attr($(id),"aria-checked",o);txt($(id).querySelector("small span"),o?"On. ":"Off. ");txt($(id+"D"),o?yes:no)}
 }
 // Two of the tabs hold several sections. `tab` is always the section on screen
-const GROUPS={gov:["cab","bud","reg"],prog:["goals","hon","rec"]},PANES=["hire","ups","cab","bud","reg","elect","goals","hon","rec","set"],lastSub={};
+const GROUPS={gov:["cab","bud","reg"],prog:["goals","hon","rec"]},PANES=["home","hire","ups","cab","bud","reg","elect","goals","hon","rec","set"],lastSub={};
 const mainOf=t=>Object.keys(GROUPS).find(g=>GROUPS[g].includes(t))||t;
 const way=t=>{const g=mainOf(t);return g===t||mainOf(tab)===g?$("t-"+t):$("t-"+g)}; // the button to press next to get there
 const subsOf=g=>GROUPS[g].filter(t=>!$("t-"+t).hidden);
 function setTab(t){
+  if(t==="home"&&!phone)return; // a computer shows the Beehive all the time
   if(GROUPS[t]){const on=subsOf(t);t=on.find(x=>$(x+"N")?.matches(".dot:not([hidden])"))||(on.includes(lastSub[t])?lastSub[t]:on[0])||"hire"} // go where something is waiting, or back to where you were
   tab=t;const g=mainOf(t);if(g!==t)lastSub[g]=t;
   tabs.forEach(b=>{const on=b.dataset.tab===g;b.setAttribute("aria-selected",on);b.tabIndex=on?0:-1});
   subs.forEach(b=>{const on=b.dataset.sub===t;b.classList.toggle("away",mainOf(b.dataset.sub)!==g);b.setAttribute("aria-selected",on);b.tabIndex=on?0:-1});
-  $("subs").hidden=g===t;PANES.forEach(k=>$("p-"+k).hidden=k!==t);if(t==="set")save();paint(); // so what Settings says about saving is true
+  $("subs").hidden=g===t;$("game").classList.toggle("at-home",t==="home");PANES.forEach(k=>$("p-"+k).hidden=k!==t);if(t==="set")save();paint(); // so what Settings says about saving is true
 }
 function setBulk(n){bulk=n;document.querySelectorAll("#bulk [data-n]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.n===String(n)));paint()}
 function paintTerm(){ // where you are in the term
@@ -2422,7 +2492,7 @@ function paintTerm(){ // where you are in the term
   [...$("term").children].forEach((e,i)=>{
     const p=PHASES[[ph==="care"?"care":"first","gov",at===3?"poll":"camp"][i]],now=i===Math.min(at,2);cls(e,"now",now);
     css(e.firstElementChild,"transform",`scaleX(${i<Math.min(at,2)?1:i>at?0:Math.min(1,Math.max(0,fill[i])).toFixed(2)})`);
-    txt(e.lastElementChild,(innerWidth<=900||S.big?p.s:p.n)+(now&&left?` ${left}`:""));
+    txt(e.lastElementChild,(phone||S.big?p.s:p.n)+(now&&left?` ${left}`:""));
   });
 }
 const printed=[]; // topical headlines come from short lists, so rest each one for a while
@@ -2473,7 +2543,7 @@ function aimText(){
 function nextUp(){
   const F=S.forms,fps=baseFps()*boostX(),click=clickVal();
   const buy=(c,t,o)=>{const left=c-F,n=Math.ceil(left/click);return {t,...o,x:F/c,ready:left<=0,n:left<=0?"Ready now":`${fmt(F)} of ${fmt(c,true)} papers`+(n<=99?`, ${n} more ${n===1?TAP.toLowerCase():TAP.toLowerCase()+"s"}`:fps>0&&left/fps<5400?`, about ${wait(left/fps)}`:"")}};
-  if(S.talks)return {t:"Form a government",n:"You are in caretaker mode until you do",at:()=>$("tray"),x:1,ready:true};
+  if(S.talks)return {t:"Form a government",n:"You are in caretaker mode until you do",tab:"home",at:()=>$("tray"),x:1,ready:true};
   if(lawsDue())return {t:"Write a clause",n:`Your seats will buy clause ${S.laws.length+1}`+(S.done?"":` of ${FINISHED}`),tab:"elect",at:()=>tab==="elect"?$("conB"):$("t-elect"),x:1,ready:true};
   if(slots()>S.cab.length)return {t:"Appoint a minister",n:"You have a free cabinet seat",tab:"cab",at:()=>tab==="cab"?$("cabs").querySelector(".can"):way("cab"),x:1,ready:true};
   if(budgetDue())return {t:"Pick a Budget",n:"Treasury has three on the table",tab:"bud",at:()=>tab==="bud"?$("budB"):way("bud"),x:1,ready:true};
@@ -2484,7 +2554,7 @@ function nextUp(){
     if(i>=0&&workCost(i)<=F)return {t:"Fund a regional project",n:`In ${REGIONS[i].n}. The bonus is for good`,tab:"reg",go:()=>{regSel=i;paint()},at:()=>tab==="reg"?$("regFund"):way("reg"),x:1,ready:true}}
   const g=seatGain();if(g>0&&S.camp===0)return {t:"Open the polls",n:`Worth ${seatsOf(g)} now`,tab:"elect",at:()=>tab==="elect"?$("callEl"):$("t-elect"),x:1,ready:true};
   if(g>=(S.terms<=2?1:Math.max(3,Math.ceil(S.seats*.2)))&&S.camp===null&&canCall())return {t:"Call an election",n:`Worth ${seatsOf(g)} now. Waiting wins more`,tab:"elect",at:()=>tab==="elect"?$("callEl"):$("t-elect"),x:1,ready:true};
-  if(S.apv<45&&shown("desk")&&S.annN>0)return {t:"Announce something",n:"Approval is low, so work is slow",at:()=>$("announce"),x:1,ready:true};
+  if(S.apv<45&&shown("desk")&&S.annN>0)return {t:"Announce something",n:"Approval is low, so work is slow",tab:"home",at:()=>$("announce"),x:1,ready:true};
   const list=pass?[[rc,pass]]:[];
   const i=S.own.findIndex((n,i)=>!n&&isOpen(i));
   if(i>=0){const c=costOf(i,1);list.push([c,()=>buy(c,`Open level ${LV(i)}`,{tab:"hire",at:()=>tab==="hire"?deptEls[i].b:$("t-hire")})])}
@@ -2496,7 +2566,7 @@ function nextUp(){
 }
 let nxNow=null,nxEl=null;
 function paintNext(){
-  const hide=!guided()||(S.tut>=0&&S.tut<TOUR.length-1)||$("dlg").open||(S.tut<0&&tip&&innerWidth<=900);
+  const hide=!guided()||(S.tut>=0&&S.tut<TOUR.length-1)||!phone&&$("dlg").open;
   nxNow=hide?null:nextUp();const q=nxNow;
   if($("nx").hidden===!!q)$("nx").hidden=!q;
   cls(document.body,"guided",guided()&&S.tut<0);cls(document.body,"touring",S.tut>=0);
@@ -2508,44 +2578,49 @@ const smooth=()=>matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"s
 function goNext(){
   const q=nxNow;if(!q)return;if(q.tab&&q.tab!==tab)setTab(q.tab);q.go?.();
   const el=q.at();if(!el)return;
-  const r=el.getBoundingClientRect();if(r.top<130||r.bottom>innerHeight-80)el.scrollIntoView({block:"center",behavior:smooth()});
+  const r=el.getBoundingClientRect(),box=phone&&el.closest(".pane")?.getBoundingClientRect();if(box?r.top<box.top||r.bottom>box.bottom:!phone&&(r.top<130||r.bottom>innerHeight-80))el.scrollIntoView({block:"center",behavior:smooth()});
   el.classList.remove("wave");void el.offsetWidth;el.classList.add("wave");
 }
 
+let phone=false,side=false; // see shape()
 let tourAt=null,tourEl=null,ready=false,tip=null,tipGap=0;
 function endTour(skipped){const knows=skipped&&S.tut===0;if(knows){S.guide=0;S.bar=false;booted=false}S.tut=-1;tourAt=null;tipGap=Date.now()+4000;save();paint();tour();if(skipped)toast(knows?"Good to have you back. The tour is in Settings if you want it.":"Tour skipped. You can replay it from Settings.")}
-function nextStep(){if(S.tut<0)return;if(!S.tut)S.gentle=true;if(++S.tut>=TOUR.length)endTour();else{save();tour()}}
+// On a phone the welcome is two screens, then three steps: stamp, hire, and what the Next bar is for. It introduces reforms itself
+let naming=false,wantTab=null;
+const PH_STEPS=[1,2,5];
+function nextStep(){
+  if(S.tut<0)return;if(!S.tut&&phone&&!naming){naming=true;tour();$("pmNew").focus({preventScroll:true});return}
+  if(!S.tut)S.gentle=true;naming=false;if(phone&&S.tut===2)S.tut=4;if(++S.tut>=TOUR.length)endTour();else{save();tour()}}
+// Where to point for something that's on another tab: that tab's button
+function reach(el){
+  if(!phone||!el||el.getClientRects().length)return el;const p=el.closest(".pane");
+  return p&&p.id!=="p-home"?way(p.id.slice(2)):$("t-home");
+}
 function closeTip(){if(tip){S.tips.push(tip.id);tip=null;tipGap=Date.now()+8000;save();tour()}}
-function startTour(){S.guide=S.guide||2;if(S.terms<=2)S.bar=true;S.tut=1;tourAt=null;tip=null;replay=true;scrollTo(0,0);tour()}
+function startTour(){S.guide=S.guide||2;if(S.terms<=2)S.bar=true;S.tut=1;tourAt=null;tip=null;replay=true;naming=false;scrollTo(0,0);tour()}
 let replay=false;
-let seekAt=0;
 function tour(){
   const card=$("coach"),ring=$("ring");keepStill();
   if($("dlg").open||paused){hid(card,true);hid(ring,true);return}
   let c=null;
   if(S.tut>=0){
+    if(phone&&S.tut>2&&S.tut<TOUR.length-1)S.tut=TOUR.length-1; // two steps that only computers have
     c=TOUR[S.tut];
     if(tourAt!==S.tut){ // arriving at a step
-      tourAt=S.tut;if(!S.tut)$("pmNew").value=S.pm;if(c.tab)setTab(c.tab);if(c.enter)c.enter();
-      ready=!c.done||replay||c.done(S); // nothing left to do here, so offer a Next button
+      tourAt=S.tut;if(!S.tut)$("pmNew").value=S.pm;wantTab=null;if(c.enter)c.enter();
+      goTo(c);ready=!c.done||replay||c.done(S); // nothing left to do here, so offer a Next button
       paint();
       tourEl=null;
       $("sr").textContent=(typeof c.t==="function"?c.t():c.t)+". "+(typeof c.p==="function"?c.p():c.p);
     }else if(c.done&&!ready&&c.done(S)){nextStep();return}
-    // follow the target on phones. A tap can stop a scroll short, so look again shortly after
-    const el=c.at&&c.at(),again=el&&el===tourEl&&seekAt&&Date.now()>seekAt;
-    if(el&&innerWidth<=900&&el!==$("nx")&&(el!==tourEl||again)){
-      const r=el.getBoundingClientRect(),mid=(r.top+r.bottom)/2,out=mid<40||mid>innerHeight-40;seekAt=again?0:Date.now()+600;
-      if(!again||out){if(el.closest("#hiveSvg"))scrollTo({top:0,behavior:smooth()});else el.scrollIntoView({block:"center",behavior:smooth()})}
-    }
-    tourEl=el;
+    goTo(c);
   }else{
     replay=false;
     if(tip&&tip.over()){closeTip();return}
-    if(!tip&&Date.now()>tipGap){tip=TIPS.find(t=>!S.tips.includes(t.id)&&t.when())||null;if(tip)$("sr").textContent=tip.t+". "+(typeof tip.p==="function"?tip.p():tip.p)}
+    if(!tip&&Date.now()>tipGap){tip=TIPS.find(t=>!S.tips.includes(t.id)&&!(phone&&S.bar&&t.dup)&&t.when())||null;if(tip)$("sr").textContent=tip.t+". "+(typeof tip.p==="function"?tip.p():tip.p)}
     c=tip;
   }
-  if(!c){hid(card,true);hid(ring,true);return}
+  if(!c){hid(card,true);hid(ring,true);css($("scene"),"--card","");return}
   const on=S.tut>=0;card.hidden=false;
   txt($("coT"),typeof c.t==="function"?c.t():c.t);$("coName").hidden=S.tut!==0;txt($("coP"),typeof c.p==="function"?c.p():c.p);
   txt($("coN"),on&&S.tut?`${S.tut} of ${TOUR.length-1}`:"");
@@ -2554,7 +2629,31 @@ function tour(){
   $("coHow").hidden=!on||S.tut!==0;
   const bar=on&&c.bar&&!ready?c.bar():null;$("coBar").hidden=!bar;
   if(bar){const v=Math.min(bar[1],Math.floor(bar[0]));css($("coFill"),"transform",`scaleX(${(v/bar[1]).toFixed(3)})`);txt($("coBarT"),`${v} of ${bar[1]} ${bar[2]}`)}
-  placeCoach(c.at&&c.at(),on);keepStill();
+  const first=phone&&S.tut===0;cls(card,"first",first);cls(card,"name",first&&naming);
+  if(first){txt($("coGo"),naming?"Start":"Next");$("coName").hidden=!naming;$("coHow").hidden=$("coP").hidden=naming;if(naming){txt($("coT"),"What should we call you?");$("coSkip").hidden=true}}else $("coP").hidden=false;
+  if(on&&phone&&S.tut)txt($("coN"),`${PH_STEPS.indexOf(S.tut)+1} of ${PH_STEPS.length}`);
+  if(first){for(const k of ["left","top","bottom","right"])css(card,k,"");hid(ring,true)}else (phone?placeCard:placeCoach)(reach(c.at&&c.at()),on);keepStill();
+}
+function goTo(c){ // the tab a step needs, once each time that changes, so you're free to look around
+  const t=typeof c.tab==="function"?c.tab():c.tab;if(!t||t===wantTab)return;wantTab=t;if(phone&&tab!==t)justMoved=Date.now()+350;setTab(t);
+}
+let justMoved=0; // a quick tapper's last tap shouldn't land on whatever the next tab puts there
+document.addEventListener("click",e=>{if(e.isTrusted&&Date.now()<justMoved){e.stopPropagation();e.preventDefault()}},true);
+// On a phone the card sits just above the tabs, or higher if that would cover what it points at. Sideways, it takes the half you aren't using. Nothing scrolls or slides
+function placeCard(el,dim){
+  const card=$("coach"),ring=$("ring"),W=innerWidth,H=innerHeight,m=8,top=$("mh").getBoundingClientRect().bottom,foot=$("tabs").getBoundingClientRect();css(card,"right","");css(card,"bottom","");
+  const pane=el?.closest(".pane");if(el!==tourEl){tourEl=el;if(pane){const r=el.getBoundingClientRect(),q=pane.getBoundingClientRect();if(r.top<q.top||r.bottom>q.top+q.height*.5)pane.scrollTop+=r.top-q.top-14}}
+  const b=el&&el.getBoundingClientRect();ring.hidden=!b&&!dim;cls(ring,"dim",dim);cls(ring,"arrow",b&&b.top>44&&!el.closest("#tabs,#mh"));
+  const pad=b&&el.closest("#tabs,#mh")?0:4,q=b?{l:Math.max(3,b.left-pad),t:Math.max(3,b.top-pad),r:Math.min(W-3,b.right+pad),b:Math.min(H-3,b.bottom+pad)}:{l:W/2,t:H/2,r:W/2,b:H/2};
+  css(ring,"left",q.l+"px");css(ring,"top",q.t+"px");css(ring,"width",q.r-q.l+"px");css(ring,"height",q.b-q.t+"px");
+  if(side){
+    const mid=$("scene").getBoundingClientRect().right,left=b&&b.left>=mid-4&&!el.closest("#tabs,#mh"),x=left?m:mid+m,w=left?mid-2*m:foot.left-mid-2*m;
+    css(card,"width",w+"px");css(card,"left",x+"px");css(card,"top",Math.max(m,H-card.offsetHeight-m)+"px");return;
+  }
+  const w=Math.min(W-2*m,520);css(card,"width",w+"px");css(card,"left",(W-w)/2+"px");const h=card.offsetHeight;let y=foot.top-h-m;
+  css($("scene"),"--card",dim&&tab==="home"?h+m+"px":""); // the building makes room for it
+  if(b&&b.top<foot.top&&b.bottom+20>y&&b.top<y+h&&!el.closest("#hiveSvg")){cls(ring,"arrow",false);const over=b.top-h-26;y=over>=m?over:Math.max(m,Math.min(top+m,b.top-h-6))}
+  css(card,"top",Math.round(y)+"px");
 }
 function placeCoach(el,dim){
   const card=$("coach"),ring=$("ring"),W=innerWidth,H=innerHeight,w=card.offsetWidth,h=card.offsetHeight,g=16,m=12;
@@ -2787,7 +2886,7 @@ function hold(el,fn,ms){el.addEventListener("pointerdown",e=>{
   holdT=setTimeout(()=>{held=true;holdI=setInterval(()=>fn(e),ms)},400);
 })}
 for(const ev of ["pointerup","pointercancel","blur"])addEventListener(ev,()=>{clearTimeout(holdT);clearInterval(holdI)});
-hold($("hive"),stamp,180);
+hold($("hive"),stamp,180);hold($("stampB"),stamp,180);$("stampB").onclick=e=>{if(!held||!e.detail)stamp(e)};
 $("hive").addEventListener("click",e=>{if(!held||!e.detail)stamp(e)});
 // after a mouse click, let go of the button so Space goes back to stamping
 document.addEventListener("click",e=>{if(e.detail&&!$("dlg").open)e.target.closest("button,summary,a")?.blur()});
@@ -2811,13 +2910,13 @@ document.addEventListener("keydown",e=>{
   if(f)f();
 });
 $("hive").addEventListener("keydown",e=>{if(e.repeat&&(e.key==="Enter"||e.key===" "))e.preventDefault()});
-$("budB").onclick=pickBudget;$("aim").onclick=()=>$("t-elect").click();$("whyF").onclick=whyForms;$("whyA").onclick=whyApv;$("announce").onclick=annMenu;$("urgency").onclick=urgency;$("callEl").onclick=callElection;
+$("budB").onclick=pickBudget;$("aim").onclick=()=>$("t-elect").click();$("mhP").onclick=()=>{if(S.tut<0)whyForms()};$("mhA").onclick=()=>{if(S.tut<0)whyApv()};$("whyF").onclick=whyForms;$("whyA").onclick=whyApv;$("announce").onclick=annMenu;$("urgency").onclick=urgency;$("callEl").onclick=callElection;
 $("tray").onclick=e=>{const b=e.target.closest("[data-k]");if(b)answer(+b.dataset.k)};
 $("ups").onclick=e=>{const b=e.target.closest("[data-u]");if(b)reform(b.dataset.u)};
 $("bulk").onclick=e=>{const b=e.target.closest("[data-n]");if(b)setBulk(+b.dataset.n||b.dataset.n)};$("hireAll").onclick=hireAll;
 [tabs,subs].forEach(set=>set.forEach((b,i)=>{const id=b=>b.dataset.tab||b.dataset.sub,ok=b=>!b.hidden&&!b.classList.contains("away");
-  b.onclick=()=>{setTab(id(b));const y=document.querySelector(".lobby").offsetTop;if(innerWidth<=900&&scrollY>y)scrollTo(0,y)}; // on phones, start each tab from its top
-  b.onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){let j=i;do j=(j+d+set.length)%set.length;while(!ok(set[j]));setTab(id(set[j]));set[j].focus()}}}));
+  b.onclick=()=>{const t=id(b);if(phone&&mainOf(tab)===t)$("p-"+tab).scrollTo({top:0,behavior:smooth()});else setTab(t)}; // pressing the open tab goes back to its top
+  b.onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){let j=i;do j=(j+d+set.length)%set.length;while(!ok(set[j]));setTab(id(set[j]));set[j].focus({preventScroll:true})}}}));
 $("passAll").onclick=()=>passAll();$("cabs").onclick=e=>{const b=e.target.closest("[data-m]");if(b)appoint(b.dataset.m)};
 const pickOne=(id,f)=>$(id).onclick=e=>{const b=e.target.closest("button");if(b){f([...$(id).children].indexOf(b));save();paint()}},flip=(id,f)=>$(id).onclick=()=>{f();save();paint()};
 pickOne("bigB",i=>{S.big=i;looks()});pickOne("numB",i=>S.num=i?"sci":"words");flip("hcB",()=>{S.contrast=!S.contrast;looks()});flip("skyB",()=>{S.sky=!S.sky;weather()});flip("papB",()=>S.paper=!S.paper);flip("barB",()=>S.bar=!S.bar);
@@ -2829,6 +2928,21 @@ $("pmNew").onkeydown=e=>{if(e.key==="Enter"&&!e.isComposing){e.preventDefault();
 $("pmSet").onkeydown=e=>{if(e.key==="Enter"&&!e.isComposing)e.target.blur()};
 $("pmSet").onchange=()=>toast(S.pm?`The letterhead now says ${S.pm}.`:"The letterhead now just says Prime Minister.");
 $("nx").onclick=goNext;$("coGo").onclick=()=>S.tut>=0?nextStep():closeTip();$("coSkip").onclick=()=>endTour(true);
+/* ---- phones ---- */
+// Up to 900px wide, or up to 500px tall, the game is one tab at a time and the page never moves. style.css draws it from two classes, and a few parts change places here
+const PHONE=matchMedia("(max-width:900px),(max-height:500px)"),SIDE=matchMedia("(max-height:500px)");
+let shapedW=0;
+function shape(){
+  const p=PHONE.matches,s=p&&SIDE.matches;if(shapedW&&p===phone&&s===side)return;
+  if(shapedW===innerWidth&&TOUCH)return; // a phone that keeps its width hasn't turned: that's only the keyboard
+  shapedW=innerWidth;phone=p;side=s;const c=document.documentElement.classList;c.toggle("ph",p);c.toggle("side",s);
+  if(p){$("game").append($("campN"),$("nx"),$("stampB"),$("tabs"));$("mhI").append($("t-prog"),$("t-set"));$("mhA").append($("apvM"));$("elTerm").append($("term"),$("day"))}
+  else{$("top").append($("campN"),$("nx"),$("stampB"),$("tabs"));$("tabs").append($("t-prog"),$("t-set"));$("mrow").prepend($("apvM"));document.querySelector(".approval").append($("term"),$("day"))}
+  (s?$("p-home"):$("scene")).append(document.querySelector(".desk"));
+  $("t-home").hidden=!p;css($("coach"),"width","");fitSig="";tourEl=null;
+  if(!p&&tab==="home")setTab("hire");
+}
+addEventListener("resize",()=>{const was=phone+""+side;shape();if(was!==phone+""+side){paint();tour()}});
 for(const ev of ["resize","scroll"])addEventListener(ev,()=>{if(!$("coach").hidden)tour()},{passive:true});
 const groundWatch=new ResizeObserver(ground);groundWatch.observe($("scene"));groundWatch.observe($("hive")); // the buttons below can change height too
 $("vol").oninput=e=>{S.vol=e.target.value/100;paint()};$("vol").onchange=()=>{if(S.vol)S.loud=S.vol;sound("ribbon");save()};
@@ -2854,7 +2968,7 @@ $("file").onchange=async e=>{
    <button class="opt" data-x="y"><b>Open the copy</b></button><button class="opt" data-x="n"><b>Keep playing this one</b></button>`,x=>{$("dlg").close();if(x==="y")useSave(game)});
 };
 $("wipe").onclick=()=>show(`<h2>Start over?</h2><p>This erases your seats, honours and papers in this browser. It can't be undone.</p><button class="opt" data-x="y"><b>Erase and start over</b></button><button class="opt" data-x="n"><b>Keep my game</b></button>`,x=>{
-  $("dlg").close();if(x==="y"){const {vol,loud,big,contrast,sky,relaxed,paper,num,told}=S;S=Object.assign(fresh(),{vol,loud,big,contrast,sky,relaxed,paper,num,told});toasts.length=0;tourAt=tip=null;replay=false;lights();tray();setTab("hire");save();toast("New government sworn in.")}});
+  $("dlg").close();if(x==="y"){const {vol,loud,big,contrast,sky,relaxed,paper,num,told}=S;S=Object.assign(fresh(),{vol,loud,big,contrast,sky,relaxed,paper,num,told});toasts.length=0;tourAt=tip=null;replay=naming=false;lights();tray();setTab(phone?"home":"hire");save();toast("New government sworn in.")}});
 addEventListener("pagehide",save);document.addEventListener("visibilitychange",()=>{if(document.hidden)save();else mine()});
 
 try{localStorage.setItem(TAB,ME)}catch{}
@@ -2863,8 +2977,8 @@ let gone=0,newcomer=true;
 try{const raw=localStorage.getItem(KEY);if(raw){newcomer=false;S=clean(JSON.parse(raw));gone=(Date.now()-S.t)/1000}}catch{
   S=fresh();try{const bad=localStorage.getItem(KEY);if(bad)localStorage.setItem(KEY+"-unreadable",bad)}catch{} // keep a copy rather than overwrite it
 }
-looks();weather();setInterval(()=>{season=seasonOn(new Date())},600000);
-lights();tray();setBulk(1);setTab("hire");news();
+looks();shape();weather();setInterval(()=>{season=seasonOn(new Date())},600000);
+lights();tray();setBulk(1);setTab(phone?"home":"hire");news();
 if(gone>60)away(gone);
 if(!$("dlg").open)carryOn(); // if it is, closing it does this
 $("verS").textContent=`Version ${VERSION}${BETA?" Beta":""}`;if(newcomer){try{localStorage.setItem(SEEN,CHANGES[0].v)}catch{}}else newsOnce(); // nothing is news to a new player
