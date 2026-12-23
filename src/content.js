@@ -151,15 +151,15 @@ const TRAIL=[
  {t:"A reporter has a calculator",p:"They would like to see how the sums add up.",opp:1,o:[["Show your working",{a:2,o:-3,f:-60}],["Point at the other side's sums",{o:-7,a:-3}]]},
  {t:"A very small poll",p:"Two people were asked. One of them drives your car.",opp:1,o:[["Publish it",{g:[{o:-10},{a:-5}]}],["Keep it for morale",{f:90}]]}
 ];
-// Election promises: kept(state) is true, false, or null while undecided
+// Election promises, one of each later term's goals. kept(state) is true, false, or null while undecided. of and at: how many it takes, and how many so far. The two without can only be broken
 const hired=s=>s.own.reduce((a,b)=>a+b,0)-s.hs; // not counting the head start
 const PROMISES=[
- {id:"tray",n:"Clear the in-tray",d:"Answer 5 briefings or campaign stops this term.",kept:s=>s.tb>=5||null,now:s=>`${Math.min(5,s.tb)} of 5 answered`},
+ {id:"tray",n:"Clear the in-tray",d:"Answer 5 briefings or campaign stops this term.",of:5,at:s=>s.tb,kept:s=>s.tb>=5||null,now:s=>`${Math.min(5,s.tb)} of 5 answered`},
  {id:"steady",n:"Steady hands",d:"Never fall below 45% approval this term.",kept:s=>s.tlow>=45,now:s=>`Lowest so far ${Math.floor(s.tlow)}%`},
- {id:"birds",n:"A home for every kererū",d:"Catch 4 kererū this term.",kept:s=>s.tk>=4||null,now:s=>`${Math.min(4,s.tk)} of 4 caught`},
+ {id:"birds",n:"A home for every kererū",d:"Catch 4 kererū this term.",of:4,at:s=>s.tk,kept:s=>s.tk>=4||null,now:s=>`${Math.min(4,s.tk)} of 4 caught`},
  {id:"order",n:"Do things properly",d:"Never go into urgency this term.",kept:s=>s.tu===0,now:s=>s.tu?"You went into urgency":"No urgency so far"},
- {id:"jobs",n:"Two hundred jobs",d:"Hire 200 people this term.",kept:s=>hired(s)>=200||null,now:s=>`${Math.min(200,hired(s))} of 200 hired`},
- {id:"build",n:"A hundred-day plan",d:"Pass 25 reforms this term.",kept:s=>s.ups.length-s.hr>=25||null,now:s=>`${Math.min(25,s.ups.length-s.hr)} of 25 passed`}
+ {id:"jobs",n:"Two hundred jobs",d:"Hire 200 people this term.",of:200,at:s=>hired(s),kept:s=>hired(s)>=200||null,now:s=>`${Math.min(200,hired(s))} of 200 hired`},
+ {id:"build",n:"A hundred-day plan",d:"Pass 25 reforms this term.",of:25,at:s=>s.ups.length-s.hr,kept:s=>s.ups.length-s.hr>=25||null,now:s=>`${Math.min(25,s.ups.length-s.hr)} of 25 passed`}
 ];
 // Order paper: something is on in the capital for a minute, every few minutes
 // Budget day. Once a term, Treasury offers one of these from each kind and you pick one, until the next election.
@@ -391,7 +391,7 @@ const GAFFES={stat:"called email “a passing fad”",auto:"got stuck in a revol
 
 // The constitution. Clauses are for good; fx works as it does for reforms, the rest are looked up with law(id)
 const CLAUSE_STEP=40; // each clause written makes the next one cost this many more seats
-const FINISHED=8; // clauses needed to finish it
+const FINISHED=5; // clauses needed to finish it
 const CLAUSES=[
  {id:"pencil",n:"Papers may be signed in pencil",d:"All floors process twice as much.",fx:{all:2}},
  {id:"team",n:"The transition team never goes home",d:"Head starts are doubled, and never smaller than a 10 seat one."},
@@ -480,10 +480,11 @@ const BREAKING=[
 const GAP={bell:45,brief:110,more:70,ask:330,news:300};
 // Announcements. One becomes ready each minute and up to `max` wait. a = share of the usual approval lift, c = seconds of papers it costs
 const ANN={max:5,every:60,stale:45,plan:60,planX:1.5,planMax:300,swipe:10};
+// old: no longer offered, but kept in its place for the saves that remember it
 const TOPICS=[
- {id:"good",n:"Good news",a:1,c:30,h:["Government announces plan to announce plan","Minister unveils sign. Sign says “coming soon”","New bus lane opened by ute","Prime Minister pleased with things, says Prime Minister","Hard hats worn at site with nothing overhead","Good news confirmed good by independent panel of staff"]},
+ {id:"good",n:"Good news",a:1,c:0,h:["Government announces plan to announce plan","Minister unveils sign. Sign says “coming soon”","New bus lane opened by ute","Prime Minister pleased with things, says Prime Minister","Hard hats worn at site with nothing overhead","Good news confirmed good by independent panel of staff"]},
  {id:"plan",n:"A new strategy",a:.4,c:15,h:["Ten-year strategy to be ready in eleven years","Strategy has four pillars. Roof to follow","New roadmap launched. Road not included","Strategy praised for its font","Framework to guide framework, says framework","Action plan promises action, and a plan"]},
- {id:"review",n:"A review of the last review",a:.2,c:0,h:["Review finds need for review","Review of the last review to be reviewed","Terms of reference agreed. Biscuits still contested","Independent reviewer asks where the door is","Working group welcomes its own findings","Review late. Reviewers to review why"]},
+ {id:"review",old:true,n:"A review of the last review",a:.2,c:0,h:["Review finds need for review","Review of the last review to be reviewed","Terms of reference agreed. Biscuits still contested","Independent reviewer asks where the door is","Working group welcomes its own findings","Review late. Reviewers to review why"]},
  {id:"swipe",n:"A swipe at The Other Lot",a:0,c:30,h:["The Other Lot can't count, says Minister, holding up four fingers for five","Rival plan “just our plan in a hat”","The Other Lot accused of having a go","Minister brings prop to debate. Prop wins","Rival costings found on back of a pie bag","The Other Lot “reject the premise” of Tuesday"]}
 ];
 const FLASH={
@@ -535,6 +536,7 @@ const QUOTES=[
 const HEAD=8; // staff on level 1 per seat held
 const GOAL_PAY=600; // seconds of production paid out per goal
 const GOALS={
+ vow:{t:()=>promise()?promise().d.replace(/\.$/,""):"",now:s=>{const p=promise();return !p?0:p.at?p.at(s):p.kept(s)&&(s.camp!==null||s.goals.every(g=>g.done||g.k==="vow"))?1:0}}, // one that can only be broken pays when the campaign starts, or when it's the last goal left
  open:{t:g=>`Open level ${LV(g.i)}, the ${DEPTS[g.i].n.toLowerCase()}`,now:(s,g)=>Math.min(1,s.own[g.i])},
  staff:{t:g=>`Have ${g.n} on level ${LV(g.i)}`,now:(s,g)=>s.own[g.i]},
  stamp:{t:g=>`Stamp ${g.n} papers by hand`,now:s=>s.tc},
@@ -556,7 +558,7 @@ const withComma=()=>S.pm?", "+S.pm:"";
 const TAP=TOUCH?"Tap":"Click",tempsFor=()=>S.own[0]<3?costOf(0,1):0; // price of the next temp the tour asks for
 // The tour teaches one loop: stamp, hire, get faster. One instruction a card. bar = [so far, needed, what]
 const TOUR=[
- {t:"Kia ora, Prime Minister",p:"You run the country from this building, and the country runs on paperwork.",go:"Start",skip:"I know how to play"},
+ {t:"Kia ora, Prime Minister",p:"Papers win seats, and 61 seats let you govern alone. The game ends when you finish a constitution.",go:"Start",skip:"I know how to play"},
  {t:"Stamp 15 papers",at:()=>document.querySelector("#hiveSvg .bld"),p:TAP+" the Beehive. Each "+TAP.toLowerCase()+" stamps one paper, and papers are what you spend.",bar:()=>[S.own[0]?15:S.forms,15,"papers"],done:s=>s.forms>=15||s.own[0]>0},
  {t:"Hire your first worker",tab:"hire",at:()=>deptEls[0].b,p:TAP+" Mailroom temp to spend your 15 papers. They'll stamp papers for you, even while you're away.",done:s=>s.own[0]>0},
  {t:()=>tab==="ups"||S.ups.length?"Pass this reform":"Open the Reforms tab",at:()=>tab!=="ups"?$("t-ups"):$("ups").querySelector(".up")||$("passAll"),enter(){if(!S.gift&&!S.ups.length){S.gift=true;earn(100)}},p:()=>tab!=="ups"?(S.gift&&!S.ups.length?"The mailroom has found you 100 papers. ":"")+"Spend papers here to get faster.":"Self-inking stamp makes every "+TAP.toLowerCase()+" worth twice as much.",done:s=>s.ups.includes("s0")},
@@ -580,7 +582,7 @@ const TIPS=[
  {id:"ask",t:"Question time",go:"Later",at:()=>$("tray"),when:()=>S.brief==="ask",over:()=>S.brief!=="ask",p:"It starts at 2:00pm. Go in before then and your officials will have briefed you. Miss it and you walk in unprepared, which costs you. Plain questions want an answer, traps want a dodge, and silly ones want a joke. Do well and your rivals slip."},
  {id:"scan",t:"A scandal has started",at:()=>$("tray"),when:()=>S.brief==="scandal",over:()=>!S.scandal,p:"It drains approval until you deal with it. Fronting up ends it now. Riding it out might work, or it might grow."},
  {id:"reg",t:"The regions would like a word",at:()=>way("reg"),when:()=>regOn()&&tab!=="reg",over:()=>tab==="reg"||!regOn(),p:"Under Government, there are now sixteen regions, each with a mood. Fund their projects for bonuses that last through elections and conventions, and send ministers to visit. Happy regions lift your approval."},
- {id:"con",t:"Time to write a constitution",at:()=>$("t-elect"),when:()=>lawsDue()>0&&tab!=="elect",over:()=>tab==="elect"||!lawsDue(),p:()=>`You hold every seat in the House. In the Election tab you can trade them for clauses that change the rules for good. Write ${FINISHED} to finish the constitution, and the game.`},
+ {id:"con",t:"Time to write a constitution",at:()=>$("t-elect"),when:()=>lawsDue()>0&&tab!=="elect",over:()=>tab==="elect"||!lawsDue(),p:()=>`You hold enough seats. In the Election tab you can trade them all for a clause that changes the rules for good. Write ${FINISHED}, one at a time, to finish the constitution, and the game.`},
  {id:"dare",t:"Challenge terms",at:()=>$("t-elect"),when:()=>daresOn()&&tab!=="elect"&&!lawsDue(),over:()=>tab==="elect"||!daresOn(),p:"You can now take on a restriction for a term, such as no consultants. Each one you complete makes everything 10% faster for good. They're at the bottom of the Election tab."},
  {id:"cab",t:"Appoint a minister",at:()=>way("cab"),when:()=>slots()>S.cab.length,over:()=>tab==="cab",p:"You've earned a cabinet seat. Each minister bends one rule in your favour, and they stay on through elections."},
  {id:"term",t:"A term now has three parts",at:()=>$("term"),when:()=>S.terms>=TERM.from&&!$("term").hidden,over:()=>S.camp!==null,p:()=>"In your first 100 days, reforms cost 25% less and approval holds up better. Then you govern. From 7 minutes in you can call an election, which starts a 3 minute campaign. The polls wait for you."},
