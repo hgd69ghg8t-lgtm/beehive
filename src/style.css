@@ -215,7 +215,7 @@ dialog .gone{font-size:15px;color:#3D544F;margin-top:12px}dialog .later{backgrou
 .sum,.share{margin:8px 0 0;padding:0;list-style:none}.sum li{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:6px 0 4px;border-bottom:1px solid #D5DEDA}
 .sum b,.sum small{display:block;line-height:1.25}.sum small{font-size:14px;color:#4A625E}.sum strong{font-weight:800;white-space:nowrap}.sum .down strong{color:#A8321C}.sum .total{border-bottom:0;font-size:18px;border-top:3px solid var(--ink)}
 .share li{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) 44px;gap:10px;align-items:center;padding:4px 0}.share i{height:10px;background:#D5DEDA;border-radius:2px;overflow:hidden}.share u{display:block;height:100%;background:var(--copper)}.share b{text-align:right;font-weight:800}
-.deal{width:100%;border-collapse:collapse;margin:10px 0 4px}.deal th{text-align:left;font-weight:600}.deal td,.deal thead th:not(:first-child){text-align:right;white-space:nowrap}.deal td:last-child{font-weight:800}.deal :is(th,td){padding:5px 0 3px 10px;border-bottom:1px solid #7FA39480}.deal :is(th,td):first-child{padding-left:0}.deal thead th{font-size:14px;font-weight:700}
+.deal{width:100%;border-collapse:collapse;margin:10px 0 4px}.deal th{text-align:left;font-weight:600}.deal td,.deal thead th:not(:first-child){text-align:right;white-space:nowrap}.deal td:last-child{font-weight:800}.deal .w td{white-space:normal}.deal :is(th,td){padding:5px 0 3px 10px;border-bottom:1px solid #7FA39480}.deal :is(th,td):first-child{padding-left:0}.deal thead th{font-size:14px;font-weight:700}
 .look{outline:3px solid var(--kowhai);outline-offset:-3px}
 /* ---- more than nine floors: the list scrolls ---- */
 .long{max-height:var(--max);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#7FB5A0 transparent;padding-right:8px}
@@ -389,3 +389,10 @@ dialog .gone{font-size:15px;color:#3D544F;margin-top:12px}dialog .later{backgrou
 /* ---- three Budgets, stacked when there isn't room side by side ---- */
 @media (max-width:700px){.buds{grid-template-columns:1fr;gap:8px}dialog .bud{padding:12px 14px 8px}dialog .bud b{font-size:18px}.bud .joke{margin:1px 0 7px}.bud :is(.gain,.loss){padding:4px 0 1px}}
 @media (max-width:900px){:is(.big1,.big2) .buds{grid-template-columns:1fr;gap:8px}}
+/* ---- short screens, such as a phone on its side: only the tabs stay put ---- */
+@media (max-width:900px) and (max-height:500px){
+  .top{display:contents}.tabs{position:sticky;top:0;z-index:6;box-shadow:0 4px 12px rgba(9,32,30,.35)}.dept,.up{scroll-margin-top:60px}
+}
+@media (min-width:901px) and (max-height:500px){
+  .scene,.lobby{overflow-y:auto}.top{display:contents}.tabs{position:sticky;top:0;z-index:6;flex-wrap:nowrap;padding:0 6px;gap:0}.tabs button{padding:10px 4px 7px;font-size:14px}.pane{flex:none;overflow:visible}
+}

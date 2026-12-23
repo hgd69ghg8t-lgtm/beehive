@@ -1,6 +1,6 @@
 // Runs every test, a few at a time. Run: node tests/run.js
 const {spawn}=require("child_process"),fs=require("fs"),path=require("path");
-const jobs=["rules","controls","tour","layout","opposition","ending","names-and-saves","regions","why","announce","budget","calm","term","hung","version","beta","feedback","settings","phone"],AT_ONCE=4;
+const jobs=["rules","controls","tour","layout","opposition","ending","names-and-saves","regions","why","announce","budget","calm","term","hung","version","beta","feedback","settings","phone","short"],AT_ONCE=4;
 let bad=0;const t0=Date.now();
 const run=n=>new Promise(done=>{
   const p=spawn(process.execPath,[path.join(__dirname,n+".js")]);let out="";const stop=setTimeout(()=>{out+="\nCRASH took over 90 seconds";p.kill()},90000);
