@@ -114,9 +114,9 @@ function taleNew(){ // a story to start, or nothing. Once every one has been tol
   const T=pool[Math.floor(Math.random()*pool.length)];if(!T)return null;
   S.begun++;return {id:T.id,b:"start",r:T.warn?Math.floor(Math.random()*REGIONS.length):-1};
 }
-function taleNext(){ // puts a story on the desk if there's one to tell. One that's due comes first
+function taleNext(fresh=true){ // puts a story on the desk if there's one to tell. One that's due comes first. fresh: a new one may start
   if(!taleOn()||S.talks)return false;
-  const due=S.tales.find(x=>x.w<=0),x=due||taleNew();if(!x)return false;
+  const due=S.tales.find(x=>x.w<=0),x=due||fresh&&taleNew();if(!x)return false;
   if(due)S.tales=S.tales.filter(y=>y!==due);
   S.beat={id:x.id,b:x.b,r:x.r,flip:Math.random()<.5};
   if(x.b==="blow"){sound("wrong");strip(inR(taleOf(x.id).bang,x.r)+".")}

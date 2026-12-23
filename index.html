@@ -412,7 +412,7 @@ html:not(.ph) .toast{left:28%}
 .ph .boostrow{height:30px}.ph .boost{margin-top:4px;font-size:14px}
 .ph .hive{min-height:0}.ph:not(.side) .hive{min-height:112px}.ph:not(.side) .desk{flex:0 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain}.ph .beta{left:auto;right:8px;margin-top:34px;font-size:13px;padding:3px 8px 0;pointer-events:none;z-index:1}
 .ph .desk{padding:0 12px 8px;gap:8px}.ph .acts{gap:8px}.ph .act{padding:8px 11px 5px;min-height:58px}.ph .act b{font-size:15.5px;line-height:1.2}.ph .act span{font-size:13.5px;line-height:1.2;display:block}
-.ph .traybox{height:190px}.ph.big1 .traybox{height:214px}.ph.big2 .traybox{height:262px}.ph .tray{padding:11px 12px 10px}.ph .choices button{min-height:44px}
+.ph .traybox{height:200px}.ph.big1 .traybox{height:222px}.ph.big2 .traybox{height:272px}.ph .tray{padding:11px 12px 10px}.ph .choices button{min-height:44px}
 .ph #p-home>*{zoom:1}
 /* the other tabs */
 .ph .pane{overflow:auto;overscroll-behavior:contain;padding:12px 14px 20px}.ph .subs{margin:10px 14px 0;flex:none}.ph .subs button{min-height:44px;padding:9px 4px 6px}.ph .subs:not([hidden])~.pane{padding-top:10px}
@@ -448,11 +448,10 @@ html:not(.ph) .toast{left:28%}
 /* small phones */
 @media (max-width:374px){
   .ph:not(.side) #mhC{font-size:18px}.ph:not(.side) .mh small{font-size:12px;letter-spacing:-.01em}.ph:not(.side) .mh{gap:0 6px;padding-left:10px}.ph:not(.side) .mhi button{width:44px}.ph:not(.side) .tabs button{font-size:11.5px;letter-spacing:-.025em}
-  .ph.big2:not(.side) .traybox{height:296px}
   .ph:is(.big1,.big2):not(.side) .mh{grid-template-columns:minmax(0,1fr) auto}.ph:is(.big1,.big2):not(.side) #mhA{grid-column:1/-1;grid-row:2;display:flex;align-items:center;gap:12px;min-height:44px}.ph:is(.big1,.big2):not(.side) #mhA .apvw{margin:0}.ph:is(.big1,.big2):not(.side) .mhi{grid-column:auto}
 }
-@media (max-width:345px){.ph:not(.side) .traybox{height:206px}.ph.big1:not(.side) .traybox{height:274px}.ph.big2:not(.side) .traybox{height:344px}}
-@media (min-width:346px) and (max-width:380px){.ph.big1:not(.side) .traybox{height:224px}}
+@media (max-width:345px){.ph:not(.side) .traybox{height:216px}.ph.big1:not(.side) .traybox{height:282px}.ph.big2:not(.side) .traybox{height:354px}}
+@media (min-width:346px) and (max-width:380px){.ph.big1:not(.side) .traybox{height:234px}.ph.big2:not(.side) .traybox{height:308px}}
 @media (max-width:600px){.side .game{grid-template-columns:minmax(0,38%) minmax(0,1fr) auto}.side .tabs{grid-template-columns:66px}.side .tabs button{font-size:11px;letter-spacing:-.02em}.side .nxl{display:none}.side:is(.big1,.big2) .nxm b{font-size:15.5px}.side:is(.big1,.big2) .nxm span{font-size:13.5px}.side.big2 .aim-line{font-size:14.5px}}
 .ph .touring .scene{padding-bottom:var(--card,0)}.ph .touring .desk{display:none}.side .touring .scene{padding-bottom:0}
 .ph .buds{grid-template-columns:1fr;gap:8px}.side .tabs .dot.secs{left:auto;right:3px;top:2px}
@@ -1527,9 +1526,9 @@ function taleNew(){ // a story to start, or nothing. Once every one has been tol
   const T=pool[Math.floor(Math.random()*pool.length)];if(!T)return null;
   S.begun++;return {id:T.id,b:"start",r:T.warn?Math.floor(Math.random()*REGIONS.length):-1};
 }
-function taleNext(){ // puts a story on the desk if there's one to tell. One that's due comes first
+function taleNext(fresh=true){ // puts a story on the desk if there's one to tell. One that's due comes first. fresh: a new one may start
   if(!taleOn()||S.talks)return false;
-  const due=S.tales.find(x=>x.w<=0),x=due||taleNew();if(!x)return false;
+  const due=S.tales.find(x=>x.w<=0),x=due||fresh&&taleNew();if(!x)return false;
   if(due)S.tales=S.tales.filter(y=>y!==due);
   S.beat={id:x.id,b:x.b,r:x.r,flip:Math.random()<.5};
   if(x.b==="blow"){sound("wrong");strip(inR(taleOf(x.id).bang,x.r)+".")}
@@ -2937,7 +2936,7 @@ function step(dt){
     let k=S.follow;const held=S.follow;
     if(k===null){const pool=BRIEFS.map((_,i)=>i).filter(i=>!BRIEFS[i].id&&!BRIEFS[i].old&&!S.seen.includes(i));k=pool[Math.floor(Math.random()*pool.length)]}
     S.follow=null;S.briefAge=0;
-    if(!S.gaffe&&!S.scandal&&!(oppOn()&&S.nextAsk<=0)&&!S.camp){if(taleNext()){S.follow=held;k="tale"}else if(held===null&&regOn()&&Math.random()<REG.briefs)k=localBrief()}
+    if(!S.gaffe&&!S.scandal&&!(oppOn()&&S.nextAsk<=0)&&!S.camp){if(taleNext(held===null)){S.follow=held;k="tale"}else if(held===null&&regOn()&&Math.random()<REG.briefs)k=localBrief()}
     if(S.gaffe){S.follow=held;k="gaffe"}else if(S.scandal){S.follow=held;k="scandal"}else if(S.camp>0){S.follow=held;k="trail";S.trail=nextStop()}else if(oppOn()&&S.nextAsk<=0){S.follow=held;k="ask";S.askT=GAP.bell;$("sr").textContent="Question time is at 2:00pm. You have 45 seconds to go in."}
     if(early()&&!S.briefs)k=BRIEFS.findIndex(b=>b.t===FIRST_BRIEF); // an easy one to start with
     S.brief=k;tray();$("sr").textContent="New briefing: "+brief().t;
