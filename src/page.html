@@ -32,7 +32,7 @@
     <div class="wx" id="wx" aria-hidden="true"><svg id="stars" viewBox="0 0 800 260" preserveAspectRatio="xMidYMin slice"></svg><div class="night" id="night"></div><div class="rainfall"><i></i></div><div class="gusts" id="gusts"></div></div>
     <div class="tally">
       <h1 class="count"><span id="count">0</span><small>forms to spend</small></h1>
-      <p class="rate" id="rate"></p>
+      <p class="rate"><span id="rate"></span> <button class="why" id="whyF" aria-label="See where your forms come from" hidden>Why?</button></p>
       <div class="boostrow"><span class="boost" id="boost" hidden></span></div>
     </div>
     <button class="hive" id="hive" aria-label="Stamp a form"><svg id="hiveSvg" viewBox="-22 0 444 392" aria-hidden="true"></svg></button>
@@ -51,7 +51,7 @@
     <div class="top" id="top">
     <div class="approval">
       <div class="line"><b class="bal" id="bal"></b><b>Approval <span id="apv"></span></b><span id="apvx"></span></div>
-      <div class="meter"><i id="apvbar"></i><u id="oppMark" hidden></u></div>
+      <div class="mrow"><div class="meter"><i id="apvbar"></i><u id="oppMark" hidden></u></div><button class="why" id="whyA" aria-label="See why approval is moving" hidden>Why?</button></div>
       <p class="day" id="day"></p>
     </div>
     <button class="nx" id="nx" hidden><span class="nxl">Next</span><span class="nxm"><b id="nxT"></b><span id="nxN"></span></span><i id="nxB"></i></button>
@@ -79,6 +79,7 @@
       <p id="elText"></p>
       <button class="big" id="callEl"></button>
       <p id="elNext"></p>
+      <div id="elDeal"></div>
       <div id="polls"><h3>The polls</h3>
         <div class="poll"><span>You</span><div><i id="pollA"></i></div><b id="pollAn"></b></div>
         <div class="poll them"><span>The Other Lot</span><div><i id="pollB"></i></div><b id="pollBn"></b></div>
@@ -97,7 +98,7 @@
       <div class="mapbox"><div class="map" id="map"></div><ul class="legend"><li class="happy">Happy, 70 and up</li><li>Content</li><li class="grumpy">Grumpy, under 40: projects close</li></ul></div>
       <div class="region"><div class="line"><h2 id="regName"></h2><b id="regMood"></b></div><div class="meter plain"><i id="regBar"></i></div>
         <p id="regWhat"></p><ol id="regList"></ol><button class="big" id="regFund"></button>
-        <p>Funding a project cheers this region up by 12. The others notice, and drop by 1.</p>
+        <p><b id="regGives"></b></p><p>The other regions notice, and drop by 1.</p>
         <h3>Visit</h3><p id="regTrip"></p><div class="row" id="regSend"></div></div>
     </div>
     <div class="pane" id="p-hon" role="tabpanel" aria-labelledby="t-hon" hidden>

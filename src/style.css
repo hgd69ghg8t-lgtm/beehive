@@ -184,6 +184,15 @@ dialog :focus-visible{outline-color:var(--copper)}
 
 @media (max-width:900px){.bulk .all{width:100%;padding:8px 6px 5px}}
 .choices button.off{opacity:.78;cursor:not-allowed}.choices button.off:hover{background:var(--mint)}
+/* ---- why panels and results ---- */
+.why{position:relative;flex:none;padding:3px 9px 1px;border-radius:3px;background:var(--leather-lit);color:var(--paper);font-size:14px;font-weight:700;line-height:1.3}.why::after{content:"";position:absolute;inset:-9px -6px}
+.mrow{display:flex;align-items:center;gap:10px;margin-top:6px}.mrow .meter{flex:1;margin-top:0}
+.why-in h3{font-size:17px;font-weight:800;margin:16px 0 2px}
+.sum,.share{margin:8px 0 0;padding:0;list-style:none}.sum li{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:6px 0 4px;border-bottom:1px solid #D5DEDA}
+.sum b,.sum small{display:block;line-height:1.25}.sum small{font-size:14px;color:#4A625E}.sum strong{font-weight:800;white-space:nowrap}.sum .down strong{color:#A8321C}.sum .total{border-bottom:0;font-size:18px;border-top:3px solid var(--ink)}
+.share li{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) 44px;gap:10px;align-items:center;padding:4px 0}.share i{height:10px;background:#D5DEDA;border-radius:2px;overflow:hidden}.share u{display:block;height:100%;background:var(--copper)}.share b{text-align:right;font-weight:800}
+.deal{width:100%;border-collapse:collapse;margin:10px 0 4px}.deal th{text-align:left;font-weight:600}.deal td,.deal thead th:not(:first-child){text-align:right;white-space:nowrap}.deal td:last-child{font-weight:800}.deal :is(th,td){padding:5px 0 3px 10px;border-bottom:1px solid #7FA39480}.deal :is(th,td):first-child{padding-left:0}.deal thead th{font-size:14px;font-weight:700}
+.look{outline:3px solid var(--kowhai);outline-offset:-3px}
 /* ---- more than nine floors: the list scrolls ---- */
 .long{max-height:var(--max);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#7FB5A0 transparent;padding-right:8px}
 .long .dept{scroll-margin-bottom:calc(38px + var(--foot))}
@@ -203,7 +212,7 @@ dialog :focus-visible{outline-color:var(--copper)}
 .dense .price{width:176px;padding:4px 6px 1px;font-size:14px;line-height:1.05}.dense .price small{font-size:12px}
 
 /* ---- help for new players ---- */
-.pre .meter,.pre .day,.pre .line>:not(.bal){display:none}
+.pre .mrow,.pre .meter,.pre .day,.pre .line>:not(.bal){display:none}
 .nx{position:relative;overflow:hidden;display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:10px 22px 11px;background:#0E2F27;color:var(--paper);line-height:1.25}
 .nx:hover{background:#0A2720}.nx:focus-visible{outline-offset:-4px}
 .nxl{background:var(--mint);color:var(--ink);font-weight:900;border-radius:3px;padding:6px 10px 3px}

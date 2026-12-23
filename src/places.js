@@ -113,7 +113,7 @@ function paintRegions(){
   txt($("regName"),R.n);txt($("regMood"),`Mood ${Math.round(m)}, ${moodWord(m)}`);css($("regBar"),"transform",`scaleX(${(m/100).toFixed(2)})`);
   txt($("regWhat"),`Each project here means ${R.d}.${n&&m<REG.grumpy?" The projects are closed while the region is grumpy. Get its mood to 40 to reopen them.":""}`);
   html($("regList"),R.w.map((w,k)=>`<li class="${k<n?"got":""}"><span>${w}</span><b>${k<n?"Built":k===n?"Next":"Later"}</b></li>`).join(""));
-  $("regFund").hidden=n>=3;$("regFund").disabled=S.forms<c;txt($("regFund"),`Fund ${n<3?R.w[n].replace(/^(A|An|The|Seats|Insulation|Night|Joining) /,x=>x.toLowerCase()):""}: ${fmt(c,true)} forms`);
+  $("regFund").hidden=n>=3;$("regFund").disabled=S.forms<c;txt($("regFund"),`Fund ${n<3?R.w[n].replace(/^(A|An|The|Seats|Insulation|Night|Joining) /,x=>x.toLowerCase()):""}: ${fmt(c,true)} forms`);txt($("regGives"),n<3?`${projectGives(regSel)||"Built"}, and this region's mood up ${REG.thanks}`:"");
   txt($("regTrip"),S.trip?`Your ${wt(S.trip.m)} is in ${REGIONS[S.trip.i].n} for another ${wait(Math.max(1,S.trip.t))}.`:S.cab.length?`Send a minister for ${REG.trip/60} minutes to lift the mood by ${REG.visit}. You go without their help until they're back.`:"Appoint a minister and you can send them to visit.");
   html($("regSend"),S.trip?"":S.cab.map(id=>`<button class="btn" data-s="${id}">${wt(id)}</button>`).join(""));
 }

@@ -1,6 +1,6 @@
 # Beehive roadmap
 
-Stages 1 to 4 are built, apart from the te reo Māori version, which needs a fluent speaker. **Stages 5 to 7 are the next phase.** They are proposals, and nothing in them is built yet.
+Stages 1 to 4 are built, apart from the te reo Māori version, which needs a fluent speaker. **Stage 5 is built, except the play test, which is yours to run.** Stages 6 and 7 are proposals.
 
 ## Where it stands
 
@@ -10,12 +10,12 @@ Simulated players show how it paces. These are estimates from a bot, not real pe
 
 | Milestone | Active play | Casual play |
 |---|---|---|
-| First election | 32 to 40 min | a little over 1 h |
-| Level 10 | about 1 h 45 min | about 4 h |
-| First clause | 1 h 45 min to 2 h | about 4 h 30 min |
-| Constitution finished | 3 h 40 min to 5 h 30 min | about 16 h |
+| First election | 32 to 42 min | about 1 h |
+| Level 10 | about 1 h 50 min | about 3 h |
+| First clause | 1 h 45 min to 2 h | about 4 h |
+| Constitution finished | 3 h 20 min to 5 h 30 min | 15 h to 16 h 30 min |
 
-A simulated beginner who only follows the Next bar reaches a first election in about 17 to 41 minutes, depending on how much they click. The low end of the finish is someone who waits to write two clauses at a time. The casual column comes from one simulated run, so treat it as rough.
+A simulated beginner who only follows the Next bar reaches a first election in about 17 to 41 minutes, depending on how much they click. The low end of the finish is someone who waits to write two clauses at a time. The casual column comes from four simulated runs, so treat it as rough.
 
 The biggest gap now: **the later game hasn't been reported on by a real player.** The numbers say it works. They can't say whether it's fun in hour four.
 
@@ -25,7 +25,7 @@ Head start, pacing and term goals are done, and the game runs in Chromium, Firef
 
 **Play test:** done, with no big problems reported. No timings or notes were passed on, so the pacing figures above are still from simulations. `PLAYTEST.pdf` is the guide to print for any later round.
 
-Casual players still wait 2 hours or more for some floors from level 9 up. Nobody raised it in the play test, though an hour's play wouldn't reach that far.
+Casual players still wait about 2 hours for some of the deepest floors. Stage 5 has the details.
 
 **Walkthrough, rebuilt after feedback that it wasn't clear.** Five hands-on steps teach one loop: stamp, hire, get faster. In a first term, tabs and buttons turn up only when they matter, each with a short explanation. A Next bar shows one clear thing to do until the end of the second term.
 
@@ -74,19 +74,20 @@ The ending is a real finish, and you can carry on afterwards.
 | **Regional briefings** | One for each region and six that can happen anywhere. They change the mood of that region |
 | **Ministerial travel** | Send a minister away for 4 minutes to lift a region's mood by 20, and go without their help |
 
-## 5. Clear at a glance (next)
+## 5. Clear at a glance (built, play test to do)
 
-Nearly all the feedback so far has been about the same thing: people couldn't tell what something did, or what they'd get. This stage finishes that job before adding more to learn.
+Nearly all the feedback had been about the same thing: people couldn't tell what something did, or what they'd get.
 
-| Feature | What it does | Size |
-|---|---|---|
-| **Where do my forms come from?** | Tap "per second" to see it added up: staff, reforms, approval, seats, cabinet, regions. Shows which one is worth improving next | Medium |
-| **Why is approval moving?** | Tap the approval bar to see what's pushing it up, what's pulling it down and where it will settle | Small |
-| **Say it before you press it** | Every choice shows its result first, the way hiring does now: reforms, ministers, projects and calling an election | Medium |
-| **A shorter middle** | Casual players can wait two hours or more for some floors from level 9 up. Aim for no wait over an hour, without making active play faster | Medium |
-| **Real phones and real people** | Three new players for five minutes each, one person for a full evening, and the game opened on a real iPhone, Android phone and Mac | Yours to run |
+| Feature | How it works |
+|---|---|
+| **Where do my forms come from?** | Press Why? beside "per second". It names the best next step, then multiplies out staff, reforms, approval, seats and the rest, and shows which floors do the most |
+| **Why is approval moving?** | Press Why? beside the approval bar. It shows where approval is heading, how fast, everything pulling on it, and what a point is worth |
+| **Say it before you press it** | Reforms, ministers, projects, urgency and elections show their result first. They use the same sums as the game, and a test checks each one against what then happens |
+| **A shorter middle** | After half an hour without a new floor, the Treasury pays part of the next one, up to 99%. It also helps reopen the three floors on the way |
 
-**Done when** a new player can answer "what should I do next, and why?" at any point without help.
+**The middle is better, but short of its target.** The aim was no wait over an hour. In simulations a casual player's longest wait fell from about 6 hours to about 2 (four runs gave 1 h 42 min to 2 h 19 min), and an active player's from about 2 hours to about 1. Stronger help hardly shortened casual waits and let active players finish about an hour sooner, so it stays gentle.
+
+**Still to do, and only you can:** three new players for five minutes each, one person for a full evening, and the game opened on a real iPhone, Android phone and Mac. The stage is done when a new player can answer "what should I do next, and why?" without help.
 
 ## 6. The business of government
 
@@ -112,11 +113,10 @@ New things to do in the long middle, where a term currently feels much like the 
 
 ## Suggested order
 
-1. The two "why" panels and showing results first (stage 5)
-2. A play test with new people, then fix the middle using what they say
-3. Budget day (stage 6)
-4. Today's order paper and the scrapbook (stage 7)
-5. Pass a bill, stories and coalition moods, if Budget day goes down well
+1. A play test with new people, to finish stage 5
+2. Budget day (stage 6)
+3. Today's order paper and the scrapbook (stage 7)
+4. Pass a bill, stories and coalition moods, if Budget day goes down well
 
 ## Small things (built, one left)
 
@@ -131,13 +131,13 @@ New things to do in the long middle, where a term currently feels much like the 
 
 ## Under the bonnet
 
-- **The tests are with the game.** `node tests/run.js` runs all eight, and `python3 tests/browsers.py firefox` plays it in another browser. They need Playwright and Selenium.
+- **The tests are with the game.** `node tests/run.js` runs all nine, and `python3 tests/browsers.py firefox` plays it in another browser. They need Playwright and Selenium.
 - **The source is split** into `src/`. Edit there, then run `node build.js` to make `index.html`. Players only need `index.html`.
 - **Never break a save.** Add new floors, briefings and honours to the end of their lists, because saves refer to them by position.
 
 ## Decisions for you
 
-Neither of these holds up stage 5.
+Neither of these holds up stage 6.
 
 1. **Does it stay a single offline file?** Installing it as a phone app, or having leaderboards, means putting it on a website. Everything so far works without that.
 2. **How pointed should the satire be?** It currently avoids real people and parties. I'd keep that: it ages better and doesn't take sides.

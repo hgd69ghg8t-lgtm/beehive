@@ -20,6 +20,7 @@ const DEPTS=[
  {n:"Ministry of Everything",d:"Responsible for whatever is left. It turns out that's most of it.",c:6e13,r:2.9e9,u:["A portfolio of portfolios","Memorandum of misunderstanding","All-of-government everything","Everything else","And another thing","That's everything"]}
 ];
 const LV=i=>i<10?String(i+1):"B"+(i-9);
+const TOPUP={after:1800,tenfold:1200}; // seconds before the Treasury helps with a new floor, then seconds for each tenfold cut
 const TIERS=[{at:10,x:20},{at:25,x:150},{at:50,x:5000},{at:100,x:5e6},{at:150,x:5e9},{at:200,x:5e12}];
 const STAMPS=[
  {id:"s0",n:"Self-inking stamp",c:100,m:2},
@@ -497,6 +498,9 @@ const TIPS=[
 /* ============ state ============ */
 // What's new, newest first. Give each release the next number: everyone sees the screen once per number
 const CHANGES=[
+ {v:16,add:["Press Why? beside your forms to see what they're made of, and the best thing to do next.","Press Why? beside approval to see where it's heading, and what's taking it there."],
+  better:["Reforms, ministers, projects, urgency and elections all say what you'd get before you press.","If you've waited over half an hour for a new floor, the Treasury starts to chip in."],
+  fix:["“Pass all” now counts only the reforms you can afford together."]},
  {v:15,better:["Floors no longer get squeezed. Nine show at once, and you scroll for the rest. The list moves down by itself when a new floor turns up.","The game does less work in the background, which helps older phones and batteries."],
   fix:["Announce something is back on its one-minute timer, and works at full approval again.","You can no longer pick a briefing choice you can't afford. It used to take you down to zero."]},
  {v:14,add:["Hire all: one button that spends your forms on the best hires across every floor.","This screen. It opens once after each update, and you can find it again in the Office tab."],
