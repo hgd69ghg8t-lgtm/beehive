@@ -64,7 +64,7 @@ h1,h2,h3,p{margin:0}
 .poll b{text-align:right}
 .tray.hot{border-top:6px solid #D9482B;padding-top:8px}.tray.empty{border-top:0}
 .goals .dare{border-top:1px solid #34705D;padding-top:5px}
-#conL .hon{padding-right:8px}#conL .hon::after{content:none}
+:is(#conL,#taleL) .hon{padding-right:8px}:is(#conL,#taleL) .hon::after{content:none}
 .legacy{display:block;width:100%;border-radius:4px;margin:4px 0 2px}
 a.opt,a.btn{color:inherit;text-decoration:none}a.btn{display:inline-block}
 dialog{max-height:calc(100dvh - 28px);overflow:auto}dialog,.coach{overscroll-behavior:contain}
@@ -448,10 +448,11 @@ html:not(.ph) .toast{left:28%}
 /* small phones */
 @media (max-width:374px){
   .ph:not(.side) #mhC{font-size:18px}.ph:not(.side) .mh small{font-size:12px;letter-spacing:-.01em}.ph:not(.side) .mh{gap:0 6px;padding-left:10px}.ph:not(.side) .mhi button{width:44px}.ph:not(.side) .tabs button{font-size:11.5px;letter-spacing:-.025em}
-  .ph.big2:not(.side) .traybox{height:282px}
+  .ph.big2:not(.side) .traybox{height:296px}
   .ph:is(.big1,.big2):not(.side) .mh{grid-template-columns:minmax(0,1fr) auto}.ph:is(.big1,.big2):not(.side) #mhA{grid-column:1/-1;grid-row:2;display:flex;align-items:center;gap:12px;min-height:44px}.ph:is(.big1,.big2):not(.side) #mhA .apvw{margin:0}.ph:is(.big1,.big2):not(.side) .mhi{grid-column:auto}
 }
-@media (max-width:345px){.ph:not(.side) .traybox{height:206px}.ph.big1:not(.side) .traybox{height:274px}.ph.big2:not(.side) .traybox{height:308px}}
+@media (max-width:345px){.ph:not(.side) .traybox{height:206px}.ph.big1:not(.side) .traybox{height:274px}.ph.big2:not(.side) .traybox{height:344px}}
+@media (min-width:346px) and (max-width:380px){.ph.big1:not(.side) .traybox{height:224px}}
 @media (max-width:600px){.side .game{grid-template-columns:minmax(0,38%) minmax(0,1fr) auto}.side .tabs{grid-template-columns:66px}.side .tabs button{font-size:11px;letter-spacing:-.02em}.side .nxl{display:none}.side:is(.big1,.big2) .nxm b{font-size:15.5px}.side:is(.big1,.big2) .nxm span{font-size:13.5px}.side.big2 .aim-line{font-size:14.5px}}
 .ph .touring .scene{padding-bottom:var(--card,0)}.ph .touring .desk{display:none}.side .touring .scene{padding-bottom:0}
 .ph .buds{grid-template-columns:1fr;gap:8px}.side .tabs .dot.secs{left:auto;right:3px;top:2px}
@@ -590,6 +591,7 @@ html:not(.ph) .toast{left:28%}
       <h3>Paperwork</h3><dl class="rec" id="recA"></dl>
       <h3>In office</h3><dl class="rec" id="recB"></dl>
       <h3>Bonuses</h3><dl class="rec" id="recC"></dl>
+      <div id="taleBox" hidden><h3 id="taleT"></h3><div id="taleL"></div></div>
     </div>
     <div class="pane" id="p-set" role="tabpanel" aria-labelledby="t-set" hidden>
       <h2 class="sr">Settings</h2>
@@ -699,7 +701,7 @@ const BRIEFS=[
  {t:"Gusts of 130 at the airport",p:"Your flight circled twice and went back to Auckland.",o:[["Drive down and make a day of it",{a:5,f:-35}],["Work from the Koru lounge",{a:-4,f:70}]]},
  {t:"A gumboot goes missing",p:"Taihape reports the loss of a very large corrugated gumboot.",o:[["Send a minister",{a:5,f:-25}],["Send a questionnaire",{a:-3,f:65}]]},
  {t:"Microphone still on",p:"You were heard describing a question as “a bit of a shocker”.",o:[["Apologise at the next stand-up",{a:4,f:-20}],["Say it was taken out of context",{a:-6,f:75}]]},
- {t:"The ferry has stopped",p:"It is between the islands. That is all anyone can confirm.",o:[["Fund the repair",{a:8,f:-70}],["Fund a report on ferries",{a:-7,f:110},"ferry"]]},
+ {old:true,t:"The ferry has stopped",p:"It is between the islands. That is all anyone can confirm.",o:[["Fund the repair",{a:8,f:-70}],["Fund a report on ferries",{a:-7,f:110},"ferry"]]},
  {t:"Pavlova origins summit",p:"Australia has sent a delegation and a dessert.",o:[["Refuse to try it",{a:7,f:-20}],["Sign a joint communiqué",{a:-6,f:95}]]},
  {t:"Printer on level 4",p:"It prints only in Wingdings. Staff say it has improved clarity.",o:[["Replace it",{a:2,f:-15}],["Publish as is",{a:-3,f:70}]]},
  {t:"School kids are visiting",p:"One has asked what you actually do.",o:[["Answer honestly",{a:6,f:-25}],["Give them a paper to read",{a:-4,f:80}]]},
@@ -726,9 +728,9 @@ const BRIEFS=[
  {t:"A seal in the car park",p:"It has taken your space and is asleep.",o:[["Cycle to work",{a:6,f:-20}],["Give the seal a lanyard",{a:2,f:25}]]},
  {t:"The auditor would like a word",p:"The word is “receipts”.",o:[["Hand over everything",{a:5,f:-45}],["Hand over a very large box",{g:[{f:160},{a:-11}]}]]},
  {t:"Fibre reaches the last farm",p:"The farmer has used it to email you about the fibre.",o:[["Visit for a cuppa",{a:6,f:-30}],["Put it in a press release",{a:-1,f:55}]]},
- {t:"New stadium proposal",p:"It has a roof, or a price. Not both.",o:[["Say no, kindly",{a:-3,f:60}],["Commission a scale model",{a:3,f:-40},"stad"]]},
- {t:"Consultants find an efficiency",p:"It is you.",o:[["Laugh along",{a:4,f:-15}],["Hire them to find another",{a:-5,f:110},"eff"]]},
- {t:"Koha for the tea fund",p:"The staffroom tea fund is short by $11.40.",o:[["Cover it and stay for a cuppa",{a:5,f:-10}],["Commission a tea fund review",{a:-5,f:75},"tea"]]},
+ {old:true,t:"New stadium proposal",p:"It has a roof, or a price. Not both.",o:[["Say no, kindly",{a:-3,f:60}],["Commission a scale model",{a:3,f:-40},"stad"]]},
+ {old:true,t:"Consultants find an efficiency",p:"It is you.",o:[["Laugh along",{a:4,f:-15}],["Hire them to find another",{a:-5,f:110},"eff"]]},
+ {old:true,t:"Koha for the tea fund",p:"The staffroom tea fund is short by $11.40.",o:[["Cover it and stay for a cuppa",{a:5,f:-10}],["Commission a tea fund review",{a:-5,f:75},"tea"]]},
  // follow-ups: these only appear after the choice that leads to them
  {id:"stad",t:"The scale model is bigger than expected",p:"It seats 4,000. A band has asked to book it.",o:[["Book the band",{a:9,f:-40}],["Call it the stadium",{f:200,a:-4}]]},
  {id:"eff",t:"They found another efficiency",p:"It is the invoice for the first one.",o:[["Pay both",{a:-2,f:-60}],["End the contract",{a:4}]]},
@@ -768,7 +770,7 @@ const MINISTERS=[
  {id:"base",n:"Minister for Basements",d:"Basement floors process 60% more.",fx:{bm:1.6}},
  {id:"deleg",n:"Minister of Delegation",d:"Passes reforms for you as soon as you can afford them."},
  {id:"chief",n:"Chief of Staff",d:"Hires for you whenever someone costs under a tenth of your papers."},
- {id:"diary",n:"Diary Secretary",d:"Answers briefings after 10 seconds, taking the more popular option. Sends a junior minister to question time if you're about to miss it."}
+ {id:"diary",n:"Diary Secretary",d:"Answers briefings after 10 seconds, taking the more popular option. Leaves you any that can come back. Sends a junior minister to question time if you're about to miss it."}
 ];
 // The three parts of a term, in seconds. Starts with term 2: a first term stays simple. An election can be called at `call`,
 // then the campaign runs. fx works as it does for reforms, and `off` is the share taken off the price of a reform
@@ -884,7 +886,10 @@ const HONOURS=[
  ["All eggs, one basket","Deliver the Bird Budget",s=>s.budget==="birds"],
  ["Confidence and supply","Sign a deal in a hung Parliament",s=>s.hungs>=1],
  ["Vote of no confidence","Have your government fall",s=>s.fell>=1],
- ["Full support of caucus","Win ten elections without falling",s=>s.terms-(s.fell?s.fellT:1)>=10]
+ ["Full support of caucus","Win ten elections without falling",s=>s.terms-(s.fell?s.fellT:1)>=10],
+ ["Long memory","Finish six stories",s=>Object.keys(s.past).length>=6],
+ ["Nothing up your sleeve","See six stories come good",s=>ended(s,"good")>=6],
+ ["Got away with it","Have three shortcuts go unnoticed",s=>ended(s,"quiet")>=3]
 ];
 const NEWS=[
  [s=>s.all<100,["New government promises to hit the ground running. Ground closed for resealing.","Stamp a paper to begin. The nation waits, but politely."]],
@@ -1034,7 +1039,7 @@ const CLAUSE_SEATS=80; // two thirds of the House, for every clause up to the on
 const CONF={max:3,from:4,need:3,after:1,hit:.35,half:.5,spare:2};
 // What voters remember about this term. Each mark is worth `each` of the next election's seats, up or down. vow: marks a broken promise costs
 const MARK={each:.15,lo:.25,hi:2,vow:1};
-const MEMOS={blown:"The scandal that blew up"}; // what can leave a mark, or cost you confidence. Saves refer to these by id
+const MEMOS={blown:"The scandal that blew up"}; // what can leave a mark, or cost you confidence, as well as any story. Saves refer to these by id
 const CLAUSES=[
  {id:"pencil",n:"Papers may be signed in pencil",d:"All floors process twice as much.",fx:{all:2}},
  {id:"team",n:"The transition team never goes home",d:"Head starts are doubled, and never smaller than a 10 seat one."},
@@ -1226,6 +1231,7 @@ const TIPS=[
  {id:"opp",t:"You have a rival",at:()=>phone?$("mhA"):$("day"),when:()=>oppOn(),over:()=>!oppOn(),p:()=>`${RIVAL} rise in the polls when your approval drops, and the longer you govern. Their policy launches lift them for a few minutes, so watch when you call an election. The red marker shows where they are. A close race costs you seats, and falling behind costs more.`},
  {id:"ask",t:"Question time",go:"Later",at:()=>$("tray"),when:()=>S.brief==="ask",over:()=>S.brief!=="ask",p:"It starts at 2:00pm. Go in before then and your officials will have briefed you. Miss it and you walk in unprepared, which costs you. Plain questions want an answer, traps want a dodge, and silly ones want a joke. Do well and your rivals slip."},
  {id:"scan",t:"A scandal has started",at:()=>$("tray"),when:()=>S.brief==="scandal",over:()=>!S.scandal,p:"It drains approval until you deal with it. Fronting up ends it now. Riding it out might work, or it might grow."},
+ {id:"tale",t:"Look who's back",at:()=>$("tray"),when:()=>S.brief==="tale"&&S.beat.b!=="start",over:()=>S.brief!=="tale",p:"You've met this one before. Some briefings remember what you did."},
  {id:"reg",t:"The regions would like a word",at:()=>way("reg"),when:()=>regOn()&&tab!=="reg",over:()=>tab==="reg"||!regOn(),p:"Under Government, there are now sixteen regions, each with a mood. Fund their projects for bonuses that last through elections and conventions, and send ministers to visit. Happy regions lift your approval."},
  {id:"con",dup:true,t:"Time to write a constitution",at:()=>$("t-elect"),when:()=>lawsDue()>0&&tab!=="elect",over:()=>tab==="elect"||!lawsDue(),p:()=>`You hold enough seats, and the House has confidence in you. In the Election tab you can trade them all for a clause that changes the rules for good. Write ${FINISHED}, one at a time, to finish the constitution, and the game.`},
  {id:"dare",t:"Challenge terms",at:()=>$("t-elect"),when:()=>daresOn()&&tab!=="elect"&&!lawsDue(),over:()=>tab==="elect"||!daresOn(),p:"You can now take on a restriction for a term, such as no consultants. Each one you complete makes everything 10% faster for good. They're at the bottom of the Election tab."},
@@ -1405,6 +1411,172 @@ function paintRegions(){
   const others=S.trip.filter(x=>x!==v);hid($("regAway"),!others.length);
   html($("regAway"),others.length?`<b>${v?"Also away":"Away now"}</b>${others.map(x=>`<br>${wt(x.m)}, ${REGIONS[x.i].n}, back in ${left(x)}`).join("")}`:"");
 }
+/* ============ stories that remember ============ */
+// A story is a briefing that comes back. The words are here and the numbers are in PAY, so balance changes in one place.
+// Saves refer to stories and their parts by id, so never rename or reuse one.
+// quiet: the headline if nobody notices. bang: the headline when it blows up. hit: the headline when a warning was real. act: clauses written before it can start
+// from: first term. share: chance that a free slot starts one. most: how many can wait at once. term: new ones a term. wait, dig, mend: seconds before one comes back,
+// comes back after digging in, and needs cleaning up. caught: chance a shortcut is noticed. blow: chance digging in blows up. staff, soft: what each person on B1 takes off opening the bunker, and the most they can
+const TALE={from:2,share:.5,most:3,term:1,wait:[480,1380],dig:[300,900],mend:[100,300],caught:.65,blow:.75,staff:.02,soft:.8};
+// a = approval, v = marks voters remember, c = confidence, m = the region's mood
+const PAY={
+ straight:{a:-5,note:"comes good later"},short:{a:6,v:1,note:"may return"},
+ credit:{v:2},share:{v:1,c:1},
+ own:{a:-6,v:-1},dig:{a:3,note:"may return"},
+ blame:{v:-5,c:-1},sack:{v:-2,c:-2},
+ open:{a:-3,m:-8},carry:{g:[{a:3},{a:-10,m:-20,note:"clean-up"}]},fix:{a:-5,v:1,m:15},force:{a:2,m:-6,note:"may return"}
+};
+const TALES=[
+ {id:"ferry",act:0,n:"The ferry",
+  start:{t:"The ferry has stopped",p:"It is between the islands. That is all anyone can confirm.",straight:"Fund the repair",short:"Promise it by Friday"},
+  good:{t:"The ferry is running",p:"On time, both ways, twice. People have started filming it.",credit:"Wave from the deck",share:"Thank the engineers"},
+  caught:{t:"It is Friday",p:"The ferry has not moved. A reporter has, and is holding a calendar.",own:"Admit you made it up",dig:"Ask which Friday"},
+  blow:{t:"Friday has an anniversary",p:"The passengers have formed a town. It has a mayor, and the mayor has a microphone.",blame:"Row out and apologise",sack:"Blame the tide"},
+  quiet:"Ferry starts by itself. Government praised for its patience",
+  bang:"Town between the islands elects mayor. Government not invited",
+  end:{good:"The ferry still runs. People set their watches by it, which is a first.",own:"You told the truth about the ferry. It still comes up, fondly.",blow:"There is a town between the islands now. It votes against you.",quiet:"The ferry fixed itself, and you never mentioned it again."}},
+ {id:"app",act:0,n:"The app",
+  start:{t:"There should be an app for that",p:"Officials built a website, and it works. A consultant wants an app.",straight:"Keep the website",short:"Launch the app, on stage"},
+  good:{t:"The website is still up",p:"Someone paid a bill on it in four minutes. They've written to ask if that's allowed.",credit:"Read the letter out",share:"Name the team who built it"},
+  caught:{t:"The app needs an update",p:"The update needs a password. The password is in the app.",own:"Bring back the website",dig:"Launch an app that helps"},
+  blow:{t:"The app has locked everyone out",p:"That includes you, the Treasury and the people who make the app.",blame:"Apologise, by post",sack:"Blame the last version"},
+  quiet:"App deleted by accident. Services improve",
+  bang:"Nation logged out. Nobody remembers the password",
+  end:{good:"The website still works. Nobody has redesigned it, out of respect.",own:"The app is gone. One official keeps it on an old phone.",blow:"The app still sends one notification a year. Nobody can make it stop.",quiet:"Nobody remembers the app. That was its best feature."}},
+ {id:"date",act:0,n:"The date",
+  start:{t:"A simple question",p:"A reporter wants to know what year the harbour crossing will open.",straight:"Say you don't know",short:"Say a year"},
+  good:{t:"You were quoted accurately",p:"“I don't know” is your most trusted sentence. It's on a mug.",credit:"Sign the mugs",share:"Send mugs to the engineers"},
+  caught:{t:"It is the year",p:"The ribbon is here, and so are the scissors. The crossing is a very good drawing.",own:"Say the year was a guess",dig:"Open the drawing"},
+  blow:{t:"Forty people came to the opening",p:"They are parked at the edge of the harbour, looking at it.",blame:"Go down and say sorry",sack:"Blame the calendar"},
+  quiet:"Reporter retires. Question retires too",
+  bang:"Harbour crossing opens on time, on paper",
+  end:{good:"The crossing has no date, and people respect that.",own:"You guessed a year, then said so. The mug is in a museum.",blow:"Forty people still meet at the harbour each year. They bring a cake.",quiet:"Nobody asked about the date again. You still think about it."}},
+ {id:"stadium",act:0,n:"The stadium",
+  start:{t:"New stadium proposal",p:"It has a roof, or a price. Not both.",straight:"Say no, kindly",short:"Commission a scale model"},
+  good:{t:"The old ground has reopened",p:"They fixed it for a tenth of the price. It has a roof and everything.",credit:"Kick the first ball",share:"Let the groundskeeper kick it"},
+  caught:{t:"The scale model has grown",p:"It seats 4,000. A band has asked to book it.",own:"Stop building the model",dig:"Call it stage one"},
+  blow:{t:"The scale model needs a roof",p:"It has cost more than the stadium, and it's on the site for the stadium.",blame:"Refund the band yourself",sack:"Blame the scale"},
+  quiet:"Scale model wins award, goes home with designer",
+  bang:"Model stadium passes cost of stadium. Stadium takes it well",
+  end:{good:"The old ground is full every Saturday. The groundskeeper has her own stand.",own:"The model stopped at 4,000 seats. It turns out that's a very good size.",blow:"There is no stadium. There is a model of one, and it has parking.",quiet:"The scale model is in a school hall. It seats thirty, if they're small."}},
+ {id:"saving",act:0,n:"The efficiency",
+  start:{t:"Consultants find an efficiency",p:"It is you.",straight:"Thank them, and hold the door",short:"Hire them to find another"},
+  good:{t:"Staff have found a saving",p:"It was the consultants.",credit:"Announce the saving",share:"Shout the staff lunch"},
+  caught:{t:"They found another efficiency",p:"It is the invoice for the first one.",own:"Pay it, and publish it",dig:"Hire a second firm to check"},
+  blow:{t:"The two firms have merged",p:"They reviewed each other and recommend more of both. The invoice has volumes.",blame:"Read it out in the House",sack:"Blame a spreadsheet"},
+  quiet:"Consultants bill wrong government. Other government pays",
+  bang:"Consultants review consultants, recommend consultants",
+  end:{good:"The consultants never came back. Two of them applied for the mailroom.",own:"You published the invoice. It was shortlisted for a short story prize.",blow:"The consultants own level 6 now. You pay rent.",quiet:"The consultants' report was never finished. It was very efficient."}},
+ {id:"tea",act:0,n:"The tea fund",
+  start:{t:"The tea fund is short",p:"By $11.40. The staffroom would like a word.",straight:"Pay it, and say it was you",short:"Commission a review"},
+  good:{t:"The tea fund has a surplus",p:"It's $4. Morale hasn't been this high since the good trolley.",credit:"Tell the nation",share:"Buy the good biscuits"},
+  caught:{t:"The tea fund review reports back",p:"It cost $84,000 and recommends biscuits.",own:"Say it was a bad idea",dig:"Accept it in principle"},
+  blow:{t:"The tea fund inquiry",p:"It is 900 pages long. Everyone has been interviewed, including the kettle.",blame:"Give evidence, bring milk",sack:"Blame the kettle"},
+  quiet:"Tea fund balances. Nobody asks how",
+  bang:"Tea fund inquiry hears from kettle. Kettle calm under pressure",
+  end:{good:"The tea fund is four dollars ahead. It's the strongest surplus in the country.",own:"You called the tea review a bad idea. The staffroom named a mug after you.",blow:"The tea fund inquiry sits every Tuesday. It gets through a lot of tea.",quiet:"The $11.40 was behind the toaster."}},
+ // Warnings from the regions, which used to be the bunker's own release. {R} is a region
+ {id:"bounce",act:0,warn:1,n:"The trampolines",
+  start:{t:"A trampoline warning",p:"Strong winds are due in {R}. So are trampolines."},hit:"Trampolines reach {R}. Several bounce on",
+  mend:{t:"The clean-up",p:"Every trampoline in {R} is in the wrong garden.",fix:"Return the trampolines",force:"Set up a taskforce"},
+  blow:{t:"The trampoline taskforce reports",p:"It has met nine times. The trampolines have met once, and are now a park.",blame:"Carry one home yourself",sack:"Blame the taskforce"},
+  bang:"Trampoline taskforce opens park. Taskforce surprised",
+  end:{open:"{R} was ready for the trampolines. The trampolines were not.",own:"Every trampoline in {R} went home. One sends a card.",blow:"{R} has a trampoline park. It was never consented.",quiet:"The trampolines never reached {R}. They're still out there."}},
+ {id:"possum",act:0,warn:1,n:"The possum",
+  start:{t:"A possum near a substation",p:"A possum in {R} has found a large switch."},hit:"Lights out in {R}. Possum unavailable for comment",
+  mend:{t:"The clean-up",p:"{R} is running on one long extension cord.",fix:"Find the switch",force:"Set up a taskforce"},
+  blow:{t:"The possum taskforce reports",p:"It recommends a longer extension cord. The possum made a submission.",blame:"Go up and flip the switch",sack:"Blame the possum"},
+  bang:"Possum makes submission. Committee finds it persuasive",
+  end:{open:"The lights stayed on in {R}. The possum has moved into policy.",own:"You found the switch in {R}. It was labelled.",blow:"{R} is still on the extension cord. Please don't trip.",quiet:"The possum looked at the switch and thought better of it."}},
+ {id:"drill",act:0,warn:1,n:"The drill",
+  start:{t:"This may be a drill",p:"Someone booked a drill in {R}. The email is missing."},hit:"Drill in {R} taken for the real thing. Rated better than a drill",
+  mend:{t:"The clean-up",p:"All of {R} is still under a table.",fix:"Send the all-clear",force:"Set up a taskforce"},
+  blow:{t:"The drill taskforce reports",p:"Only the person who booked the drill can end it. They are under a table.",blame:"Knock on every table",sack:"Blame the missing email"},
+  bang:"Drill enters third week. Organiser still under table",
+  end:{open:"The drill in {R} went perfectly. Nobody is sure it was one.",own:"{R} came out from under the tables. A few went back.",blow:"{R} still eats dinner under the table. It's quite cosy.",quiet:"The drill in {R} was cancelled. The email about that is missing too."}},
+ {id:"fog",act:0,warn:1,n:"The fog",
+  start:{t:"Fog, with intentions",p:"Fog has reached {R}. It has a one-way ticket."},hit:"Fog closes airport in {R}. Fog offered use of lounge",
+  mend:{t:"The clean-up",p:"Stranded travellers in {R} have eaten all the scones.",fix:"Send scones",force:"Set up a taskforce"},
+  blow:{t:"The fog taskforce reports",p:"It couldn't find the fog. Then it couldn't find the airport.",blame:"Bake until it lifts",sack:"Blame visibility"},
+  bang:"Fog taskforce lost in fog. Second taskforce formed",
+  end:{open:"The fog passed through {R}. It left a good review.",own:"You sent scones to {R}. People now ask when the fog is due.",blow:"The fog taskforce is still in {R}. Somewhere.",quiet:"The fog missed its connection to {R}."}},
+ {id:"digger",act:0,warn:1,n:"The digger",
+  start:{t:"A digger beside the internet",p:"It has parked on {R}'s “do not dig” sign."},hit:"Internet down in {R}. Neighbours meet, get on well",
+  mend:{t:"The clean-up",p:"{R} is offline and starting to enjoy it.",fix:"Reconnect them anyway",force:"Set up a taskforce"},
+  blow:{t:"The digging taskforce reports",p:"It dug up the sign to check what it said.",blame:"Fill the hole in yourself",sack:"Blame the sign"},
+  bang:"Digging taskforce hits internet again, for completeness",
+  end:{open:"The digger in {R} was moved. The sign got a medal.",own:"{R} is back online. The neighbours still meet, but they text first.",blow:"{R} communicates by hole now.",quiet:"The digger driver in {R} read the sign."}},
+ {id:"snow",act:0,warn:1,n:"The snow",
+  start:{t:"Snow, more or less",p:"{R} may get snow, or “something white”."},hit:"Snow settles on {R}. Good jersey deployed",
+  mend:{t:"The clean-up",p:"{R} is closed until its one snow plough is found.",fix:"Look in the shed",force:"Set up a taskforce"},
+  blow:{t:"The snow taskforce reports",p:"It found three more sheds.",blame:"Pick up a shovel",sack:"Blame the shed"},
+  bang:"Snow taskforce seeks plough, finds sheds",
+  end:{open:"{R} was ready for the snow. It has kept the jersey on.",own:"The plough was in the shed. {R} has forgiven the shed.",blow:"{R} has four sheds and no plough.",quiet:"It was blossom."}}
+];
+// Which two buttons each part of a story has, the straight way first, and how it ends if that button ends it
+const STEPS={start:["straight","short"],warn:["open","carry"],good:["credit","share"],caught:["own","dig"],mend:["fix","force"],blow:["blame","sack"]};
+const ENDS={credit:"good",share:"good",own:"own",fix:"own",open:"open",blame:"blow",sack:"blow"};
+const taleOf=id=>TALES.find(T=>T.id===id),taleKeys=()=>STEPS[S.beat.b==="start"&&taleOf(S.beat.id).warn?"warn":S.beat.b];
+const inR=(s,r)=>s.replaceAll("{R}",REGIONS[r]?.n||"the regions"),between=([a,b])=>a+Math.random()*(b-a);
+const taleOn=()=>S.terms>=TALE.from&&S.tut<0;
+function taleNew(){ // a story to start, or nothing. Once every one has been told they come round again, longest ago first
+  if(S.begun>=TALE.term||S.tales.length>=TALE.most||Math.random()>=TALE.share)return null;
+  const all=TALES.filter(T=>T.act<=S.laws.length),told=Object.keys(S.past),again=all.every(T=>told.includes(T.id));
+  let pool=all.filter(T=>(!T.warn||regOn()&&confOn())&&!S.tales.some(x=>x.id===T.id)&&(again||!told.includes(T.id)));
+  if(again)pool=pool.sort((a,b)=>told.indexOf(a.id)-told.indexOf(b.id)).slice(0,3);
+  const T=pool[Math.floor(Math.random()*pool.length)];if(!T)return null;
+  S.begun++;return {id:T.id,b:"start",r:T.warn?Math.floor(Math.random()*REGIONS.length):-1};
+}
+function taleNext(){ // puts a story on the desk if there's one to tell. One that's due comes first
+  if(!taleOn()||S.talks)return false;
+  const due=S.tales.find(x=>x.w<=0),x=due||taleNew();if(!x)return false;
+  if(due)S.tales=S.tales.filter(y=>y!==due);
+  S.beat={id:x.id,b:x.b,r:x.r,flip:Math.random()<.5};
+  if(x.b==="blow"){sound("wrong");strip(inR(taleOf(x.id).bang,x.r)+".")}
+  return true;
+}
+// People on level B1 make opening the bunker cheaper. Whole points, so it reads like every other briefing
+const bunkerHelp=()=>Math.min(TALE.soft,S.own[10]*TALE.staff);
+function talePay(k){ // what a button really does today
+  const real=e=>{
+    if(e.g)return {...e,g:e.g.map(real)};
+    const x={...e};if(x.m)x.place="mood";
+    if(x.c){const least=spared()?1:0;x.c=x.c>0?Math.min(x.c,CONF.max-S.conf):confOn()?-Math.min(-x.c,Math.max(0,S.conf-least)):0} // only what can be won or lost
+    return x;
+  },x=real(PAY[k]),h=k==="open"?bunkerHelp():0;
+  if(h){x.a=Math.round(x.a*(1-h));x.m=Math.round(x.m*(1-h));x.note=`staff soften it ${Math.round(h*100)}%`}
+  return x;
+}
+function taleBrief(){
+  const {id,b,r,flip}=S.beat,B=taleOf(id)[b],words={open:S.own[10]>0?"Open the bunker":"Share one torch",carry:"Carry on as normal"};
+  const o=taleKeys().map(k=>[B[k]||words[k],talePay(k),null,e=>taleMove(k,e)]);
+  return {t:inR(B.t,r),p:inR(B.p,r),o:flip?o.reverse():o}; // the order is mixed up, so people read them
+}
+function taleMove(k,e){ // what your answer leads to: a part that comes later, or an end
+  const {id,r}=S.beat,T=taleOf(id),later=(b,w)=>{S.tales=[...S.tales,{id,b,r,w:between(w)}]};
+  const done=end=>{const {[id]:_,...past}=S.past,{[id]:__,...spot}=S.spot;S.past={...past,[id]:end};S.spot=r<0?spot:{...spot,[id]:r}}; // the latest goes last
+  S.beat=null;recall("tale:"+id,e.v||0);if(e.c)trust(e.c,"tale:"+id);if(e.m&&r>=0)cheer(r,e.m);
+  if(k==="straight")later("good",TALE.wait);
+  else if(k==="short"&&Math.random()<TALE.caught)later("caught",TALE.wait);
+  else if((k==="dig"||k==="force")&&Math.random()<TALE.blow)later("blow",TALE.dig);
+  else if(k==="short"||k==="dig"){strip(T.quiet+".");done("quiet")}
+  else if(k==="force")done("own"); // the taskforce sorted it out. It did happen, so it can't end as if it hadn't
+  else if(k==="carry"){if(e.m){sound("wrong");strip(inR(T.hit,r)+".");later("mend",TALE.mend)}else done("quiet")}
+  else{done(ENDS[k]);if(ENDS[k]==="blow")remember("blown")}
+}
+function taleBack(){ // an election clears the desk, so a story that's open goes back in the queue
+  if(S.brief!=="tale"||!S.beat)return;
+  const {id,b,r}=S.beat;S.tales=[...S.tales,{id,b,r,w:0}];S.beat=S.brief=null;
+}
+const taleLast=T=>S.past[T.id]?inR(T.end[S.past[T.id]],S.spot[T.id]):"";
+const ended=(s,how)=>Object.values(s.past).filter(x=>x===how).length;
+function cleanTales(o,f,num){ // what a save says about stories, with anything odd left out
+  const has=(x,k)=>x&&typeof x==="object"&&Object.hasOwn(x,k),part=x=>{const T=x&&taleOf(x.id);return T&&typeof x.b==="string"&&has(STEPS,x.b)&&x.b!=="warn"&&has(T,x.b)?T:null};
+  const at=(T,r)=>!T.warn?-1:Number.isInteger(r)&&REGIONS[r]?r:0;
+  const B=o.brief==="tale"&&!f.talks?part(o.beat):null;f.beat=B?{id:B.id,b:o.beat.b,r:at(B,o.beat.r),flip:!!o.beat.flip}:null;if(B)f.brief="tale";
+  f.tales=[];for(const x of Array.isArray(o.tales)?o.tales:[]){const T=part(x);if(T&&T!==B&&!f.tales.some(y=>y.id===T.id))f.tales.push({id:T.id,b:x.b,r:at(T,x.r),w:num(x.w,0,0,TALE.wait[1])})}
+  f.past={};f.spot={};if(o.past&&typeof o.past==="object")for(const id of Object.keys(o.past)){const T=taleOf(id),end=o.past[id];if(!T||typeof end!=="string"||!has(T.end,end))continue;f.past[id]=end;if(T.warn)f.spot[id]=at(T,o.spot?.[id])} // in the order they ended
+}
 
 /* ============ seasons, weather and sound ============ */
 // Seasons follow the date on the player's device. from and to are [month, day]
@@ -1465,7 +1637,7 @@ const SEAT_CURVE=.25,HOUSE_SEATS=120,FIRST_SEAT=1e6;
 const fresh=()=>({v:1,forms:0,term:0,all:0,clicks:0,own:DEPTS.map(()=>0),ups:[],apv:55,seats:0,terms:1,partner:null,pending:false,
   hon:[],briefs:0,birds:0,brief:null,lastBrief:-1,nextBrief:45,nextBird:75,urg:0,urgCd:0,annCd:ANN.every,annN:1,heard:{},plan:0,fever:0,t:Date.now(),
   pm:"",cab:[],promise:null,lastVow:null,kept:0,tb:0,tk:0,tu:0,tlow:100,gwins:0,seen:[],follow:null,briefAge:0,num:"words",paper:true,
-  laws:[],picks:0,done:false,conf:CONF.max,memo:[],fell:0,fellT:0,lostTo:null,ch:null,nextCh:null,chDone:[],dares:false,
+  laws:[],picks:0,done:false,conf:CONF.max,memo:[],tales:[],beat:null,past:{},spot:{},begun:0,fell:0,fellT:0,lostTo:null,ch:null,nextCh:null,chDone:[],dares:false,
   opp:OPP.start,termT:0,age:0,camp:null,trail:null,talks:null,deal:null,hungs:0,nextMove:240,nextAsk:200,askT:0,scandal:null,nextGaffe:420,gaffe:null,exp:{},asked:[],aces:0,weathered:0,slides:0,upsets:0,relaxed:false,
   works:REGIONS.map(()=>0),moods:REGIONS.map(()=>REG.rest),trip:[],trips:0,place:null,debated:false,debates:0,grudges:[],incidents:0,nextNews:200,vol:.7,loud:.7,big:0,contrast:false,sky:true,
   budget:null,lastBudget:null,offer:null,budgets:0,
@@ -1532,6 +1704,7 @@ function clean(o){ // only accept well-formed values, so a mangled save can't br
   const P=PARTNERS.find(p=>p.id===f.partner);f.deal=P&&Array.isArray(o.deal)?[...new Set(o.deal)].filter(i=>P.wants[i]):null;
   f.conf=Math.min(CONF.max,Math.floor(f.conf));f.fell=Math.floor(f.fell);f.fellT=Math.min(f.terms,Math.floor(f.fellT));f.lostTo=memoSays(o.lostTo)?o.lostTo:null;
   f.memo=Array.isArray(o.memo)?o.memo.filter(m=>Array.isArray(m)&&memoSays(m[0])&&Number.isInteger(m[1])&&m[1]&&Math.abs(m[1])<=6).slice(-12).map(m=>[m[0],m[1]]):[]; // marks can be negative
+  cleanTales(o,f,num);
   f.v=1;f.t=Math.min(f.t,Date.now());
   return f;
 }
@@ -1715,7 +1888,7 @@ const opens=k=>!S.gentle||S.terms>=OPENS[k];
 const oppOn=()=>S.terms>1&&opens("opp"); // the Opposition gets organised after your first election
 const lead=()=>Math.round(S.apv)-Math.round(S.opp); // in whole points, as shown
 // What voters remember about this term: [what, marks]. A promise you haven't kept counts too, but only an election you called holds you to an unfinished one
-const memoSays=id=>typeof id==="string"&&Object.hasOwn(MEMOS,id)?MEMOS[id]:null;
+const memoSays=id=>typeof id==="string"&&Object.hasOwn(MEMOS,id)?MEMOS[id]:typeof id==="string"&&id.startsWith("tale:")&&taleOf(id.slice(5))?.n||null;
 const recall=(id,n)=>{if(n)S.memo=[...S.memo,[id,n]].slice(-12)};
 const vowMarks=snap=>{const k=promise()?.kept(S);return k===false||k===null&&!snap?-MARK.vow:0};
 const marks=(snap=false)=>S.memo.reduce((a,m)=>a+m[1],vowMarks(snap)),markX=snap=>Math.min(MARK.hi,Math.max(MARK.lo,1+MARK.each*marks(snap)));
@@ -1943,6 +2116,7 @@ function brief(){ // the briefing on the desk: an ordinary one, the current scan
     const L=TRAIL[S.trail],cut=e=>{if(e.g)return {g:e.g.map(cut)};const x={...e};if(!oppOn())delete x.o;return x};
     return {t:L.t,p:L.p,o:L.o.map(([t,e])=>[t,cut(e),null,()=>{S.trail=null}])};
   }
+  if(S.brief==="tale")return taleBrief();
   if(S.brief==="place"){
     const {i,k}=S.place,L=LOCAL[k],n=REGIONS[i].n;
     return {t:`${n}: ${L.t.replace(/^(A|The) /,x=>x.toLowerCase())}`,p:L.p.replace("{R}",n),o:L.o.map(([t,e])=>[t,{...bigger(e),place:n},null,()=>{cheer(i,e.m);if(e.m<0&&S.moods[i]<REG.grumpy){remember("grumpy");flash("grumpy",n)}}])};
@@ -1971,7 +2145,7 @@ function answer(k){
   if(S.brief==="talks"){if(!$("dlg").open)openTalks();return}
   const short=priceOf(brief().o[k][1])-S.forms;if(short>0){toast(`You need ${fmt(Math.ceil(short))} more papers for that.`);return}
   if(typeof S.brief==="string"){
-    const [,o,,act]=brief().o[k],e=gamble(o);if(e.f)earn(secs(e.f));opinion(e.a||0);rival(e.o||0);act();
+    const [,o,,act]=brief().o[k],e=gamble(o);if(e.f)earn(secs(e.f));opinion(e.a||0);rival(e.o||0);act(e);
     if(S.brief==="gaffe")S.gaffe=null;if(S.brief==="ask")laterAsk();S.brief=S.place=null;S.briefs++;S.tb++;laterBrief();tray();paint();return;
   }
   const [,o,next]=brief().o[k];
@@ -2073,7 +2247,7 @@ const dareNeeds=()=>Math.max(5,Math.ceil(S.seats/10));
 const clauseNeeds=()=>S.laws.length<FINISHED?CLAUSE_SEATS:HOUSE_SEATS+CLAUSE_STEP*S.laws.length; // seats for the next clause
 const lawsDue=()=>S.seats<clauseNeeds()||S.conf<CONF.need||S.laws.length>=CLAUSES.length?0:1; // one at a time, however many seats you hold
 function newTerm(){return {budget:null,offer:null,lastBudget:budgetOf()?.id||null,forms:0,term:0,partner:null,urg:0,urgCd:0,annCd:ANN.every,annN:1,heard:{},plan:0,fever:0,brief:null,nextBrief:45,nextBird:60,
-  memo:[],promise:null,lastVow:S.promise,gsets:0,tb:0,tk:0,tu:0,tc:0,ta:0,tlow:100,follow:null,
+  memo:[],begun:0,promise:null,lastVow:S.promise,gsets:0,tb:0,tk:0,tu:0,tc:0,ta:0,tlow:100,follow:null,
   opp:OPP.start,termT:0,age:0,camp:null,trail:null,talks:null,deal:null,nextMove:240,nextAsk:200,scandal:null,gaffe:null,nextGaffe:420,trip:[],place:null,debated:false}}
 function convene(){
   if(!lawsDue())return;
@@ -2084,7 +2258,7 @@ function convene(){
 }
 function runConvention(){
   if(!lawsDue())return;
-  S.ch=S.nextCh=null;Object.assign(S,newTerm(),{own:DEPTS.map(()=>0),ups:[],hs:0,hr:0,apv:55,seats:0,conf:CONF.max,cab:[],exp:{},picks:1,pending:false,goals:[]});
+  S.ch=S.nextCh=null;taleBack();Object.assign(S,newTerm(),{own:DEPTS.map(()=>0),ups:[],hs:0,hr:0,apv:55,seats:0,conf:CONF.max,cab:[],exp:{},picks:1,pending:false,goals:[]});
   sound("bell");lights();tray();save();paint();pickLaw();
 }
 function pickLaw(){
@@ -2160,7 +2334,7 @@ function runElection(snap=false){
   const hung=willHang(g),how=snap?"fell":hung?"hung":!oppOn()?"election":lead()>=60?"landslide":lead()<0?"behind":"election";if(!snap&&oppOn()){if(lead()>=60)S.slides++;if(lead()<0)S.upsets++}
   const exp={...S.exp};S.cab.forEach(id=>exp[id]=Math.min(5,(exp[id]||0)+1));
   if(!snap&&S.ch&&g>=dareNeeds()){if(!S.chDone.includes(S.ch))S.chDone=[...S.chDone,S.ch];toast(`Challenge complete: ${CHALLENGES.find(c=>c.id===S.ch).n}. Everything is 10% faster for good.`)}
-  S.ch=S.nextCh;S.nextCh=null;
+  S.ch=S.nextCh;S.nextCh=null;taleBack();
   Object.assign(S,newTerm(),headStart(before+g),{apv:55,seats:before+g,terms:S.terms+1,pending:!hung,exp,conf:snap?CONF.after:Math.min(CONF.max,S.conf+1),...snap?{fell:S.fell+1,fellT:S.terms+1}:{}});opinion(0);
   S.cab=S.cab.slice(0,slots()); // some ministers have lost their seats too
   if(hung){S.talks={t:0};S.brief="talks"}
@@ -2325,12 +2499,12 @@ function buildLists(){
 }
 function effect(e){
   if(e.g)return `50/50: ${effect(e.g[0])} or ${effect(e.g[1])}`;
-  return [e.f?`${plus(secs(e.f))} papers`:"",e.a?`${e.a>0?"+":"\u2212"}${Math.abs(e.a)} approval`:"",e.o?`rivals ${e.o>0?"+":"\u2212"}${Math.abs(e.o)}`:"",e.m?`${e.place} ${e.m>0?"+":"\u2212"}${Math.abs(e.m)}`:"",e.note||""].filter(Boolean).join(", ");
+  return [e.f?`${plus(secs(e.f))} papers`:"",e.a?`${e.a>0?"+":"\u2212"}${Math.abs(e.a)} approval`:"",e.o?`rivals ${e.o>0?"+":"\u2212"}${Math.abs(e.o)}`:"",e.m?`${e.place} ${e.m>0?"+":"\u2212"}${Math.abs(e.m)}`:"",e.v?`${e.v>0?"+":"\u2212"}${Math.round(Math.abs(e.v)*MARK.each*100)}% at the polls`:"",e.c?`${e.c>0?"+":"\u2212"}${Math.abs(e.c)} confidence`:"",e.note||""].filter(Boolean).join(", ");
 }
 function tray(){
   const t=$("tray");t.classList.toggle("empty",S.brief===null);
   if(S.brief===null){t.innerHTML="<p style='margin:0'>"+(S.scandal?`${SCANDALS[S.scandal.i].n} is in the news, and costing you approval.`:"In-tray empty. Enjoy it while it lasts.")+"</p>";return}
-  const B=brief();t.classList.toggle("hot",typeof S.brief==="string"&&S.brief!=="place"&&S.brief!=="ask");
+  const B=brief();t.classList.toggle("hot",typeof S.brief==="string"&&S.brief!=="place"&&S.brief!=="ask"&&S.brief!=="tale");
   t.innerHTML=`<h2>${B.t}${S.brief==="ask"&&!S.relaxed?'<em class="bell"></em>':""}</h2><p>${B.p}</p><div class="choices">${B.o.map((o,k)=>`<button data-k="${k}"${B.o.length<2?' class="wide"':""}>${o[0]}<span></span></button>`).join("")}</div>`;
   trayEls=[...t.querySelectorAll(".choices span")];trayFx();
 }
@@ -2522,6 +2696,8 @@ function paintRecord(F){
   put("recA",[["Papers, all time",fmt(S.all)],["Papers, this term",fmt(S.term)],["Stamped by hand",fmt(S.clicks)],["Staff",fmt(S.own.reduce((a,b)=>a+b,0))]]);
   put("recB",[["Briefings answered",S.briefs],["Promises kept",S.kept],["Term goals met",S.gdone],["Perfect question times",S.aces],["Challenges complete",S.chDone.length],["Clauses written",S.laws.length],["Regional projects",built()],["Ministerial visits",S.trips],["Breaking news incidents",S.incidents],["Kererū caught",S.birds]]);
   put("recC",[["From seats","+"+pc(seatX(S.seats)-1)],["From honours","+"+S.hon.length+"%"],["Hiring cost",pc(F.cost)],["Speed while away",`${pc(F.away)}, up to ${F.cap} hours`]]);
+  const told=Object.keys(S.past).length;hid($("taleBox"),!taleOn()&&!told);txt($("taleT"),`Stories, ${told} of ${TALES.length}`);
+  html($("taleL"),TALES.map(T=>{const last=taleLast(T),met=last||S.beat?.id===T.id||S.tales.some(x=>x.id===T.id);return `<div class="hon${last?"":" no"}"><b>${met?T.n:"???"}</b><span>${last||(met?"Not over yet.":"You haven't met this one.")}</span></div>`}).join(""));
 }
 const attr=(n,k,v)=>{v=String(v);if(n.getAttribute(k)!==v)n.setAttribute(k,v)};
 const SWITCHES={ // what each one says when it's on and off
@@ -2752,15 +2928,16 @@ function step(dt){
   if(shown("apv"))S.apv+=(F.base-S.apv)*(1-Math.exp(-.002*F.decay*dt));opinion(F.rise*dt); // even at 0, this keeps approval inside its limits
   if(S.tut<0&&shown("day")&&(S.nextNews-=dt)<=0){S.nextNews=GAP.news+Math.random()*180;breaking()}
   termTick(dt);campaign(dt);regionsTick(dt);
+  if(!S.talks&&!document.hidden)for(const x of S.tales)x.w=Math.max(0,x.w-dt); // only time you spend playing counts
   S.tlow=Math.min(S.tlow,S.apv);
   S.wait+=dt;for(let i=S.best+1;i<DEPTS.length;i++)if(S.own[i]>0){S.best=i;S.wait=0}
   if(!S.goals.length)setGoals();checkGoals();
   staffWork(dt);
   if(S.brief===null&&S.camp!==0&&shown("desk")&&(S.nextBrief-=dt)<=0){
     let k=S.follow;const held=S.follow;
-    if(k===null){const pool=BRIEFS.map((_,i)=>i).filter(i=>!BRIEFS[i].id&&!S.seen.includes(i));k=pool[Math.floor(Math.random()*pool.length)]}
+    if(k===null){const pool=BRIEFS.map((_,i)=>i).filter(i=>!BRIEFS[i].id&&!BRIEFS[i].old&&!S.seen.includes(i));k=pool[Math.floor(Math.random()*pool.length)]}
     S.follow=null;S.briefAge=0;
-    if(held===null&&regOn()&&!S.gaffe&&!S.scandal&&!(oppOn()&&S.nextAsk<=0)&&!S.camp&&Math.random()<REG.briefs)k=localBrief();
+    if(!S.gaffe&&!S.scandal&&!(oppOn()&&S.nextAsk<=0)&&!S.camp){if(taleNext()){S.follow=held;k="tale"}else if(held===null&&regOn()&&Math.random()<REG.briefs)k=localBrief()}
     if(S.gaffe){S.follow=held;k="gaffe"}else if(S.scandal){S.follow=held;k="scandal"}else if(S.camp>0){S.follow=held;k="trail";S.trail=nextStop()}else if(oppOn()&&S.nextAsk<=0){S.follow=held;k="ask";S.askT=GAP.bell;$("sr").textContent="Question time is at 2:00pm. You have 45 seconds to go in."}
     if(early()&&!S.briefs)k=BRIEFS.findIndex(b=>b.t===FIRST_BRIEF); // an easy one to start with
     S.brief=k;tray();$("sr").textContent="New briefing: "+brief().t;
@@ -2777,7 +2954,7 @@ let work=0;
 function staffWork(dt){ // ministers who do things for you
   const has=id=>S.cab.includes(id)&&here(id);if(!S.cab.length||S.ch==="chairs")return;
   if(has("auto"))earn(clickVal()*5*skill("auto")*dt);
-  if(S.brief!==null&&S.brief!=="talks"){S.briefAge+=dt;if(has("diary")&&(S.brief==="ask"?!S.relaxed&&S.askT<=2:S.briefAge>=10)){const v=o=>o.g?(o.g[0].a||0)/2+(o.g[1].a||0)/2:o.a||0,o=brief().o;answer(S.brief==="ask"?1:typeof S.brief==="string"||v(o[0][1])>=v(o[1][1])?0:1)}}
+  if(S.brief!==null&&S.brief!=="talks"){S.briefAge+=dt;if(has("diary")&&S.brief!=="tale"&&(S.brief==="ask"?!S.relaxed&&S.askT<=2:S.briefAge>=10)){const v=o=>o.g?(o.g[0].a||0)/2+(o.g[1].a||0)/2:o.a||0,o=brief().o;answer(S.brief==="ask"?1:typeof S.brief==="string"||v(o[0][1])>=v(o[1][1])?0:1)}}
   if((work+=dt)<1)return;work=0;
   if(has("deleg"))passAll(true);
   if(has("chief"))for(let k=0;k<5;k++){
