@@ -27,8 +27,8 @@ await ev(()=>{S.term=3e6;S.forms=0;setTab('hire')});await tip('elect','#coGo',()
 await ev(()=>{S.seats=2;S.terms=2;S.tips.push('opp')});await tip('cab','#coGo',()=>tap('#coGo'));T('everything is out from term 2',await ev(()=>['bulk','t-goals','announce','urgency','tray','t-hon'].every(i=>!$(i).hidden)));
 await ev(()=>{S.terms=3;paint()});T('next bar retires in term 3',await ev(()=>$('nx').hidden&&!document.body.classList.contains('guided')));
 // replay and skip
-await tap('#t-set');await tap('#tourB');for(let i=1;i<6;i++){await p.waitForTimeout(250);if(i<5&&!await p.isVisible('#coGo'))break;await tap('#coGo')}T('replay runs to the end',await ev(()=>S.tut===-1&&S.ups.length===1));
-if(!o.hasTouch){await tap('#t-set');await tap('#tourB');await p.keyboard.press('Escape');T('Escape skips',await ev(()=>S.tut)===-1)}
+await tap('#t-set');await ev(()=>{$('opts').open=true});await tap('#tourB');for(let i=1;i<6;i++){await p.waitForTimeout(250);if(i<5&&!await p.isVisible('#coGo'))break;await tap('#coGo')}T('replay runs to the end',await ev(()=>S.tut===-1&&S.ups.length===1));
+if(!o.hasTouch){await tap('#t-set');await ev(()=>{$('opts').open=true});await tap('#tourB');await p.keyboard.press('Escape');T('Escape skips',await ev(()=>S.tut)===-1)}
 const f=await(await b.newContext(o)).newPage();f.on('pageerror',e=>errs.push(e.message));await f.goto(GAME);await f.waitForTimeout(200);await f.click('#coSkip');await f.waitForTimeout(200);T('“I know how to play” shows everything',await f.evaluate(()=>S.guide===0&&$('nx').hidden&&['bulk','t-goals','announce','urgency','tray','t-elect','t-cab','t-hon'].every(i=>!$(i).hidden)));
 T('wide enough',await ev(()=>document.documentElement.scrollWidth<=innerWidth));T('no errors',!errs.length,errs);return p};
 const ph=(w,h)=>({viewport:{width:w,height:h},isMobile:true,hasTouch:true});
