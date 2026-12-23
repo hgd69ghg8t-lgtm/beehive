@@ -9,8 +9,9 @@ const go=async(c,u)=>{const p=await c.newPage();p.on('pageerror',e=>errs.push(e.
 const pick=(all,beta)=>JSON.stringify(Object.entries(all).filter(([k])=>k.startsWith(OURS)===beta).sort());
 const play=(p,name,seats)=>p.evaluate(([name,seats])=>{$('dlg').open&&$('dlg').close();Object.assign(S,{tut:-1,guide:0,pm:name,seats,terms:3,forms:1e6});for(let i=0;i<20;i++)step(1);hire(0);save();return S.pm},[name,seats]);
 const c=await world(),live=await go(c,LIVE);await play(live,'Live',44);const names=Object.keys(await stored(live)).sort();
-T('the live game keeps the names it has always used',names.join()==='beehive-save-v1,beehive-save-v1-tab,beehive-seen',names);await live.close();
-let p=await go(c,BETA);const before=pick(await stored(p),false);
+T('the live game keeps the names it has always used',names.join()==='beehive-save-v1,beehive-save-v1-tab,beehive-seen',names);
+// A game saves as it closes, and other tabs can be slow to see that. So take before and after in one tab, moving from page to page
+let p=live;await p.goto(BETA);const before=pick(await stored(p),false);
 r=await p.evaluate(()=>[S.seats,S.pm,S.all,$('dlg').open]);T('beta starts fresh beside a live save',r[0]===0&&r[1]===''&&r[2]===0&&r[3],r);
 // everything that stores something: play, save, reload, start over, a broken save, what's new
 const asked=new Set(),note=async()=>(await p.evaluate(()=>asked)).forEach(k=>asked.add(k));
@@ -23,11 +24,11 @@ T('beta only ever asks for its own names',asked.size>3&&[...asked].every(k=>k.st
 T('the live save is exactly as it was',pick(await stored(p),false)===before);
 // both open at once: neither pauses the other
 const l2=await go(c,LIVE);r=[await l2.evaluate(()=>{save();return [paused,S.pm,S.seats]}),await p.evaluate(()=>{save();return [paused,S.pm,S.seats]})];T('both can be open at once',JSON.stringify(r)==='[[false,"Live",44],[false,"Beta",9]]',r);
-await p.close();const mid=pick(await stored(l2),true);await play(l2,'Live',45);r=await l2.evaluate(()=>asked);T('the live game never asks for a beta name',r.length>3&&r.every(k=>!k.startsWith(OURS)&&k[0]!=='*'),r);T('or changes one',pick(await stored(l2),true)===mid);
+await l2.goto(LIVE+'blank');await l2.close();await p.goto(LIVE+'blank');const mid=pick(await stored(p),true);await p.goto(LIVE);await play(p,'Live',45);r=await p.evaluate(()=>asked);T('the live game never asks for a beta name',r.length>3&&r.every(k=>!k.startsWith(OURS)&&k[0]!=='*'),r);r=pick(await stored(p),true);T('or changes one',mid.length>50&&r===mid,[r,mid]);
 // any new kind of storage has to be thought about here first
 const js=page(true),odd=js.match(/sessionStorage|indexedDB|document\.cookie|serviceWorker|BroadcastChannel|\bcaches\.|localStorage(?!\.(?:getItem|setItem|removeItem)\()/g);T('nothing else is stored',!odd,odd);
 // a live game can be brought across by file
-r=await l2.evaluate(()=>JSON.stringify(S));const p3=await go(c,BETA);await p3.evaluate(()=>{$('dlg').open&&$('dlg').close()});await p3.setInputFiles('#file',{name:'beehive.json',mimeType:'application/json',buffer:Buffer.from(r)});await p3.click('[data-x=y]');T('a saved file from the live game opens in beta',await p3.evaluate(()=>S.pm==='Live'&&S.seats===45));
+r=await p.evaluate(()=>JSON.stringify(S));const p3=await go(c,BETA);await p3.evaluate(()=>{$('dlg').open&&$('dlg').close()});await p3.setInputFiles('#file',{name:'beehive.json',mimeType:'application/json',buffer:Buffer.from(r)});await p3.click('[data-x=y]');T('a saved file from the live game opens in beta',await p3.evaluate(()=>S.pm==='Live'&&S.seats===45));
 T('and still leaves the live save alone',JSON.parse((await stored(p3))['beehive-save-v1']).pm==='Live');
 // it says so
 for(const [n,o] of [['desktop',{}],['phone',{viewport:{width:360,height:640},isMobile:true,hasTouch:true}]]){const w=await world(o),q=await go(w,BETA),z=await go(w,LIVE);
