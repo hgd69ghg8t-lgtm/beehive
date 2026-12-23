@@ -232,7 +232,7 @@ function electionDeal(g,snap=false){ // [what, now, after]
   if(!S.gentle&&S.seats<REG.from&&n>=REG.from&&!regOn())o.push(["Regions map","Closed","Opens"]);
   return o;
 }
-const dealTable=(g,snap=false)=>`<table class="deal"><thead><tr><th>What changes</th><th>Now</th><th>After</th></tr></thead><tbody>${electionDeal(g,snap).map(x=>`<tr${x[0]==="Budget"?' class="w"':""}><th>${x[0]}</th><td>${x[1]}</td><td>${x[2]}</td></tr>`).join("")}</tbody></table>${!snap&&S.gentle&&NEWS_OF[S.terms+1]&&(S.terms+1!==OPENS.reg||S.seats+g>=REG.from)?`<p class="soon">New next term: <b>${willHang(g)&&!S.hungs?"coalition talks":NEWS_OF[S.terms+1]}</b>.</p>`:""}`;
+const dealTable=(g,snap=false)=>`<table class="deal"><thead><tr><th>What changes</th><th>Now</th><th>After</th></tr></thead><tbody>${electionDeal(g,snap).map(x=>`<tr${x[0]==="Budget"?' class="w"':""}><th>${x[0]}</th><td>${x[1]}</td><td>${x[2]}</td></tr>`).join("")}</tbody></table>${!snap&&S.gentle&&NEWS_OF[S.terms+1]&&!(S.terms+1===OPENS.vow&&inPart(2))&&(S.terms+1!==OPENS.reg||S.seats+g>=REG.from)?`<p class="soon">New next term: <b>${willHang(g)&&!S.hungs?"coalition talks":NEWS_OF[S.terms+1]}</b>.</p>`:""}`;
 const costMemo=[];
 function unit(i,own,b=DEPTS[i].c*fx().cost){return Math.ceil(b*1.15**own*(own?1:1-helped(i)))}
 function costOf(i,n){
@@ -651,7 +651,7 @@ function pickLaw(){
   show(`<p class="kick">${S.picks} ${S.picks===1?"clause":"clauses"} to write. ${S.laws.length} of ${S.laws.length<FINISHED?FINISHED:CLAUSES.length} done.</p><h2>Add a clause</h2>${left.map(c=>`<button class="opt" data-x="${c.id}"><b>${c.n}</b>${c.d}</button>`).join("")}`,id=>{
     if(law(id))return;S.laws=[...S.laws,id];S.picks--;
     if(S.picks){save();pickLaw();$("dlg").scrollTop=0;return}
-    const h=headStart(0);S.own=h.own;S.ups=h.ups;S.hs=h.hs;S.hr=h.hr;setGoals();lights();setTab("hire");
+    const h=headStart(0);S.own=h.own;S.ups=h.ups;S.hs=h.hs;S.hr=h.hr;setGoals(!(S.gentle&&part()===3));lights();setTab("hire"); // a new player may not have had a promise yet, and the partner is enough for one term
     save();paint();
     if(!finish()&&!partCard())$("dlg").close();
   },true);
@@ -1065,7 +1065,7 @@ function paint(){
     hid($("memoBox"),S.terms<2);const mem=memories();txt($("memoT"),mem.length?"It counts at your next election. Then they forget.":"Nothing yet. It won't last.");
     html($("memo"),mem.map(x=>`<li class="${x[3]?"up1":""}"><span><b>${x[0]}</b>${x[1]?`<small>${x[1]}</small>`:""}</span><strong>${x[2]}</strong></li>`).join(""));
     txt($("elRule"),`After your first term, you can call one from ${TERM.call/60} minutes in, and a ${TERM.camp/60} minute campaign comes first.`);
-    const p=partner();txt($("elPartner"),S.talks?"None yet. Coalition talks are under way.":walked()?`${p.n} walked out. You get nothing from them until the next election.`:p.n?`${p.n}. ${S.deal?p.dd:p.d}${S.deal?.length?` You agreed to: ${S.deal.map(i=>`${p.wants[i].n.replace(/^./,x=>x.toLowerCase())} (${p.wants[i].d.toLowerCase().replace(/\.$/,"")})`).join("; ")}.`:""}`:"None. You are running a caretaker government until your next election.");
+    const p=partner();txt($("elPartner"),S.talks?"None yet. Coalition talks are under way.":walked()?`${p.n} walked out. You get nothing from them until the next election.`:p.n?`${p.n}. ${S.deal?p.dd:p.d}${S.deal?.length?` You agreed to: ${S.deal.map(i=>`${p.wants[i].n.replace(/^./,x=>x.toLowerCase())} (${p.wants[i].d.toLowerCase().replace(/\.$/,"")})`).join("; ")}.`:""}${S.give?.how==="gave"&&S.give.who===p.id?` This term they also got: ${favour().n.replace(/^./,x=>x.toLowerCase())} (${favour().d.toLowerCase().replace(/\.$/,"")}).`:""}`:"None. You are running a caretaker government until your next election.");
   }
   if(tab==="reg")paintRegions();
   if(tab==="hon"){txt($("honTitle"),`${S.hon.length} of ${HONOURS.length} honours`);[...$("hons").children].forEach((d,i)=>d.classList.toggle("no",!S.hon.includes(i)))}

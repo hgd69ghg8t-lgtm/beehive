@@ -789,13 +789,13 @@ const PARTNERS=[
    {n:"A paddock on the forecourt",d:"Levels 1 to 5 process 5% less.",fx:{lo:.95}},{n:"Gumboots in the House",d:"Approval slips 10% faster.",fx:{decay:1.1}},{n:"A paper about having fewer papers",d:"Everything processes 5% less.",fx:{all:.95}}]},
  {id:"compost",n:"The Compost Party",d:"Approval slips at half speed. Hiring costs 10% more.",decay:.5,cost:1.1,
   dd:"Approval slips at a quarter of the speed. Hiring costs 10% more.",deal:{decay:.25},wants:[
-   {n:"Worms on every floor",d:"Hiring costs 5% more.",fx:{cost:1.05}},{n:"The ministerial car becomes a bicycle",d:"Urgency takes 30 seconds longer to be ready.",fx:{urgCd:30}},{n:"Cabinet meets by candlelight",d:"Level 6 and up process 5% less.",fx:{hi:.95}}]},
+   {n:"Worms on every floor",d:"Hiring costs 5% more.",fx:{cost:1.05}},{n:"The ministerial car becomes a bicycle",d:"Urgency takes 30 seconds longer to be ready.",b:"urgency 30s slower",fx:{urgCd:30}},{n:"Cabinet meets by candlelight",d:"Level 6 and up process 5% less.",fx:{hi:.95}}]},
  {id:"handshake",n:"The Handshake Party",d:"Everything processes 25% more. Kererū visit half as often.",all:1.25,bird:2,
   dd:"Everything processes 40% more. Kererū visit half as often.",deal:{all:1.4},wants:[
-   {n:"A morning tea for every decision",d:"Everything processes 5% less.",fx:{all:.95}},{n:"A ministry for handshakes",d:"Hiring costs 5% more.",fx:{cost:1.05}},{n:"A say in every announcement",d:"Announcements lift approval by 1 point less.",fx:{ann:-1}}]},
+   {n:"A morning tea for every decision",d:"Everything processes 5% less.",fx:{all:.95}},{n:"A ministry for handshakes",d:"Hiring costs 5% more.",fx:{cost:1.05}},{n:"A say in every announcement",d:"Announcements lift approval by 1 point less.",b:"−1 on announcements",fx:{ann:-1}}]},
  {id:"tunnel",n:"Tunnels First",d:"Level 6 and up, and the basements, process 40% more. Levels 1 to 5 process 20% less.",hi:1.4,lo:.8,
   dd:"Level 6 and up, and the basements, process 60% more. Levels 1 to 5 process 20% less.",deal:{hi:1.6},wants:[
-   {n:"A tunnel to the café",d:"Hiring costs 5% more.",fx:{cost:1.05}},{n:"Windows replaced with pictures of tunnels",d:"Approval settles 4 points lower.",fx:{base:-4}},{n:"A tunnel mentioned in every announcement",d:"Announcements lift approval by 1 point less.",fx:{ann:-1}}]}
+   {n:"A tunnel to the café",d:"Hiring costs 5% more.",fx:{cost:1.05}},{n:"Windows replaced with pictures of tunnels",d:"Approval settles 4 points lower.",fx:{base:-4}},{n:"A tunnel mentioned in every announcement",d:"Announcements lift approval by 1 point less.",b:"−1 on announcements",fx:{ann:-1}}]}
 ];
 const ALONE={id:"alone",n:"Govern alone",d:"You have the numbers. Everything processes 50% more, and there is nobody else to blame.",all:1.5};
 // Cabinet: one minister per seat threshold. They stay on through elections.
@@ -1728,7 +1728,7 @@ function startBill(id){
 const FAVOUR={after:60,gave:1,bluff:2};
 const BUSTER={id:"buster",n:"Philippa Buster",wants:[{n:"A longer lunch",d:"Hiring costs 5% more.",fx:{cost:1.05}},{n:"Her speech, on every noticeboard",d:"Everything processes 5% less.",fx:{all:.95}},{n:"A window",d:"Level 6 and up process 5% less.",fx:{hi:.95}}]};
 const FAVOUR_NEWS={gave:["{P} thank government, ask what else there is","Philippa Buster thanks government, at length"],bluff:["{P} say they were never that keen","Philippa Buster withdraws request, reads out the withdrawal"],walked:["{P} walk out, come back for coats, walk out again","Philippa Buster moves to the back row. Back row moves too"]};
-// S.give: {who, i, how}. how is ask while it's in the in-tray, then gave, bluff or walked. It's kept apart from S.deal, which has its own terms
+// A want's b is a shorter d, for the button. S.give: {who, i, how}. how is ask while it's in the in-tray, then gave, bluff or walked. It's kept apart from S.deal, which has its own terms
 const asker=(id=S.give?.who)=>PARTNERS.find(p=>p.id===id)||BUSTER,walked=()=>S.give?.how==="walked"&&S.give.who===S.partner;
 const favour=()=>S.give?asker().wants[S.give.i]:null;
 const favourDue=()=>inPart(3)&&!S.give&&S.terms>=TERM.from&&S.tut<0&&phase()==="gov"&&S.age>=TERM.first+FAVOUR.after;
@@ -1738,15 +1738,15 @@ function favourNext(){
 }
 function favourBrief(){
   const p=asker(),W=favour(),own=p===BUSTER,done=how=>{const mark=FAVOUR[how];S.give={...S.give,how};if(mark)recall(how,mark);strip(FAVOUR_NEWS[how][own?1:0].replace("{P}",p.n)+".")};
-  return {t:`${p.n} ${own?"wants":"want"} something`,p:`“${W.n}.” ${own?"She has brought notes.":"If they walk, so does their bonus."}`,o:[
-    ["Agree",{v:FAVOUR.gave,note:W.d.replace(/^./,x=>x.toLowerCase()).replace(/\.$/,"")},null,()=>done("gave")],
-    [`Call ${own?"her":"their"} bluff`,{note:`50/50: ${effect({v:FAVOUR.bluff})}, or ${own?canLose()?"\u22121 confidence":"nothing":`they walk out${canLose()?", \u22121 confidence":""}`}`},null,()=>{
+  return {t:`${p.n} ${own?"wants":"want"} something`,p:`“${W.n}.” ${own?"She has brought notes.":"If they walk, the bonus goes."}`,o:[
+    ["Agree",{v:FAVOUR.gave,note:W.b||W.d.replace(/^./,x=>x.toLowerCase()).replace(/\.$/,"")},null,()=>done("gave")],
+    [`Call ${own?"her":"their"} bluff`,{note:`50/50: ${effect({v:FAVOUR.bluff})}, or ${own?canLose()?"\u22121 confidence":"nothing":`they walk${canLose()?", \u22121 confidence":""}`}`},null,()=>{
       if(Math.random()<.5){done("bluff");toast(`${own?"She":"They"} folded. ${effect({v:FAVOUR.bluff})}.`);return}
       done("walked");const c=trust(-1,"walked");sound("wrong");toast(`${own?"She wasn't bluffing.":`${p.n} have walked out. You lose what they give you until the election.`}${c?" Confidence down 1.":""}`)}]]};
 }
 
 /* ---- the other leader ---- */
-// What Hugh Turn is up to, and which announcement works. works: a topic's id
+// What Hugh Turn is up to, and which announcement works. works: a topic's id. right, wrong: what that does to an announcement
 const HUGH={right:2,wrong:.5};
 const LINES=[
  {id:"copy",n:"Hugh Turn is copying you",works:"plan",why:"Nobody can copy what nobody understands",h:["Hugh Turn launches policy. Policy last seen on your desk","Hugh Turn unveils own ideas, in your handwriting","Hugh Turn agrees with government, only sooner"]},
@@ -2240,7 +2240,7 @@ function electionDeal(g,snap=false){ // [what, now, after]
   if(!S.gentle&&S.seats<REG.from&&n>=REG.from&&!regOn())o.push(["Regions map","Closed","Opens"]);
   return o;
 }
-const dealTable=(g,snap=false)=>`<table class="deal"><thead><tr><th>What changes</th><th>Now</th><th>After</th></tr></thead><tbody>${electionDeal(g,snap).map(x=>`<tr${x[0]==="Budget"?' class="w"':""}><th>${x[0]}</th><td>${x[1]}</td><td>${x[2]}</td></tr>`).join("")}</tbody></table>${!snap&&S.gentle&&NEWS_OF[S.terms+1]&&(S.terms+1!==OPENS.reg||S.seats+g>=REG.from)?`<p class="soon">New next term: <b>${willHang(g)&&!S.hungs?"coalition talks":NEWS_OF[S.terms+1]}</b>.</p>`:""}`;
+const dealTable=(g,snap=false)=>`<table class="deal"><thead><tr><th>What changes</th><th>Now</th><th>After</th></tr></thead><tbody>${electionDeal(g,snap).map(x=>`<tr${x[0]==="Budget"?' class="w"':""}><th>${x[0]}</th><td>${x[1]}</td><td>${x[2]}</td></tr>`).join("")}</tbody></table>${!snap&&S.gentle&&NEWS_OF[S.terms+1]&&!(S.terms+1===OPENS.vow&&inPart(2))&&(S.terms+1!==OPENS.reg||S.seats+g>=REG.from)?`<p class="soon">New next term: <b>${willHang(g)&&!S.hungs?"coalition talks":NEWS_OF[S.terms+1]}</b>.</p>`:""}`;
 const costMemo=[];
 function unit(i,own,b=DEPTS[i].c*fx().cost){return Math.ceil(b*1.15**own*(own?1:1-helped(i)))}
 function costOf(i,n){
@@ -2659,7 +2659,7 @@ function pickLaw(){
   show(`<p class="kick">${S.picks} ${S.picks===1?"clause":"clauses"} to write. ${S.laws.length} of ${S.laws.length<FINISHED?FINISHED:CLAUSES.length} done.</p><h2>Add a clause</h2>${left.map(c=>`<button class="opt" data-x="${c.id}"><b>${c.n}</b>${c.d}</button>`).join("")}`,id=>{
     if(law(id))return;S.laws=[...S.laws,id];S.picks--;
     if(S.picks){save();pickLaw();$("dlg").scrollTop=0;return}
-    const h=headStart(0);S.own=h.own;S.ups=h.ups;S.hs=h.hs;S.hr=h.hr;setGoals();lights();setTab("hire");
+    const h=headStart(0);S.own=h.own;S.ups=h.ups;S.hs=h.hs;S.hr=h.hr;setGoals(!(S.gentle&&part()===3));lights();setTab("hire"); // a new player may not have had a promise yet, and the partner is enough for one term
     save();paint();
     if(!finish()&&!partCard())$("dlg").close();
   },true);
@@ -3073,7 +3073,7 @@ function paint(){
     hid($("memoBox"),S.terms<2);const mem=memories();txt($("memoT"),mem.length?"It counts at your next election. Then they forget.":"Nothing yet. It won't last.");
     html($("memo"),mem.map(x=>`<li class="${x[3]?"up1":""}"><span><b>${x[0]}</b>${x[1]?`<small>${x[1]}</small>`:""}</span><strong>${x[2]}</strong></li>`).join(""));
     txt($("elRule"),`After your first term, you can call one from ${TERM.call/60} minutes in, and a ${TERM.camp/60} minute campaign comes first.`);
-    const p=partner();txt($("elPartner"),S.talks?"None yet. Coalition talks are under way.":walked()?`${p.n} walked out. You get nothing from them until the next election.`:p.n?`${p.n}. ${S.deal?p.dd:p.d}${S.deal?.length?` You agreed to: ${S.deal.map(i=>`${p.wants[i].n.replace(/^./,x=>x.toLowerCase())} (${p.wants[i].d.toLowerCase().replace(/\.$/,"")})`).join("; ")}.`:""}`:"None. You are running a caretaker government until your next election.");
+    const p=partner();txt($("elPartner"),S.talks?"None yet. Coalition talks are under way.":walked()?`${p.n} walked out. You get nothing from them until the next election.`:p.n?`${p.n}. ${S.deal?p.dd:p.d}${S.deal?.length?` You agreed to: ${S.deal.map(i=>`${p.wants[i].n.replace(/^./,x=>x.toLowerCase())} (${p.wants[i].d.toLowerCase().replace(/\.$/,"")})`).join("; ")}.`:""}${S.give?.how==="gave"&&S.give.who===p.id?` This term they also got: ${favour().n.replace(/^./,x=>x.toLowerCase())} (${favour().d.toLowerCase().replace(/\.$/,"")}).`:""}`:"None. You are running a caretaker government until your next election.");
   }
   if(tab==="reg")paintRegions();
   if(tab==="hon"){txt($("honTitle"),`${S.hon.length} of ${HONOURS.length} honours`);[...$("hons").children].forEach((d,i)=>d.classList.toggle("no",!S.hon.includes(i)))}

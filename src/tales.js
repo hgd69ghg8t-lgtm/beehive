@@ -266,7 +266,7 @@ function startBill(id){
 const FAVOUR={after:60,gave:1,bluff:2};
 const BUSTER={id:"buster",n:"Philippa Buster",wants:[{n:"A longer lunch",d:"Hiring costs 5% more.",fx:{cost:1.05}},{n:"Her speech, on every noticeboard",d:"Everything processes 5% less.",fx:{all:.95}},{n:"A window",d:"Level 6 and up process 5% less.",fx:{hi:.95}}]};
 const FAVOUR_NEWS={gave:["{P} thank government, ask what else there is","Philippa Buster thanks government, at length"],bluff:["{P} say they were never that keen","Philippa Buster withdraws request, reads out the withdrawal"],walked:["{P} walk out, come back for coats, walk out again","Philippa Buster moves to the back row. Back row moves too"]};
-// S.give: {who, i, how}. how is ask while it's in the in-tray, then gave, bluff or walked. It's kept apart from S.deal, which has its own terms
+// A want's b is a shorter d, for the button. S.give: {who, i, how}. how is ask while it's in the in-tray, then gave, bluff or walked. It's kept apart from S.deal, which has its own terms
 const asker=(id=S.give?.who)=>PARTNERS.find(p=>p.id===id)||BUSTER,walked=()=>S.give?.how==="walked"&&S.give.who===S.partner;
 const favour=()=>S.give?asker().wants[S.give.i]:null;
 const favourDue=()=>inPart(3)&&!S.give&&S.terms>=TERM.from&&S.tut<0&&phase()==="gov"&&S.age>=TERM.first+FAVOUR.after;
@@ -276,15 +276,15 @@ function favourNext(){
 }
 function favourBrief(){
   const p=asker(),W=favour(),own=p===BUSTER,done=how=>{const mark=FAVOUR[how];S.give={...S.give,how};if(mark)recall(how,mark);strip(FAVOUR_NEWS[how][own?1:0].replace("{P}",p.n)+".")};
-  return {t:`${p.n} ${own?"wants":"want"} something`,p:`“${W.n}.” ${own?"She has brought notes.":"If they walk, so does their bonus."}`,o:[
-    ["Agree",{v:FAVOUR.gave,note:W.d.replace(/^./,x=>x.toLowerCase()).replace(/\.$/,"")},null,()=>done("gave")],
-    [`Call ${own?"her":"their"} bluff`,{note:`50/50: ${effect({v:FAVOUR.bluff})}, or ${own?canLose()?"\u22121 confidence":"nothing":`they walk out${canLose()?", \u22121 confidence":""}`}`},null,()=>{
+  return {t:`${p.n} ${own?"wants":"want"} something`,p:`“${W.n}.” ${own?"She has brought notes.":"If they walk, the bonus goes."}`,o:[
+    ["Agree",{v:FAVOUR.gave,note:W.b||W.d.replace(/^./,x=>x.toLowerCase()).replace(/\.$/,"")},null,()=>done("gave")],
+    [`Call ${own?"her":"their"} bluff`,{note:`50/50: ${effect({v:FAVOUR.bluff})}, or ${own?canLose()?"\u22121 confidence":"nothing":`they walk${canLose()?", \u22121 confidence":""}`}`},null,()=>{
       if(Math.random()<.5){done("bluff");toast(`${own?"She":"They"} folded. ${effect({v:FAVOUR.bluff})}.`);return}
       done("walked");const c=trust(-1,"walked");sound("wrong");toast(`${own?"She wasn't bluffing.":`${p.n} have walked out. You lose what they give you until the election.`}${c?" Confidence down 1.":""}`)}]]};
 }
 
 /* ---- the other leader ---- */
-// What Hugh Turn is up to, and which announcement works. works: a topic's id
+// What Hugh Turn is up to, and which announcement works. works: a topic's id. right, wrong: what that does to an announcement
 const HUGH={right:2,wrong:.5};
 const LINES=[
  {id:"copy",n:"Hugh Turn is copying you",works:"plan",why:"Nobody can copy what nobody understands",h:["Hugh Turn launches policy. Policy last seen on your desk","Hugh Turn unveils own ideas, in your handwriting","Hugh Turn agrees with government, only sooner"]},
