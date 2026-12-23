@@ -23,12 +23,10 @@ It's free, and it saves as you go here too. The two versions keep separate saves
 
 ## Hot off the photocopier
 
-**Version 30: The Short Version**
+**Version 31**
 
-- A layout made for phones, with tabs by your thumb. You can now run the country one-handed, as is tradition.
-- Treasury offers three Budgets a term. Pick one, and live with it.
-- The main screen shows what you're aiming for, and five clauses finish the constitution. Nobody was reading past five.
-- Promises are now one of your goals. Breaking them still costs nothing.
+- On phones, messages no longer cover the news. Version 30 said this was fixed. The news disagreed.
+- Your first briefing is now a real choice. Honesty is free, for a limited time.
 
 Earlier releases are in the [change log](CHANGELOG.md).
 
