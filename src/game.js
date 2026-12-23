@@ -64,6 +64,7 @@ function clean(o){ // only accept well-formed values, so a mangled save can't br
   f.trip=[];for(const v of [].concat(o.trip||[]))if(v&&f.cab.includes(v.m)&&REGIONS[v.i]&&!f.trip.some(x=>x.m===v.m||x.i===+v.i))f.trip.push({m:v.m,i:+v.i,t:num(v.t,1,0,REG.trip)});
   f.place=o.brief==="place"&&o.place&&REGIONS[o.place.i]&&LOCAL[o.place.k]?{i:+o.place.i,k:+o.place.k}:null;if(f.place)f.brief="place";
   if(!("age" in o))f.age=TERM.call; // saves from before terms had parts can call an election straight away
+  if(!("conf" in o)&&f.age>=420)f.age=Math.max(f.age,TERM.call); // so can anyone who already could, when terms were 7 minutes
   f.camp=typeof o.camp==="number"&&f.terms>=TERM.from?num(o.camp,0,0,TERM.camp):null;
   f.trail=o.brief==="trail"&&f.camp!==null&&TRAIL[o.trail]?o.trail:null;if(f.trail!==null)f.brief="trail";
   f.talks=o.talks&&typeof o.talks==="object"&&f.terms>=TERM.from&&f.seats<61&&!f.partner?{t:num(o.talks.t,0)}:null;

@@ -12,7 +12,7 @@ One HTML file that needs no internet. It's on GitHub Pages, and players can down
 | Reforms | 114 |
 | Briefings | 42 national, 22 regional |
 | Regions and projects | 16 regions, 48 projects |
-| Honours | 54 |
+| Honours | 56 |
 | Ministers | 13 |
 | Budgets | 9 |
 | Promises | 6 |
@@ -26,7 +26,7 @@ One HTML file that needs no internet. It's on GitHub Pages, and players can down
 
 - **Stamp, hire, get faster.** Papers buy staff and reforms. Approval sets how fast everyone works, and slips if you do nothing.
 - **Elections trade progress for seats.** The building resets, and seats make the next term faster.
-- **The constitution is the finish.** At 120 seats, trade them all, your cabinet and the building for one clause that changes the rules for good. Each clause needs 40 more seats than the last. After five you see the ending, and you can carry on.
+- **The constitution is the finish.** At 80 seats, with the full confidence of the House, trade them all, your cabinet and the building for one clause that changes the rules for good. After five you see the ending, and you can carry on. The sixth needs 320 seats, and each one after that 40 more.
 - **Challenge terms open after the ending.** Take on a restriction for a term, and everything gets 10% faster for good.
 
 ### A term
@@ -36,7 +36,7 @@ A first term has no parts. From term 2 it has three:
 | Part | Length | What's different |
 |---|---|---|
 | **First 100 days** | 3 minutes | Reforms cost 25% less, and approval settles 10 points higher |
-| **Governing** | Until you call an election, 7 minutes into the term at the earliest | Briefings, question time and scandals |
+| **Governing** | Until you call an election, 11 minutes into the term at the earliest | Briefings, question time and scandals |
 | **Campaign** | 3 minutes | Campaign stops replace briefings, announcements win 2 points more, and rivals launch policies twice as often. Polling day then waits for you |
 
 New things arrive a term at a time for new players: Cabinet in term 2, the Budget in 3, the rival and question time in 4, regions (with 10 seats) and hung Parliaments in 5, and promises in 6.
@@ -45,9 +45,12 @@ New things arrive a term at a time for new players: Cabinet in term 2, the Budge
 
 - **The Other Lot** rise when your approval drops, the longer you govern, and when you pass 75%. A 20 point lead wins your full seats, and trailing costs up to half. They remember scandals and skipped question times.
 - **Hung Parliament.** Under 61 seats, with a lead below 25 points, nobody wins outright. So does the first result that can. You're a caretaker until you sign a deal: floors work at 75%, with no reforms, urgency or Budget. Holding out drops up to two demands, for 3 approval each.
+- **Confidence of the House.** You have three. From term 4, a scandal that blows up costs one, and each election you win gives one back. It shows beside approval once you lose some or hold 61 seats, and a clause needs all three.
+- **Snap elections.** At no confidence your government falls: you lose seats, voters judge the term, and you start again on one. It never happens while you're away, or again for two terms.
+- **What voters remember.** Good and bad marks from this term, on the Election tab. Each moves your next result by 15%, then they're cleared. Together they can't take off more than 75% or add more than 100%.
 - **Budget day.** Once a term, pick one of three: one for speed, one for approval, one for style of play. Each has a cost and lasts until the next election.
 - **Regions.** Each has a mood, three projects and its own briefing. The average mood moves where your approval settles. Under 40, a region's projects close until it cheers up.
-- **Goals** come in threes, for as long as the term lasts. The first set earns an extra seat. A promise can be one of them, and breaking it costs nothing.
+- **Goals** come in threes, for as long as the term lasts. The first set earns an extra seat. A promise can be one of them. Keeping it wins 20% more seats. Breaking it, or not finishing it, loses 15%. In a snap election a kept one earns nothing, an unfinished one is let go, and only a broken one counts.
 - **Announcements.** One is ready every minute, and up to five can wait. Repeats within 45 seconds are half strength.
 - **Treasury help.** After half an hour without a new floor, the Treasury pays part of the next one, up to 99%.
 - **Feedback.** “Tell the Beehive” in Settings opens a form with the version, term and type of device filled in, and nothing else from the save.
@@ -63,20 +66,21 @@ Used when the screen is up to 900px wide or 500px tall. `shape()` in `src/game.j
 
 ### How long it takes
 
-**These are simulated players, not real people.** Each figure is from 30 games of version 30, picking Budgets at random.
+**These are simulated players, not real people.** Each figure is the middle of 30 games of the next release so far, picking Budgets at random. Version 30 took about 3 h 40 min and 24 terms of active play, or 9 h 15 min and 38 terms of casual play.
 
 | Milestone | Active play | Casual play |
 |---|---|---|
 | First election | about 30 min | about 55 min |
-| Level 10 | about 1 h 15 min | about 3 h 5 min |
-| First clause | about 1 h 35 min | about 3 h 50 min |
-| Constitution finished | about 3 h 40 min | about 9 h 15 min |
-| Terms played | about 24 | about 38 |
+| Level 10 | about 1 h 20 min | about 3 h |
+| First clause | about 1 h 30 min | about 3 h 40 min |
+| Constitution finished | about 3 h 50 min | about 8 h 25 min |
+| Terms played | about 15 | about 24 |
 
-- **The first clause is the longest wait.** After it, an active player writes one every 20 to 45 minutes, and a casual one every 1 to 2 hours.
+- **The first clause is the longest wait.** After it, an active player writes one every 30 to 60 minutes, and a casual one every 45 minutes to 2 hours.
+- **No simulated government has fallen yet.** Only scandals cost confidence so far, and each election won gives one back.
 - **Watch the Top-Heavy Budget.** Taken every term, it's the fastest or second fastest for everyone. The rules don't allow that, because last term's Budget isn't offered.
 
-To run them again: `node tests/pacing.js`.
+To run them again: `node tests/pacing.js`, or `node tests/habits.js` for four styles of play.
 
 ### What's been checked
 
@@ -119,7 +123,8 @@ They hold these by id, so never rename or reuse one: reforms, ministers, partner
 - **One file, no server.** Anyone can keep a copy, and nothing about a player leaves their device unless they send it.
 - **One thing at a time.** Players said it was overcrowded. So there are five tabs, briefings and incidents take turns, and new things arrive a term at a time.
 - **Say it before you press it.** Most early feedback was that people couldn't tell what something did. Buttons show their result first, and “Why?” explains papers and approval.
-- **Terms are at least 7 minutes.** They had shrunk to about 3, too short for a Budget, a promise or a debate to matter.
+- **An election can be called after 11 minutes,** so a term is at least 14 with the campaign. Terms had once shrunk to about 3 minutes, too short for a Budget, a promise or a debate to matter. Fewer, longer terms make each one count, and clauses at 80 seats keep the whole game about as long.
+- **A government falls in front of you.** The box waits until you're there and nothing else is open, and any choice that can cost confidence says so first.
 - **Question time waits for you.** You get 45 seconds to go in, and the clock stops while a box is open or the game is in the background.
 - **Five clauses, not thirteen.** Casual games took nearly 14 hours. The other eight are there to carry on with.
 - **Pick one Budget of three.** It began as five sliders, and every split we simulated finished in about the same time.

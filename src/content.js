@@ -248,7 +248,9 @@ const HONOURS=[
  ["Worm wrangler","Win all three rounds of a debate",s=>s.debates>=1],
  ["Fiscal responsibility","Deliver 10 Budgets",s=>s.budgets>=10],
  ["All eggs, one basket","Deliver the Bird Budget",s=>s.budget==="birds"],
- ["Confidence and supply","Sign a deal in a hung Parliament",s=>s.hungs>=1]
+ ["Confidence and supply","Sign a deal in a hung Parliament",s=>s.hungs>=1],
+ ["Vote of no confidence","Have your government fall",s=>s.fell>=1],
+ ["Full support of caucus","Win ten elections without falling",s=>s.terms-(s.fell?s.fellT:1)>=10]
 ];
 const NEWS=[
  [s=>s.all<100,["New government promises to hit the ground running. Ground closed for resealing.","Stamp a paper to begin. The nation waits, but politely."]],
