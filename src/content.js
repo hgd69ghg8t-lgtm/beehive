@@ -401,6 +401,14 @@ const BREAKING=[
  {t:"School kids tour building, find three rooms nobody knew about",e:{a:2,f:40}}
 ];
 // Breaking news set off by something you did. {R} is a region, {N} a number
+// Announcements. One becomes ready each minute and up to `max` wait. a = share of the usual approval lift, c = seconds of forms it costs
+const ANN={max:5,every:60,stale:45,plan:60,planX:1.5,planMax:300,swipe:8};
+const TOPICS=[
+ {id:"good",n:"Good news",a:1,c:30,h:["Government announces plan to announce plan","Minister unveils sign. Sign says “coming soon”","New bus lane opened by ute","Prime Minister pleased with things, says Prime Minister","Hard hats worn at site with nothing overhead","Good news confirmed good by independent panel of staff"]},
+ {id:"plan",n:"A new strategy",a:.4,c:15,h:["Ten-year strategy to be ready in eleven years","Strategy has four pillars. Roof to follow","New roadmap launched. Road not included","Strategy praised for its font","Framework to guide framework, says framework","Action plan promises action, and a plan"]},
+ {id:"review",n:"A review of the last review",a:.2,c:0,h:["Review finds need for review","Review of the last review to be reviewed","Terms of reference agreed. Biscuits still contested","Independent reviewer asks where the door is","Working group welcomes its own findings","Review late. Reviewers to review why"]},
+ {id:"swipe",n:"A swipe at The Other Lot",a:0,c:30,h:["The Other Lot can't count, says Minister, holding up four fingers for five","Rival plan “just our plan in a hat”","The Other Lot accused of having a go","Minister brings prop to debate. Prop wins","Rival costings found on back of a pie bag","The Other Lot “reject the premise” of Tuesday"]}
+];
 const FLASH={
   landslide:["Landslide confirmed. Geologists asked to stop ringing","Election night over by 7.04 pm. Snacks untouched"],
   behind:["Winner trails in polls, wins anyway. Pollsters lie down in dark room"],
@@ -477,7 +485,7 @@ const TOUR=[
 // One-off tips, each shown the first time it matters. over = no longer relevant
 const TIPS=[
  {id:"apv",t:"Voters have opinions",at:()=>document.querySelector(".approval"),when:()=>early()&&(S.own[1]>0||S.own[0]>=8),over:()=>!early(),p:"This is your approval. The higher it is, the faster everyone works. It slowly slips if you do nothing."},
- {id:"ann",t:"Lift your approval",go:"Later",at:()=>$("announce"),when:()=>early()&&S.tips.includes("apv")&&!S.ta&&!annStop(),over:()=>S.ta>0||!early(),p:()=>TAP+" Announce something. It costs a few forms, and you can do it once a minute."},
+ {id:"ann",t:"Lift your approval",go:"Later",at:()=>$("announce"),when:()=>early()&&S.tips.includes("apv")&&!S.ta&&!annStop(),over:()=>S.ta>0||!early(),p:()=>TAP+" Announce something, then choose what to say. A new one is ready every minute, and up to five can wait."},
  {id:"brief",t:"Your first briefing",go:"Later",at:()=>$("tray"),when:()=>early()&&S.brief!==null&&!S.briefs,over:()=>S.brief===null||!early(),p:"Someone needs a decision. The small print on each button shows what you gain and lose. There's no wrong answer."},
  {id:"house",t:"This is how you win",at:()=>$("t-elect"),when:()=>early()&&shown("elect")&&seatGain()<1&&tab!=="elect",over:()=>tab==="elect"||!early(),p:"Win elections to collect seats. Hold 61 of the 120 and you govern alone. Your first election opens at about a million forms, so keep growing."},
  {id:"goal",t:"Three things to aim for",at:()=>$("t-goals"),when:()=>early()&&shown("goals")&&tab!=="goals",over:()=>tab==="goals"||!early(),p:"Your goals have their own tab. Each one pays forms, and finishing all three wins you an extra seat."},
@@ -498,6 +506,8 @@ const TIPS=[
 /* ============ state ============ */
 // What's new, newest first. Give each release the next number: everyone sees the screen once per number
 const CHANGES=[
+ {v:17,add:["Choose what to announce: good news, a new strategy, a review, or a swipe at your rivals. Each one shows what you'd get first.","Announcements now save up. One is still ready every minute, and up to five can wait for a big day.","Every announcement makes the news."],
+  better:["The Good news button beside it still announces in one press.","Repeating a topic within 45 seconds works half as well, so mix them up."]},
  {v:16,add:["Press Why? beside your forms to see what they're made of, and the best thing to do next.","Press Why? beside approval to see where it's heading, and what's taking it there."],
   better:["Reforms, ministers, projects, urgency and elections all say what you'd get before you press.","If you've waited over half an hour for a new floor, the Treasury starts to chip in."],
   fix:["“Pass all” now counts only the reforms you can afford together."]},

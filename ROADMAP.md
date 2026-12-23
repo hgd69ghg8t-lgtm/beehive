@@ -111,6 +111,13 @@ New things to do in the long middle, where a term currently feels much like the 
 | **Personal bests** | Fastest first election, biggest win, longest government, all kept on the device | Small |
 | **Dress the Beehive** | Flags, lights and seasonal decorations, earned through honours | Medium |
 
+## Announcements (built)
+
+- **Choose what to say:** good news, a new strategy (floors work 50% faster for a minute), a free review, or a swipe at The Other Lot. Each shows its result first.
+- **Up to five can wait.** One is ready every minute, as before, so the number you can make hasn't changed. A new term starts with one.
+- **Repeats within 45 seconds are half strength.** One good news a minute works exactly as it always did.
+- **Not built yet:** announcements that come back later ("on track"), topics that suit the moment, and the Friday afternoon release.
+
 ## Suggested order
 
 1. A play test with new people, to finish stage 5
@@ -131,7 +138,7 @@ New things to do in the long middle, where a term currently feels much like the 
 
 ## Under the bonnet
 
-- **The tests are with the game.** `node tests/run.js` runs all nine, and `python3 tests/browsers.py firefox` plays it in another browser. They need Playwright and Selenium.
+- **The tests are with the game.** `node tests/run.js` runs all ten, and `python3 tests/browsers.py firefox` plays it in another browser. They need Playwright and Selenium.
 - **The source is split** into `src/`. Edit there, then run `node build.js` to make `index.html`. Players only need `index.html`.
 - **Never break a save.** Add new floors, briefings and honours to the end of their lists, because saves refer to them by position.
 

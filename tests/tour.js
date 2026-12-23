@@ -17,7 +17,7 @@ T('tour done',await ev(()=>S.tut===-1&&$('coach').hidden));await look('next bar'
 // lessons turn up when they matter
 const tip=async(id,sel,act)=>{await ev(()=>{tipGap=0});await p.waitForTimeout(250);T('lesson '+id,await ev(()=>tip?.id)===id,await ev(()=>tip?.id));if(sel&&o.hasTouch)await ev(s=>document.querySelector(s).scrollIntoView({block:'center'}),sel);await look(id,sel);await act();await p.waitForTimeout(200)};
 await ev(()=>{S.nextBird=1e9;S.forms=300;hire(1,1)});await tip('apv','#coGo',()=>tap('#coGo'));T('approval, announce and in-tray are out',await ev(()=>!annStop()&&!$('tray').hidden&&!$('top').classList.contains('pre')&&$('urgency').hidden));
-await tip('ann','#announce',()=>tap('#announce'));T('announcing closes the card',await ev(()=>$('coach').hidden&&S.ta===1));
+await tip('ann','#announce',()=>tap('#announce'));await p.waitForTimeout(150);T('the choices open over the card',await ev(()=>$('dlg').open&&!!document.querySelector('.topic')));await tap('[data-x=good]');await p.waitForTimeout(150);T('announcing closes the card',await ev(()=>$('coach').hidden&&S.ta===1));
 await ev(()=>{S.nextBrief=.01;step(.1)});T('first briefing is the easy one',await ev(()=>brief().t)==='School kids are visiting');await tip('brief','.choices button',()=>tap('.choices button'));
 await ev(()=>{S.own[0]=12});await tip('next','#coGo',()=>tap('#coGo'));T('bulk hiring is out',await p.isVisible('#bulk'));
 await ev(()=>{S.own[2]=3;S.apv=60});await tip('goal','#t-goals',()=>tap('#t-goals'));T('goals tab lists three',await ev(()=>tab==='goals'&&document.querySelectorAll('#goals .goal').length===3));await tap('#t-hire');await tip('urg','#coGo',()=>tap('#coGo'));T('urgency and goals are out',await ev(()=>!$('urgency').hidden&&!$('t-goals').hidden));
