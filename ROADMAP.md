@@ -10,9 +10,10 @@ One HTML file that needs no internet. It's on GitHub Pages, and players can down
 |---|---|
 | Floors | 14 |
 | Reforms | 114 |
-| Briefings | 42 national, 22 regional |
+| Briefings | 38 national, 22 regional |
+| Stories | 12: six from the capital, six warnings from the regions |
 | Regions and projects | 16 regions, 48 projects |
-| Honours | 56 |
+| Honours | 59 |
 | Ministers | 13 |
 | Budgets | 9 |
 | Promises | 6 |
@@ -45,9 +46,10 @@ New things arrive a term at a time for new players: Cabinet in term 2, the Budge
 
 - **The Other Lot** rise when your approval drops, the longer you govern, and when you pass 75%. A 20 point lead wins your full seats, and trailing costs up to half. They remember scandals and skipped question times.
 - **Hung Parliament.** Under 61 seats, with a lead below 25 points, nobody wins outright. So does the first result that can. You're a caretaker until you sign a deal: floors work at 75%, with no reforms, urgency or Budget. Holding out drops up to two demands, for 3 approval each.
-- **Confidence of the House.** You have three. From term 4, a scandal that blows up costs one, and each election you win gives one back. It shows beside approval once you lose some or hold 61 seats, and a clause needs all three.
+- **Confidence of the House.** You have three. From term 4, a scandal that blows up costs one, a story that blows up costs one or two, and each election you win gives one back. It shows beside approval once you lose some or hold 61 seats, and a clause needs all three.
 - **Snap elections.** At no confidence your government falls: you lose seats, voters judge the term, and you start again on one. It never happens while you're away, or again for two terms.
 - **What voters remember.** Good and bad marks from this term, on the Election tab. Each moves your next result by 15%, then they're cleared. Together they can't take off more than 75% or add more than 100%.
+- **Stories.** Some briefings come back. One new one starts each term from term 2, in place of an ordinary briefing, and up to three can wait. The straight way costs approval now and comes good later. The shortcut wins approval and seats now, and two times in three it's noticed later. Then you own up, or dig in and risk it blowing up, which costs seats and confidence. Warnings from the regions are a small certain cost or a coin toss, and staff on level B1 make the certain cost smaller. Each ends one of four ways, kept under Record.
 - **Budget day.** Once a term, pick one of three: one for speed, one for approval, one for style of play. Each has a cost and lasts until the next election.
 - **Regions.** Each has a mood, three projects and its own briefing. The average mood moves where your approval settles. Under 40, a region's projects close until it cheers up.
 - **Goals** come in threes, for as long as the term lasts. The first set earns an extra seat. A promise can be one of them. Keeping it wins 20% more seats. Breaking it, or not finishing it, loses 15%. In a snap election a kept one earns nothing, an unfinished one is let go, and only a broken one counts.
@@ -70,14 +72,14 @@ Used when the screen is up to 900px wide or 500px tall. `shape()` in `src/game.j
 
 | Milestone | Active play | Casual play |
 |---|---|---|
-| First election | about 30 min | about 55 min |
+| First election | about 30 min | about 1 h |
 | Level 10 | about 1 h 20 min | about 3 h |
-| First clause | about 1 h 30 min | about 3 h 40 min |
-| Constitution finished | about 3 h 50 min | about 8 h 25 min |
-| Terms played | about 15 | about 24 |
+| First clause | about 1 h 30 min | about 3 h 35 min |
+| Constitution finished | about 3 h 45 min | about 8 h 15 min |
+| Terms played | about 15 | about 23 |
 
 - **The first clause is the longest wait.** After it, an active player writes one every 30 to 60 minutes, and a casual one every 45 minutes to 2 hours.
-- **No simulated government has fallen yet.** Only scandals cost confidence so far, and each election won gives one back.
+- **Shortcuts catch up with you.** Taking every one makes an active game about 15% longer, and the government falls in most of them. Honest and coin-tossing players never fell in 15 games each. The table is for the honest way.
 - **Watch the Top-Heavy Budget.** Taken every term, it's the fastest or second fastest for everyone. The rules don't allow that, because last term's Budget isn't offered.
 
 To run them again: `node tests/pacing.js`, or `node tests/habits.js` for four styles of play.
@@ -102,9 +104,11 @@ To run them again: `node tests/pacing.js`, or `node tests/habits.js` for four st
 - what each partner `wants`
 - the walkthrough's steps
 
-They hold these by id, so never rename or reuse one: reforms, ministers, partners, clauses, challenges, promises, Budgets, tips, and the kinds of goal. Never change the save name, `beehive-save-v1`.
+They hold these by id, so never rename or reuse one: reforms, ministers, partners, clauses, challenges, promises, Budgets, tips, stories and their parts, and the kinds of goal. Never change the save name, `beehive-save-v1`.
 
 **Briefings.** At least one choice must be free, so nobody gets stuck. A test checks it.
+
+**Stories.** The words are in `TALES` in `src/tales.js`, and the numbers in `PAY` and `TALE`. If the balance is off, change the numbers. Titles fit 40 characters, text 95 and buttons 32. A button says if its story may come back, and the waiting stops while the game is closed or in the background. The Diary Secretary never answers one, because the popular choice is the shortcut.
 
 **Topical headlines,** in `TOPICAL` in `src/content.js`. A situation can be familiar, but change every name, number and object. Balance the government with The Other Lot. Leave out anything where people were hurt, lost work or were singled out for who they are.
 
@@ -136,7 +140,7 @@ They hold these by id, so never rename or reuse one: reforms, ministers, partner
 ## What's next
 
 1. **The play test.** Three new players for five minutes each, and one person for a full evening. [PLAYTEST.pdf](PLAYTEST.pdf) is the guide. It passes if a new player can say what to do next, and why, without help.
-2. **The next big release.** Choices that matter: governments that can fall, briefings that come back later, results region by region, and a second half with its own ideas. It's built in stages on the branch `next`, tried in beta, and released once. The owner keeps the plan, because it gives away surprises, so ask for it before starting a stage. The bunker's six events become part of it, and [their notes](docs/plans/bunker.md) stay until then.
+2. **The next big release.** Choices that matter: governments that can fall, briefings that come back later, results region by region, and a second half with its own ideas. It's built in stages on the branch `next`, tried in beta, and released once. The owner keeps the plan, because it gives away surprises, so ask for it before starting a stage.
 3. **Ideas not yet agreed,** below.
 
 **Ask players:**
@@ -153,7 +157,6 @@ Each should replace something, not add to the pile.
 | Idea | What it is | Size |
 |---|---|---|
 | **Pass a bill** | Take a bill through first reading, select committee and third reading, with a choice at each step and lobbyists. It becomes law for that term, or dies in committee | Large |
-| **Stories that remember** | Briefings over three or four parts, where an early shortcut comes back later. Start with three | Medium |
 | **Coalition moods** | Keep your partner happy for a bigger bonus, or call their bluff | Medium |
 | **Dress the Beehive** | Flags, lights and seasonal decorations, earned through honours | Medium |
 | **Today's order paper** | One small challenge a day, picked from the date, so it works offline. Missing a day costs nothing | Small |

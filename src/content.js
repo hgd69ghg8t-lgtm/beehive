@@ -65,7 +65,7 @@ const BRIEFS=[
  {t:"Gusts of 130 at the airport",p:"Your flight circled twice and went back to Auckland.",o:[["Drive down and make a day of it",{a:5,f:-35}],["Work from the Koru lounge",{a:-4,f:70}]]},
  {t:"A gumboot goes missing",p:"Taihape reports the loss of a very large corrugated gumboot.",o:[["Send a minister",{a:5,f:-25}],["Send a questionnaire",{a:-3,f:65}]]},
  {t:"Microphone still on",p:"You were heard describing a question as “a bit of a shocker”.",o:[["Apologise at the next stand-up",{a:4,f:-20}],["Say it was taken out of context",{a:-6,f:75}]]},
- {t:"The ferry has stopped",p:"It is between the islands. That is all anyone can confirm.",o:[["Fund the repair",{a:8,f:-70}],["Fund a report on ferries",{a:-7,f:110},"ferry"]]},
+ {old:true,t:"The ferry has stopped",p:"It is between the islands. That is all anyone can confirm.",o:[["Fund the repair",{a:8,f:-70}],["Fund a report on ferries",{a:-7,f:110},"ferry"]]},
  {t:"Pavlova origins summit",p:"Australia has sent a delegation and a dessert.",o:[["Refuse to try it",{a:7,f:-20}],["Sign a joint communiqué",{a:-6,f:95}]]},
  {t:"Printer on level 4",p:"It prints only in Wingdings. Staff say it has improved clarity.",o:[["Replace it",{a:2,f:-15}],["Publish as is",{a:-3,f:70}]]},
  {t:"School kids are visiting",p:"One has asked what you actually do.",o:[["Answer honestly",{a:6,f:-25}],["Give them a paper to read",{a:-4,f:80}]]},
@@ -92,9 +92,9 @@ const BRIEFS=[
  {t:"A seal in the car park",p:"It has taken your space and is asleep.",o:[["Cycle to work",{a:6,f:-20}],["Give the seal a lanyard",{a:2,f:25}]]},
  {t:"The auditor would like a word",p:"The word is “receipts”.",o:[["Hand over everything",{a:5,f:-45}],["Hand over a very large box",{g:[{f:160},{a:-11}]}]]},
  {t:"Fibre reaches the last farm",p:"The farmer has used it to email you about the fibre.",o:[["Visit for a cuppa",{a:6,f:-30}],["Put it in a press release",{a:-1,f:55}]]},
- {t:"New stadium proposal",p:"It has a roof, or a price. Not both.",o:[["Say no, kindly",{a:-3,f:60}],["Commission a scale model",{a:3,f:-40},"stad"]]},
- {t:"Consultants find an efficiency",p:"It is you.",o:[["Laugh along",{a:4,f:-15}],["Hire them to find another",{a:-5,f:110},"eff"]]},
- {t:"Koha for the tea fund",p:"The staffroom tea fund is short by $11.40.",o:[["Cover it and stay for a cuppa",{a:5,f:-10}],["Commission a tea fund review",{a:-5,f:75},"tea"]]},
+ {old:true,t:"New stadium proposal",p:"It has a roof, or a price. Not both.",o:[["Say no, kindly",{a:-3,f:60}],["Commission a scale model",{a:3,f:-40},"stad"]]},
+ {old:true,t:"Consultants find an efficiency",p:"It is you.",o:[["Laugh along",{a:4,f:-15}],["Hire them to find another",{a:-5,f:110},"eff"]]},
+ {old:true,t:"Koha for the tea fund",p:"The staffroom tea fund is short by $11.40.",o:[["Cover it and stay for a cuppa",{a:5,f:-10}],["Commission a tea fund review",{a:-5,f:75},"tea"]]},
  // follow-ups: these only appear after the choice that leads to them
  {id:"stad",t:"The scale model is bigger than expected",p:"It seats 4,000. A band has asked to book it.",o:[["Book the band",{a:9,f:-40}],["Call it the stadium",{f:200,a:-4}]]},
  {id:"eff",t:"They found another efficiency",p:"It is the invoice for the first one.",o:[["Pay both",{a:-2,f:-60}],["End the contract",{a:4}]]},
@@ -134,7 +134,7 @@ const MINISTERS=[
  {id:"base",n:"Minister for Basements",d:"Basement floors process 60% more.",fx:{bm:1.6}},
  {id:"deleg",n:"Minister of Delegation",d:"Passes reforms for you as soon as you can afford them."},
  {id:"chief",n:"Chief of Staff",d:"Hires for you whenever someone costs under a tenth of your papers."},
- {id:"diary",n:"Diary Secretary",d:"Answers briefings after 10 seconds, taking the more popular option. Sends a junior minister to question time if you're about to miss it."}
+ {id:"diary",n:"Diary Secretary",d:"Answers briefings after 10 seconds, taking the more popular option. Leaves you any that can come back. Sends a junior minister to question time if you're about to miss it."}
 ];
 // The three parts of a term, in seconds. Starts with term 2: a first term stays simple. An election can be called at `call`,
 // then the campaign runs. fx works as it does for reforms, and `off` is the share taken off the price of a reform
@@ -250,7 +250,10 @@ const HONOURS=[
  ["All eggs, one basket","Deliver the Bird Budget",s=>s.budget==="birds"],
  ["Confidence and supply","Sign a deal in a hung Parliament",s=>s.hungs>=1],
  ["Vote of no confidence","Have your government fall",s=>s.fell>=1],
- ["Full support of caucus","Win ten elections without falling",s=>s.terms-(s.fell?s.fellT:1)>=10]
+ ["Full support of caucus","Win ten elections without falling",s=>s.terms-(s.fell?s.fellT:1)>=10],
+ ["Long memory","Finish six stories",s=>Object.keys(s.past).length>=6],
+ ["Nothing up your sleeve","See six stories come good",s=>ended(s,"good")>=6],
+ ["Got away with it","Have three shortcuts go unnoticed",s=>ended(s,"quiet")>=3]
 ];
 const NEWS=[
  [s=>s.all<100,["New government promises to hit the ground running. Ground closed for resealing.","Stamp a paper to begin. The nation waits, but politely."]],
@@ -400,7 +403,7 @@ const CLAUSE_SEATS=80; // two thirds of the House, for every clause up to the on
 const CONF={max:3,from:4,need:3,after:1,hit:.35,half:.5,spare:2};
 // What voters remember about this term. Each mark is worth `each` of the next election's seats, up or down. vow: marks a broken promise costs
 const MARK={each:.15,lo:.25,hi:2,vow:1};
-const MEMOS={blown:"The scandal that blew up"}; // what can leave a mark, or cost you confidence. Saves refer to these by id
+const MEMOS={blown:"The scandal that blew up"}; // what can leave a mark, or cost you confidence, as well as any story. Saves refer to these by id
 const CLAUSES=[
  {id:"pencil",n:"Papers may be signed in pencil",d:"All floors process twice as much.",fx:{all:2}},
  {id:"team",n:"The transition team never goes home",d:"Head starts are doubled, and never smaller than a 10 seat one."},
@@ -592,6 +595,7 @@ const TIPS=[
  {id:"opp",t:"You have a rival",at:()=>phone?$("mhA"):$("day"),when:()=>oppOn(),over:()=>!oppOn(),p:()=>`${RIVAL} rise in the polls when your approval drops, and the longer you govern. Their policy launches lift them for a few minutes, so watch when you call an election. The red marker shows where they are. A close race costs you seats, and falling behind costs more.`},
  {id:"ask",t:"Question time",go:"Later",at:()=>$("tray"),when:()=>S.brief==="ask",over:()=>S.brief!=="ask",p:"It starts at 2:00pm. Go in before then and your officials will have briefed you. Miss it and you walk in unprepared, which costs you. Plain questions want an answer, traps want a dodge, and silly ones want a joke. Do well and your rivals slip."},
  {id:"scan",t:"A scandal has started",at:()=>$("tray"),when:()=>S.brief==="scandal",over:()=>!S.scandal,p:"It drains approval until you deal with it. Fronting up ends it now. Riding it out might work, or it might grow."},
+ {id:"tale",t:"Look who's back",at:()=>$("tray"),when:()=>S.brief==="tale"&&S.beat.b!=="start",over:()=>S.brief!=="tale",p:"You've met this one before. Some briefings remember what you did."},
  {id:"reg",t:"The regions would like a word",at:()=>way("reg"),when:()=>regOn()&&tab!=="reg",over:()=>tab==="reg"||!regOn(),p:"Under Government, there are now sixteen regions, each with a mood. Fund their projects for bonuses that last through elections and conventions, and send ministers to visit. Happy regions lift your approval."},
  {id:"con",dup:true,t:"Time to write a constitution",at:()=>$("t-elect"),when:()=>lawsDue()>0&&tab!=="elect",over:()=>tab==="elect"||!lawsDue(),p:()=>`You hold enough seats, and the House has confidence in you. In the Election tab you can trade them all for a clause that changes the rules for good. Write ${FINISHED}, one at a time, to finish the constitution, and the game.`},
  {id:"dare",t:"Challenge terms",at:()=>$("t-elect"),when:()=>daresOn()&&tab!=="elect"&&!lawsDue(),over:()=>tab==="elect"||!daresOn(),p:"You can now take on a restriction for a term, such as no consultants. Each one you complete makes everything 10% faster for good. They're at the bottom of the Election tab."},

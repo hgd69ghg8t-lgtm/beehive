@@ -56,7 +56,7 @@ h1,h2,h3,p{margin:0}
 .poll b{text-align:right}
 .tray.hot{border-top:6px solid #D9482B;padding-top:8px}.tray.empty{border-top:0}
 .goals .dare{border-top:1px solid #34705D;padding-top:5px}
-#conL .hon{padding-right:8px}#conL .hon::after{content:none}
+:is(#conL,#taleL) .hon{padding-right:8px}:is(#conL,#taleL) .hon::after{content:none}
 .legacy{display:block;width:100%;border-radius:4px;margin:4px 0 2px}
 a.opt,a.btn{color:inherit;text-decoration:none}a.btn{display:inline-block}
 dialog{max-height:calc(100dvh - 28px);overflow:auto}dialog,.coach{overscroll-behavior:contain}
@@ -404,7 +404,7 @@ html:not(.ph) .toast{left:28%}
 .ph .boostrow{height:30px}.ph .boost{margin-top:4px;font-size:14px}
 .ph .hive{min-height:0}.ph:not(.side) .hive{min-height:112px}.ph:not(.side) .desk{flex:0 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain}.ph .beta{left:auto;right:8px;margin-top:34px;font-size:13px;padding:3px 8px 0;pointer-events:none;z-index:1}
 .ph .desk{padding:0 12px 8px;gap:8px}.ph .acts{gap:8px}.ph .act{padding:8px 11px 5px;min-height:58px}.ph .act b{font-size:15.5px;line-height:1.2}.ph .act span{font-size:13.5px;line-height:1.2;display:block}
-.ph .traybox{height:190px}.ph.big1 .traybox{height:214px}.ph.big2 .traybox{height:262px}.ph .tray{padding:11px 12px 10px}.ph .choices button{min-height:44px}
+.ph .traybox{height:200px}.ph.big1 .traybox{height:238px}.ph.big2 .traybox{height:272px}.ph .tray{padding:11px 12px 10px}.ph .choices button{min-height:44px}
 .ph #p-home>*{zoom:1}
 /* the other tabs */
 .ph .pane{overflow:auto;overscroll-behavior:contain;padding:12px 14px 20px}.ph .subs{margin:10px 14px 0;flex:none}.ph .subs button{min-height:44px;padding:9px 4px 6px}.ph .subs:not([hidden])~.pane{padding-top:10px}
@@ -440,10 +440,10 @@ html:not(.ph) .toast{left:28%}
 /* small phones */
 @media (max-width:374px){
   .ph:not(.side) #mhC{font-size:18px}.ph:not(.side) .mh small{font-size:12px;letter-spacing:-.01em}.ph:not(.side) .mh{gap:0 6px;padding-left:10px}.ph:not(.side) .mhi button{width:44px}.ph:not(.side) .tabs button{font-size:11.5px;letter-spacing:-.025em}
-  .ph.big2:not(.side) .traybox{height:282px}
   .ph:is(.big1,.big2):not(.side) .mh{grid-template-columns:minmax(0,1fr) auto}.ph:is(.big1,.big2):not(.side) #mhA{grid-column:1/-1;grid-row:2;display:flex;align-items:center;gap:12px;min-height:44px}.ph:is(.big1,.big2):not(.side) #mhA .apvw{margin:0}.ph:is(.big1,.big2):not(.side) .mhi{grid-column:auto}
 }
-@media (max-width:345px){.ph:not(.side) .traybox{height:206px}.ph.big1:not(.side) .traybox{height:274px}.ph.big2:not(.side) .traybox{height:308px}}
+@media (max-width:345px){.ph:not(.side) .traybox{height:216px}.ph.big1:not(.side) .traybox{height:282px}.ph.big2:not(.side) .traybox{height:354px}}
+@media (min-width:346px) and (max-width:380px){.ph.big2:not(.side) .traybox{height:320px}}
 @media (max-width:600px){.side .game{grid-template-columns:minmax(0,38%) minmax(0,1fr) auto}.side .tabs{grid-template-columns:66px}.side .tabs button{font-size:11px;letter-spacing:-.02em}.side .nxl{display:none}.side:is(.big1,.big2) .nxm b{font-size:15.5px}.side:is(.big1,.big2) .nxm span{font-size:13.5px}.side.big2 .aim-line{font-size:14.5px}}
 .ph .touring .scene{padding-bottom:var(--card,0)}.ph .touring .desk{display:none}.side .touring .scene{padding-bottom:0}
 .ph .buds{grid-template-columns:1fr;gap:8px}.side .tabs .dot.secs{left:auto;right:3px;top:2px}
