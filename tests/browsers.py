@@ -55,6 +55,12 @@ try:
     J('(S.own=S.own.map(()=>40),lights(),paint(),0)');time.sleep(.4);d.save_screenshot(k+'_full.png')
     T('hire buttons in one column',J('(()=>{const a=$("hireAll").getBoundingClientRect();return deptEls.filter(e=>!e.b.hidden).every(e=>{const r=e.pr.getBoundingClientRect();return Math.abs(r.left-a.left)<=1&&Math.abs(r.right-a.right)<=1&&e.pr.scrollWidth<=e.pr.clientWidth+1})})()') if J('tab')=='hire' else (J('(setTab("hire"),paint(),paint(),0)'),J('(()=>{const a=$("hireAll").getBoundingClientRect();return deptEls.filter(e=>!e.b.hidden).every(e=>Math.abs(e.pr.getBoundingClientRect().left-a.left)<=1)})()'))[1])
     T('basements drawn on the lawn',J('Math.abs(document.querySelector(".lawn").getBoundingClientRect().top-$("base").getBoundingClientRect().bottom+28)<3 && $("b3").getBoundingClientRect().height>5'))
+    q('#t-set').click();time.sleep(.2);v=J('S.vol');q('#spk').click();m=J('S.vol');q('#spk').click();T('speaker mutes and comes back',m==0 and J('S.vol')==v)
+    T('More options starts closed',not q('#bigB').is_displayed());q('#opts summary').click();time.sleep(.2);T('and opens',q('#bigB').is_displayed())
+    n=J('S.clicks');q('#skyB').click();T('a switch switches',J('S.sky')==False and q('#skyB').get_attribute('aria-checked')=='false');q('#skyB').click()
+    J('($("opts").querySelector("summary").focus(),0)');ActionChains(d).send_keys(Keys.SPACE).perform();time.sleep(.2);T('Space closes it and stamps nothing',not q('#bigB').is_displayed() and J('S.clicks')==n);d.save_screenshot(k+'_settings.png');q('#opts summary').click();time.sleep(.2)
+    T('settings fit',J('$("p-set").scrollWidth<=$("p-set").clientWidth+1&&[...$("p-set").querySelectorAll("button,a,summary,.plate,.keep")].every(e=>e.scrollWidth<=e.clientWidth+1)'))
+    q('#t-prog').click();time.sleep(.2);q('#t-rec').click();time.sleep(.2);T('Record shows all 18',J('[...document.querySelectorAll("#p-rec dd")].filter(e=>e.offsetHeight&&e.textContent).length')==18)
     for w in (1100,): d.set_window_size(w,760);time.sleep(.3);T('no sideways scroll',J('document.documentElement.scrollWidth<=innerWidth'))
     T('no script errors '+str(J('ERR')),J('ERR.length')==0)
 finally:

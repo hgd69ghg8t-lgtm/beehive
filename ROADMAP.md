@@ -44,6 +44,15 @@ From term 2, a term has three parts. A first term is as it was.
 
 **Next, from the same plan:** finish the game at five clauses, then playtest with real people.
 
+## Settings and Record (built, version 28)
+
+Settings has only what people come for: the prime minister's name, sound, saving, feedback, and everything else under **More options**, which is closed at first. Record, the third section under Progress, holds all 18 statistics and the legacy page.
+
+- **Sound:** the speaker mutes, then goes back to `S.loud`, the last volume you settled on.
+- **Saving:** opening Settings saves straight away, so what the panel says is true. It turns yellow when the browser refuses, and goes back once a save works.
+- **Switches** are in `SWITCHES` in `src/game.js`, with what each says when it's on and off. To add one, put a button in `src/page.html` too.
+- **Feedback wording:** the game doesn't say where “Tell the Beehive” goes. That's the owner's choice.
+
 ## Feedback (built, version 27)
 
 “Tell the Beehive” in Settings is a link to a Google form (`FORM` in `src/content.js`). It fills in the version, term and type of device, and nothing else from the save. The device must be exactly Computer, Tablet or Mobile, because those are the form's own answers, so `device()` leaves it out when it isn't sure. The form is mentioned once after a player's first election, as a short message, and once in the ending. `S.told` remembers both, and starting over keeps it.
@@ -52,7 +61,7 @@ From term 2, a term has three parts. A first term is as it was.
 
 | Change | How it works |
 |---|---|
-| **Five tabs, not eight** | Floors, Reforms, Government (Cabinet, Budget, Regions), Election and Progress (Goals, Honours). Settings is the cog. A plain dot marks a tab only when something there is worth your time |
+| **Five tabs, not eight** | Floors, Reforms, Government (Cabinet, Budget, Regions), Election and Progress (Goals, Honours, Record). Settings is the cog. A plain dot marks a tab only when something there is worth your time |
 | **One thing at a time** | Briefings, question time, scandals and minister trouble take turns in the in-tray |
 | **Question time at 2:00pm** | It arrives with 45 seconds on the clock and you choose when to go in. Miss it and you walk in unprepared: 5 approval lost, rivals up 4. The clock waits while a box is open or the game is in the background, and Settings can turn it off |
 | **Fewer interruptions** | Briefings and incidents come about half as often and count for more. The one-minute day events are gone, and rivals' launches are headlines, not pop-ups |
@@ -103,7 +112,7 @@ Casual players still wait nearly an hour and a half for some of the deepest floo
 |---|---|
 | **Write a constitution** | At 120 seats, trade every seat, your cabinet and the building for a clause that changes the rules for good. Each clause needs 40 more seats than the last, and doubling the seats earns an extra one. Eight finish the game, and there are 13 to find |
 | **Challenge terms** | From 61 seats, take on a restriction for a term. Six to choose from, and each one completed makes everything 10% faster for good |
-| **Your legacy** | A front page of headlines drawn from how you played, saved as a picture. Available any time in Settings |
+| **Your legacy** | A front page of headlines drawn from how you played, saved as a picture. Available any time in Record, under Progress |
 
 The ending is a real finish, and you can carry on afterwards.
 
@@ -171,7 +180,7 @@ New things to do in the long middle, where a term currently feels much like the 
 
 ## Small things (built, one left)
 
-- **Name your prime minister** and **save to a file.**
+- **Name your prime minister** and **save a copy.**
 - **Breaking news.** 30 funny incidents that nudge your numbers, and headlines set off by what you do.
 - **Overheard quotes** from around the building, and from your own ministers.
 - **Seasons** tied to the date on the player's device, each with a small bonus.

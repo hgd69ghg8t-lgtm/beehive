@@ -58,7 +58,7 @@ For major releases, and minor ones that feel risky.
 
 - It lives at `/beehive/beta/` and says **Beta** on the screen.
 - **It must use its own save name.** It shares a web address with the live game, so otherwise it would open and overwrite players' real saves.
-- Testers can bring their game across with **Save to a file** in Settings.
+- Testers can bring their game across with **Save a copy** in Settings.
 - Once beta starts, only fixes go in. A new feature restarts the 7 days.
 - Beta goes out by pull request too, and that pull request changes only the `beta/` folder.
 

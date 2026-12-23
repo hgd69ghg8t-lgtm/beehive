@@ -70,6 +70,7 @@
       <button role="tab" id="t-reg" data-sub="reg" aria-controls="p-reg">Regions<em class="lock" id="regK"><svg viewBox="0 0 10 12" width="10" height="12" role="img" aria-label="Locked"><path d="M2 5V3.5a3 3 0 0 1 6 0V5h1v7H1V5Zm1.5 0h3V3.500a1.500 1.500 0 0 0-3 0Z" fill="currentColor"/></svg></em></button>
       <button role="tab" id="t-goals" data-sub="goals" aria-controls="p-goals">Goals <span id="goalN"></span></button>
       <button role="tab" id="t-hon" data-sub="hon" aria-controls="p-hon">Honours</button>
+      <button role="tab" id="t-rec" data-sub="rec" aria-controls="p-rec">Record</button>
     </div>
     <div class="pane" id="p-hire" role="tabpanel" aria-labelledby="t-hire">
       <div class="bulk" id="bulk"><span>Hire</span><div class="sw" role="group" aria-label="How many to hire at once"><button data-n="1">1</button><button data-n="10">10</button><button data-n="max">Max</button></div><button class="all" id="hireAll" title="Spend your papers on the best hires across every floor"></button></div>
@@ -110,22 +111,45 @@
     <div class="pane" id="p-hon" role="tabpanel" aria-labelledby="t-hon" hidden>
       <h2 id="honTitle"></h2><p>Each honour adds 1% to everything you process.</p><div id="hons" style="margin-top:10px"></div>
     </div>
+    <div class="pane" id="p-rec" role="tabpanel" aria-labelledby="t-rec" hidden>
+      <h2>Your record</h2>
+      <button class="front" id="legB"><b>See your legacy</b><span id="legT"></span></button>
+      <h3>Paperwork</h3><dl class="rec" id="recA"></dl>
+      <h3>In office</h3><dl class="rec" id="recB"></dl>
+      <h3>Bonuses</h3><dl class="rec" id="recC"></dl>
+    </div>
     <div class="pane" id="p-set" role="tabpanel" aria-labelledby="t-set" hidden>
-      <h2>Settings</h2>
-      <div class="named"><label for="pmSet">Prime minister's name</label><input id="pmSet" maxlength="24" autocomplete="off" spellcheck="false" enterkeyhint="done" placeholder="Prime Minister"></div>
-      <dl class="keys" id="stats"></dl>
-      <h3>Look and sound</h3>
-      <div class="vol"><label for="vol">Sound volume</label><input type="range" id="vol" min="0" max="100" step="5"><b id="volN"></b></div>
-      <div class="row"><button class="btn" id="bigB"></button><button class="btn" id="hcB"></button><button class="btn" id="skyB"></button><button class="btn" id="numB"></button><button class="btn" id="papB"></button><button class="btn" id="relB"></button><button class="btn" id="keyB">Keyboard shortcuts</button><button class="btn" id="newB">What's new</button><button class="btn" id="tourB">Replay the tour</button><button class="btn" id="legB">See your legacy</button></div>
-      <h3>Feedback</h3>
-      <p id="formT">This opens a Google form in a new tab, so you'll need the internet. It fills in the game's version, your term and your type of device for you. Nothing else from your game is sent.</p>
-      <div class="row"><a class="btn" id="formB" target="_blank" rel="noopener noreferrer">Tell the Beehive</a></div>
-      <h3>Saved game</h3>
-      <p>Your game saves itself in this browser, so there's nothing you need to do. To keep a backup or carry on somewhere else, save it to a file and open that file there.</p>
-      <div class="row"><button class="btn" id="exp">Save to a file</button><button class="btn" id="imp">Open a saved file</button><button class="btn" id="wipe">Start over</button></div>
-      <input type="file" id="file" accept=".json,.txt,application/json,text/plain" aria-label="Saved game file" hidden>
-      <p class="fine" id="verS"></p>
-      <p class="fine">A work of satire. The parties, projects, headlines and briefings are invented, and nothing here is connected to the New Zealand Government. The kererū is real and does behave like that.</p>
+      <h2 class="sr">Settings</h2>
+      <div class="plate">
+        <label for="pmSet">Prime Minister <svg class="pen" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 14l1-4 8-8 3 3-8 8z" fill="currentColor"/></svg></label>
+        <input id="pmSet" aria-label="Prime Minister's name" maxlength="24" autocomplete="off" spellcheck="false" enterkeyhint="done" placeholder="Your name">
+        <svg viewBox="0 0 54 46" aria-hidden="true"><path d="M26 1v6" stroke="#10292B" stroke-width="1.5"/><path d="M18 7h18l5 9H13z" fill="#8C4A33"/><path d="M13 18h28l1.5 5h-31zM11 25h32l1.5 5h-35zM9 32h36l1 4H8z" fill="#C9C3B4"/><path d="M5 38h44v7H5z" fill="#1E5A49"/><path d="M9 40h5v5H9zM20 40h5v5h-5zM36 40h5v5h-5z" fill="#F5BE1E"/></svg>
+      </div>
+      <div class="snd">
+        <button class="spk" id="spk" role="switch" aria-label="Sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="f" d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="o" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="x" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
+        <input type="range" id="vol" min="0" max="100" step="5" aria-label="Sound volume">
+      </div>
+      <div class="keep" id="keep">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h13l3 3v13H4z"/><path d="M8 4v5h7V4M7 20v-7h10v7"/></svg>
+        <div><b id="keepT"></b><small id="keepS"></small></div>
+        <div class="kb"><button id="exp">Save a copy</button><button id="imp">Open a copy</button></div>
+      </div>
+      <input type="file" id="file" accept=".json,.txt,application/json,text/plain" aria-label="Saved copy" hidden>
+      <a class="tell" id="formB" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v12H11l-5 4v-4H3z"/><path d="M8 9.5h8M8 13h5"/></svg><span><b>Tell the Beehive</b><small id="formT">Bugs, ideas, feedback or a better joke. We read it all.</small><span class="sr">Opens in a new tab.</span></span></a>
+      <details class="xtra" id="opts">
+        <summary><span>More options<small>Text size, contrast, weather and more</small></span><i></i></summary>
+        <div class="pick"><span id="bigL">Text size</span><div class="seg" id="bigB" role="group" aria-labelledby="bigL"><button>Normal</button><button>Large</button><button>Largest</button></div></div>
+        <div class="pick"><span id="numL">Numbers</span><div class="seg" id="numB" role="group" aria-labelledby="numL"><button>1.23 billion</button><button>1.23e9</button></div></div>
+        <div class="panes">
+          <button class="pn" role="switch" id="hcB" aria-labelledby="hcBN" aria-describedby="hcBD"><span class="w"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M15 5v14M18 8v8"/></svg></span><span><b id="hcBN">High contrast</b><small><span></span><span id="hcBD"></span></small></span></button>
+          <button class="pn" role="switch" id="relB" aria-labelledby="relBN" aria-describedby="relBD"><span class="w"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5h4"/></svg></span><span><b id="relBN">Question clock</b><small><span></span><span id="relBD"></span></small></span></button>
+          <button class="pn" role="switch" id="skyB" aria-labelledby="skyBN" aria-describedby="skyBD"><span class="w"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 15a4 4 0 0 1 .5-8 5.5 5.5 0 0 1 10.3 1.6A3.3 3.3 0 0 1 17.5 15z"/><path d="M8 19l-1 2M13 19l-1 2M18 19l-1 2"/></svg></span><span><b id="skyBN">Weather</b><small><span></span><span id="skyBD"></span></small></span></button>
+          <button class="pn" role="switch" id="papB" aria-labelledby="papBN" aria-describedby="papBD"><span class="w"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M9 11h6M9 15h6"/></svg></span><span><b id="papBN">Flying paper</b><small><span></span><span id="papBD"></span></small></span></button>
+        </div>
+        <div class="trio"><button class="btn" id="newB">What's new</button><button class="btn" id="tourB">Replay the tour</button><button class="btn" id="keyB">Shortcuts</button></div>
+        <button class="btn risk" id="wipe">Start over</button>
+        <p class="fine"><span id="verS"></span>. A work of satire. The parties, projects, headlines and briefings are invented, and nothing here is connected to the New Zealand Government. The kererū is real and does behave like that.</p>
+      </details>
     </div>
   </section>
 </main>
