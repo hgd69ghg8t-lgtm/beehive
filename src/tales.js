@@ -3,8 +3,8 @@
 // Saves refer to stories and their parts by id, so never rename or reuse one.
 // quiet: the headline if nobody notices. bang: the headline when it blows up. hit: the headline when a warning was real. act: clauses written before it can start
 // from: first term. share: chance that a free slot starts one. most: how many can wait at once. term: new ones a term. wait, dig, mend: seconds before one comes back,
-// comes back after digging in, and needs cleaning up. caught: chance a shortcut is noticed. blow: chance digging in blows up. staff, soft: what each person on B1 takes off opening the bunker, and the most they can
-const TALE={from:2,share:.5,most:3,term:1,wait:[480,1380],dig:[300,900],mend:[100,300],caught:.65,blow:.75,staff:.02,soft:.8};
+// comes back after digging in, comes back either way in the last part, and needs cleaning up. caught: chance a shortcut is noticed. blow: chance digging in blows up. staff, soft: what each person on B1 takes off opening the bunker, and the most they can
+const TALE={from:2,share:.5,most:3,term:1,wait:[480,1380],dig:[300,900],soon:[120,360],mend:[100,300],caught:.65,blow:.75,staff:.02,soft:.8};
 // a = approval, v = marks voters remember, c = confidence, m = the region's mood
 const PAY={
  straight:{a:-5,note:"comes good later"},short:{a:6,v:1,note:"may return"},
@@ -98,7 +98,40 @@ const TALES=[
   mend:{t:"The clean-up",p:"{R} is closed until its one snow plough is found.",fix:"Look in the shed",force:"Set up a taskforce"},
   blow:{t:"The snow taskforce reports",p:"It found three more sheds.",blame:"Pick up a shovel",sack:"Blame the shed"},
   bang:"Snow taskforce seeks plough, finds sheds",
-  end:{open:"{R} was ready for the snow. It has kept the jersey on.",own:"The plough was in the shed. {R} has forgiven the shed.",blow:"{R} has four sheds and no plough.",quiet:"It was blossom."}}
+  end:{open:"{R} was ready for the snow. It has kept the jersey on.",own:"The plough was in the shed. {R} has forgiven the shed.",blow:"{R} has four sheds and no plough.",quiet:"It was blossom."}},
+ // One for each part after the first, in part order. act is the clauses written when it can start. soon: it comes back in minutes, because there may be only two terms left
+ {id:"speech",act:1,n:"The long speech",
+  start:{t:"Philippa Buster has the floor",p:"It has been six hours. She'd like to know what the bill is about.",straight:"Let her finish",short:"Hold the vote while she talks"},
+  good:{t:"She has finished",p:"It took nine days. She thanked you, and now she votes for things.",credit:"Thank her in the House",share:"Give her a committee"},
+  caught:{t:"The vote is being questioned",p:"She was mid-sentence. Under the rules, so is the country.",own:"Hold the vote again",dig:"Say she was yawning"},
+  blow:{t:"She has started again",p:"From the beginning. She has found three more pages and a second wind.",blame:"Sit and listen to all of it",sack:"Blame the clock"},
+  quiet:"Speech ends. Nobody can say when",
+  bang:"Philippa Buster starts again from page one. Gallery sends for blankets",
+  end:{good:"Philippa Buster still speaks for hours. Now it's in your favour.",own:"You held the vote twice. It came out the same, but everyone felt better.",blow:"Philippa Buster is still speaking. There's a gift shop.",quiet:"The speech was never minuted. It may not have happened."}},
+ {id:"van",act:2,n:"The good van",
+  start:{t:"Your partners want the good van",p:"There is only one good van. It has a heater.",straight:"Give them the van",short:"Paint it in your colours"},
+  good:{t:"The van is back",p:"It has been washed. There's a thank-you card, and most of a quiche.",credit:"Drive it through town",share:"Share the quiche"},
+  caught:{t:"Someone has painted over it",p:"The van is now three colours, and booked for two rallies at once.",own:"Buy a second van",dig:"Take the wheels home"},
+  blow:{t:"The van has been seen",p:"It's on the front page, on bricks, with both logos.",blame:"Push it back yourself",sack:"Blame the heater"},
+  quiet:"Van fails inspection. Both parties take bus",
+  bang:"Van found on bricks. Bricks say no comment",
+  end:{good:"The van still has a heater. Your partners still wave.",own:"There are two good vans now. Nobody can find the keys to either.",blow:"The van is a café. It serves quiche.",quiet:"Both parties took the bus, and quite liked it."}},
+ {id:"folder",act:3,n:"The folder",
+  start:{t:"Hugh Turn left his folder behind",p:"It's on a bench, and it says “Secret plan”.",straight:"Hand it back, unopened",short:"Have a quick look"},
+  good:{t:"Hugh Turn says thank you",p:"In public. He looks as surprised as you are.",credit:"Shake hands, on camera",share:"Shake hands, off camera"},
+  caught:{t:"The folder was numbered",p:"Page 9 has your lunch on it.",own:"Return page 9, and apologise",dig:"Say it's your page 9"},
+  blow:{t:"The folder was the plan",p:"The plan was to see if you'd read it. There is a video.",blame:"Watch the video together",sack:"Blame the bench"},
+  quiet:"Rival loses folder. Rival's plan unaffected",
+  bang:"Folder video released. Government seen reading with its lips",
+  end:{good:"Hugh Turn tells people you're decent. He changes his mind on Thursdays.",own:"You gave page 9 back. It had been improved by the gravy.",blow:"The folder video is shown to new members on their first day.",quiet:"The folder was full of blank paper. You've told nobody."}},
+ {id:"friday",act:4,soon:1,n:"Des Patch's contract",
+  start:{t:"Des Patch's contract ends on Friday",p:"It has ended every Friday since 2011. He'd like a word.",straight:"Make him permanent",short:"Give him another week"},
+  good:{t:"Des Patch is permanent",p:"He has bought a plant. The mailroom is faster now, and has a plant.",credit:"Cut a ribbon for the plant",share:"Water the plant"},
+  caught:{t:"It is Friday again",p:"Des Patch has handed in his lanyard. Nobody else knows where anything goes.",own:"Go down and ask him back",dig:"Sort the mail yourself"},
+  blow:{t:"The mail has stopped",p:"Every department got another department's mail. Two of them have improved.",blame:"Ring Des Patch, and beg",sack:"Blame the post"},
+  quiet:"Friday cancelled. Contract unaffected",
+  bang:"Mail goes to wrong departments. Wrong departments write back",
+  end:{good:"Des Patch is permanent. He still packs up every Friday, out of habit.",own:"You asked Des Patch back in person. He had never left the building.",blow:"The mail goes to the wrong floors now. It's how the floors met.",quiet:"Des Patch's contract still ends on Friday."}}
 ];
 // Which two buttons each part of a story has, the straight way first, and how it ends if that button ends it
 const STEPS={start:["straight","short"],warn:["open","carry"],good:["credit","share"],caught:["own","dig"],mend:["fix","force"],blow:["blame","sack"]};
@@ -111,7 +144,7 @@ function taleNew(){ // a story to start, or nothing. Once every one has been tol
   const all=TALES.filter(T=>T.act<=S.laws.length),told=Object.keys(S.past),again=all.every(T=>told.includes(T.id));
   let pool=all.filter(T=>(!T.warn||regOn()&&confOn())&&!S.tales.some(x=>x.id===T.id)&&(again||!told.includes(T.id)));
   if(again)pool=pool.sort((a,b)=>told.indexOf(a.id)-told.indexOf(b.id)).slice(0,3);
-  const T=pool[Math.floor(Math.random()*pool.length)];if(!T)return null;
+  const own=pool.find(T=>T.act&&T.act===S.laws.length&&!told.includes(T.id)),T=own||pool[Math.floor(Math.random()*pool.length)];if(!T)return null; // the story that belongs to this part goes first
   S.begun++;return {id:T.id,b:"start",r:T.warn?Math.floor(Math.random()*REGIONS.length):-1};
 }
 function taleNext(fresh=true){ // puts a story on the desk if there's one to tell. One that's due comes first. fresh: a new one may start
@@ -140,7 +173,7 @@ function taleBrief(){
   return {t:inR(B.t,r),p:inR(B.p,r),o:flip?o.reverse():o}; // the order is mixed up, so people read them
 }
 function taleMove(k,e){ // what your answer leads to: a part that comes later, or an end
-  const {id,r}=S.beat,T=taleOf(id),later=(b,w)=>{S.tales=[...S.tales,{id,b,r,w:between(w)}]};
+  const {id,r}=S.beat,T=taleOf(id),later=(b,w)=>{S.tales=[...S.tales,{id,b,r,w:between(T.soon?TALE.soon:w)}]};
   const done=end=>{const {[id]:_,...past}=S.past,{[id]:__,...spot}=S.spot;S.past={...past,[id]:end};S.spot=r<0?spot:{...spot,[id]:r}}; // the latest goes last
   S.beat=null;recall("tale:"+id,e.v||0);if(e.c)trust(e.c,"tale:"+id);if(e.m&&r>=0)cheer(r,e.m);
   if(k==="straight")later("good",TALE.wait);
@@ -163,6 +196,129 @@ function cleanTales(o,f,num){ // what a save says about stories, with anything o
   const B=o.brief==="tale"&&!f.talks?part(o.beat):null;f.beat=B?{id:B.id,b:o.beat.b,r:at(B,o.beat.r),flip:!!o.beat.flip}:null;if(B)f.brief="tale";
   f.tales=[];for(const x of Array.isArray(o.tales)?o.tales:[]){const T=part(x);if(T&&T!==B&&!f.tales.some(y=>y.id===T.id))f.tales.push({id:T.id,b:x.b,r:at(T,x.r),w:num(x.w,0,0,TALE.wait[1])})}
   f.past={};f.spot={};if(o.past&&typeof o.past==="object")for(const id of Object.keys(o.past)){const T=taleOf(id),end=o.past[id];if(!T||typeof end!=="string"||!has(T.end,end))continue;f.past[id]=end;if(T.warn)f.spot[id]=at(T,o.spot?.[id])} // in the order they ended
+}
+
+/* ============ the five parts ============ */
+// Each clause starts a new part of the game, with one rule of its own: 2 has bills, 3 has a partner who wants something, 4 has the other leader, 5 has all three. Worked out from the clauses, so there's nothing to save
+const part=()=>Math.min(5,S.laws.length+1),inPart=n=>part()===n||part()===5;
+const PARTS={
+ 2:{n:"The bill",p:"You can now take a bill through the House each term. Philippa Buster has some thoughts, and has booked the evening."},
+ 3:{n:"The partner",p:"Bills are resting. Your partners aren't. They've been keeping a list."},
+ 4:{n:"The other leader",p:"Hugh Turn now leads The Other Lot. He has strong views, and will have different ones after lunch."},
+ 5:{n:"The last stretch",p:"One clause to go. Everybody has something to say about it, and they'll all be saying it at once."}};
+// S.card is the last part whose card has been read. Older saves get the card for the part they're in
+function partCard(){
+  if(S.done||S.tut>=0||S.card>=part())return false;
+  const P=PARTS[part()];sound("bell");
+  show(`<p class="kick">${S.laws.length} of ${FINISHED} clauses written</p><h2 tabindex="-1">Part ${part()}: ${P.n}</h2><p>${P.p}</p><button class="opt" data-x="ok"><b>Back to work</b></button>`,()=>{S.card=part();save();$("dlg").close();paint()},true);
+  return true;
+}
+
+/* ---- bills ---- */
+// Saves refer to bills by id. s: its short name, d: the joke, e: what it does, c and r: what's said in committee and before the vote, h: the headline if it passes
+// report, vote: seconds from picking it to the committee, and from there to the vote. advice, own: the chance it passes. lead: what a lead this big adds. won, pulled: marks voters remember
+const BILL={report:90,vote:150,advice:.85,own:.55,a:4,lead:20,more:.1,most:.95,won:2,pulled:-1};
+const BILLS=[
+ {id:"cones",n:"The Road Cones (Sunset) Bill",s:"cones",d:"Every cone must be gone by dark.",e:"Everything processes 25% more",fx:{all:1.25},c:"They support it. They'd like to know where the cones go at night.",r:"The cones have been counted. There are more than last time.",h:"Cones gone by dark. Nation drives home, briefly lost"},
+ {id:"sheets",n:"The Fitted Sheets Bill",s:"sheets",d:"Sets out the national way to fold one.",e:"Level 6 and up process 40% more",fx:{hi:1.4},c:"They tried it. Two members are still inside the sheet.",r:"There was a demonstration. It ended in a ball, like everyone's.",h:"Fitted sheet law passes. Nation keeps rolling it into a ball"},
+ {id:"lids",n:"The Container Lids Bill",s:"lids",d:"Every lid must have a container.",e:"Levels 1 to 5 process 50% more",fx:{lo:1.5},c:"They were sent 400 lids. They were sent 11 containers.",r:"A member has brought a lid. Nobody has the rest of it.",h:"Every lid now has a container. Drawer closes for first time"},
+ {id:"meetings",n:"The Shorter Meetings Bill",s:"meetings",d:"Debated for eleven hours.",e:"Hiring costs 20% less",fx:{cost:.8},c:"They met about it for six days. They'd like it shorter.",r:"Everyone agrees with it. Everyone would like to say so.",h:"Meetings now shorter. Nobody sure what afternoons are for"},
+ {id:"names",n:"The Plain Names Bill",s:"names",d:"Everything is now called what people call it.",e:"Announcements lift approval by 2 more",fx:{ann:2},c:"They suggest calling it “the names thing”. Everybody already does.",r:"Officials read out the new names. People could follow it.",h:"Plain names law passes. It's called “the names thing”"},
+ {id:"queues",n:"The Queues (Fairness) Bill",s:"queues",d:"You must stand behind the person in front.",e:"Approval slips 30% more slowly",fx:{decay:.7},c:"Submissions were heard one at a time. It went very well.",r:"Members are lining up to vote. Somebody has let a friend in.",h:"Queue law passes. People wait politely for it to begin"},
+ {id:"biscuits",n:"The Biscuits (Plain and Chocolate) Bill",s:"biscuits",d:"Passed quickly, before they ran out.",e:"Approval settles 8 points higher",fx:{base:8},c:"They ate the evidence. They'd like more evidence.",r:"Only the plain ones are left. The House has noticed.",h:"Biscuit law passes. Plate returned empty"},
+ {id:"kereru",n:"The Kererū Right of Way Bill",s:"kererū",d:"Kererū didn't wait for it.",e:"Kererū visit 40% more often",fx:{bird:1/1.4},c:"A kererū sat in. It had to be helped off the good chair.",r:"One has landed in the chamber. It has right of way.",h:"Kererū given right of way. Kererū had assumed so"}
+];
+const LOST_BILL=["{B} fails by one vote. Vote was in the café","House rejects {B}, keeps the folder","{B} voted down. Philippa Buster wasn't finished"],PULLED="{B} pulled. Government says it was only showing people";
+// S.bill is null until this term's bill is offered. at: draft (three to pick from, in `of`), first (on its way to the committee), third (on its way to the vote), then law, failed, pulled, none or gone. w: seconds to go
+const billOf=()=>BILLS.find(b=>b.id===S.bill?.id),billOn=()=>inPart(2)&&S.ch!=="quo"&&S.terms>=TERM.from&&S.tut<0;
+const billLive=()=>["first","third"].includes(S.bill?.at),billShort=()=>billOf().n.replace(/^The /,"");
+const billOdds=()=>Math.min(BILL.most,S.bill.odds+(oppOn()&&lead()>=BILL.lead?BILL.more:0)),pcOdds=x=>Math.round(x*100)+"%";
+const billDue=()=>billOn()&&!S.talks&&S.camp===null&&(!S.bill||S.bill.at==="draft"||billLive()&&S.bill.w<=0);
+function billNext(){ // puts the bill on the desk, wherever it's up to
+  if(!billDue())return false;
+  if(!S.bill){const p=[...BILLS],of=[];while(of.length<3)of.push(p.splice(Math.floor(Math.random()*p.length),1)[0].id);S.bill={id:null,at:"draft",w:0,odds:0,of}}
+  return true;
+}
+function billBrief(){
+  const {at}=S.bill,B=billOf();
+  if(at==="draft")return {t:"There's a bill to pick",p:"Philippa Buster has written three. She'd be happy to read them to you.",o:[["See the bills",{note:"pick one for this term"},null,()=>{}],["No bills this term",{note:"you get another goal instead"},null,()=>billTo("none")]]};
+  if(at==="first")return {t:`The ${B.s} bill, in select committee`,p:B.c,o:[["Take their advice",{a:-BILL.a,note:`${pcOdds(BILL.advice)} chance it passes`},null,()=>billTo("third",BILL.vote,BILL.advice)],["Thank them, and ignore it",{a:BILL.a,note:`${pcOdds(BILL.own)} chance it passes`},null,()=>billTo("third",BILL.vote,BILL.own)]]};
+  return {t:`The ${B.s} bill, third reading`,p:B.r,o:[[`Call the vote: ${pcOdds(billOdds())}`,{note:`${effect({v:BILL.won})} if it passes${canLose()?", \u22121 confidence if not":""}`},null,billVote],["Pull the bill",{v:BILL.pulled},null,()=>{recall("pulled",BILL.pulled);strip(PULLED.replace("{B}",billShort())+".");billTo("pulled")}]]};
+}
+const billTo=(at,w=0,odds=0)=>{S.bill={id:S.bill.id,at,w,odds}};
+function billVote(){
+  const n=billShort(),B=billOf();
+  if(Math.random()<billOdds()){billTo("law");recall("passed",BILL.won);sound("vote");strip(B.h+".");toast(`${B.n} is law. ${B.e}, until the election.`)}
+  else{billTo("failed");const c=trust(-1,"failed");sound("wrong");strip(LOST_BILL[Math.floor(Math.random()*LOST_BILL.length)].replace("{B}",n)+".");toast(`${B.n} failed.${c?" Confidence down 1.":""}`)}
+}
+function pickBill(){
+  if(S.bill?.at!=="draft"||$("dlg").open)return;const at=Date.now();
+  show(`<h2 tabindex="-1">Pick a bill</h2><p>It goes to a select committee, then a vote. If it passes, it's law until the next election, and worth ${effect({v:BILL.won})}.${canLose()?" If it fails, you lose 1 confidence.":""}</p><div class="buds">${S.bill.of.map(id=>BILLS.find(b=>b.id===id)).map(b=>`<button class="opt bud" data-x="${b.id}"><b>${b.n}</b><span class="joke">${b.d}</span><span class="gain"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="${ARROW.up}"/></svg><span>${b.e}</span></span></button>`).join("")}</div><button class="opt later" data-x="no"><b>Decide later</b></button>`,x=>{
+    if(x==="no")$("dlg").close();else if(Date.now()-at>300){startBill(x);$("dlg").close()}
+  });$("dlg").querySelector("h2").focus({preventScroll:true});
+}
+function startBill(id){
+  if(S.bill?.at!=="draft"||!S.bill.of.includes(id))return;
+  S.bill={id,at:"first",w:BILL.report,odds:0};if(S.brief==="bill"){S.brief=null;laterBrief()}sound("ribbon");toast(`${billOf().n} goes to a select committee.`);tray();save();paint();
+}
+
+/* ---- the partner ---- */
+const FAVOUR={after:60,gave:1,bluff:2};
+const BUSTER={id:"buster",n:"Philippa Buster",wants:[{n:"A longer lunch",d:"Hiring costs 5% more.",fx:{cost:1.05}},{n:"Her speech, on every noticeboard",d:"Everything processes 5% less.",fx:{all:.95}},{n:"A window",d:"Level 6 and up process 5% less.",fx:{hi:.95}}]};
+const FAVOUR_NEWS={gave:["{P} thank government, ask what else there is","Philippa Buster thanks government, at length"],bluff:["{P} say they were never that keen","Philippa Buster withdraws request, reads out the withdrawal"],walked:["{P} walk out, come back for coats, walk out again","Philippa Buster moves to the back row. Back row moves too"]};
+// S.give: {who, i, how}. how is ask while it's in the in-tray, then gave, bluff or walked. It's kept apart from S.deal, which has its own terms
+const asker=(id=S.give?.who)=>PARTNERS.find(p=>p.id===id)||BUSTER,walked=()=>S.give?.how==="walked"&&S.give.who===S.partner;
+const favour=()=>S.give?asker().wants[S.give.i]:null;
+const favourDue=()=>inPart(3)&&!S.give&&S.terms>=TERM.from&&S.tut<0&&phase()==="gov"&&S.age>=TERM.first+FAVOUR.after;
+function favourNext(){
+  if(!favourDue())return false;const p=PARTNERS.find(p=>p.id===S.partner)||BUSTER; // with no partner, it's your own backbencher
+  const free=p.wants.map((_,i)=>i).filter(i=>!(p!==BUSTER&&S.deal?.includes(i)));S.give={who:p.id,i:free.length?free[Math.floor(Math.random()*free.length)]:Math.floor(Math.random()*p.wants.length),how:"ask"};return true;
+}
+function favourBrief(){
+  const p=asker(),W=favour(),own=p===BUSTER,done=how=>{const mark=FAVOUR[how];S.give={...S.give,how};if(mark)recall(how,mark);strip(FAVOUR_NEWS[how][own?1:0].replace("{P}",p.n)+".")};
+  return {t:`${p.n} ${own?"wants":"want"} something`,p:`“${W.n}.” ${own?"She has brought notes.":"If they walk, so does their bonus."}`,o:[
+    ["Agree",{v:FAVOUR.gave,note:W.d.replace(/^./,x=>x.toLowerCase()).replace(/\.$/,"")},null,()=>done("gave")],
+    [`Call ${own?"her":"their"} bluff`,{note:`50/50: ${effect({v:FAVOUR.bluff})}, or ${own?canLose()?"\u22121 confidence":"nothing":`they walk out${canLose()?", \u22121 confidence":""}`}`},null,()=>{
+      if(Math.random()<.5){done("bluff");toast(`${own?"She":"They"} folded. ${effect({v:FAVOUR.bluff})}.`);return}
+      done("walked");const c=trust(-1,"walked");sound("wrong");toast(`${own?"She wasn't bluffing.":`${p.n} have walked out. You lose what they give you until the election.`}${c?" Confidence down 1.":""}`)}]]};
+}
+
+/* ---- the other leader ---- */
+// What Hugh Turn is up to, and which announcement works. works: a topic's id
+const HUGH={right:2,wrong:.5};
+const LINES=[
+ {id:"copy",n:"Hugh Turn is copying you",works:"plan",why:"Nobody can copy what nobody understands",h:["Hugh Turn launches policy. Policy last seen on your desk","Hugh Turn unveils own ideas, in your handwriting","Hugh Turn agrees with government, only sooner"]},
+ {id:"attack",n:"Hugh Turn is attacking you",works:"good",why:"You look above it",h:["Hugh Turn says government is asleep. Government says it was resting its eyes","Hugh Turn calls for resignation. Asked whose, says he'll check","Hugh Turn rules it out, then in, then out for the evening"]},
+ {id:"charm",n:"Hugh Turn is being charming",works:"swipe",why:"Somebody has to do it",h:["Hugh Turn helps woman with shopping. Woman was unpacking it","Hugh Turn remembers everybody's name. Two were right","Hugh Turn pats dog. Dog now undecided"]}
+];
+const lineOn=()=>inPart(4)&&oppOn()&&!S.talks,lineNow=()=>lineOn()&&LINES.find(l=>l.id===S.line)||null;
+const lineX=T=>{const l=lineNow();return !l?1:l.works===T.id?HUGH.right:HUGH.wrong};
+function newLine(){const l=LINES.filter(l=>l.id!==S.line),n=l[Math.floor(Math.random()*l.length)];S.line=n.id;return n.h[Math.floor(Math.random()*n.h.length)]}
+
+/* ---- old stories on the campaign trail ---- */
+// In the last part, half the campaign stops are stories of yours that have finished. S.trail is then "tale:" and the story's id
+const MEET={
+ good:[["Shake hands",{a:4}]],blow:[["Face it",{a:-4,v:1}],["Take the back door",{o:4}]],
+ quiet:[["Say nothing",{note:"nothing happens"}],["Tell them",{g:[{a:8},{a:-8}]}]]};MEET.open=MEET.own=MEET.good;
+const trailTale=(k=S.trail,past=S.past)=>{const T=typeof k==="string"&&k.startsWith("tale:")?taleOf(k.slice(5)):null;return T&&Object.hasOwn(past,T.id)?T:null};
+const met=[]; // stories met on the trail lately
+function meetStop(){
+  if(part()<5||Math.random()<.5)return null;const pool=Object.keys(S.past).filter(id=>taleOf(id)&&!met.includes(id));if(!pool.length)return null;
+  const id=pool[Math.floor(Math.random()*pool.length)];met.push(id);if(met.length>4)met.shift();return "tale:"+id;
+}
+const meetBrief=T=>({t:T.n,p:taleLast(T),o:MEET[S.past[T.id]].map(([t,e])=>[t,e,null,()=>{S.trail=null;recall("tale:"+T.id,e.v||0)}])});
+function cleanParts(o,f,num){ // after cleanTales. Anything odd is left out, and is offered again
+  f.card=Math.min(5,Math.max(1,Math.floor(f.card)));f.bill=f.give=f.line=null;const at=n=>Math.min(5,f.laws.length+1)===n||f.laws.length>=4,B=o.bill,G=o.give,has=x=>BILLS.some(b=>b.id===x);
+  if(at(2)&&B&&typeof B==="object"){
+    if(B.at==="draft"&&Array.isArray(B.of)){const of=[...new Set(B.of)].filter(has);if(of.length===3)f.bill={id:null,at:"draft",w:0,odds:0,of}}
+    else if(["first","third","law","failed","pulled","gone"].includes(B.at)&&has(B.id))f.bill={id:B.id,at:B.at,w:num(B.w,0,0,BILL.vote),odds:B.at!=="third"?0:B.odds===BILL.advice?BILL.advice:BILL.own};
+    else if(B.at==="none")f.bill={id:null,at:"none",w:0,odds:0};
+  }
+  if(at(3)&&G&&typeof G==="object"&&["ask","gave","bluff","walked"].includes(G.how)&&(G.who===BUSTER.id||G.who===f.partner&&PARTNERS.some(p=>p.id===G.who))&&Number.isInteger(G.i)&&asker(G.who).wants[G.i])f.give={who:G.who,i:G.i,how:G.how};
+  if(at(4)&&LINES.some(l=>l.id===o.line))f.line=o.line;
+  if(f.camp===null&&!f.talks&&(o.brief==="bill"&&f.bill&&(f.bill.at==="draft"||["first","third"].includes(f.bill.at)&&f.bill.w<=0)||o.brief==="favour"&&f.give?.how==="ask"))f.brief=o.brief;
+  else if(f.give?.how==="ask")f.give=null;
+  if(o.brief==="trail"&&f.camp>0&&at(5)&&trailTale(o.trail,f.past)){f.trail=o.trail;f.brief="trail"}
 }
 
 /* ---- clues ---- */
