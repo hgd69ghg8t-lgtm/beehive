@@ -185,7 +185,7 @@ ul.plain{margin:8px 0 0;padding-left:20px}ul.plain li{margin:4px 0}
 .coach :focus-visible{outline-color:var(--copper)}
 dialog{border:0;border-radius:5px;padding:26px 28px 24px;max-width:520px;width:calc(100% - 28px);background:var(--paper);color:var(--ink);border-top:10px solid var(--copper)}
 dialog::backdrop{background:rgba(9,32,30,.72)}
-dialog h2{font-size:28px;font-weight:900;line-height:1.1;letter-spacing:-.02em;margin-bottom:8px}
+dialog h2{text-wrap:balance;font-size:28px;font-weight:900;line-height:1.1;letter-spacing:-.02em;margin-bottom:8px}
 dialog .opt{display:block;width:100%;text-align:left;background:var(--mint);border-radius:4px;padding:11px 14px 8px;margin-top:8px;line-height:1.3}
 dialog .opt:hover{background:#B4D3C4}
 dialog .opt b{display:block;font-weight:800;font-size:17px}
@@ -210,6 +210,10 @@ dialog .gone{font-size:15px;color:#3D544F;margin-top:12px}dialog .later{backgrou
 /* ---- why panels and results ---- */
 .why{position:relative;flex:none;padding:3px 9px 1px;border-radius:3px;background:var(--leather-lit);color:var(--paper);font-size:14px;font-weight:700;line-height:1.3}.why::after{content:"";position:absolute;inset:-9px -6px}
 .mrow{display:flex;align-items:center;gap:10px;margin-top:6px}.mrow .meter{flex:1;margin-top:0}
+.apvw{flex:1;min-width:0;display:flex;align-items:center;gap:12px}.apvw .meter{flex:1;margin-top:0}
+/* the confidence of the House: three seats, filled or empty */
+.conf{flex:none;display:flex;align-items:center;gap:4px;font-size:15px;font-weight:700;line-height:1}.conf>#confL{margin-right:4px;padding-top:3px}.conf i{width:12px;height:12px;border-radius:50%;box-shadow:inset 0 0 0 2px #9FC2B4}.conf i.on{background:var(--paper);box-shadow:none}
+.memo{list-style:none;margin:6px 0 0;padding:0}.memo li{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:8px 0 5px;border-bottom:1px solid #34705D;line-height:1.3}.memo b,.memo small{display:block}.memo b{font-weight:800}.memo small{font-size:14.5px;color:#DCEAE3}.memo strong{flex:none;font-weight:800;color:var(--mint)}.memo .up1 strong{color:var(--kowhai)}
 .why-in h3{font-size:17px;font-weight:800;margin:16px 0 2px}
 .sum,.share{margin:8px 0 0;padding:0;list-style:none}.sum li{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:6px 0 4px;border-bottom:1px solid #D5DEDA}
 .sum b,.sum small{display:block;line-height:1.25}.sum small{font-size:14px;color:#4A625E}.sum strong{font-weight:800;white-space:nowrap}.sum .down strong{color:#A8321C}.sum .total{border-bottom:0;font-size:18px;border-top:3px solid var(--ink)}
@@ -379,7 +383,7 @@ html:not(.ph) .toast{left:28%}
 .ph .mh{grid-area:head;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr) auto;gap:0 10px;align-items:center;background:#0E2F27;color:var(--paper);padding:calc(5px + env(safe-area-inset-top)) calc(4px + var(--r)) 5px calc(12px + var(--l))}
 .mh>button{text-align:left;padding:4px 0 2px;min-height:44px;min-width:0;white-space:nowrap}.mh b{display:block;line-height:1.1}
 #mhC{font-size:20px;font-weight:900;letter-spacing:-.02em}.mh small{display:block;font-size:13px;line-height:1.25;color:var(--mint);margin-top:2px}.mh small.fast{color:var(--kowhai);font-weight:700}
-#mhA b{font-size:15px;font-weight:800}#mhA .meter{height:10px;margin-top:5px}
+#mhA b{font-size:15px;font-weight:800}#mhA .meter{height:10px}#mhA .apvw{gap:7px;margin-top:5px}#mhA .conf{gap:3px}#mhA #confL{display:none}#mhA .conf i{width:10px;height:10px}
 .mhi{display:flex;grid-column:3}.mhi button{display:grid;place-items:center;width:44px;height:44px;padding:0;border-radius:4px;line-height:0}.mhi button[aria-selected=true]{color:var(--kowhai);background:var(--leather)}
 .mhi .ti{display:block;width:23px;height:23px;fill:currentColor}.mhi .tn{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.mhi .gear svg{width:24px;height:24px}
 /* tabs by your thumb */
@@ -437,7 +441,7 @@ html:not(.ph) .toast{left:28%}
 @media (max-width:374px){
   .ph:not(.side) #mhC{font-size:18px}.ph:not(.side) .mh small{font-size:12px;letter-spacing:-.01em}.ph:not(.side) .mh{gap:0 6px;padding-left:10px}.ph:not(.side) .mhi button{width:44px}.ph:not(.side) .tabs button{font-size:11.5px;letter-spacing:-.025em}
   .ph.big2:not(.side) .traybox{height:282px}
-  .ph:is(.big1,.big2):not(.side) .mh{grid-template-columns:minmax(0,1fr) auto}.ph:is(.big1,.big2):not(.side) #mhA{grid-column:1/-1;grid-row:2;display:flex;align-items:center;gap:12px;min-height:44px}.ph:is(.big1,.big2):not(.side) #mhA .meter{flex:1;margin:0}.ph:is(.big1,.big2):not(.side) .mhi{grid-column:auto}
+  .ph:is(.big1,.big2):not(.side) .mh{grid-template-columns:minmax(0,1fr) auto}.ph:is(.big1,.big2):not(.side) #mhA{grid-column:1/-1;grid-row:2;display:flex;align-items:center;gap:12px;min-height:44px}.ph:is(.big1,.big2):not(.side) #mhA .apvw{margin:0}.ph:is(.big1,.big2):not(.side) .mhi{grid-column:auto}
 }
 @media (max-width:345px){.ph:not(.side) .traybox{height:206px}.ph.big1:not(.side) .traybox{height:274px}.ph.big2:not(.side) .traybox{height:308px}}
 @media (max-width:600px){.side .game{grid-template-columns:minmax(0,38%) minmax(0,1fr) auto}.side .tabs{grid-template-columns:66px}.side .tabs button{font-size:11px;letter-spacing:-.02em}.side .nxl{display:none}.side:is(.big1,.big2) .nxm b{font-size:15.5px}.side:is(.big1,.big2) .nxm span{font-size:13.5px}.side.big2 .aim-line{font-size:14.5px}}
@@ -452,6 +456,7 @@ html:not(.ph) .toast{left:28%}
 @media (max-width:345px){.ph:not(.side):not(.big1):not(.big2) #mhA b{font-size:13.5px;letter-spacing:-.02em}}
 @media (max-width:600px){.side:is(.big1,.big2) .tabs button{font-size:11px;letter-spacing:-.02em}.side .boostrow{height:0;overflow:visible;position:relative;z-index:2}.side.big2 .news{height:60px}.side .aim-line{margin-top:3px}.side .hive{min-height:44px}}
 @media (max-width:700px){.side.big2 :is(.deal,#p-elect table) :is(td,th){padding-left:3px;padding-right:3px;font-size:13px}.side.big2 .term b{font-size:11.5px;letter-spacing:-.03em}.side.big2 .term{gap:3px}.side.big2 .term .now{flex:1.7}}
+@media (max-width:700px){.side.big1 .deal :is(td,th):not(:first-child){padding-left:4px}}@media (max-width:345px){.ph.big2:not(.side) .deal :is(td,th):not(:first-child){padding-left:5px}.ph.big2:not(.side) dialog .deal :is(td,th){font-size:14.5px}}.ph.big2 .goals b{white-space:normal;text-align:right}
 .ph .dense .dept{padding-top:3px;padding-bottom:3px}
 @media (min-width:601px){.side:is(.big1,.big2) .tabs button{font-size:12px;letter-spacing:-.03em}}
 @media (min-width:901px) and (max-height:790px){.big2 .nx{padding-top:4px;padding-bottom:5px}.big2 .tabs button{padding-top:6px;padding-bottom:4px}.big2 .approval{padding-top:8px;padding-bottom:6px}}

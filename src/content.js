@@ -138,7 +138,7 @@ const MINISTERS=[
 ];
 // The three parts of a term, in seconds. Starts with term 2: a first term stays simple. An election can be called at `call`,
 // then the campaign runs. fx works as it does for reforms, and `off` is the share taken off the price of a reform
-const TERM={from:2,first:180,call:420,camp:180,stop:35};
+const TERM={from:2,first:180,call:660,camp:180,stop:35};
 const PHASES={care:{n:"Caretaker",s:"Caretaker",fx:{all:.75}},first:{n:"First 100 days",s:"100 days",off:.25,fx:{base:10}},gov:{n:"Governing",s:"Governing"},camp:{n:"Campaign",s:"Campaign",fx:{ann:2}},poll:{n:"Polling day",s:"Polling day"}};
 // Campaign stops take the place of briefings while the House is up. One choice in each must be free. opp = needs a rival
 const TRAIL=[
@@ -248,7 +248,9 @@ const HONOURS=[
  ["Worm wrangler","Win all three rounds of a debate",s=>s.debates>=1],
  ["Fiscal responsibility","Deliver 10 Budgets",s=>s.budgets>=10],
  ["All eggs, one basket","Deliver the Bird Budget",s=>s.budget==="birds"],
- ["Confidence and supply","Sign a deal in a hung Parliament",s=>s.hungs>=1]
+ ["Confidence and supply","Sign a deal in a hung Parliament",s=>s.hungs>=1],
+ ["Vote of no confidence","Have your government fall",s=>s.fell>=1],
+ ["Full support of caucus","Win ten elections without falling",s=>s.terms-(s.fell?s.fellT:1)>=10]
 ];
 const NEWS=[
  [s=>s.all<100,["New government promises to hit the ground running. Ground closed for resealing.","Stamp a paper to begin. The nation waits, but politely."]],
@@ -392,6 +394,13 @@ const GAFFES={stat:"called email “a passing fad”",auto:"got stuck in a revol
 // The constitution. Clauses are for good; fx works as it does for reforms, the rest are looked up with law(id)
 const CLAUSE_STEP=40; // each clause written makes the next one cost this many more seats
 const FINISHED=5; // clauses needed to finish it
+const CLAUSE_SEATS=80; // two thirds of the House, for every clause up to the one that finishes it
+// The confidence of the House. Lose all of it and the government falls. from: first term it can be lost in. need: what a convention asks for.
+// after: what you have left after a fall. hit: share of your seats a fall costs. half: share of the usual gain you still win. spare: terms before you can fall again
+const CONF={max:3,from:4,need:3,after:1,hit:.35,half:.5,spare:2};
+// What voters remember about this term. Each mark is worth `each` of the next election's seats, up or down. vow: marks a broken promise costs
+const MARK={each:.15,lo:.25,hi:2,vow:1};
+const MEMOS={blown:"The scandal that blew up"}; // what can leave a mark, or cost you confidence. Saves refer to these by id
 const CLAUSES=[
  {id:"pencil",n:"Papers may be signed in pencil",d:"All floors process twice as much.",fx:{all:2}},
  {id:"team",n:"The transition team never goes home",d:"Head starts are doubled, and never smaller than a 10 seat one."},
@@ -488,6 +497,8 @@ const TOPICS=[
  {id:"swipe",n:"A swipe at The Other Lot",a:0,c:30,h:["The Other Lot can't count, says Minister, holding up four fingers for five","Rival plan “just our plan in a hat”","The Other Lot accused of having a go","Minister brings prop to debate. Prop wins","Rival costings found on back of a pie bag","The Other Lot “reject the premise” of Tuesday"]}
 ];
 const FLASH={
+  shaky:["Government down to its last bit of confidence. It's in a drawer","House nearly out of confidence. More on order"],
+  fell:["Government falls. It had been leaning for some time","House loses confidence. Search of House under way"],
   hung:["Hung Parliament. Everybody gives a victory speech","Nobody wins election. Everybody thanks their volunteers"],
   stall:["Partners drop a demand. Nobody admits it was theirs","Talks enter another day. Only the plain biscuits are left"],
   signed:["Coalition signed. Ownership of pen disputed","Coalition agreement signed. Appendix longer than agreement"],
@@ -572,7 +583,7 @@ const TIPS=[
  {id:"apv",t:"Voters have opinions",at:()=>phone?$("mhA"):document.querySelector(".approval"),when:()=>early()&&(S.own[1]>0||S.own[0]>=8),over:()=>!early(),p:"This is your approval. The higher it is, the faster everyone works. It slowly slips if you do nothing."},
  {id:"ann",t:"Lift your approval",go:"Later",at:()=>$("announce"),when:()=>early()&&S.tips.includes("apv")&&!S.ta&&!annStop(),over:()=>S.ta>0||!early(),p:()=>TAP+" Announce something, then choose what to say. A new one is ready every minute, and up to five can wait."},
  {id:"brief",t:"Your first briefing",go:"Later",at:()=>$("tray"),when:()=>early()&&S.brief!==null&&!S.briefs,over:()=>S.brief===null||!early(),p:"Someone needs a decision. The small print on each button shows what you gain and lose. There's no wrong answer."},
- {id:"house",t:"This is how you win",at:()=>$("t-elect"),when:()=>early()&&shown("elect")&&seatGain()<1&&tab!=="elect",over:()=>tab==="elect"||!early(),p:"Win elections to collect seats. Hold 61 of the 120 and you govern alone. Your first election opens at about a million papers, so keep growing."},
+ {id:"house",t:"This is how you win",at:()=>$("t-elect"),when:()=>early()&&shown("elect")&&seatGain()<1&&tab!=="elect",over:()=>tab==="elect"||!early(),p:()=>`Win elections to collect seats. Hold 61 of the 120 and you govern alone. At ${clauseNeeds()} you can start on the constitution. Your first election opens at about a million papers, so keep growing.`},
  {id:"goal",t:"Three things to aim for",at:()=>way("goals"),when:()=>early()&&shown("goals")&&tab!=="goals",over:()=>tab==="goals"||!early(),p:"Your goals are under Progress. Each one pays papers, and finishing all three wins you an extra seat."},
  {id:"bird",t:"A kererū!",when:()=>document.querySelector(".bird")?.getBoundingClientRect().top>0,over:()=>!document.querySelector(".bird"),p:"Catch it before it flies off. It carries either a sack of papers or a very productive mood."},
  {id:"next",t:"Hire faster",at:()=>$("bulk"),when:()=>S.own[0]>=10&&tab==="hire",over:()=>tab!=="hire"||bulk!==1,p:"You can now hire 10 at a time, or as many as you can afford with Max. “Hire all” spends your papers on the best hires across every floor."},
@@ -582,10 +593,12 @@ const TIPS=[
  {id:"ask",t:"Question time",go:"Later",at:()=>$("tray"),when:()=>S.brief==="ask",over:()=>S.brief!=="ask",p:"It starts at 2:00pm. Go in before then and your officials will have briefed you. Miss it and you walk in unprepared, which costs you. Plain questions want an answer, traps want a dodge, and silly ones want a joke. Do well and your rivals slip."},
  {id:"scan",t:"A scandal has started",at:()=>$("tray"),when:()=>S.brief==="scandal",over:()=>!S.scandal,p:"It drains approval until you deal with it. Fronting up ends it now. Riding it out might work, or it might grow."},
  {id:"reg",t:"The regions would like a word",at:()=>way("reg"),when:()=>regOn()&&tab!=="reg",over:()=>tab==="reg"||!regOn(),p:"Under Government, there are now sixteen regions, each with a mood. Fund their projects for bonuses that last through elections and conventions, and send ministers to visit. Happy regions lift your approval."},
- {id:"con",dup:true,t:"Time to write a constitution",at:()=>$("t-elect"),when:()=>lawsDue()>0&&tab!=="elect",over:()=>tab==="elect"||!lawsDue(),p:()=>`You hold enough seats. In the Election tab you can trade them all for a clause that changes the rules for good. Write ${FINISHED}, one at a time, to finish the constitution, and the game.`},
+ {id:"con",dup:true,t:"Time to write a constitution",at:()=>$("t-elect"),when:()=>lawsDue()>0&&tab!=="elect",over:()=>tab==="elect"||!lawsDue(),p:()=>`You hold enough seats, and the House has confidence in you. In the Election tab you can trade them all for a clause that changes the rules for good. Write ${FINISHED}, one at a time, to finish the constitution, and the game.`},
  {id:"dare",t:"Challenge terms",at:()=>$("t-elect"),when:()=>daresOn()&&tab!=="elect"&&!lawsDue(),over:()=>tab==="elect"||!daresOn(),p:"You can now take on a restriction for a term, such as no consultants. Each one you complete makes everything 10% faster for good. They're at the bottom of the Election tab."},
  {id:"cab",dup:true,t:"Appoint a minister",at:()=>way("cab"),when:()=>slots()>S.cab.length,over:()=>tab==="cab",p:"You've earned a cabinet seat. Each minister bends one rule in your favour, and they stay on through elections."},
- {id:"term",t:"A term now has three parts",at:()=>$("term"),when:()=>S.terms>=TERM.from&&!$("term").hidden,over:()=>S.camp!==null,p:()=>"In your first 100 days, reforms cost 25% less and approval holds up better. Then you govern. From 7 minutes in you can call an election, which starts a 3 minute campaign. The polls wait for you."},
+ {id:"term",t:"A term now has three parts",at:()=>$("term"),when:()=>S.terms>=TERM.from&&!$("term").hidden,over:()=>S.camp!==null,p:()=>`In your first 100 days, reforms cost ${PHASES.first.off*100}% less and approval holds up better. Then you govern. From ${TERM.call/60} minutes in you can call an election, which starts a ${TERM.camp/60} minute campaign. The polls wait for you.`},
+ {id:"conf",t:"The House is losing confidence",at:()=>phone?$("mhA"):$("conf"),when:()=>S.lostTo!==null&&S.conf>1&&S.conf<CONF.max,over:()=>S.conf>=CONF.max||S.conf<1,p:"You have three. Lose them all and there's a snap election, and it won't go well. Each election you win gives you one back."},
+ {id:"last",t:"Your last bit of confidence",at:()=>phone?$("mhA"):$("conf"),when:()=>S.lostTo!==null&&S.conf===1&&!spared(),over:()=>S.conf!==1,p:"One more and the House will vote you out. Winning an election gives you 1 back."},
  {id:"bud",dup:true,t:"It's Budget day",at:()=>way("bud"),when:()=>budgetDue()&&tab!=="bud",over:()=>tab==="bud"||!budgetDue(),p:"Once a term Treasury offers three Budgets, and you pick one. Each helps with one thing and costs you another, until the next election. Pick before the campaign starts. It's under Government."}
 ];
 

@@ -5,7 +5,7 @@ const SEAT_CURVE=.25,HOUSE_SEATS=120,FIRST_SEAT=1e6;
 const fresh=()=>({v:1,forms:0,term:0,all:0,clicks:0,own:DEPTS.map(()=>0),ups:[],apv:55,seats:0,terms:1,partner:null,pending:false,
   hon:[],briefs:0,birds:0,brief:null,lastBrief:-1,nextBrief:45,nextBird:75,urg:0,urgCd:0,annCd:ANN.every,annN:1,heard:{},plan:0,fever:0,t:Date.now(),
   pm:"",cab:[],promise:null,lastVow:null,kept:0,tb:0,tk:0,tu:0,tlow:100,gwins:0,seen:[],follow:null,briefAge:0,num:"words",paper:true,
-  laws:[],picks:0,done:false,ch:null,nextCh:null,chDone:[],dares:false,
+  laws:[],picks:0,done:false,conf:CONF.max,memo:[],fell:0,fellT:0,lostTo:null,ch:null,nextCh:null,chDone:[],dares:false,
   opp:OPP.start,termT:0,age:0,camp:null,trail:null,talks:null,deal:null,hungs:0,nextMove:240,nextAsk:200,askT:0,scandal:null,nextGaffe:420,gaffe:null,exp:{},asked:[],aces:0,weathered:0,slides:0,upsets:0,relaxed:false,
   works:REGIONS.map(()=>0),moods:REGIONS.map(()=>REG.rest),trip:[],trips:0,place:null,debated:false,debates:0,grudges:[],incidents:0,nextNews:200,vol:.7,loud:.7,big:0,contrast:false,sky:true,
   budget:null,lastBudget:null,offer:null,budgets:0,
@@ -64,11 +64,14 @@ function clean(o){ // only accept well-formed values, so a mangled save can't br
   f.trip=[];for(const v of [].concat(o.trip||[]))if(v&&f.cab.includes(v.m)&&REGIONS[v.i]&&!f.trip.some(x=>x.m===v.m||x.i===+v.i))f.trip.push({m:v.m,i:+v.i,t:num(v.t,1,0,REG.trip)});
   f.place=o.brief==="place"&&o.place&&REGIONS[o.place.i]&&LOCAL[o.place.k]?{i:+o.place.i,k:+o.place.k}:null;if(f.place)f.brief="place";
   if(!("age" in o))f.age=TERM.call; // saves from before terms had parts can call an election straight away
+  if(!("conf" in o)&&f.age>=420)f.age=Math.max(f.age,TERM.call); // so can anyone who already could, when terms were 7 minutes
   f.camp=typeof o.camp==="number"&&f.terms>=TERM.from?num(o.camp,0,0,TERM.camp):null;
   f.trail=o.brief==="trail"&&f.camp!==null&&TRAIL[o.trail]?o.trail:null;if(f.trail!==null)f.brief="trail";
   f.talks=o.talks&&typeof o.talks==="object"&&f.terms>=TERM.from&&f.seats<61&&!f.partner?{t:num(o.talks.t,0)}:null;
   if(f.talks){f.pending=false;f.brief="talks"}
   const P=PARTNERS.find(p=>p.id===f.partner);f.deal=P&&Array.isArray(o.deal)?[...new Set(o.deal)].filter(i=>P.wants[i]):null;
+  f.conf=Math.min(CONF.max,Math.floor(f.conf));f.fell=Math.floor(f.fell);f.fellT=Math.min(f.terms,Math.floor(f.fellT));f.lostTo=memoSays(o.lostTo)?o.lostTo:null;
+  f.memo=Array.isArray(o.memo)?o.memo.filter(m=>Array.isArray(m)&&memoSays(m[0])&&Number.isInteger(m[1])&&m[1]&&Math.abs(m[1])<=6).slice(-12).map(m=>[m[0],m[1]]):[]; // marks can be negative
   f.v=1;f.t=Math.min(f.t,Date.now());
   return f;
 }
@@ -208,19 +211,21 @@ const reformGives=u=>result({ups:[...S.ups,u.id]},u.fx);
 const ministerGives=m=>m.id==="auto"?`+${rateFmt(clickVal()*5,true)} a second`:m.fx?result({cab:[...S.cab,m.id]},m.fx):"Works by itself";
 const projectGives=i=>result({works:S.works.map((w,k)=>k===i?w+1:w),moods:S.moods.map((m,k)=>Math.min(100,Math.max(0,m+(k===i?REG.thanks:-REG.envy))))},REGIONS[i].fx);
 function canPass(list){let left=S.forms,n=0;for(const u of list){const c=upCost(u);if(c>left)break;left-=c;n++}return list.slice(0,n)} // all together, cheapest first
-function electionDeal(g){ // [what, now, after]
+function electionDeal(g,snap=false){ // [what, now, after]
   const n=S.seats+g,bonus=()=>Math.round((seatX(S.seats)-1)*100),h=whatIf({ch:S.nextCh,seats:n},()=>headStart(n)),sum=a=>a.reduce((x,y)=>x+y,0);
-  const exp={...S.exp},won=S.ch&&g>=dareNeeds()&&!S.chDone.includes(S.ch);S.cab.forEach(id=>exp[id]=Math.min(5,(exp[id]||0)+1)); // ministers learn, and a finished challenge pays
+  const exp={...S.exp},won=!snap&&S.ch&&g>=dareNeeds()&&!S.chDone.includes(S.ch);S.cab.forEach(id=>exp[id]=Math.min(5,(exp[id]||0)+1)); // ministers learn, and a finished challenge pays
   const after={...newTerm(),exp,chDone:won?[...S.chDone,S.ch]:S.chDone,ch:S.nextCh,seats:n,own:h.own,ups:h.ups,apv:55};if(S.nextCh==="grump")after.apv=Math.min(40,after.apv);
   if(willHang(g))after.talks={t:0}; // you would start in caretaker mode
   const [b2,f2,s2]=whatIf(after,()=>[bonus(),baseFps(),slots()]),o=[["Seats, kept for good",fmt(S.seats),fmt(n)],["Extra speed from seats","+"+pctOf(bonus()),"+"+pctOf(b2)]];
-  if(s2>slots())o.push(["Cabinet seats",slots(),s2]);
+  if(s2!==slots())o.push(["Cabinet seats",slots(),s2]);
+  if(confShown())o.push(["Confidence",confOf(S.conf),confOf(snap?CONF.after:Math.min(CONF.max,S.conf+1))]);
+  if(snap)return [...o,["Papers a second",rateFmt(baseFps(),true),rateFmt(f2,true)]];
   if(S.terms>=budgetFrom())o.push(["Budget",budgetName().replace(/^The | Budget$/g,"").replace("Budget","Set"),"Three to pick from"]);
   o.push(["Staff",fmt(sum(S.own)),fmt(h.hs)],["Reforms",S.ups.length,h.hr],["Papers to spend",fmt(S.forms,true),"0"],["Papers a second",rateFmt(baseFps(),true),rateFmt(f2,true)]);
   if(!S.gentle&&S.seats<REG.from&&n>=REG.from&&!regOn())o.push(["Regions map","Closed","Opens"]);
   return o;
 }
-const dealTable=g=>`<table class="deal"><thead><tr><th>What changes</th><th>Now</th><th>After</th></tr></thead><tbody>${electionDeal(g).map(x=>`<tr${x[0]==="Budget"?' class="w"':""}><th>${x[0]}</th><td>${x[1]}</td><td>${x[2]}</td></tr>`).join("")}</tbody></table>${S.gentle&&NEWS_OF[S.terms+1]&&(S.terms+1!==OPENS.reg||S.seats+g>=REG.from)?`<p class="soon">New next term: <b>${willHang(g)&&!S.hungs?"coalition talks":NEWS_OF[S.terms+1]}</b>.</p>`:""}`;
+const dealTable=(g,snap=false)=>`<table class="deal"><thead><tr><th>What changes</th><th>Now</th><th>After</th></tr></thead><tbody>${electionDeal(g,snap).map(x=>`<tr${x[0]==="Budget"?' class="w"':""}><th>${x[0]}</th><td>${x[1]}</td><td>${x[2]}</td></tr>`).join("")}</tbody></table>${!snap&&S.gentle&&NEWS_OF[S.terms+1]&&(S.terms+1!==OPENS.reg||S.seats+g>=REG.from)?`<p class="soon">New next term: <b>${willHang(g)&&!S.hungs?"coalition talks":NEWS_OF[S.terms+1]}</b>.</p>`:""}`;
 const costMemo=[];
 function unit(i,own,b=DEPTS[i].c*fx().cost){return Math.ceil(b*1.15**own*(own?1:1-helped(i)))}
 function costOf(i,n){
@@ -249,11 +254,34 @@ const OPENS={bud:3,opp:4,hung:5,reg:5,vow:6},NEWS_OF={2:"your Cabinet",3:"the Bu
 const opens=k=>!S.gentle||S.terms>=OPENS[k];
 const oppOn=()=>S.terms>1&&opens("opp"); // the Opposition gets organised after your first election
 const lead=()=>Math.round(S.apv)-Math.round(S.opp); // in whole points, as shown
-const gainFrom=g=>g>0&&oppOn()?Math.max(1,Math.floor(g*pollX(lead())+1e-9)):g;
+// What voters remember about this term: [what, marks]. A promise you haven't kept counts too, but only an election you called holds you to an unfinished one
+const memoSays=id=>typeof id==="string"&&Object.hasOwn(MEMOS,id)?MEMOS[id]:null;
+const recall=(id,n)=>{if(n)S.memo=[...S.memo,[id,n]].slice(-12)};
+const vowMarks=snap=>{const k=promise()?.kept(S);return k===false||k===null&&!snap?-MARK.vow:0};
+const marks=(snap=false)=>S.memo.reduce((a,m)=>a+m[1],vowMarks(snap)),markX=snap=>Math.min(MARK.hi,Math.max(MARK.lo,1+MARK.each*marks(snap)));
+const gainFrom=(g,snap)=>g>0?Math.max(1,Math.floor(g*(oppOn()?pollX(lead()):1)*markX(snap)+1e-9)):g; // never less than 1, so nobody gets stuck
+/* ---- the confidence of the House ---- */
+const confOn=()=>S.terms>=CONF.from,spared=()=>S.fell>0&&S.terms-S.fellT<CONF.spare; // nobody wants two elections in a row
+const canLose=()=>confOn()&&S.conf>(spared()?1:0);
+function trust(n,id=null){ // the only way it changes. Gives back how much it moved
+  if(n<0&&!confOn())return 0;
+  const was=S.conf;S.conf=Math.min(CONF.max,Math.max(spared()?Math.min(was,1):0,was+n));
+  if(S.conf<was){S.lostTo=id;if(S.conf===1&&!spared())flash("shaky")}return S.conf-was;
+}
+const confShown=()=>confOn()&&(S.lostTo!==null||S.seats>=61||S.laws.length>0),confOf=n=>`${n} of ${CONF.max}`; // nothing is said about it until it matters
+const pcMark=n=>`${n<0?"\u2212":"+"}${Math.round(Math.abs(n)*MARK.each*100)}%`,VOW_UP=.2;
+function memories(snap=false){ // [what, a few words more, what it's worth, good or bad]. The promise is the only one that can still change
+  const o=[],by={},p=promise();for(const [id,n] of S.memo)by[id]=(by[id]||0)+n;for(const id in by)if(by[id])o.push([memoSays(id),"",pcMark(by[id]),by[id]>0]);
+  if(p&&!(snap&&p.kept(S)!==false)){const k=p.kept(S);o.push([`Your promise: ${p.n}`,`${p.d} ${k===false?"Broken":p.at?k?"Kept":`${p.now(S)}, so not kept yet`:"Kept so far"}.`,k?`+${VOW_UP*100}%`:pcMark(-MARK.vow),!!k,k?"the promise you kept":k===false?"the promise you broke":"the promise you haven't kept yet"])}
+  return o;
+}
+const memoLine=snap=>{const m=memories(snap).map(x=>`${x[4]||x[0].replace(/^The /,"the ")} (${x[2]})`);return m.length?`Voters remember ${m.length>1?m.slice(0,-1).join(", ")+" and ":""}${m.at(-1)}.`:""};
+const snapGain=()=>Math.max(-S.seats,Math.floor(seatGain(true)*CONF.half)-Math.ceil(S.seats*CONF.hit));
+const fallDue=()=>S.conf<=0&&confOn()&&!spared()&&S.tut<0&&!S.pending&&!S.picks&&!S.talks;
 const swept=()=>S.gsets>0; // finished the first set of goals this term
-function seatGain(){
-  let g=gainFrom(baseGain());if(g<1)return g;
-  if(promise()?.kept(S))g=Math.max(g+1,Math.floor(g*1.2));
+function seatGain(snap=false){
+  let g=gainFrom(baseGain(),snap);if(g<1)return g;
+  if(!snap&&promise()?.kept(S))g=Math.max(g+1,Math.floor(g*(1+VOW_UP)));
   return g+(swept()?1:0);
 }
 // Head start: half as many staff on each floor as the one below, plus the reforms those staff unlock
@@ -287,7 +315,7 @@ function moreGoals(){
 }
 function checkGoals(){
   const w=S.goals[0],P=w?.k==="vow"&&promise();
-  if(P&&!w.done&&P.kept(S)===false){const was=S.goals;setGoals(false);S.goals=[S.goals[0],...was.slice(1)];toast("Promise broken. No harm done, and you have another goal instead.")} // you didn't choose it, so it costs nothing
+  if(P&&!w.done&&P.kept(S)===false){const was=S.goals;setGoals(false);S.goals=[S.goals[0],...was.slice(1)];toast(`Promise broken. That's ${pcMark(-MARK.vow)} at the next election.`)}
   S.goals.forEach(g=>{
     if(g.done||GOALS[g.k].now(S,g)<g.n)return;
     g.done=true;S.gdone++;sound("goal");const pay=Math.max(50,baseFps()*(S.gsets?GOAL_PAY/2:GOAL_PAY));earn(pay);
@@ -438,11 +466,11 @@ function brief(){ // the briefing on the desk: an ordinary one, the current scan
   if(S.brief==="scandal"){
     const {i,at}=S.scandal,X=SCANDALS[i],cost=3+2*at;
     return {t:X.n,p:X.s[at],o:[["Front up and end it",{a:-cost},null,()=>{if(at)S.weathered++;S.scandal=null;toast(X.n+" is over.");flash("ended")}],
-      ["Ride it out",{note:law("calm")?"40% it blows over":at<3?"40% it blows over, or it grows":"40% it blows over, or it blows up"},null,()=>{
+      ["Ride it out",{note:law("calm")?"40% it blows over":at<3?"40% it blows over, or it grows":"40% it blows over, or it blows up"+(canLose()?": \u22121 confidence":"")},null,()=>{
         if(Math.random()<.4){if(at)S.weathered++;S.scandal=null;toast(X.n+" blew over.")}
         else if(law("calm"))toast(X.n+" is going nowhere. Neither are the reporters.");
         else if(at<3){S.scandal={i,at:at+1};rival(3);toast(X.n+" is growing.")}
-        else{S.scandal=null;opinion(-15);rival(12);remember("blown");flash("blown");sound("wrong");toast(X.n+" blew up. Approval down 15 points.")}}]]};
+        else{const c=trust(-1,"blown");S.scandal=null;opinion(-15);rival(12);remember("blown");flash("blown");sound("wrong");toast(X.n+` blew up. Approval down 15 points${c?`, and confidence down ${-c}`:""}.`)}}]]};
   }
   if(S.brief==="gaffe"){
     const id=S.gaffe;
@@ -569,7 +597,7 @@ function callElection(){
      <button class="opt" data-x="no"><b>Keep governing</b>Rule out an early election, then refuse to rule it out.</button>`,x=>{$("dlg").close();if(x==="camp")startCampaign()});
     return;
   }
-  show(`<h2>Go to the polls?</h2><p>On current numbers you gain <b>${seatsOf(g)}</b>. Your cabinet stays.</p>${dealTable(g)}${oppOn()?`<p style="margin-top:8px">${pollText()}</p>`:""}${willHang(g)?`<p style="margin-top:8px"><b>Expect a hung Parliament.</b> You'd be short of 61 seats, so you would start in caretaker mode and negotiate with a partner.</p>`:""}${S.ch?`<p style="margin-top:8px">Your challenge, “${CHALLENGES.find(c=>c.id===S.ch).n}”, needs ${seatsOf(dareNeeds())}. ${g>=dareNeeds()?"This would complete it.":"This would end it unfinished."}</p>`:""}${swept()?`<p style="margin-top:8px">Meeting all three goals earned one of those seats.</p>`:""}${promise()?`<p style="margin-top:8px">${promise().kept(S)?`You kept your promise, “${promise().n}”. That is included above.`:`Your promise, “${promise().n}”, isn't kept. That costs you nothing.`}</p>`:""}
+  show(`<h2>Go to the polls?</h2><p>On current numbers you gain <b>${seatsOf(g)}</b>. Your cabinet stays.${memoLine()?` ${memoLine()}`:""}</p>${dealTable(g)}${oppOn()?`<p style="margin-top:8px">${pollText()}</p>`:""}${willHang(g)?`<p style="margin-top:8px"><b>Expect a hung Parliament.</b> You'd be short of 61 seats, so you would start in caretaker mode and negotiate with a partner.</p>`:""}${S.ch?`<p style="margin-top:8px">Your challenge, “${CHALLENGES.find(c=>c.id===S.ch).n}”, needs ${seatsOf(dareNeeds())}. ${g>=dareNeeds()?"This would complete it.":"This would end it unfinished."}</p>`:""}${swept()?`<p style="margin-top:8px">Meeting all three goals earned one of those seats.</p>`:""}
    <button class="opt" data-x="go"><b>Open the polls</b>Bring your own pen. Someone always takes the pen.</button>${oppOn()&&!S.debated?`
    <button class="opt" data-x="debate"><b>Debate ${RIVAL} first</b>Three rounds, once a term. A good night moves the polls.</button>`:""}
    <button class="opt" data-x="no"><b>Not yet</b>One more lap of the mall.</button>`,x=>{
@@ -582,21 +610,21 @@ function pollText(){
 }
 const daresOn=()=>S.done||S.dares||S.chDone.length>0; // after the ending. dares: this save had started one before that was the rule
 const dareNeeds=()=>Math.max(5,Math.ceil(S.seats/10));
-const clauseNeeds=()=>HOUSE_SEATS+CLAUSE_STEP*S.laws.length; // seats for the next clause
-const lawsDue=()=>S.seats<clauseNeeds()||S.laws.length>=CLAUSES.length?0:1; // one at a time, however many seats you hold
+const clauseNeeds=()=>S.laws.length<FINISHED?CLAUSE_SEATS:HOUSE_SEATS+CLAUSE_STEP*S.laws.length; // seats for the next clause
+const lawsDue=()=>S.seats<clauseNeeds()||S.conf<CONF.need||S.laws.length>=CLAUSES.length?0:1; // one at a time, however many seats you hold
 function newTerm(){return {budget:null,offer:null,lastBudget:budgetOf()?.id||null,forms:0,term:0,partner:null,urg:0,urgCd:0,annCd:ANN.every,annN:1,heard:{},plan:0,fever:0,brief:null,nextBrief:45,nextBird:60,
-  promise:null,lastVow:S.promise,gsets:0,tb:0,tk:0,tu:0,tc:0,ta:0,tlow:100,follow:null,
+  memo:[],promise:null,lastVow:S.promise,gsets:0,tb:0,tk:0,tu:0,tc:0,ta:0,tlow:100,follow:null,
   opp:OPP.start,termT:0,age:0,camp:null,trail:null,talks:null,deal:null,nextMove:240,nextAsk:200,scandal:null,gaffe:null,nextGaffe:420,trip:[],place:null,debated:false}}
 function convene(){
   if(!lawsDue())return;
-  show(`<h2>Hold a constitutional convention?</h2><p>You will write <b>one clause</b>. In return you give up all ${fmt(S.seats)} seats, your cabinet and its experience, and everything in the building. You keep your honours, completed challenges, regional projects and every clause.</p>
+  show(`<h2>Hold a constitutional convention?</h2><p>You will write <b>one clause</b>. In return you give up all ${fmt(S.seats)} seats, your cabinet and its experience, and everything in the building. You keep your honours, completed challenges, regional projects and every clause${confShown()?", and start with full confidence":""}.</p>
    <button class="opt" data-x="go"><b>Call the convention</b>Tea and scones are booked. The scones have a subcommittee.</button><button class="opt" data-x="no"><b>Not yet</b>Keep governing for now.</button>`,x=>{
     if(x==="go")runConvention();else $("dlg").close();
   });
 }
 function runConvention(){
   if(!lawsDue())return;
-  S.ch=S.nextCh=null;Object.assign(S,newTerm(),{own:DEPTS.map(()=>0),ups:[],hs:0,hr:0,apv:55,seats:0,terms:S.terms+1,cab:[],exp:{},picks:1,pending:false,goals:[]});
+  S.ch=S.nextCh=null;Object.assign(S,newTerm(),{own:DEPTS.map(()=>0),ups:[],hs:0,hr:0,apv:55,seats:0,conf:CONF.max,cab:[],exp:{},picks:1,pending:false,goals:[]});
   sound("bell");lights();tray();save();paint();pickLaw();
 }
 function pickLaw(){
@@ -612,7 +640,7 @@ function pickLaw(){
 // Five clauses finish the game, and it ends once. Saves from when it took eight get their ending the next time they open
 function finish(){if(S.done||S.picks||S.laws.length<FINISHED)return false;S.done=true;save();paint();ending();return true}
 // Whatever has to happen before play goes on: after opening a save, and after closing a box
-function carryOn(){if(paused)return;if(S.picks)pickLaw();else if(S.pending)coalition(0);else finish()}
+function carryOn(){if(paused)return;if(S.picks)pickLaw();else if(S.pending)coalition(0);else if(!finish())fall()}
 function ending(){
   sound("bird");const ask=!S.told.includes("end");if(ask){S.told=[...S.told,"end"];save()}
   show(`<h2>The constitution is finished</h2><p>${S.terms} terms, ${S.laws.length} clauses and ${fmt(S.all)} papers later, the country has it all in writing. Nobody has read it yet, but everyone agrees it's a good length.${S.pm?` ${esc(S.pm)} signed it on the first try.`:""}</p><p style="margin-top:8px">That's the end of the story. The building is still yours if you'd like to stay.</p>${ask?`<p style="margin-top:8px">${FORM.end}</p>`:""}
@@ -655,20 +683,33 @@ async function legacy(){
   show(`<h2>Your legacy${S.done?"":" so far"}</h2><img class="legacy" src="${url}" alt="${esc("Front page. "+headlines().join(". "))}"><a class="opt save" href="${url}" download="beehive-legacy.png"><b>Save as a picture</b></a>${TOUCH?'<p style="margin-top:8px">If nothing happens, press and hold the picture to save it.</p>':""}<button class="opt" data-x="x"><b>Close</b></button>`,()=>$("dlg").close());
 }
 const esc=t=>t.replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
-function runElection(){
-  const g=seatGain(),before=S.seats;if(g<1)return;
-  if(promise()?.kept(S))S.kept++;
-  const hung=willHang(g),how=hung?"hung":!oppOn()?"election":lead()>=60?"landslide":lead()<0?"behind":"election";if(oppOn()&&lead()>=60)S.slides++;if(oppOn()&&lead()<0)S.upsets++;
+// At 0 confidence there's a snap election. It waits for any other box, and only comes up while you're here
+function fall(){
+  if(!fallDue()||$("dlg").open||document.hidden||paused)return;
+  const g=snapGain(),n=S.seats+g,go=S.cab.slice(whatIf({seats:n},slots)),line=t=>`<p style="margin-top:8px">${t}</p>`;sound("wrong");
+  show(`<h2>The House has lost confidence in you</h2><p>The vote was close, until it was counted. There's an election, and it's today.</p>
+   ${line(`With no campaign, you win half the seats you usually would. You also lose ${Math.round(CONF.hit*100)}% of the seats you hold. On current numbers you ${g?`${g<0?"lose":"gain"} <b>${seatsOf(Math.abs(g))}</b>`:"<b>hold what you have</b>"}. ${memoLine(true)}`)}${dealTable(g,true)}
+   ${go.length?line(`Losing their seat too: your ${go.map(wt).join(" and your ")}.`):""}${willHang(g)?line("<b>Expect a hung Parliament.</b> You'd be short of 61 seats, so you would start in caretaker mode and negotiate with a partner."):""}${S.ch?line("Your challenge ends unfinished."):""}
+   ${line(`The House can't do this again before term ${S.terms+1+CONF.spare}.`)}
+   <button class="opt" data-x="go"><b>Go to the polls</b>Smile. There are cameras.</button>`,()=>runElection(true),true);
+}
+function runElection(snap=false){
+  if(snap&&!fallDue())return;
+  const g=snap?snapGain():seatGain(),before=S.seats;if(g<1&&!snap)return;
+  if(!snap&&promise()?.kept(S))S.kept++;
+  const hung=willHang(g),how=snap?"fell":hung?"hung":!oppOn()?"election":lead()>=60?"landslide":lead()<0?"behind":"election";if(!snap&&oppOn()){if(lead()>=60)S.slides++;if(lead()<0)S.upsets++}
   const exp={...S.exp};S.cab.forEach(id=>exp[id]=Math.min(5,(exp[id]||0)+1));
-  if(S.ch&&g>=dareNeeds()){if(!S.chDone.includes(S.ch))S.chDone=[...S.chDone,S.ch];toast(`Challenge complete: ${CHALLENGES.find(c=>c.id===S.ch).n}. Everything is 10% faster for good.`)}
+  if(!snap&&S.ch&&g>=dareNeeds()){if(!S.chDone.includes(S.ch))S.chDone=[...S.chDone,S.ch];toast(`Challenge complete: ${CHALLENGES.find(c=>c.id===S.ch).n}. Everything is 10% faster for good.`)}
   S.ch=S.nextCh;S.nextCh=null;
-  Object.assign(S,newTerm(),headStart(before+g),{apv:55,seats:before+g,terms:S.terms+1,pending:!hung,exp});opinion(0);
+  Object.assign(S,newTerm(),headStart(before+g),{apv:55,seats:before+g,terms:S.terms+1,pending:!hung,exp,conf:snap?CONF.after:Math.min(CONF.max,S.conf+1),...snap?{fell:S.fell+1,fellT:S.terms+1}:{}});opinion(0);
+  S.cab=S.cab.slice(0,slots()); // some ministers have lost their seats too
   if(hung){S.talks={t:0};S.brief="talks"}
   setGoals();
   sound("vote");lights();tray();save();paint();if(hung)hangs(g);else coalition(g,before);flash(how);
 }
+const outcome=g=>!g?"You won no new seats":g<0?`You lost ${seatsOf(-g)}`:`You won ${moreSeats(g)}`;
 function hangs(g){
-  show(`<h2>A hung Parliament</h2><p>You won <b>${moreSeats(g)}</b> and hold ${fmt(S.seats)} of 120. Nobody has 61, so nobody can govern yet.</p>
+  show(`<h2>A hung Parliament</h2><p>${outcome(g).replace(/(\d.*)/,"<b>$1</b>")} and hold ${fmt(S.seats)} of 120. Nobody has 61, so nobody can govern yet.</p>
    <p style="margin-top:8px">You're the caretaker until you sign a deal. Floors work at ${PHASES.care.fx.all*100}%, with no reforms, urgency or Budget. Your first 100 days start when you sign.</p>
    <button class="opt" data-x="talk"><b>Start the coalition talks</b>Four partners, one round table, two kinds of biscuit.</button><button class="opt" data-x="wait"><b>Let them stew</b>They'll drop a demand each minute, and you'll lose ${HUNG.cost} approval each time.</button>`,x=>{
     if(x==="talk")openTalks();else{$("dlg").close();setTab("hire")}
@@ -677,7 +718,7 @@ function hangs(g){
 function coalition(g,before=S.seats){
   const maj=S.seats>=61,first=maj&&before<61;
   const opts=(maj?[ALONE]:[]).concat(PARTNERS);
-  show(`<h2>${(first?"You can govern alone":g?`You won ${moreSeats(g)}`:"Form a government")+esc(withComma())}</h2>
+  show(`<h2>${(first?"You can govern alone":g?outcome(g):"Form a government")+esc(withComma())}</h2>
    <p>${maj?`You hold ${fmt(S.seats)} seats, an outright majority. ${first?"Under this voting system that was not supposed to happen. ":""}Partners are now optional.`:`You hold ${fmt(S.seats)} of 120 seats. You need 61 to govern alone, so choose a partner for this term.`}</p>
    ${opts.map(p=>`<button class="opt" data-x="${p.id}"><b>${p.n}</b>${p.d}</button>`).join("")}`,id=>{
     S.partner=id;S.pending=false;save();$("dlg").close();setTab("hire");paint();
@@ -924,6 +965,7 @@ function paint(){
   css(URG_BAR,"transform",step200(S.urgCd/F.urgCd));
   trayFx();
   txt($("day"),oppOn()?`${RIVAL} are on ${Math.round(S.opp)}%. ${lead()>=0?"You lead":"You trail"} by ${Math.abs(Math.round(S.apv)-Math.round(S.opp))}.`:"");
+  const cf=confShown();hid($("conf"),!cf);if(cf){$("conf").querySelectorAll("i").forEach((e,k)=>cls(e,"on",k<S.conf));txt($("confS"),` ${confOf(S.conf)}. `)}
   const on=oppOn();$("oppMark").hidden=!on;if(on)css($("oppMark"),"left",Math.round(S.opp)+"%");
   const seat=slots()>S.cab.length,due1=budgetDue();hid($("cabN"),!seat);hid($("budN"),!due1);hid($("govN"),!seat&&!due1);
 
@@ -936,7 +978,7 @@ function paint(){
   const met=S.goals.filter(g=>g.done).length;txt($("goalN"),`${met}/3`);
   if(tab==="goals"){
     txt($("goalT"),S.gsets?`Goals, set ${S.gsets+1}`:"Goals this term");
-    txt($("goalP"),S.gsets?"You've earned the extra seat for this term. Each goal still pays 5 minutes of papers, and finishing the set lifts approval by 5.":"Each goal pays 10 minutes of papers. Finish all three for an extra seat at the next election, and three new goals."+(promise()?" Keep your promise and the next election wins 20% more seats, at least one. Break it and nothing happens, which is traditional.":""));
+    txt($("goalP"),S.gsets?"You've earned the extra seat for this term. Each goal still pays 5 minutes of papers, and finishing the set lifts approval by 5.":"Each goal pays 10 minutes of papers. Finish all three for an extra seat at the next election, and three new goals."+(promise()?` Keep your promise and the next election wins ${VOW_UP*100}% more seats, at least one. Break it, or don't finish it, and voters take ${MARK.vow*MARK.each*100}% off. They used to forget.`:""));
     const vowRow=promise()&&!S.goals.some(g=>g.k==="vow"),VOW='<em class="tag">Promise</em> '; // still running after its set is finished, or made in an older version
     html($("goals"),(vowRow?`<div class="goal${promise().kept(S)?" got":""}"><p><span>${VOW}${promise().d.replace(/\.$/,"")}</span><b>${vowSays()}</b></p></div>`:"")+S.goals.map(g=>{const G=GOALS[g.k],at=Math.min(g.n,G.now(S,g)),vow=g.k==="vow";return `<div class="goal${g.done?" got":""}"><p><span>${vow?VOW:""}${G.t(g)}</span><b>${g.done?"Done":vow&&!promise().at?"Holding":g.n===1?"Not yet":`${GROUPED.format(at)} of ${GROUPED.format(g.n)}`}</b></p><div class="gbar"><i style="transform:scaleX(${g.done?1:(at/g.n).toFixed(2)})"></i></div></div>`}).join(""));
     html($("goalX"),(S.ch?`<h3>This term's challenge</h3><p>${CHALLENGES.find(c=>c.id===S.ch).n}. Win ${seatsOf(dareNeeds())} to complete it.</p>`:"")+(season?`<h3>${season.n}</h3><p>Until the season ends, ${season.d}.</p>`:""));
@@ -989,8 +1031,9 @@ function paint(){
     const due=lawsDue();$("conBox").hidden=S.seats<61&&!S.laws.length;
     if(!$("conBox").hidden){
       txt($("conH"),S.done?`The constitution: ${S.laws.length} of ${CLAUSES.length} clauses`:`The constitution: ${S.laws.length} of ${FINISHED} clauses`);
-      txt($("conT"),S.laws.length>=CLAUSES.length?"Every clause is written. There is nothing left to add, and no room in the margins.":(due?`Your ${fmt(S.seats)} seats will buy a clause that changes the rules for good. You write one at a time, and start again from no seats.`:`At ${clauseNeeds()} seats you can trade them all for a clause that changes the rules for good. Each clause needs ${CLAUSE_STEP} more seats than the last.`)+(S.done?"":` Write ${FINISHED} to finish it.`));
-      dis($("conB"),!due);txt($("conB"),due?"Hold a constitutional convention":`Needs ${clauseNeeds()} seats`);$("conB").hidden=S.laws.length>=CLAUSES.length;
+      const wary=S.seats>=clauseNeeds()&&S.conf<CONF.need;
+      txt($("conT"),S.laws.length>=CLAUSES.length?"Every clause is written. There is nothing left to add, and no room in the margins.":wary?"You have the seats. The House isn't sure about you. Win an election to get its confidence back.":(due?`Your ${fmt(S.seats)} seats will buy a clause that changes the rules for good. You write one at a time, and start again from no seats.`:`At ${clauseNeeds()} seats you can trade them all for a clause that changes the rules for good. ${S.done?`Each clause needs ${CLAUSE_STEP} more seats than the last.`:"Every clause costs the same."}`)+(S.done?"":` Write ${FINISHED} to finish it.`));
+      dis($("conB"),!due);txt($("conB"),due?"Hold a constitutional convention":wary?"Needs full confidence":`Needs ${clauseNeeds()} seats`);$("conB").hidden=S.laws.length>=CLAUSES.length;
       html($("conL"),S.laws.map(id=>{const c=CLAUSES.find(c=>c.id===id);return `<div class="hon"><b>${c.n}</b><span>${c.d}</span></div>`}).join(""));
     }
     $("dareBox").hidden=!daresOn();
@@ -1002,8 +1045,9 @@ function paint(){
     if(oppOn()){
       txt($("pollT"),pollText());css($("pollA"),"transform",`scaleX(${(S.apv/100).toFixed(2)})`);css($("pollB"),"transform",`scaleX(${(S.opp/100).toFixed(3)})`);txt($("pollAn"),Math.round(S.apv)+"%");txt($("pollBn"),Math.round(S.opp)+"%");
     }
-    const pr=promise(),k=pr&&pr.kept(S);
-    txt($("elProm"),pr?`${pr.n}. ${pr.d} ${pr.now(S)}. ${k?"Kept so far, worth 20% more seats.":k===false?"Broken, which costs you nothing.":"Not kept yet."}`:S.gentle&&S.terms<OPENS.vow?`None yet. From term ${OPENS.vow}, one of your goals will be a promise.`:"None this term. One of your goals next term will be a promise.");
+    hid($("memoBox"),S.terms<2);const mem=memories();txt($("memoT"),mem.length?"It counts at your next election. Then they forget.":"Nothing yet. It won't last.");
+    html($("memo"),mem.map(x=>`<li class="${x[3]?"up1":""}"><span><b>${x[0]}</b>${x[1]?`<small>${x[1]}</small>`:""}</span><strong>${x[2]}</strong></li>`).join(""));
+    txt($("elRule"),`After your first term, you can call one from ${TERM.call/60} minutes in, and a ${TERM.camp/60} minute campaign comes first.`);
     const p=partner();txt($("elPartner"),S.talks?"None yet. Coalition talks are under way.":p.n?`${p.n}. ${S.deal?p.dd:p.d}${S.deal?.length?` You agreed to: ${S.deal.map(i=>`${p.wants[i].n.replace(/^./,x=>x.toLowerCase())} (${p.wants[i].d.toLowerCase().replace(/\.$/,"")})`).join("; ")}.`:""}`:"None. You are running a caretaker government until your next election.");
   }
   if(tab==="reg")paintRegions();
@@ -1103,7 +1147,7 @@ function reveals(){
 // What you're aiming for, on the main screen. The whole game in one line
 function aimText(){
   const n=S.laws.length,s=fmt(S.seats);
-  return S.done?"Constitution finished":lawsDue()?`Ready to write clause ${n+1} of ${FINISHED}`:n?`${n} of ${FINISHED} clauses. ${s} of ${clauseNeeds()} seats for the next`:S.seats<61?`${s} of 61 seats to govern alone`:`${s} of ${HOUSE_SEATS} seats to write your first clause`;
+  return S.done?"Constitution finished":lawsDue()?`Ready to write clause ${n+1} of ${FINISHED}`:S.seats>=clauseNeeds()?"Win an election to get the House back":n?`${n} of ${FINISHED} clauses. ${s} of ${clauseNeeds()} seats for the next`:S.seats<61?`${s} of 61 seats to govern alone`:`${s} of ${clauseNeeds()} seats to write your first clause`;
 }
 // One clear thing to do next: whatever costs least and moves you on
 function nextUp(){
@@ -1118,8 +1162,8 @@ function nextUp(){
   if(pass&&rc<=F)return pass();
   if(regOn()){const left=S.works.map((n,i)=>i).filter(i=>S.works[i]<3),i=left.length?left.reduce((a,b)=>workCost(b)<workCost(a)?b:a):-1; // the cheapest one, once you can pay for it
     if(i>=0&&workCost(i)<=F)return {t:"Fund a regional project",n:`In ${REGIONS[i].n}. The bonus is for good`,tab:"reg",go:()=>{regSel=i;paint()},at:()=>tab==="reg"?$("regFund"):way("reg"),x:1,ready:true}}
-  const g=seatGain();if(g>0&&S.camp===0)return {t:"Open the polls",n:`Worth ${seatsOf(g)} now`,tab:"elect",at:()=>tab==="elect"?$("callEl"):$("t-elect"),x:1,ready:true};
-  if(g>=(S.terms<=2?1:Math.max(3,Math.ceil(S.seats*.2)))&&S.camp===null&&canCall())return {t:"Call an election",n:`Worth ${seatsOf(g)} now. Waiting wins more`,tab:"elect",at:()=>tab==="elect"?$("callEl"):$("t-elect"),x:1,ready:true};
+  const g=seatGain(),wary=S.seats>=clauseNeeds()&&S.conf<CONF.need,back=wary?" and 1 confidence":"";if(g>0&&S.camp===0)return {t:"Open the polls",n:`Worth ${seatsOf(g)}${back} now`,tab:"elect",at:()=>tab==="elect"?$("callEl"):$("t-elect"),x:1,ready:true};
+  if(g>=(S.terms<=2||wary?1:Math.max(3,Math.ceil(S.seats*.2)))&&S.camp===null&&canCall())return {t:"Call an election",n:`Worth ${seatsOf(g)}${back} now. Waiting wins more`,tab:"elect",at:()=>tab==="elect"?$("callEl"):$("t-elect"),x:1,ready:true};
   if(S.apv<45&&shown("desk")&&S.annN>0)return {t:"Announce something",n:"Approval is low, so work is slow",tab:"home",at:()=>$("announce"),x:1,ready:true};
   const list=pass?[[rc,pass]]:[];
   const i=S.own.findIndex((n,i)=>!n&&isOpen(i));
@@ -1422,6 +1466,7 @@ function apvPanel(){
    <h3>Where it settles, left alone</h3><ul class="sum">${row("To begin with","Every government starts here",FX0.base)}${D.from.map(x=>row(x[0],"",pts(x[1]),x[1]<0?"down":"")).join("")}${row("Settles at",D.cap===40?"This term's challenge stops it at 40%":"",`${r1(D.to)}%`,"total")}</ul>
    ${Math.abs(F.decay-1)>.005?`<p style="margin-top:8px">It moves ${Math.round(Math.abs(1-F.decay)*100)}% ${F.decay<1?"slower":"faster"} than usual.</p>`:""}
    <h3>What it's worth</h3><p>At ${a}% every floor works at ${Math.round(apvX()*100)}% speed.${one>0?` One more point is worth ${rateFmt(one,true)} papers a second.`:""} Higher approval also wins more seats.${oppOn()?` ${pollText()}`:""}</p>
+   ${confShown()?`<h3>The confidence of the House</h3><p>You have <b>${confOf(S.conf)}</b>.${S.lostTo&&S.conf<CONF.max?` Last lost to: ${memoSays(S.lostTo).replace(/^The/,"the")}.`:""} ${S.conf<CONF.max?"Win an election to get 1 back. ":""}A convention needs all ${CONF.need}. At 0 there's a snap election${spared()?`, but not before term ${S.fellT+CONF.spare}`:""}.</p>`:""}
    <h3>What you can do</h3><p>Announcements, popular briefing choices and good answers in question time lift it. Going into urgency costs ${r1(F.urgA)}.</p>${B?.about?`<p style="margin-top:8px"><b>${B.n}:</b> ${B[B.about][0].toLowerCase()+B[B.about].slice(1)}.</p>`:""}`;
 }
 function whyApv(){if(!shown("apv")||$("dlg").open)return;panel(apvPanel,`<button class="opt" data-x="ann"><b>Announce something</b><span></span></button>`,()=>annMenu())}
@@ -1442,7 +1487,7 @@ function loop(){
   if(paused)return;
   const now=Date.now(),dt=Math.max(0,(now-last)/1000);last=now;
   if(dt>120)away(dt);else if(dt>0)step(dt);
-  if(!document.hidden){weather(dt);paint();tour();mentionForm()}
+  if(!document.hidden){fall();weather(dt);paint();tour();mentionForm()}
 }
 
 /* ============ wiring ============ */

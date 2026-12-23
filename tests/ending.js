@@ -3,7 +3,7 @@ const {chromium,GAME,OLD}=require('./play');(async()=>{const b=await chromium.la
 let v;
 await ev(()=>{Object.assign(S,{tut:-1,tips:TIPS.map(t=>t.id),hon:HONOURS.map((_,i)=>i),terms:12,seats:30,best:13,nextDay:1e9,nextMove:1e9,nextBird:1e9});setTab('elect');paint()});
 T('hidden before 61 seats',await ev(()=>$('conBox').hidden&&$('dareBox').hidden));
-v=await ev(()=>[119,120,239,240,479,480,960].map(n=>{S.seats=n;return lawsDue()}));T('clauses due',J(v)==='[0,1,1,1,1,1,1]',v);
+v=await ev(()=>[79,80,239,240,479,480,960].map(n=>{S.seats=n;return lawsDue()}));T('clauses due',J(v)==='[0,1,1,1,1,1,1]',v);
 await ev(()=>{S.seats=130;S.cab=['news'];S.exp={news:3};S.chDone=['lean'];S.own[4]=9;paint()});await p.waitForTimeout(100);await p.screenshot({path:'e_el.png'});
 await p.click('#conB');await p.waitForTimeout(100);await p.click('[data-x=go]');await p.waitForTimeout(100);
 T('convention resets',await ev(()=>S.seats===0&&!S.cab.length&&S.picks===1&&S.chDone.length===1&&S.hon.length===HONOURS.length));
@@ -11,7 +11,7 @@ await p.screenshot({path:'e_pick.png'});await p.keyboard.press('Escape');await p
 await ev(()=>save());await p.reload();await p.waitForTimeout(200);T('reload mid-pick returns to it',await ev(()=>S.picks===1&&$('dlg').open));
 await p.click('[data-x=team]');await p.waitForTimeout(200);
 T('clause kept, head start given',await ev(()=>S.laws[0]==='team'&&S.picks===0&&!$('dlg').open&&S.own[0]>0&&S.goals.length===3),await ev(()=>[S.own,S.goals]));
-v=await ev(()=>{S.laws=['team','calm'];const o=[199,200,400].map(n=>{S.seats=n;return lawsDue()});S.laws=[];S.own=DEPTS.map(()=>60);S.best=13;setGoals(false);o.push(S.goals.some(g=>g.k==='open'),S.goals[0].i,S.goals[0].n);S.terms=9;S.apv=59.6;S.opp=39.9;o.push(pollX(lead()));return o});T('clauses cost more; no free goals; 20 shown is 20',J(v)==='[0,1,1,false,13,85,1]',v);
+v=await ev(()=>{S.laws=['team','calm'];const o=[79,80,400].map(n=>{S.seats=n;return lawsDue()});S.laws=CLAUSES.slice(0,5).map(c=>c.id);o.push(...[319,320].map(n=>{S.seats=n;return lawsDue()}));S.laws=[];S.own=DEPTS.map(()=>60);S.best=13;setGoals(false);o.push(S.goals.some(g=>g.k==='open'),S.goals[0].i,S.goals[0].n);S.terms=9;S.apv=59.6;S.opp=39.9;o.push(pollX(lead()));return o});T('clauses cost the same until the ending, then more; no free goals; 20 shown is 20',J(v)==='[0,1,1,0,1,false,13,85,1]',v);
 // each clause does something
 v=await ev(()=>{const o={};const base=()=>{const m=fx();return J2([m,perm(),slots(),headStart(50).own])};const J2=x=>JSON.stringify(x);S.seats=50;S.own[11]=2;S.laws=[];const z=base();for(const c of CLAUSES){S.laws=[c.id];o[c.id]=base()!==z}S.laws=[];return o});T('clauses change numbers (calm, wit are rules)',Object.entries(v).every(([k,x])=>x||['calm','wit'].includes(k)),Object.entries(v).filter(x=>!x[1]).map(x=>x[0]));
 v=await ev(()=>{S.laws=['wit'];S.scandal=null;S.opp=60;S.apv=50;S.askT=9;askMe();reply(QUESTIONS[round.pick[0]].k);const a=S.opp;$('dlg').close();S.laws=['calm'];const R=Math.random;Math.random=()=>.9;S.scandal={i:0,at:0};S.brief='scandal';answer(1);Math.random=R;const at=S.scandal&&S.scandal.at;S.scandal=null;S.laws=[];return [a,at]});await p.waitForTimeout(100);T('wit doubles, calm stops growth',Math.round(v[0])===48&&v[1]===0,v);
