@@ -23,23 +23,23 @@ It's free, and it saves as you go here too. The two versions keep separate saves
 
 ## Hot off the photocopier
 
-**Version 0.26.0**
+**Version 26**
 
 - Forms are now papers. A paper explaining this is on its way up to you.
 
-**Version 0.25.0: The Floors, Tidied**
+**Version 25: The Floors, Tidied**
 
 - The floors have been tidied up. Every button is the same size and in a straight line, which took a working group.
 
-**Version 0.24.0: Hung Parliament**
+**Version 24: Hung Parliament**
 
 - Fall short in a close election and nobody can govern. Haggle with four small parties, or hold out while the biscuits last.
 
-**Version 0.23.0**
+**Version 23**
 
 - Headlines now keep up with you, from coalition talks to the long count. All of them are invented.
 
-**Version 0.22.0: The Full Term**
+**Version 22: The Full Term**
 
 - From your second term, you get 100 days of goodwill, then you have to govern, then you have to campaign.
 - Campaign stops: sausages, babies, and a hoarding with a moustache.

@@ -1187,11 +1187,11 @@ function away(sec){ // reduced speed and limited hours, both improvable
 }
 // What's new: once per release, to everyone. Kept outside the save, so starting over doesn't bring it back
 const SEEN=STORE+"seen";
-// Players see a version like 2.1.0. The plain build count, v, only decides who sees this box. Older entries had no version, so they count as 0.x
-const verOf=c=>c.ver||`0.${c.v}.0`,isFix=c=>!verOf(c).endsWith(".0"),VERSION=verOf(CHANGES[0]);
+// Older entries had no version, so they count as 0.x
+const verOf=c=>c.ver||`0.${c.v}.0`,isFix=c=>!verOf(c).endsWith(".0"),shownVer=c=>SHOW_VER?verOf(c):String(c.v),VERSION=shownVer(CHANGES[0]);
 function whatsNew(seen=0){
   const part=(h,a)=>a?`<h3>${h}</h3><ul>${a.map(t=>`<li>${t}</li>`).join("")}</ul>`:"",body=c=>part("New",c.add)+part("Better",c.better)+part("Fixed",c.fix);
-  const since=seen||CHANGES.find(c=>!isFix(c)).v-1,fresh1=CHANGES.filter((c,i)=>!i||c.v>since),old=CHANGES.filter(c=>!fresh1.includes(c)),ver=c=>`<p class="ver">Version ${verOf(c)}${c.n?`: ${c.n}`:""}</p>`;
+  const since=seen||CHANGES.find(c=>!isFix(c)).v-1,fresh1=CHANGES.filter((c,i)=>!i||c.v>since),old=CHANGES.filter(c=>!fresh1.includes(c)),ver=c=>`<p class="ver">Version ${shownVer(c)}${c.n?`: ${c.n}`:""}</p>`;
   show(`<div class="log"><h2>What's new in Beehive</h2>${S.tut===0?"<p>First time here? Close this and a short walkthrough will show you how to play.</p>":""}${fresh1.map(c=>ver(c)+body(c)).join("")}${old.length?`<details><summary>Earlier updates</summary>${old.map(c=>ver(c)+body(c)).join("")}</details>`:""}</div><button class="opt" data-x="ok" autofocus style="margin-top:18px"><b>${S.tut===0?"Start playing":"Back to the game"}</b></button>`,()=>$("dlg").close());
 }
 function newsOnce(){ // waits its turn behind any other box

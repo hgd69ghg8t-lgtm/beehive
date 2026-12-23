@@ -571,7 +571,10 @@ const TIPS=[
 ];
 
 /* ============ state ============ */
-// What's new, newest first. Give each release the next number: everyone sees the screen once per number
+// What's new, newest first. v is the build count, up by one each release, and decides who sees the screen.
+// ver is major.minor.fix. A release whose ver doesn't end in .0 is a fix, and doesn't open the screen by itself.
+// Players see the build count until SHOW_VER is true. Only the owner decides when that is
+const SHOW_VER=false;
 const CHANGES=[
  {v:26,ver:"0.26.0",n:"Papers, Please Note",better:["Forms are now papers, which is what government calls them. You have exactly as many as before."]},
  {v:25,n:"The Floors, Tidied",better:["Hire all and every floor's button are now the same size, in one straight line, with the price first and what you get underneath.","1, 10 and Max are one switch, and Hire all sits beside it on phones too.","Floors that aren't open yet are just an outline."],fixed:["Long floor names and big numbers are no longer cut off."]},
