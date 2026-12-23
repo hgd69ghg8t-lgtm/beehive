@@ -131,7 +131,7 @@ They hold these by id, so never rename or reuse one: reforms, ministers, partner
 ## What's next
 
 1. **The play test.** Three new players for five minutes each, and one person for a full evening. [PLAYTEST.pdf](PLAYTEST.pdf) is the guide. It passes if a new player can say what to do next, and why, without help.
-2. **The bunker.** The plan is in [docs/plans/bunker.md](docs/plans/bunker.md).
+2. **The next big release.** Choices that matter: governments that can fall, briefings that come back later, results region by region, and a second half with its own ideas. It's built in stages on the branch `next`, tried in beta, and released once. The owner keeps the plan, because it gives away surprises, so ask for it before starting a stage. The bunker's six events become part of it, and [their notes](docs/plans/bunker.md) stay until then.
 3. **Ideas not yet agreed,** below.
 
 **Ask players:**
