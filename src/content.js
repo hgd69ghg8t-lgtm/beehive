@@ -101,11 +101,22 @@ const BRIEFS=[
  {id:"tea",t:"The tea fund review reports back",p:"It cost $84,000 and recommends biscuits.",o:[["Accept the biscuits",{a:7,f:-30}],["Accept in principle",{a:-6,f:140}]]},
  {id:"ferry",t:"The ferry report has arrived",p:"By ferry. It is late.",o:[["Fund the repair after all",{a:10,f:-70}],["Bet on fine weather",{g:[{f:220},{a:-12}]}]]}
 ];
+// A close election under 61 seats leaves a hung Parliament. Partners then offer `deal` in place of their usual terms, described by `dd`,
+// and want three things for the term. Everyone drops the last one left for each minute you hold out
+const HUNG={lead:25,every:60,drops:2,cost:3,rival:2};
 const PARTNERS=[
- {id:"farm",n:"Farmers for Fewer Forms",d:"Your own stamping counts triple. Floors process 10% less.",click:3,all:.9},
- {id:"compost",n:"The Compost Party",d:"Approval slips at half speed. Hiring costs 10% more.",decay:.5,cost:1.1},
- {id:"handshake",n:"The Handshake Party",d:"Everything processes 25% more. Kererū visit half as often.",all:1.25,bird:2},
- {id:"tunnel",n:"Tunnels First",d:"Level 6 and up, and the basements, process 40% more. Levels 1 to 5 process 20% less.",hi:1.4,lo:.8}
+ {id:"farm",n:"Farmers for Fewer Forms",d:"Your own stamping counts triple. Floors process 10% less.",click:3,all:.9,
+  dd:"Your own stamping counts four times over. Floors process 10% less.",deal:{click:4},wants:[
+   {n:"A paddock on the forecourt",d:"Levels 1 to 5 process 5% less.",fx:{lo:.95}},{n:"Gumboots in the House",d:"Approval slips 10% faster.",fx:{decay:1.1}},{n:"A form about having fewer forms",d:"Everything processes 5% less.",fx:{all:.95}}]},
+ {id:"compost",n:"The Compost Party",d:"Approval slips at half speed. Hiring costs 10% more.",decay:.5,cost:1.1,
+  dd:"Approval slips at a quarter of the speed. Hiring costs 10% more.",deal:{decay:.25},wants:[
+   {n:"Worms on every floor",d:"Hiring costs 5% more.",fx:{cost:1.05}},{n:"The ministerial car becomes a bicycle",d:"Urgency takes 30 seconds longer to be ready.",fx:{urgCd:30}},{n:"Cabinet meets by candlelight",d:"Level 6 and up process 5% less.",fx:{hi:.95}}]},
+ {id:"handshake",n:"The Handshake Party",d:"Everything processes 25% more. Kererū visit half as often.",all:1.25,bird:2,
+  dd:"Everything processes 40% more. Kererū visit half as often.",deal:{all:1.4},wants:[
+   {n:"A morning tea for every decision",d:"Everything processes 5% less.",fx:{all:.95}},{n:"A ministry for handshakes",d:"Hiring costs 5% more.",fx:{cost:1.05}},{n:"A say in every announcement",d:"Announcements lift approval by 1 point less.",fx:{ann:-1}}]},
+ {id:"tunnel",n:"Tunnels First",d:"Level 6 and up, and the basements, process 40% more. Levels 1 to 5 process 20% less.",hi:1.4,lo:.8,
+  dd:"Level 6 and up, and the basements, process 60% more. Levels 1 to 5 process 20% less.",deal:{hi:1.6},wants:[
+   {n:"A tunnel to the café",d:"Hiring costs 5% more.",fx:{cost:1.05}},{n:"Windows replaced with pictures of tunnels",d:"Approval settles 4 points lower.",fx:{base:-4}},{n:"A tunnel mentioned in every announcement",d:"Announcements lift approval by 1 point less.",fx:{ann:-1}}]}
 ];
 const ALONE={id:"alone",n:"Govern alone",d:"You have the numbers. Everything processes 50% more, and there is nobody else to blame.",all:1.5};
 // Cabinet: one minister per seat threshold. They stay on through elections.
@@ -128,7 +139,7 @@ const MINISTERS=[
 // The three parts of a term, in seconds. Starts with term 2: a first term stays simple. An election can be called at `call`,
 // then the campaign runs. fx works as it does for reforms, and `off` is the share taken off the price of a reform
 const TERM={from:2,first:180,call:420,camp:180,stop:35};
-const PHASES={first:{n:"First 100 days",s:"100 days",off:.25,fx:{base:10}},gov:{n:"Governing",s:"Governing"},camp:{n:"Campaign",s:"Campaign",fx:{ann:2}},poll:{n:"Polling day",s:"Polling day"}};
+const PHASES={care:{n:"Caretaker",s:"Caretaker",fx:{all:.75}},first:{n:"First 100 days",s:"100 days",off:.25,fx:{base:10}},gov:{n:"Governing",s:"Governing"},camp:{n:"Campaign",s:"Campaign",fx:{ann:2}},poll:{n:"Polling day",s:"Polling day"}};
 // Campaign stops take the place of briefings while the House is up. One choice in each must be free. opp = needs a rival
 const TRAIL=[
  {t:"The sausage sizzle",p:"Four stops, four sausages, and a camera at every one.",o:[["Eat all four",{a:3,f:-60}],["Explain your policy on onions",{f:90,a:-3}]]},
@@ -219,7 +230,8 @@ const HONOURS=[
  ["Frequent flyer","Send ministers on 10 visits",s=>s.trips>=10],
  ["Worm wrangler","Win all three rounds of a debate",s=>s.debates>=1],
  ["Fiscal responsibility","Deliver 10 Budgets",s=>s.budgets>=10],
- ["All eggs, one basket","Give one area the whole Budget",s=>!!s.budget&&s.budget.includes(BUDGET.total)]
+ ["All eggs, one basket","Give one area the whole Budget",s=>!!s.budget&&s.budget.includes(BUDGET.total)],
+ ["Confidence and supply","Sign a deal in a hung Parliament",s=>s.hungs>=1]
 ];
 const NEWS=[
  [s=>s.all<100,["New government promises to hit the ground running. Ground closed for resealing.","Stamp a form to begin. The nation waits, but politely."]],
@@ -259,7 +271,8 @@ const NEWS=[
 const inHouse=s=>["first","gov"].includes(phase());
 const TOPICAL=[
  [s=>phase()==="first",["New government cancels last government's bridge. Invoice for bridge arrives.","Government ticks off 46 of 49 promises. Other three asked to wait in the car.","New government scraps big trains, orders nearly as big trains, for later.","Florists freed from 1983 rule on lamp brightness. Florists had not heard of rule.","Ban on offering customers a biscuit lifted. Customers stunned, holding biscuit."]],
- [s=>phase()==="first"&&s.partner&&s.partner!=="alone",["Coalition deals agreed in three separate rooms. Search begins for one big room.","Coalition partner free to meet all week. Government free the week after.","Partners agree to disagree, then disagree on what was agreed.","Deputy leaders to swap at half-time. Oranges provided."]],
+ [s=>phase()==="first"&&s.partner&&s.partner!=="alone",["Partners agree to disagree, then disagree on what was agreed.","Deputy leaders to swap at half-time. Oranges provided."]],
+ [s=>phase()==="care",["Coalition deals agreed in three separate rooms. Search begins for one big room.","Coalition partner free to meet all week. Government free the week after.","Caretaker government takes great care not to do anything.","Reporters outside talks describe a door opening, then closing.","Every party in talks says every other party is being reasonable. Alarm spreads."]],
  [s=>phase()==="gov",["Pothole hotline closes early, having met its target of closing.","Plan to publish plans no longer planned.","Government runs out of term to ask voters about longer terms.","Minister summons head of cheese. Talks constructive. Cheese still expensive.","Government's arms wide open to a third hardware chain. Arms getting tired.","New visitor slogan, “While Stocks Last”, tests poorly with stock.","Official car breaks down again. Spare car sent to wait with it."]],
  [s=>inHouse()&&s.cab.length>0,["Minister rides mower into lobby. Believed permission had been given.","Minister's advice on late trains: own a horse.","Four ministries become one. Sign now wider than building."]],
  [s=>inHouse()&&s.apv<42,["Leader has full support of caucus, says leader, counting again.","Leadership vote held in secret. Result so secret that everybody knows it.","Leader calls surprise vote on leader. Leader wins, looks surprised."]],
@@ -457,6 +470,9 @@ const TOPICS=[
  {id:"swipe",n:"A swipe at The Other Lot",a:0,c:30,h:["The Other Lot can't count, says Minister, holding up four fingers for five","Rival plan “just our plan in a hat”","The Other Lot accused of having a go","Minister brings prop to debate. Prop wins","Rival costings found on back of a pie bag","The Other Lot “reject the premise” of Tuesday"]}
 ];
 const FLASH={
+  hung:["Hung Parliament. Everybody gives a victory speech","Nobody wins election. Everybody thanks their volunteers"],
+  stall:["Partners drop a demand. Nobody admits it was theirs","Talks enter another day. Only the plain biscuits are left"],
+  signed:["Coalition signed. Ownership of pen disputed","Coalition agreement signed. Appendix longer than agreement"],
   settled:["First 100 days end. Government asks for another 100","Honeymoon over. Sunburn to be reviewed"],
   called:["Election called. Nation reaches for the remote","Election called. Corflute shortage feared"],
   polls:["Polls open. Sausages already gone","Polling day. Orange pen on a string reported missing"],
@@ -557,6 +573,8 @@ const TIPS=[
 /* ============ state ============ */
 // What's new, newest first. Give each release the next number: everyone sees the screen once per number
 const CHANGES=[
+ {v:24,n:"Hung Parliament",add:["Win a close election but end up with fewer than 61 seats, and nobody can govern alone. Your first one comes early. Partners offer better deals than usual, and want three things in return. You can agree to disagree on one.","Until you sign, you're in caretaker mode: floors work at 75%, with no reforms, urgency or Budget. Hold out, and partners drop a demand each minute, but you lose approval.","A new honour, and headlines from outside the talks."],
+  better:["The election box warns you when a hung Parliament is likely."]},
  {v:23,add:["Over 40 new headlines that keep up with you: coalition talks in your first 100 days, gaffes on the campaign trail, long counts on polling day, and plenty about The Other Lot.","Unpopular leaders may read about their caucus's full support."],better:["Around half the news is now about what's happening in your game."]},
  {v:22,n:"The Full Term",add:["From your second term, each term has three parts: your first 100 days, governing, and a campaign. The bar under approval shows where you are.","In your first 100 days, reforms cost 25% less and approval settles 10 points higher.","Call an election from 7 minutes in and the campaign begins. For 3 minutes the House rises, briefings become campaign stops, and announcements win 2 more points each. Polling day waits until you're ready."],
   better:["Later terms used to fly past in 3 minutes. Now there's time for the Budget, a promise and a debate, and a full game is still about as long.","Two election promises are easier: answer 5 briefings, not 8, and catch 4 kererū, not 5.","If you're partway through a term, you can call an election straight away."]},

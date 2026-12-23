@@ -18,7 +18,7 @@ await p.click('[data-m=auto]');await p.click('[data-m=deleg]');await p.click('[d
 await p.screenshot({path:'n_cab.png'});await p.click('[data-m=diary]');console.log('stood down',await ev(()=>S.cab.length));
 // gamble + chain
 console.log('gamble/chain',await ev(()=>{S.brief=BRIEFS.findIndex(b=>b.t.startsWith('Lotto'));tray();const l=$('tray').textContent;answer(0);S.brief=8;tray();answer(1);const f=S.follow;S.scandal=S.gaffe=null;/* a scandal would rightly go first */S.nextBrief=.01;step(.1);return [l.slice(-60),BRIEFS[f].t,BRIEFS[S.brief].id]}));
-await ev(()=>{S.camp=0});await p.keyboard.press('e');await p.waitForTimeout(150);await p.screenshot({path:'n_el.png'});await p.click('#callEl');await p.click('[data-x=go]');await p.click('[data-x=compost]');await p.waitForTimeout(100);await p.screenshot({path:'n_prom.png'});
+await ev(()=>{S.camp=0;willHang=()=>false});await p.keyboard.press('e');await p.waitForTimeout(150);await p.screenshot({path:'n_el.png'});await p.click('#callEl');await p.click('[data-x=go]');await p.click('[data-x=compost]');await p.waitForTimeout(100);await p.screenshot({path:'n_prom.png'});
 await p.keyboard.press('Escape');await p.reload();console.log('promise survives reload',await ev(()=>[$('dlg').open,S.askP]));await p.locator('dialog .opt').first().click();console.log(await ev(()=>[S.promise,S.askP,S.seats,S.cab]));
 console.log('broken promise',await ev(()=>{S.term=1e13;S.promise='order';S.tu=1;runElection();return [S.apv,S.promise]}),'kept',await ev(()=>{S.term=1e11;S.apv=50;S.promise='order';S.tu=0;return [baseGain(),seatGain()]}));
 await p.evaluate(()=>{$('dlg').close=$('dlg').close;S.pending=S.askP=false;$('dlg').close();save()});

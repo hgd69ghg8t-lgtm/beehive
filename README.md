@@ -18,6 +18,10 @@ It's free, it works offline, and it saves as you go.
 
 ## Hot off the photocopier
 
+**Version 24: Hung Parliament**
+
+- Fall short in a close election and nobody can govern. Haggle with four small parties, or hold out while the biscuits last.
+
 **Version 23**
 
 - Headlines now keep up with you, from coalition talks to the long count. All of them are invented.

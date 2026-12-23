@@ -40,7 +40,9 @@ From term 2, a term has three parts. A first term is as it was.
 
 **Topical headlines (built, version 23).** Over 40, in `TOPICAL` in `src/content.js`, each tied to a moment: first 100 days, governing, low approval, a scandal, the campaign or polling day. About half the news comes from there. When adding more, change every name, number and object, balance the government with The Other Lot, and leave out anything where people were hurt, lost work or were singled out for who they are.
 
-**Next, from the same plan:** a hung Parliament with coalition demands, then finishing the constitution at five clauses, not eight.
+**Hung Parliament (built, version 24).** From term 5 for new players, a result under 61 seats with a lead below 25 points hangs, and so does the first one that can. Until you sign you're a caretaker: floors at 75%, no reforms, urgency or Budget, and the term's clock waits. Partners offer `deal` instead of their usual terms and want three things from `wants`. You can refuse one, and each minute you hold out drops another (two at most) for 3 approval. Numbers are in `HUNG` in `src/content.js`. A save refers to demands by position, so don't reorder `wants`. Simulated active games hang 2 or 3 times, casual ones about 17.
+
+**Next, from the same plan:** finish the game at five clauses, then playtest with real people.
 
 ## The Caretaker Update (built)
 

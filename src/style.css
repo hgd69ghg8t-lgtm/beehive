@@ -84,6 +84,7 @@ dialog h2,dialog p,.coach h2,.toast{overflow-wrap:anywhere}
 .tray.empty{height:auto;padding:12px 14px 9px;background:#205244;color:var(--mint);justify-content:center;text-align:center}
 .choices{margin-top:auto;display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .choices button{background:var(--mint);border-radius:3px;padding:7px 10px 4px;text-align:left;font-weight:700;font-size:15px;line-height:1.2}
+.choices .wide{grid-column:1/-1}dialog .want.no b{text-decoration:line-through}dialog .want.no{background:#EEF2F0}dialog .opt.sign{background:var(--kowhai)}dialog .opt.sign:hover{background:#FFD04A}
 .choices button:hover{background:#B4D3C4}
 .choices span{display:block;font-weight:500;font-size:14px}
 .news{flex:none;background:var(--paper);color:var(--ink);font-weight:600;padding:9px 20px 6px;font-size:15px;min-height:52px;display:flex;align-items:center}
