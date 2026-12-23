@@ -23,6 +23,10 @@ It's free, and it saves as you go here too. The two versions keep separate saves
 
 ## Hot off the photocopier
 
+**Version 29**
+
+- Typing your name on an iPhone no longer brings you closer to the paperwork than anyone needs to be. The page stays still behind open boxes.
+
 **Version 28: A Tidier Office**
 
 - Settings has been tidied into fewer, larger things. Your statistics are now in Record, where the record can reflect them.
