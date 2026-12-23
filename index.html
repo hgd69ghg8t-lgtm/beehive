@@ -206,9 +206,15 @@ dialog :focus-visible{outline-color:var(--copper)}
 .choices button.off{opacity:.78;cursor:not-allowed}.choices button.off:hover{background:var(--mint)}
 /* ---- Budget day, and the locked map ---- */
 .split{list-style:none;margin:6px 0 0;padding:0}.split li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 14px;padding:4px 0 2px;line-height:1.3}
-.area{display:grid;grid-template-columns:minmax(0,1fr) 44px 44px 44px;align-items:center;padding:7px 0;border-bottom:1px solid #D5DEDA}.area b,.area small{display:block;line-height:1.25}.area small{font-size:14px;color:#3D544F}
-.area strong{text-align:center;font-weight:800}.area button{height:44px;border-radius:4px;background:var(--mint);font-size:22px;font-weight:800;line-height:1}.area button:not(.off):hover{background:#B4D3C4}.area button.off,.opt.off{background:#EEF2F0;color:#6B7F7A}
-.left{font-weight:700;margin-top:12px!important}.hh{font-size:17px;font-weight:800;margin-top:14px}.heads{margin:4px 0 14px;padding:0;list-style:none}.heads li{padding:7px 0 5px;border-bottom:1px solid #D5DEDA;font-weight:700;line-height:1.3}
+.split+p{margin-top:12px}
+dialog.wide3{max-width:860px}.buds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}dialog h2:focus{outline:0}
+dialog .bud{margin:0;padding:16px 16px 14px;display:flex;flex-direction:column}dialog .bud b{font-size:20px;font-weight:900;line-height:1.12;text-wrap:balance}
+.joke{display:block;margin:4px 0 12px;line-height:1.3}.bud .joke{flex:1;color:#3D544F}
+.gain,.loss{position:relative;display:grid;grid-template-columns:12px minmax(0,1fr);gap:8px;align-items:baseline;line-height:1.25;padding:7px 0 3px;font-weight:700}.gain svg,.loss svg{width:12px;height:12px;fill:currentColor}
+.bud .gain{border-top:1px solid #9FC2B4}.bud .gain svg{color:#1E5A49}.bud .loss{color:#8C3A22}
+dialog .gone{font-size:15px;color:#3D544F;margin-top:12px}dialog .later{background:none;box-shadow:inset 0 0 0 1.5px #9FC2B4;text-align:center}
+.budnow{background:var(--leather-deep);border-radius:4px;padding:14px 16px 10px;margin:8px 0 12px}.budnow>b{font-size:20px;font-weight:900}.budnow .gain{color:var(--kowhai)}.budnow .loss{color:var(--mint)}
+.hc .budnow{box-shadow:inset 0 0 0 1.5px #9FC2B4}.hc :is(.bud .joke,dialog .gone){color:#000}.hc .bud .loss{color:#7A2F17}
 #p-reg.shut>:not(h2,#regShut),#p-reg:not(.shut)>#regShut{display:none}#regShut p+p{margin-top:8px}.lock svg{vertical-align:-1px}
 /* ---- why panels and results ---- */
 .why{position:relative;flex:none;padding:3px 9px 1px;border-radius:3px;background:var(--leather-lit);color:var(--paper);font-size:14px;font-weight:700;line-height:1.3}.why::after{content:"";position:absolute;inset:-9px -6px}
@@ -388,6 +394,9 @@ dialog :focus-visible{outline-color:var(--copper)}
 @media (max-width:900px){.pn{padding:9px 10px;gap:10px}}
 @media (max-width:420px){.pick{grid-template-columns:76px minmax(0,1fr);gap:10px}.pn b{font-size:15px}.pn small{font-size:13.5px}
   .big2 .pick{grid-template-columns:1fr;gap:2px}.big2 .term b{font-size:11px!important;letter-spacing:-.02em}}
+/* ---- three Budgets, stacked when there isn't room side by side ---- */
+@media (max-width:700px){.buds{grid-template-columns:1fr;gap:8px}dialog .bud{padding:12px 14px 8px}dialog .bud b{font-size:18px}.bud .joke{margin:1px 0 7px}.bud :is(.gain,.loss){padding:4px 0 1px}}
+@media (max-width:900px){:is(.big1,.big2) .buds{grid-template-columns:1fr;gap:8px}}
 </style>
 </head>
 <body>
@@ -448,7 +457,7 @@ dialog :focus-visible{outline-color:var(--copper)}
     </div>
     <div class="subs" id="subs" role="tablist" hidden>
       <button role="tab" id="t-cab" data-sub="cab" aria-controls="p-cab">Cabinet<em class="dot" id="cabN" hidden><span class="sr">, a seat is free</span></em></button>
-      <button role="tab" id="t-bud" data-sub="bud" aria-controls="p-bud">Budget<em class="dot" id="budN" hidden><span class="sr">, ready to write</span></em></button>
+      <button role="tab" id="t-bud" data-sub="bud" aria-controls="p-bud">Budget<em class="dot" id="budN" hidden><span class="sr">, three to pick from</span></em></button>
       <button role="tab" id="t-reg" data-sub="reg" aria-controls="p-reg">Regions<em class="lock" id="regK"><svg viewBox="0 0 10 12" width="10" height="12" role="img" aria-label="Locked"><path d="M2 5V3.5a3 3 0 0 1 6 0V5h1v7H1V5Zm1.5 0h3V3.500a1.500 1.500 0 0 0-3 0Z" fill="currentColor"/></svg></em></button>
       <button role="tab" id="t-goals" data-sub="goals" aria-controls="p-goals">Goals <span id="goalN"></span></button>
       <button role="tab" id="t-hon" data-sub="hon" aria-controls="p-hon">Honours</button>
@@ -461,7 +470,7 @@ dialog :focus-visible{outline-color:var(--copper)}
     <div class="pane" id="p-goals" role="tabpanel" aria-labelledby="t-goals" hidden><h2 id="goalT"></h2><p id="goalP" style="margin:4px 0 12px"></p><div class="goals" id="goals"></div><div id="goalX"></div></div>
     <div class="pane" id="p-ups" role="tabpanel" aria-labelledby="t-ups" hidden><button class="big" id="passAll" style="margin-top:0"></button><p id="upsNote" style="margin-bottom:6px"></p><div id="ups"></div></div>
     <div class="pane" id="p-cab" role="tabpanel" aria-labelledby="t-cab" hidden><h2 id="cabTitle"></h2><p id="cabText" style="margin:4px 0 8px"></p><div id="cabs"></div></div>
-    <div class="pane" id="p-bud" role="tabpanel" aria-labelledby="t-bud" hidden><h2 id="budH"></h2><div id="budT"></div><button class="big" id="budB">Write the Budget</button><button class="btn" id="budS">Same as last term</button></div>
+    <div class="pane" id="p-bud" role="tabpanel" aria-labelledby="t-bud" hidden><h2 id="budH"></h2><div id="budT"></div><button class="big" id="budB">See the three Budgets</button></div>
     <div class="pane" id="p-elect" role="tabpanel" aria-labelledby="t-elect" hidden>
       <h2 id="elTitle"></h2>
       <svg class="chamber" id="chamber" viewBox="0 0 430 232" role="img" aria-label="Seats in the House"></svg>
@@ -704,21 +713,38 @@ const PROMISES=[
  {id:"build",n:"A hundred-day plan",d:"Pass 25 reforms this term.",kept:s=>s.ups.length-s.hr>=25||null,now:s=>`${Math.min(25,s.ups.length-s.hr)} of 25 passed`}
 ];
 // Order paper: something is on in the capital for a minute, every few minutes
-// Budget day. Once a term, ten billion between five areas. The curve makes the first few billion in an area count for most
-const BUDGET={from:2,total:10,snub:2,curve:[0,1.5,2.8,4,5.1,6.1,7,7.8,8.6,9.3,10]};
-const AREAS=[
- {id:"roads",n:"Roads and rail",fx:b=>({all:1+.02*b}),say:b=>`Floors ${r1(2*b)}% faster`,
-  top:["Big Budget for roads. Cones to get own ministry","New rail line to connect two car parks"],none:["Roads get nothing. Potholes promoted to landmarks","Rail funding fails to arrive, blames signals"]},
- {id:"health",n:"Health",fx:b=>({base:1.5*b}),say:b=>`Approval settles ${r1(1.5*b)} higher`,
-  top:["Health the winner. Waiting list for the good news now open","Hospital to get new wing, and possibly the rest of the bird"],none:["Health gets nothing. Minister advised to lie down","Hospital vending machine named as key funding partner"]},
- {id:"staff",n:"Public service",fx:b=>({cost:1-.02*b}),say:b=>`Hiring costs ${r1(2*b)}% less`,
-  top:["Public service grows. Second kettle confirmed","Budget funds 400 new lanyards, and people for them"],none:["Public service asked to do more with a pen","No money for staff. Staff write this up in triplicate"]},
- {id:"birds",n:"Conservation",fx:b=>({bird:1-.05*b,fever:b}),say:b=>`Kererū ${Math.round(5*b)}% sooner, fever ${r1(b)}s longer`,
-  top:["Birds win Budget. Birds unaware","Conservation funding soars, lands heavily in tree"],none:["Nothing for the birds. Birds seen circling Treasury","Conservation told to make do with existing nature"]},
- {id:"rain",n:"Rainy day fund",fx:b=>({away:.025*b,cap:.4*b}),say:b=>`Away work +${r1(2.5*b)} points, for ${r1(.4*b)}h longer`,
-  top:["Rainy day fund full. Wellington reports light drizzle, asks for it","Treasury saves so much it needs a bigger biscuit tin"],none:["Rainy day fund empty. Forecast: rain","Savings plan is a jar. The jar was borrowed"]}
+// Budget day. Once a term, Treasury offers one of these from each kind and you pick one, until the next election.
+// Saves use the ids, so don't change them. up and dn: what you get and what it costs. once: approval on the day. can: left out when it couldn't help.
+// about: which of the two the approval panel should mention, when it isn't already in the sums. h: headlines
+const BUDGET={from:2,kinds:["speed","approval","style"]};
+const BUDGETS=[
+ {id:"roads",kind:"speed",n:"The Roads Budget",q:"Cones for all.",up:"Floors 40% faster",dn:"Approval settles 10 lower",fx:{all:1.4,base:-10},
+  h:["Big Budget for roads. Cones to get own ministry","New rail line to connect two car parks"]},
+ {id:"belt",kind:"speed",n:"The Belt-Tightening Budget",q:"The belt was over budget.",up:"Hiring costs 40% less",dn:"Announcements lift approval by 2 less",about:"dn",fx:{cost:.6,ann:-2},
+  h:["Belts tightened across government. Belt supplier delighted","Bold Budget has one page","Public service grows. Second kettle confirmed"]},
+ {id:"top",kind:"speed",n:"The Top-Heavy Budget",q:"It trickles down. Eventually.",up:"Level 6 and up 60% faster",dn:"Levels 1 to 5 at half speed",fx:{hi:1.6,lo:.5},can:s=>s.best>(s.ch==="lean"?5:4),
+  h:["Upper floors do well in Budget written on upper floor","Lower floors to receive a trickle, subject to plumbing"]},
+ {id:"lolly",kind:"approval",n:"The Lolly Scramble",q:"Something for everyone, briefly.",up:"+25 approval today",dn:"Approval slips 50% faster",about:"dn",once:25,fx:{decay:1.5},can:s=>s.ch!=="grump",
+  h:["Lolly scramble goes well. Economists hit by several","Economists agree to disagree, for a lolly"]},
+ {id:"feel",kind:"approval",n:"The Feelings Budget",q:"Measured in smiles, audited yearly.",up:"Approval settles 15 higher",dn:"Hiring costs 15% more",fx:{base:15,cost:1.15},can:s=>s.ch!=="grump",
+  h:["Budget measured in smiles. Treasury buys a very small ruler","Budget pleases everyone equally, which is not very much"]},
+ {id:"ribbon",kind:"approval",n:"The Ribbon Budget",q:"Open everything. Build it later.",up:"Announcements lift approval by 3 more",dn:"Floors 10% slower",about:"up",fx:{ann:3,all:.9},
+  h:["Ribbon opened by ribbon. Bridge to follow","Hospital to get new wing, and possibly the rest of the bird"]},
+ {id:"diy",kind:"style",n:"The DIY Budget",q:"Bring your own stamp.",up:"Your stamps count triple",dn:"Floors 15% slower",fx:{click:3,all:.85},can:s=>s.ch!=="hands",
+  h:["Nation asked to bring own stamp","Public service asked to do more with a pen"]},
+ {id:"birds",kind:"style",n:"The Bird Budget",q:"Birds still unaware.",up:"Kererū visit 50% more often",dn:"Urgency costs 6 more approval",about:"dn",fx:{bird:.65,urgA:6},
+  h:["Birds win Budget. Birds unaware","Conservation funding soars, lands heavily in tree"]},
+ {id:"rain",kind:"style",n:"The Rainy Day Budget",q:"It is always raining.",up:"Full speed while you're away, for 8 hours longer",dn:"Floors 10% slower",fx:{away:.5,cap:8,all:.9},
+  h:["Rainy day fund full. Wellington reports light drizzle, asks for it","Treasury saves so much it needs a bigger biscuit tin"]}
 ];
-const VERDICTS={even:["Budget pleases everyone equally, which is not very much","Fair Budget leaves commentators with an empty half hour"],all:["All ten billion on one thing. Treasury found hugging a calculator","Bold Budget has one page"],mix:["Budget passes. Pie chart described as “mostly pie”","Economists agree to disagree, for a fee","Budget lock-up ends. Two journalists still in there"]};
+// Before version 29 a Budget split ten billion five ways. A save partway through a term keeps its bonuses until the election
+const OLD_BUDGET={total:10,curve:[0,1.5,2.8,4,5.1,6.1,7,7.8,8.6,9.3,10],areas:[
+ {n:"Roads and rail",fx:b=>({all:1+.02*b}),say:b=>`Floors ${r1(2*b)}% faster`},
+ {n:"Health",fx:b=>({base:1.5*b}),say:b=>`Approval settles ${r1(1.5*b)} higher`},
+ {n:"Public service",fx:b=>({cost:1-.02*b}),say:b=>`Hiring costs ${r1(2*b)}% less`},
+ {n:"Conservation",fx:b=>({bird:1-.05*b,fever:b}),say:b=>`Kererū ${Math.round(5*b)}% sooner, fever ${r1(b)}s longer`},
+ {n:"Rainy day fund",fx:b=>({away:.025*b,cap:.4*b}),say:b=>`Away work +${r1(2.5*b)} points, for ${r1(.4*b)}h longer`}
+]};
 const HONOURS=[
  ["First paper","Stamp a paper",s=>s.clicks>=1],
  ["Services to stationery","Stamp 500 papers by hand",s=>s.clicks>=500],
@@ -772,7 +798,7 @@ const HONOURS=[
  ["Frequent flyer","Send ministers on 10 visits",s=>s.trips>=10],
  ["Worm wrangler","Win all three rounds of a debate",s=>s.debates>=1],
  ["Fiscal responsibility","Deliver 10 Budgets",s=>s.budgets>=10],
- ["All eggs, one basket","Give one area the whole Budget",s=>!!s.budget&&s.budget.includes(BUDGET.total)],
+ ["All eggs, one basket","Deliver the Bird Budget",s=>s.budget==="birds"],
  ["Confidence and supply","Sign a deal in a hung Parliament",s=>s.hungs>=1]
 ];
 const NEWS=[
@@ -1109,7 +1135,7 @@ const TIPS=[
  {id:"dare",t:"Challenge terms",at:()=>$("t-elect"),when:()=>daresOn()&&tab!=="elect"&&!lawsDue(),over:()=>tab==="elect"||!daresOn(),p:"You can now take on a restriction for a term, such as no consultants. Each one you complete makes everything 10% faster for good. They're at the bottom of the Election tab."},
  {id:"cab",t:"Appoint a minister",at:()=>way("cab"),when:()=>slots()>S.cab.length,over:()=>tab==="cab",p:"You've earned a cabinet seat. Each minister bends one rule in your favour, and they stay on through elections."},
  {id:"term",t:"A term now has three parts",at:()=>$("term"),when:()=>S.terms>=TERM.from&&!$("term").hidden,over:()=>S.camp!==null,p:()=>"In your first 100 days, reforms cost 25% less and approval holds up better. Then you govern. From 7 minutes in you can call an election, which starts a 3 minute campaign. The polls wait for you."},
- {id:"bud",t:"It's Budget day",at:()=>way("bud"),when:()=>budgetDue()&&tab!=="bud",over:()=>tab==="bud"||!budgetDue(),p:"Once a term you split ten billion between five areas, and each one gives you a bonus until the next election. It's under Government."}
+ {id:"bud",t:"It's Budget day",at:()=>way("bud"),when:()=>budgetDue()&&tab!=="bud",over:()=>tab==="bud"||!budgetDue(),p:"Once a term Treasury offers three Budgets, and you pick one. Each helps with one thing and costs you another, until the next election. Pick before the campaign starts. It's under Government."}
 ];
 
 /* ============ state ============ */
@@ -1121,6 +1147,8 @@ const SHOW_VER=false;
 const FORM={url:"https://docs.google.com/forms/d/e/1FAIpQLSf7CXhbALP9frjocFkzS1TwrVk9SF79pSDSEVCwradYfENaTg/viewform?usp=pp_url",device:"entry.1901406207",version:"entry.1381161421",
   vote:"One election down. Any feedback? “Tell the Beehive” is in Settings.",end:"If you have thoughts on how it went, “Tell the Beehive” is in Settings. We read it all."};
 const CHANGES=[
+ {v:30,ver:"0.29.0",n:"Three on the Table",add:["Budget day is now one choice. Once a term Treasury offers three Budgets, and you pick one. Each has something to gain and something to lose.","There are nine to find. The one you had last term is never offered.","You can decide later, but not once the campaign starts."],
+  better:["If you've already split a Budget this term, you keep its bonuses until the election.","“All eggs, one basket” is now for delivering the Bird Budget. If you've earned it, it's yours."]},
  {v:29,ver:"0.28.1",fix:["The screen no longer zooms in when you type your name on an iPhone.","The page stays still behind open boxes."]},
  {v:28,ver:"0.28.0",n:"A Tidier Office",add:["One press on the speaker turns the sound off, and another brings it back.","Settings shows when your game was last saved, and warns you if your browser isn't keeping it."],
   better:["Settings is shorter. Text size, contrast, weather and the rest are under More options.","Your statistics and your legacy have moved to Record, under Progress.","“Save to a file” is now “Save a copy”. It does the same thing."]},
@@ -1340,7 +1368,7 @@ const fresh=()=>({v:1,forms:0,term:0,all:0,clicks:0,own:DEPTS.map(()=>0),ups:[],
   laws:[],picks:0,done:false,ch:null,nextCh:null,chDone:[],
   opp:OPP.start,termT:0,age:0,camp:null,trail:null,talks:null,deal:null,hungs:0,nextMove:240,nextAsk:200,askT:0,scandal:null,nextGaffe:420,gaffe:null,exp:{},asked:[],aces:0,weathered:0,slides:0,upsets:0,relaxed:false,
   works:REGIONS.map(()=>0),moods:REGIONS.map(()=>REG.rest),trip:[],trips:0,place:null,debated:false,debates:0,grudges:[],incidents:0,nextNews:200,vol:.7,loud:.7,big:0,contrast:false,sky:true,
-  budget:null,lastBudget:null,budgets:0,
+  budget:null,lastBudget:null,offer:null,budgets:0,
   best:-1,wait:0,goals:[],gsets:0,gdone:0,sweeps:0,hs:0,hr:0,tc:0,ta:0,
   gentle:false,told:[],tut:0,guide:1,gift:false,tips:[]}); // tut: tour step, or -1 when finished. guide: 1 shows things as they matter, 2 only says what is next, 0 is off
 let S=fresh(),bulk=1,tab="hire";
@@ -1366,7 +1394,9 @@ function clean(o){ // only accept well-formed values, so a mangled save can't br
   f.brief=o.brief==="ask"&&f.terms>1||o.brief==="scandal"&&f.scandal||o.brief==="gaffe"&&f.gaffe?o.brief:typeof o.brief==="number"&&BRIEFS[o.brief]?o.brief:null;
   f.askT=f.brief==="ask"?num(o.askT,0,0,GAP.bell)||GAP.bell:0;
   const known=(list,v)=>Array.isArray(v)?[...new Set(v)].filter(id=>list.some(x=>x.id===id)):[];
-  const split=b=>Array.isArray(b)&&b.length===AREAS.length&&b.every(n=>Number.isInteger(n)&&n>=0)&&b.reduce((x,y)=>x+y,0)===BUDGET.total?[...b]:null;f.budget=split(o.budget);f.lastBudget=split(o.lastBudget);
+  const split=b=>Array.isArray(b)&&b.length===OLD_BUDGET.areas.length&&b.every(n=>Number.isInteger(n)&&n>=0)&&b.reduce((x,y)=>x+y,0)===OLD_BUDGET.total?[...b]:null;
+  f.budget=known(BUDGETS,[o.budget])[0]||split(o.budget);f.lastBudget=known(BUDGETS,[o.lastBudget])[0]||null;
+  f.offer=f.budget?null:known(BUDGETS,o.offer).slice(0,3);if(!f.offer?.length)f.offer=null; // anything missing is dealt again when it's next looked at
   f.laws=known(CLAUSES,o.laws);f.chDone=known(CHALLENGES,o.chDone);f.done=!!o.done;
   f.picks=Math.min(CLAUSES.length-f.laws.length,Math.floor(num(o.picks,0,0,9)));
   f.ch=known(CHALLENGES,[o.ch])[0]||null;f.nextCh=known(CHALLENGES,[o.nextCh])[0]||null;
@@ -1486,7 +1516,7 @@ function sources(){
   if(S.deal&&partner().wants)S.deal.forEach(i=>o.push([partner().wants[i].n,partner().wants[i].fx]));
   if(S.ch!=="chairs")S.cab.forEach(id=>here(id)&&o.push([MINISTERS.find(m=>m.id===id).n,seasoned(id)]));
   o.push([PHASES[phase()].n,PHASES[phase()].fx]);
-  o.push(["The Budget",budgetFx()]);
+  o.push([budgetName(),budgetFx()]);
   o.push(["The regions",regFx().fx],[season?.n,season?.fx]);CLAUSES.forEach(c=>law(c.id)&&o.push([c.n,c.fx]));
   const ch=CHALLENGES.find(c=>c.id===S.ch);o.push([ch?.n,ch?.fx]);HOUSE.forEach(u=>got.has(u.id)&&o.push([u.n,u.fx]));
   return o;
@@ -1546,7 +1576,7 @@ function electionDeal(g){ // [what, now, after]
   if(willHang(g))after.talks={t:0}; // you would start in caretaker mode
   const [b2,f2,s2]=whatIf(after,()=>[bonus(),baseFps(),slots()]),o=[["Seats, kept for good",fmt(S.seats),fmt(n)],["Extra speed from seats",`+${bonus()}%`,`+${b2}%`]];
   if(s2>slots())o.push(["Cabinet seats",slots(),s2]);
-  if(S.budget)o.push(["Budget","Set","A new one"]);
+  if(S.terms>=budgetFrom())o.push(["Budget",budgetName().replace(/^The | Budget$/g,"").replace("Budget","Set"),"Three to pick from"]);
   o.push(["Staff",fmt(sum(S.own)),fmt(h.hs)],["Reforms",S.ups.length,h.hr],["Papers to spend",fmt(S.forms,true),"0"],["Papers a second",rateFmt(baseFps(),true),rateFmt(f2,true)]);
   if(!S.gentle&&S.seats<REG.from&&n>=REG.from&&!regOn())o.push(["Regions map","Closed","Opens"]);
   return o;
@@ -1881,7 +1911,7 @@ function callElection(){
   const g=seatGain();if(g<1||!canCall())return;
   if(!canVote()){
     show(`<h2>Call an election?</h2><p>That starts a <b>${TERM.camp/60} minute campaign</b>. Then the polls open, and wait until you're ready.</p>
-     <ul class="plain"><li>The House rises, so question time stops and briefings become campaign stops.</li><li>Announcements lift approval by ${PHASES.camp.fx.ann} more points.</li>${oppOn()?`<li>${RIVAL} launch policies twice as often. You can debate them once.</li>`:""}<li>Your floors keep working, so you may win more by polling day.</li></ul>
+     <ul class="plain"><li>The House rises, so question time stops and briefings become campaign stops.</li><li>Announcements lift approval by ${PHASES.camp.fx.ann} more points.</li>${oppOn()?`<li>${RIVAL} launch policies twice as often. You can debate them once.</li>`:""}<li>Your floors keep working, so you may win more by polling day.</li>${budgetDue()?"<li><b>You haven't picked a Budget.</b> Once the campaign starts, it's too late for this term.</li>":""}</ul>
      <p style="margin-top:8px">On current numbers you would gain <b>${g} ${g===1?"seat":"seats"}</b>. You can't call it off.</p>
      <button class="opt" data-x="camp"><b>Start the campaign</b>Hoardings go up overnight. Half are vandalised by breakfast.</button>
      <button class="opt" data-x="no"><b>Keep governing</b>Rule out an early election, then refuse to rule it out.</button>`,x=>{$("dlg").close();if(x==="camp")startCampaign()});
@@ -1902,7 +1932,7 @@ const daresOn=()=>S.seats>=61||S.laws.length>0||S.chDone.length>0;
 const dareNeeds=()=>Math.max(5,Math.ceil(S.seats/10));
 const clauseNeeds=()=>HOUSE_SEATS+CLAUSE_STEP*S.laws.length; // seats for the next clause
 const lawsDue=()=>S.seats<clauseNeeds()?0:Math.min(CLAUSES.length-S.laws.length,1+Math.floor(Math.log2(S.seats/clauseNeeds()))); // double the seats, one more clause
-function newTerm(){return {budget:null,forms:0,term:0,partner:null,urg:0,urgCd:0,annCd:ANN.every,annN:1,heard:{},plan:0,fever:0,brief:null,nextBrief:45,nextBird:60,
+function newTerm(){return {budget:null,offer:null,lastBudget:budgetOf()?.id||null,forms:0,term:0,partner:null,urg:0,urgCd:0,annCd:ANN.every,annN:1,heard:{},plan:0,fever:0,brief:null,nextBrief:45,nextBird:60,
   promise:null,gsets:0,tb:0,tk:0,tu:0,tc:0,ta:0,tlow:100,follow:null,
   opp:OPP.start,termT:0,age:0,camp:null,trail:null,talks:null,deal:null,nextMove:240,nextAsk:200,scandal:null,gaffe:null,nextGaffe:420,trip:[],place:null,debated:false}}
 function convene(){
@@ -2006,7 +2036,7 @@ function makePromise(){
 }
 let must=false;
 function show(html,cb,forced=false){
-  const d=$("dlg");must=forced;d.innerHTML=html;d.onclick=e=>{const b=e.target.closest("[data-x]");if(b)cb(b.dataset.x)};
+  const d=$("dlg");must=forced;d.innerHTML=html;cls(d,"wide3",!!d.querySelector(".buds"));d.onclick=e=>{const b=e.target.closest("[data-x]");if(b)cb(b.dataset.x)};
   if(!d.open){d.showModal();d.scrollTop=0}
   keepStill();
 }
@@ -2415,7 +2445,7 @@ function nextUp(){
   const buy=(c,t,o)=>{const left=c-F,n=Math.ceil(left/click);return {t,...o,x:F/c,ready:left<=0,n:left<=0?"Ready now":`${fmt(F)} of ${fmt(c,true)} papers`+(n<=99?`, ${n} more ${n===1?TAP.toLowerCase():TAP.toLowerCase()+"s"}`:fps>0&&left/fps<5400?`, about ${wait(left/fps)}`:"")}};
   if(S.talks)return {t:"Form a government",n:"You are in caretaker mode until you do",at:()=>$("tray"),x:1,ready:true};
   if(slots()>S.cab.length)return {t:"Appoint a minister",n:"You have a free cabinet seat",tab:"cab",at:()=>tab==="cab"?$("cabs").querySelector(".can"):way("cab"),x:1,ready:true};
-  if(budgetDue())return {t:"Write your Budget",n:"Free, and it helps all term",tab:"bud",at:()=>tab==="bud"?$("budB"):way("bud"),x:1,ready:true};
+  if(budgetDue())return {t:"Pick a Budget",n:"Treasury has three on the table",tab:"bud",at:()=>tab==="bud"?$("budB"):way("bud"),x:1,ready:true};
   const ref=noReforms()?[]:mults().left.filter(u=>u.show(S)).sort((a,b)=>a.c-b.c)[0];
   const rc=ref&&upCost(ref),pass=ref&&ref.c?()=>buy(rc,`Pass a reform: ${ref.n}`,{tab:"ups",at:()=>tab==="ups"?document.querySelector(`[data-u="${ref.id}"]`):$("t-ups")}):null;
   if(pass&&rc<=F)return pass();
@@ -2601,44 +2631,44 @@ function newsOnce(){ // waits its turn behind any other box
 }
 /* ---- Budget day ---- */
 const budgetFrom=()=>S.gentle?OPENS.bud:BUDGET.from;
-const budgetDue=()=>S.terms>=budgetFrom()&&S.tut<0&&!S.budget&&!S.picks&&!S.talks;
-const spent=B=>B.reduce((a,b)=>a+b,0),worth=n=>BUDGET.curve[n];
-function budgetFx(B=S.budget){return B?Object.assign({},...AREAS.map((A,i)=>A.fx(worth(B[i])))):null}
-const areaSays=(B,i)=>B[i]?AREAS[i].say(worth(B[i])):"Nothing";
+const budgetDue=()=>S.terms>=budgetFrom()&&S.tut<0&&!S.budget&&S.camp===null&&!S.picks&&!S.talks;
+const budgetOf=(B=S.budget)=>BUDGETS.find(b=>b.id===B),worth=n=>OLD_BUDGET.curve[n]; // S.budget is an id, or a list from an older save
+const budgetName=()=>budgetOf()?.n||(S.budget?"The Budget":"None");
+function budgetFx(B=S.budget){return Array.isArray(B)?Object.assign({},...OLD_BUDGET.areas.map((A,i)=>A.fx(worth(B[i])))):budgetOf(B)?.fx||null}
+// One Budget of each kind, or something else if a kind has run out. Kept in the save, so there's no second go
+function onTable(){
+  const ok=id=>{const b=budgetOf(id);return !!b&&b.id!==S.lastBudget&&(!b.can||b.can(S))},keep=(S.offer||[]).filter(ok);
+  if(keep.length>=BUDGET.kinds.length)return keep;
+  const o=BUDGET.kinds.map(k=>{const i=keep.findIndex(id=>budgetOf(id).kind===k);return i<0?null:keep.splice(i,1)[0]});
+  const deal=k=>{const p=BUDGETS.filter(b=>ok(b.id)&&!o.includes(b.id)&&(!k||b.kind===k));return p.length?p[Math.floor(Math.random()*p.length)].id:null};
+  BUDGET.kinds.forEach((k,i)=>o[i]??=keep.shift()||deal(k));o.forEach((id,i)=>{if(!id)o[i]=deal()});
+  S.offer=o;save();return o;
+}
+const ARROW={up:"M6 1l5 6H8v4H4V7H1z",dn:"M6 11L1 5h3V1h4v4h3z"};
+const tradeOff=b=>[["up","You get"],["dn","It costs you"]].map(([k,t])=>`<span class="${k==="up"?"gain":"loss"}"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="${ARROW[k]}"/></svg><span><span class="sr">${t}: </span>${b[k]}<span class="sr">.</span></span></span>`).join("");
 let budSig=null;
 function paintBudget(){
-  const sig=S.terms+"|"+S.budget+"|"+S.lastBudget;if(sig===budSig)return;budSig=sig;
-  html($("budT"),S.budget?`<ul class="split">${AREAS.map((A,i)=>`<li><b>${A.n}, $${S.budget[i]}b</b><span>${areaSays(S.budget,i)}</span></li>`).join("")}</ul>`:"Split ten billion between five areas. It's free, and the bonuses last until the next election.");
-  hid($("budB"),!!S.budget);hid($("budS"),!!S.budget||!S.lastBudget);txt($("budH"),S.budget?"This term's Budget":"It's Budget day");
+  const due=budgetDue(),late=S.camp!==null,sig=[S.terms,S.budget,due,late,!!S.talks].join("|");if(sig===budSig)return;budSig=sig;const b=budgetOf();
+  txt($("budH"),S.budget?"This term's Budget":S.talks?"No Budget yet":late?"No Budget this term":"It's Budget day");hid($("budB"),!due);
+  html($("budT"),b?`<div class="budnow"><b>${b.n}</b><span class="joke">${b.q}</span>${tradeOff(b)}</div><p>It lasts until the next election. Then Treasury will have three more.</p>`
+    :S.budget?`<ul class="split">${OLD_BUDGET.areas.map((A,i)=>`<li><b>${A.n}, $${S.budget[i]}b</b><span>${S.budget[i]?A.say(worth(S.budget[i])):"Nothing"}</span></li>`).join("")}</ul><p>These bonuses last until the next election. Then Treasury will have three new Budgets, and you pick one.</p>`
+    :S.talks?"A caretaker government can't deliver a Budget. Sign a coalition agreement first."
+    :late?"The campaign has started, so it's too late to deliver one. Treasury will have three more after the election."
+    :"Treasury has put three Budgets on the table. Pick one. It lasts until the next election.");
 }
-function writeBudget(){
+function pickBudget(){
   if(!budgetDue()||$("dlg").open)return;
-  const B=[...(S.lastBudget||AREAS.map(()=>BUDGET.total/AREAS.length))];
-  show(`<h2>Budget day</h2><p>You have ten billion to split. The first few billion in an area do the most. Leave an area with nothing and it costs you ${BUDGET.snub} approval today.</p>
-   ${AREAS.map((A,i)=>`<div class="area" role="group" aria-label="${A.n}"><span><b>${A.n}</b><small></small></span><button data-x="-${i}" aria-label="Less for ${A.n}">\u2212</button><strong></strong><button data-x="+${i}" aria-label="More for ${A.n}">+</button></div>`).join("")}
-   <p class="left" id="budLeft" aria-live="polite"></p><button class="opt" data-x="go"><b>Deliver the Budget</b><span></span></button><button class="opt" data-x="no"><b>Not yet</b>The pie charts will keep.</button>`,x=>{
-    if(x==="no"){$("dlg").close();return}
-    if(x==="go"){if(spent(B)===BUDGET.total)deliver(B);return}
-    const i=+x[1],d=x[0]==="+"?1:-1;if(B[i]+d<0||(d>0&&spent(B)>=BUDGET.total))return;B[i]+=d;draw();
+  const last=budgetOf(S.lastBudget),at=Date.now();
+  show(`<h2 tabindex="-1">Pick a Budget</h2><p>Treasury has put three on the table. Yours lasts until the next election.</p><div class="buds">${onTable().map(budgetOf).map(b=>`<button class="opt bud" data-x="${b.id}"><b>${b.n}</b><span class="joke">${b.q}</span>${tradeOff(b)}</button>`).join("")}</div>
+   ${last?`<p class="gone">You had ${last.n.replace("The","the")} last term, so it's off the table.</p>`:""}<button class="opt later" data-x="no"><b>Decide later</b></button>`,x=>{
+    if(x==="no")$("dlg").close();else if(Date.now()-at>300)deliver(x); // so a double click on the way in can't choose for you
   });
-  const d=$("dlg"),rows=[...d.querySelectorAll(".area")],off=(e,no)=>{cls(e,"off",no);e.setAttribute("aria-disabled",!!no)};
-  function draw(){
-    const left=BUDGET.total-spent(B),none=B.filter(n=>!n).length,go=d.querySelector("[data-x=go]"),f=baseFps(),gain=whatIf({budget:[B[0],0,0,0,0]},baseFps)-f;
-    rows.forEach((e,i)=>{const [less,more]=e.querySelectorAll("button");txt(e.querySelector("small"),areaSays(B,i)+(!i&&gain>0?`, +${rateFmt(gain,true)} a second`:""));txt(e.querySelector("strong"),`$${B[i]}b`);off(less,!B[i]);off(more,!left)});
-    txt(d.querySelector("#budLeft"),left?`$${left} billion left to spend`:"All spent. To give an area more, take some from another.");off(go,left>0);
-    txt(go.querySelector("span"),left?"Every billion needs a home first.":none?`${none} ${none===1?"area gets":"areas get"} nothing: \u2212${none*BUDGET.snub} approval today.`:"Every area gets something.");
-  }
-  draw();rows[0].querySelectorAll("button")[1].focus({preventScroll:true});
+  $("dlg").querySelector("h2").focus({preventScroll:true}); // not on the first card, where a stray Space would pick it
 }
-function deliver(B,quiet){
-  if(!budgetDue())return;const any=a=>a[Math.floor(Math.random()*a.length)],most=Math.max(...B),none=B.filter(n=>!n).length,top=B.indexOf(most);
-  S.budget=[...B];S.lastBudget=[...B];S.budgets++;if(none)opinion(-none*BUDGET.snub);
-  const heads=[any(most===BUDGET.total?VERDICTS.all:most-Math.min(...B)<2?VERDICTS.even:VERDICTS.mix)];
-  if(most-Math.min(...B)>1)heads.unshift(any(AREAS[top].top));if(none){const z=AREAS.filter((_,i)=>!B[i]);heads.push(any(any(z).none))}
-  sound("ribbon");strip(heads[0]+".");save();paint();
-  if(quiet){toast(`Same Budget, new cover.${none?` Approval down ${none*BUDGET.snub}.`:""}`);return}
-  show(`<h2>The Budget is delivered</h2><p>${none?`Approval drops ${none*BUDGET.snub} points, and your`:"Your"} bonuses are now working. They last until the next election.</p><h3 class="hh">The headlines</h3><ul class="heads">${heads.map(h=>`<li>${h}</li>`).join("")}</ul><button class="opt" data-x="ok"><b>Back to work</b></button>`,()=>$("dlg").close());
-  $("dlg").scrollTop=0;$("dlg").querySelector("[data-x=ok]").focus({preventScroll:true});
+function deliver(id){
+  const b=budgetOf(id);if(!budgetDue()||!b||!S.offer?.includes(id))return;
+  S.budget=id;S.offer=null;S.budgets++;if(b.once)opinion(b.once);
+  strip(b.h[Math.floor(Math.random()*b.h.length)]+".");sound("ribbon");save();$("dlg").close();paint();toast(`${b.n} is delivered. ${b.up}.`);
 }
 /* ---- the two "Why?" panels ---- */
 let why=null; // what the open panel shows, refreshed once a second
@@ -2656,14 +2686,14 @@ function formSteps(){ // from staff alone to the full rate, one thing at a time,
     const put=(k,n,t)=>{if(k==="season")season=sn;else delete none[k];const now=at(),x=was?now/was:1;was=now;if(Math.abs(x-1)>.0005)o.push([n,t,x])};
     put("ups","Reforms",`${S.ups.length} passed`);put("apv","Approval",`${Math.round(S.apv)}%. Halfway is normal speed`);put("laws","The constitution",`${S.laws.length} written`);
     put("seats","Seats",`${fmt(S.seats)} in the House`);put("hon","Honours",`${S.hon.length} awarded`);put("chDone","Challenges",`${S.chDone.length} complete`);
-    put("partner","Coalition",partner().n);put("cab","Cabinet","Ministers who speed up the floors");put("budget","The Budget","Until the next election");put("works","Regional projects",`${built()} built`);put("season","The season",sn?.n);
+    put("partner","Coalition",partner().n);put("cab","Cabinet","Ministers who speed up the floors");put("budget",budgetName(),"Until the next election");put("works","Regional projects",`${built()} built`);put("season","The season",sn?.n);
     return o;
   }finally{season=sn}
 }
 function advice(){ // whatever pays for itself soonest, counting the wait to afford it
   if(S.talks)return {t:"Form a government",n:"You are in caretaker mode until you do.",at:()=>$("tray"),x:1,ready:true};
   if(slots()>S.cab.length)return {t:"Appoint a minister",n:"You have a free cabinet seat, and it costs nothing.",tab:"cab",at:()=>$("cabs").querySelector(".can")};
-  if(budgetDue())return {t:"Write your Budget",n:"It costs nothing, and its bonuses last until the next election.",tab:"bud",at:()=>$("budB")};
+  if(budgetDue())return {t:"Pick a Budget",n:"Treasury has three on the table. Yours lasts until the next election.",tab:"bud",at:()=>$("budB")};
   const f=baseFps();if(!f)return null;let best=null;
   const put=(c,gain,t,tab,at)=>{if(!(gain>0))return;const back=c/gain,score=back+Math.max(0,c-S.forms)/f;if(!best||score<best.score)best={score,t,tab,at,n:`${S.forms>=c?"You can afford it now. It":`It costs ${fmt(c,true)} papers,`} adds ${rateFmt(gain,true)} a second and pays for itself in ${wait(Math.max(1,back))}.`}};
   DEPTS.forEach((D,i)=>{if(isOpen(i))put(costOf(i,1),deptEach(i),S.own[i]?`Hire on level ${LV(i)}, ${D.n.toLowerCase()}`:`Open level ${LV(i)}, ${D.n.toLowerCase()}`,"hire",()=>deptEls[i].b)});
@@ -2689,12 +2719,12 @@ function drift(){ // where approval is heading, and what is taking it there
   const to=Math.min(cap,Math.max(5,F.base+(F.rise+sc)/k));return {to,from,k,cap,perMin:(F.base-S.apv)*k*60+(F.rise+sc)*60};
 }
 function apvPanel(){
-  const a=Math.round(S.apv),D=drift(),to=Math.round(D.to),still=Math.abs(S.apv-D.to)<1.5,m=Math.abs(D.perMin),one=whatIf({apv:S.apv+1},baseFps)-baseFps(),F=fx();
+  const a=Math.round(S.apv),D=drift(),to=Math.round(D.to),still=Math.abs(S.apv-D.to)<1.5,m=Math.abs(D.perMin),one=whatIf({apv:S.apv+1},baseFps)-baseFps(),F=fx(),B=budgetOf();
   return `<h2>Approval is ${a}%</h2><p>${still?`It has settled. It will stay near ${to}% until something changes.`:`It is ${D.to<S.apv?"slipping":"climbing"} towards <b>${to}%</b>, by about ${m<.95?"less than a point":`${r1(m)} ${r1(m)===1?"point":"points"}`} a minute.`}</p>
    <h3>Where it settles, left alone</h3><ul class="sum">${row("To begin with","Every government starts here",FX0.base)}${D.from.map(x=>row(x[0],"",pts(x[1]),x[1]<0?"down":"")).join("")}${row("Settles at",D.cap===40?"This term's challenge stops it at 40%":"",`${r1(D.to)}%`,"total")}</ul>
    ${Math.abs(F.decay-1)>.005?`<p style="margin-top:8px">It moves ${Math.round(Math.abs(1-F.decay)*100)}% ${F.decay<1?"slower":"faster"} than usual.</p>`:""}
    <h3>What it's worth</h3><p>At ${a}% every floor works at ${Math.round(apvX()*100)}% speed.${one>0?` One more point is worth ${rateFmt(one,true)} papers a second.`:""} Higher approval also wins more seats.${oppOn()?` ${pollText()}`:""}</p>
-   <h3>What you can do</h3><p>Announcements, popular briefing choices and good answers in question time lift it. Going into urgency costs ${r1(F.urgA)}.</p>`;
+   <h3>What you can do</h3><p>Announcements, popular briefing choices and good answers in question time lift it. Going into urgency costs ${r1(F.urgA)}.</p>${B?.about?`<p style="margin-top:8px"><b>${B.n}:</b> ${B[B.about][0].toLowerCase()+B[B.about].slice(1)}.</p>`:""}`;
 }
 function whyApv(){if(!shown("apv")||$("dlg").open)return;panel(apvPanel,`<button class="opt" data-x="ann"><b>Announce something</b><span></span></button>`,()=>annMenu())}
 let canSave=true,savedAt=Date.now(),warned=false,paused=false;
@@ -2728,7 +2758,7 @@ hold($("hive"),stamp,180);
 $("hive").addEventListener("click",e=>{if(!held||!e.detail)stamp(e)});
 // after a mouse click, let go of the button so Space goes back to stamping
 document.addEventListener("click",e=>{if(e.detail&&!$("dlg").open)e.target.closest("button,summary,a")?.blur()});
-const KEYS=[["Space","Stamp a paper (or hold the mouse down)"],["1 to 9, 0","Hire on levels 1 to 10"],["Shift + 1 to 4","Hire in basements B1 to B4"],["M","Change how many you hire at once"],["H","Hire all: the best hires you can afford"],["R","Pass every reform you can afford"],["F","See where your papers come from"],["W","See why approval is moving"],["A","Choose something to announce, then 1 to 4"],["N","Announce good news straight away"],["B","Write the Budget, once a term"],["U","Go into urgency"],["Z and X","Answer a briefing, left or right"],["K","Catch the kererū"],["T","Take question time, when it's in the in-tray"],["G","Go to the regions"],["Q and E","Previous and next tab"],["?","Show this list"]];
+const KEYS=[["Space","Stamp a paper (or hold the mouse down)"],["1 to 9, 0","Hire on levels 1 to 10"],["Shift + 1 to 4","Hire in basements B1 to B4"],["M","Change how many you hire at once"],["H","Hire all: the best hires you can afford"],["R","Pass every reform you can afford"],["F","See where your papers come from"],["W","See why approval is moving"],["A","Choose something to announce, then 1 to 4"],["N","Announce good news straight away"],["B","Pick a Budget, once a term"],["U","Go into urgency"],["Z and X","Answer a briefing, left or right"],["K","Catch the kererū"],["T","Take question time, when it's in the in-tray"],["G","Go to the regions"],["Q and E","Previous and next tab"],["?","Show this list"]];
 const keyList=()=>`<dl class="keys">${KEYS.map(k=>`<dt>${k[0]}</dt><dd>${k[1]}</dd>`).join("")}</dl>`;
 const help=()=>show(`<h2>Keyboard shortcuts</h2>${keyList()}<button class="opt" data-x="ok"><b>Close</b></button>`,()=>$("dlg").close());
 document.addEventListener("keydown",e=>{
@@ -2744,11 +2774,11 @@ document.addEventListener("keydown",e=>{
   }
   const go=k=>{const i=tabs.findIndex(b=>b.dataset.tab===mainOf(tab));for(let n=1;n<tabs.length;n++){const b=tabs[(i+k*n+tabs.length*n)%tabs.length];if(!b.hidden){setTab(b.dataset.tab);break}}};
   const f={m:()=>{const b=[...document.querySelectorAll("#bulk [data-n]")],i=b.findIndex(x=>x.dataset.n===String(bulk));b[(i+1)%b.length].click()},
-    r:()=>shown("ups")&&passAll(),h:()=>shown("bulk")&&hireAll(),f:whyForms,w:whyApv,b:()=>budgetDue()&&writeBudget(),a:annMenu,n:()=>shown("desk")&&announce(),u:()=>shown("urg")&&urgency(),z:()=>answer(0),x:()=>answer(1),k:()=>document.querySelector(".bird")?.click(),t:()=>S.brief==="ask"&&answer(0),g:()=>regOn()&&setTab("reg"),q:()=>go(-1),e:()=>go(1),"?":help}[e.key.toLowerCase()];
+    r:()=>shown("ups")&&passAll(),h:()=>shown("bulk")&&hireAll(),f:whyForms,w:whyApv,b:pickBudget,a:annMenu,n:()=>shown("desk")&&announce(),u:()=>shown("urg")&&urgency(),z:()=>answer(0),x:()=>answer(1),k:()=>document.querySelector(".bird")?.click(),t:()=>S.brief==="ask"&&answer(0),g:()=>regOn()&&setTab("reg"),q:()=>go(-1),e:()=>go(1),"?":help}[e.key.toLowerCase()];
   if(f)f();
 });
 $("hive").addEventListener("keydown",e=>{if(e.repeat&&(e.key==="Enter"||e.key===" "))e.preventDefault()});
-$("budB").onclick=writeBudget;$("budS").onclick=()=>S.lastBudget&&deliver(S.lastBudget,true);$("whyF").onclick=whyForms;$("whyA").onclick=whyApv;$("announce").onclick=annMenu;$("annQ").onclick=()=>announce();$("urgency").onclick=urgency;$("callEl").onclick=callElection;
+$("budB").onclick=pickBudget;$("whyF").onclick=whyForms;$("whyA").onclick=whyApv;$("announce").onclick=annMenu;$("annQ").onclick=()=>announce();$("urgency").onclick=urgency;$("callEl").onclick=callElection;
 $("tray").onclick=e=>{const b=e.target.closest("[data-k]");if(b)answer(+b.dataset.k)};
 $("ups").onclick=e=>{const b=e.target.closest("[data-u]");if(b)reform(b.dataset.u)};
 $("bulk").onclick=e=>{const b=e.target.closest("[data-n]");if(b)setBulk(+b.dataset.n||b.dataset.n)};$("hireAll").onclick=hireAll;

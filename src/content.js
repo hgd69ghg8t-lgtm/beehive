@@ -162,21 +162,38 @@ const PROMISES=[
  {id:"build",n:"A hundred-day plan",d:"Pass 25 reforms this term.",kept:s=>s.ups.length-s.hr>=25||null,now:s=>`${Math.min(25,s.ups.length-s.hr)} of 25 passed`}
 ];
 // Order paper: something is on in the capital for a minute, every few minutes
-// Budget day. Once a term, ten billion between five areas. The curve makes the first few billion in an area count for most
-const BUDGET={from:2,total:10,snub:2,curve:[0,1.5,2.8,4,5.1,6.1,7,7.8,8.6,9.3,10]};
-const AREAS=[
- {id:"roads",n:"Roads and rail",fx:b=>({all:1+.02*b}),say:b=>`Floors ${r1(2*b)}% faster`,
-  top:["Big Budget for roads. Cones to get own ministry","New rail line to connect two car parks"],none:["Roads get nothing. Potholes promoted to landmarks","Rail funding fails to arrive, blames signals"]},
- {id:"health",n:"Health",fx:b=>({base:1.5*b}),say:b=>`Approval settles ${r1(1.5*b)} higher`,
-  top:["Health the winner. Waiting list for the good news now open","Hospital to get new wing, and possibly the rest of the bird"],none:["Health gets nothing. Minister advised to lie down","Hospital vending machine named as key funding partner"]},
- {id:"staff",n:"Public service",fx:b=>({cost:1-.02*b}),say:b=>`Hiring costs ${r1(2*b)}% less`,
-  top:["Public service grows. Second kettle confirmed","Budget funds 400 new lanyards, and people for them"],none:["Public service asked to do more with a pen","No money for staff. Staff write this up in triplicate"]},
- {id:"birds",n:"Conservation",fx:b=>({bird:1-.05*b,fever:b}),say:b=>`Kererū ${Math.round(5*b)}% sooner, fever ${r1(b)}s longer`,
-  top:["Birds win Budget. Birds unaware","Conservation funding soars, lands heavily in tree"],none:["Nothing for the birds. Birds seen circling Treasury","Conservation told to make do with existing nature"]},
- {id:"rain",n:"Rainy day fund",fx:b=>({away:.025*b,cap:.4*b}),say:b=>`Away work +${r1(2.5*b)} points, for ${r1(.4*b)}h longer`,
-  top:["Rainy day fund full. Wellington reports light drizzle, asks for it","Treasury saves so much it needs a bigger biscuit tin"],none:["Rainy day fund empty. Forecast: rain","Savings plan is a jar. The jar was borrowed"]}
+// Budget day. Once a term, Treasury offers one of these from each kind and you pick one, until the next election.
+// Saves use the ids, so don't change them. up and dn: what you get and what it costs. once: approval on the day. can: left out when it couldn't help.
+// about: which of the two the approval panel should mention, when it isn't already in the sums. h: headlines
+const BUDGET={from:2,kinds:["speed","approval","style"]};
+const BUDGETS=[
+ {id:"roads",kind:"speed",n:"The Roads Budget",q:"Cones for all.",up:"Floors 40% faster",dn:"Approval settles 10 lower",fx:{all:1.4,base:-10},
+  h:["Big Budget for roads. Cones to get own ministry","New rail line to connect two car parks"]},
+ {id:"belt",kind:"speed",n:"The Belt-Tightening Budget",q:"The belt was over budget.",up:"Hiring costs 40% less",dn:"Announcements lift approval by 2 less",about:"dn",fx:{cost:.6,ann:-2},
+  h:["Belts tightened across government. Belt supplier delighted","Bold Budget has one page","Public service grows. Second kettle confirmed"]},
+ {id:"top",kind:"speed",n:"The Top-Heavy Budget",q:"It trickles down. Eventually.",up:"Level 6 and up 60% faster",dn:"Levels 1 to 5 at half speed",fx:{hi:1.6,lo:.5},can:s=>s.best>(s.ch==="lean"?5:4),
+  h:["Upper floors do well in Budget written on upper floor","Lower floors to receive a trickle, subject to plumbing"]},
+ {id:"lolly",kind:"approval",n:"The Lolly Scramble",q:"Something for everyone, briefly.",up:"+25 approval today",dn:"Approval slips 50% faster",about:"dn",once:25,fx:{decay:1.5},can:s=>s.ch!=="grump",
+  h:["Lolly scramble goes well. Economists hit by several","Economists agree to disagree, for a lolly"]},
+ {id:"feel",kind:"approval",n:"The Feelings Budget",q:"Measured in smiles, audited yearly.",up:"Approval settles 15 higher",dn:"Hiring costs 15% more",fx:{base:15,cost:1.15},can:s=>s.ch!=="grump",
+  h:["Budget measured in smiles. Treasury buys a very small ruler","Budget pleases everyone equally, which is not very much"]},
+ {id:"ribbon",kind:"approval",n:"The Ribbon Budget",q:"Open everything. Build it later.",up:"Announcements lift approval by 3 more",dn:"Floors 10% slower",about:"up",fx:{ann:3,all:.9},
+  h:["Ribbon opened by ribbon. Bridge to follow","Hospital to get new wing, and possibly the rest of the bird"]},
+ {id:"diy",kind:"style",n:"The DIY Budget",q:"Bring your own stamp.",up:"Your stamps count triple",dn:"Floors 15% slower",fx:{click:3,all:.85},can:s=>s.ch!=="hands",
+  h:["Nation asked to bring own stamp","Public service asked to do more with a pen"]},
+ {id:"birds",kind:"style",n:"The Bird Budget",q:"Birds still unaware.",up:"Kererū visit 50% more often",dn:"Urgency costs 6 more approval",about:"dn",fx:{bird:.65,urgA:6},
+  h:["Birds win Budget. Birds unaware","Conservation funding soars, lands heavily in tree"]},
+ {id:"rain",kind:"style",n:"The Rainy Day Budget",q:"It is always raining.",up:"Full speed while you're away, for 8 hours longer",dn:"Floors 10% slower",fx:{away:.5,cap:8,all:.9},
+  h:["Rainy day fund full. Wellington reports light drizzle, asks for it","Treasury saves so much it needs a bigger biscuit tin"]}
 ];
-const VERDICTS={even:["Budget pleases everyone equally, which is not very much","Fair Budget leaves commentators with an empty half hour"],all:["All ten billion on one thing. Treasury found hugging a calculator","Bold Budget has one page"],mix:["Budget passes. Pie chart described as “mostly pie”","Economists agree to disagree, for a fee","Budget lock-up ends. Two journalists still in there"]};
+// Before version 29 a Budget split ten billion five ways. A save partway through a term keeps its bonuses until the election
+const OLD_BUDGET={total:10,curve:[0,1.5,2.8,4,5.1,6.1,7,7.8,8.6,9.3,10],areas:[
+ {n:"Roads and rail",fx:b=>({all:1+.02*b}),say:b=>`Floors ${r1(2*b)}% faster`},
+ {n:"Health",fx:b=>({base:1.5*b}),say:b=>`Approval settles ${r1(1.5*b)} higher`},
+ {n:"Public service",fx:b=>({cost:1-.02*b}),say:b=>`Hiring costs ${r1(2*b)}% less`},
+ {n:"Conservation",fx:b=>({bird:1-.05*b,fever:b}),say:b=>`Kererū ${Math.round(5*b)}% sooner, fever ${r1(b)}s longer`},
+ {n:"Rainy day fund",fx:b=>({away:.025*b,cap:.4*b}),say:b=>`Away work +${r1(2.5*b)} points, for ${r1(.4*b)}h longer`}
+]};
 const HONOURS=[
  ["First paper","Stamp a paper",s=>s.clicks>=1],
  ["Services to stationery","Stamp 500 papers by hand",s=>s.clicks>=500],
@@ -230,7 +247,7 @@ const HONOURS=[
  ["Frequent flyer","Send ministers on 10 visits",s=>s.trips>=10],
  ["Worm wrangler","Win all three rounds of a debate",s=>s.debates>=1],
  ["Fiscal responsibility","Deliver 10 Budgets",s=>s.budgets>=10],
- ["All eggs, one basket","Give one area the whole Budget",s=>!!s.budget&&s.budget.includes(BUDGET.total)],
+ ["All eggs, one basket","Deliver the Bird Budget",s=>s.budget==="birds"],
  ["Confidence and supply","Sign a deal in a hung Parliament",s=>s.hungs>=1]
 ];
 const NEWS=[
@@ -567,7 +584,7 @@ const TIPS=[
  {id:"dare",t:"Challenge terms",at:()=>$("t-elect"),when:()=>daresOn()&&tab!=="elect"&&!lawsDue(),over:()=>tab==="elect"||!daresOn(),p:"You can now take on a restriction for a term, such as no consultants. Each one you complete makes everything 10% faster for good. They're at the bottom of the Election tab."},
  {id:"cab",t:"Appoint a minister",at:()=>way("cab"),when:()=>slots()>S.cab.length,over:()=>tab==="cab",p:"You've earned a cabinet seat. Each minister bends one rule in your favour, and they stay on through elections."},
  {id:"term",t:"A term now has three parts",at:()=>$("term"),when:()=>S.terms>=TERM.from&&!$("term").hidden,over:()=>S.camp!==null,p:()=>"In your first 100 days, reforms cost 25% less and approval holds up better. Then you govern. From 7 minutes in you can call an election, which starts a 3 minute campaign. The polls wait for you."},
- {id:"bud",t:"It's Budget day",at:()=>way("bud"),when:()=>budgetDue()&&tab!=="bud",over:()=>tab==="bud"||!budgetDue(),p:"Once a term you split ten billion between five areas, and each one gives you a bonus until the next election. It's under Government."}
+ {id:"bud",t:"It's Budget day",at:()=>way("bud"),when:()=>budgetDue()&&tab!=="bud",over:()=>tab==="bud"||!budgetDue(),p:"Once a term Treasury offers three Budgets, and you pick one. Each helps with one thing and costs you another, until the next election. Pick before the campaign starts. It's under Government."}
 ];
 
 /* ============ state ============ */
@@ -579,6 +596,8 @@ const SHOW_VER=false;
 const FORM={url:"https://docs.google.com/forms/d/e/1FAIpQLSf7CXhbALP9frjocFkzS1TwrVk9SF79pSDSEVCwradYfENaTg/viewform?usp=pp_url",device:"entry.1901406207",version:"entry.1381161421",
   vote:"One election down. Any feedback? “Tell the Beehive” is in Settings.",end:"If you have thoughts on how it went, “Tell the Beehive” is in Settings. We read it all."};
 const CHANGES=[
+ {v:30,ver:"0.29.0",n:"Three on the Table",add:["Budget day is now one choice. Once a term Treasury offers three Budgets, and you pick one. Each has something to gain and something to lose.","There are nine to find. The one you had last term is never offered.","You can decide later, but not once the campaign starts."],
+  better:["If you've already split a Budget this term, you keep its bonuses until the election.","“All eggs, one basket” is now for delivering the Bird Budget. If you've earned it, it's yours."]},
  {v:29,ver:"0.28.1",fix:["The screen no longer zooms in when you type your name on an iPhone.","The page stays still behind open boxes."]},
  {v:28,ver:"0.28.0",n:"A Tidier Office",add:["One press on the speaker turns the sound off, and another brings it back.","Settings shows when your game was last saved, and warns you if your browser isn't keeping it."],
   better:["Settings is shorter. Text size, contrast, weather and the rest are under More options.","Your statistics and your legacy have moved to Record, under Progress.","“Save to a file” is now “Save a copy”. It does the same thing."]},

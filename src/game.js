@@ -8,7 +8,7 @@ const fresh=()=>({v:1,forms:0,term:0,all:0,clicks:0,own:DEPTS.map(()=>0),ups:[],
   laws:[],picks:0,done:false,ch:null,nextCh:null,chDone:[],
   opp:OPP.start,termT:0,age:0,camp:null,trail:null,talks:null,deal:null,hungs:0,nextMove:240,nextAsk:200,askT:0,scandal:null,nextGaffe:420,gaffe:null,exp:{},asked:[],aces:0,weathered:0,slides:0,upsets:0,relaxed:false,
   works:REGIONS.map(()=>0),moods:REGIONS.map(()=>REG.rest),trip:[],trips:0,place:null,debated:false,debates:0,grudges:[],incidents:0,nextNews:200,vol:.7,loud:.7,big:0,contrast:false,sky:true,
-  budget:null,lastBudget:null,budgets:0,
+  budget:null,lastBudget:null,offer:null,budgets:0,
   best:-1,wait:0,goals:[],gsets:0,gdone:0,sweeps:0,hs:0,hr:0,tc:0,ta:0,
   gentle:false,told:[],tut:0,guide:1,gift:false,tips:[]}); // tut: tour step, or -1 when finished. guide: 1 shows things as they matter, 2 only says what is next, 0 is off
 let S=fresh(),bulk=1,tab="hire";
@@ -34,7 +34,9 @@ function clean(o){ // only accept well-formed values, so a mangled save can't br
   f.brief=o.brief==="ask"&&f.terms>1||o.brief==="scandal"&&f.scandal||o.brief==="gaffe"&&f.gaffe?o.brief:typeof o.brief==="number"&&BRIEFS[o.brief]?o.brief:null;
   f.askT=f.brief==="ask"?num(o.askT,0,0,GAP.bell)||GAP.bell:0;
   const known=(list,v)=>Array.isArray(v)?[...new Set(v)].filter(id=>list.some(x=>x.id===id)):[];
-  const split=b=>Array.isArray(b)&&b.length===AREAS.length&&b.every(n=>Number.isInteger(n)&&n>=0)&&b.reduce((x,y)=>x+y,0)===BUDGET.total?[...b]:null;f.budget=split(o.budget);f.lastBudget=split(o.lastBudget);
+  const split=b=>Array.isArray(b)&&b.length===OLD_BUDGET.areas.length&&b.every(n=>Number.isInteger(n)&&n>=0)&&b.reduce((x,y)=>x+y,0)===OLD_BUDGET.total?[...b]:null;
+  f.budget=known(BUDGETS,[o.budget])[0]||split(o.budget);f.lastBudget=known(BUDGETS,[o.lastBudget])[0]||null;
+  f.offer=f.budget?null:known(BUDGETS,o.offer).slice(0,3);if(!f.offer?.length)f.offer=null; // anything missing is dealt again when it's next looked at
   f.laws=known(CLAUSES,o.laws);f.chDone=known(CHALLENGES,o.chDone);f.done=!!o.done;
   f.picks=Math.min(CLAUSES.length-f.laws.length,Math.floor(num(o.picks,0,0,9)));
   f.ch=known(CHALLENGES,[o.ch])[0]||null;f.nextCh=known(CHALLENGES,[o.nextCh])[0]||null;
@@ -154,7 +156,7 @@ function sources(){
   if(S.deal&&partner().wants)S.deal.forEach(i=>o.push([partner().wants[i].n,partner().wants[i].fx]));
   if(S.ch!=="chairs")S.cab.forEach(id=>here(id)&&o.push([MINISTERS.find(m=>m.id===id).n,seasoned(id)]));
   o.push([PHASES[phase()].n,PHASES[phase()].fx]);
-  o.push(["The Budget",budgetFx()]);
+  o.push([budgetName(),budgetFx()]);
   o.push(["The regions",regFx().fx],[season?.n,season?.fx]);CLAUSES.forEach(c=>law(c.id)&&o.push([c.n,c.fx]));
   const ch=CHALLENGES.find(c=>c.id===S.ch);o.push([ch?.n,ch?.fx]);HOUSE.forEach(u=>got.has(u.id)&&o.push([u.n,u.fx]));
   return o;
@@ -214,7 +216,7 @@ function electionDeal(g){ // [what, now, after]
   if(willHang(g))after.talks={t:0}; // you would start in caretaker mode
   const [b2,f2,s2]=whatIf(after,()=>[bonus(),baseFps(),slots()]),o=[["Seats, kept for good",fmt(S.seats),fmt(n)],["Extra speed from seats",`+${bonus()}%`,`+${b2}%`]];
   if(s2>slots())o.push(["Cabinet seats",slots(),s2]);
-  if(S.budget)o.push(["Budget","Set","A new one"]);
+  if(S.terms>=budgetFrom())o.push(["Budget",budgetName().replace(/^The | Budget$/g,"").replace("Budget","Set"),"Three to pick from"]);
   o.push(["Staff",fmt(sum(S.own)),fmt(h.hs)],["Reforms",S.ups.length,h.hr],["Papers to spend",fmt(S.forms,true),"0"],["Papers a second",rateFmt(baseFps(),true),rateFmt(f2,true)]);
   if(!S.gentle&&S.seats<REG.from&&n>=REG.from&&!regOn())o.push(["Regions map","Closed","Opens"]);
   return o;
@@ -549,7 +551,7 @@ function callElection(){
   const g=seatGain();if(g<1||!canCall())return;
   if(!canVote()){
     show(`<h2>Call an election?</h2><p>That starts a <b>${TERM.camp/60} minute campaign</b>. Then the polls open, and wait until you're ready.</p>
-     <ul class="plain"><li>The House rises, so question time stops and briefings become campaign stops.</li><li>Announcements lift approval by ${PHASES.camp.fx.ann} more points.</li>${oppOn()?`<li>${RIVAL} launch policies twice as often. You can debate them once.</li>`:""}<li>Your floors keep working, so you may win more by polling day.</li></ul>
+     <ul class="plain"><li>The House rises, so question time stops and briefings become campaign stops.</li><li>Announcements lift approval by ${PHASES.camp.fx.ann} more points.</li>${oppOn()?`<li>${RIVAL} launch policies twice as often. You can debate them once.</li>`:""}<li>Your floors keep working, so you may win more by polling day.</li>${budgetDue()?"<li><b>You haven't picked a Budget.</b> Once the campaign starts, it's too late for this term.</li>":""}</ul>
      <p style="margin-top:8px">On current numbers you would gain <b>${g} ${g===1?"seat":"seats"}</b>. You can't call it off.</p>
      <button class="opt" data-x="camp"><b>Start the campaign</b>Hoardings go up overnight. Half are vandalised by breakfast.</button>
      <button class="opt" data-x="no"><b>Keep governing</b>Rule out an early election, then refuse to rule it out.</button>`,x=>{$("dlg").close();if(x==="camp")startCampaign()});
@@ -570,7 +572,7 @@ const daresOn=()=>S.seats>=61||S.laws.length>0||S.chDone.length>0;
 const dareNeeds=()=>Math.max(5,Math.ceil(S.seats/10));
 const clauseNeeds=()=>HOUSE_SEATS+CLAUSE_STEP*S.laws.length; // seats for the next clause
 const lawsDue=()=>S.seats<clauseNeeds()?0:Math.min(CLAUSES.length-S.laws.length,1+Math.floor(Math.log2(S.seats/clauseNeeds()))); // double the seats, one more clause
-function newTerm(){return {budget:null,forms:0,term:0,partner:null,urg:0,urgCd:0,annCd:ANN.every,annN:1,heard:{},plan:0,fever:0,brief:null,nextBrief:45,nextBird:60,
+function newTerm(){return {budget:null,offer:null,lastBudget:budgetOf()?.id||null,forms:0,term:0,partner:null,urg:0,urgCd:0,annCd:ANN.every,annN:1,heard:{},plan:0,fever:0,brief:null,nextBrief:45,nextBird:60,
   promise:null,gsets:0,tb:0,tk:0,tu:0,tc:0,ta:0,tlow:100,follow:null,
   opp:OPP.start,termT:0,age:0,camp:null,trail:null,talks:null,deal:null,nextMove:240,nextAsk:200,scandal:null,gaffe:null,nextGaffe:420,trip:[],place:null,debated:false}}
 function convene(){
@@ -674,7 +676,7 @@ function makePromise(){
 }
 let must=false;
 function show(html,cb,forced=false){
-  const d=$("dlg");must=forced;d.innerHTML=html;d.onclick=e=>{const b=e.target.closest("[data-x]");if(b)cb(b.dataset.x)};
+  const d=$("dlg");must=forced;d.innerHTML=html;cls(d,"wide3",!!d.querySelector(".buds"));d.onclick=e=>{const b=e.target.closest("[data-x]");if(b)cb(b.dataset.x)};
   if(!d.open){d.showModal();d.scrollTop=0}
   keepStill();
 }
@@ -1083,7 +1085,7 @@ function nextUp(){
   const buy=(c,t,o)=>{const left=c-F,n=Math.ceil(left/click);return {t,...o,x:F/c,ready:left<=0,n:left<=0?"Ready now":`${fmt(F)} of ${fmt(c,true)} papers`+(n<=99?`, ${n} more ${n===1?TAP.toLowerCase():TAP.toLowerCase()+"s"}`:fps>0&&left/fps<5400?`, about ${wait(left/fps)}`:"")}};
   if(S.talks)return {t:"Form a government",n:"You are in caretaker mode until you do",at:()=>$("tray"),x:1,ready:true};
   if(slots()>S.cab.length)return {t:"Appoint a minister",n:"You have a free cabinet seat",tab:"cab",at:()=>tab==="cab"?$("cabs").querySelector(".can"):way("cab"),x:1,ready:true};
-  if(budgetDue())return {t:"Write your Budget",n:"Free, and it helps all term",tab:"bud",at:()=>tab==="bud"?$("budB"):way("bud"),x:1,ready:true};
+  if(budgetDue())return {t:"Pick a Budget",n:"Treasury has three on the table",tab:"bud",at:()=>tab==="bud"?$("budB"):way("bud"),x:1,ready:true};
   const ref=noReforms()?[]:mults().left.filter(u=>u.show(S)).sort((a,b)=>a.c-b.c)[0];
   const rc=ref&&upCost(ref),pass=ref&&ref.c?()=>buy(rc,`Pass a reform: ${ref.n}`,{tab:"ups",at:()=>tab==="ups"?document.querySelector(`[data-u="${ref.id}"]`):$("t-ups")}):null;
   if(pass&&rc<=F)return pass();
@@ -1269,44 +1271,44 @@ function newsOnce(){ // waits its turn behind any other box
 }
 /* ---- Budget day ---- */
 const budgetFrom=()=>S.gentle?OPENS.bud:BUDGET.from;
-const budgetDue=()=>S.terms>=budgetFrom()&&S.tut<0&&!S.budget&&!S.picks&&!S.talks;
-const spent=B=>B.reduce((a,b)=>a+b,0),worth=n=>BUDGET.curve[n];
-function budgetFx(B=S.budget){return B?Object.assign({},...AREAS.map((A,i)=>A.fx(worth(B[i])))):null}
-const areaSays=(B,i)=>B[i]?AREAS[i].say(worth(B[i])):"Nothing";
+const budgetDue=()=>S.terms>=budgetFrom()&&S.tut<0&&!S.budget&&S.camp===null&&!S.picks&&!S.talks;
+const budgetOf=(B=S.budget)=>BUDGETS.find(b=>b.id===B),worth=n=>OLD_BUDGET.curve[n]; // S.budget is an id, or a list from an older save
+const budgetName=()=>budgetOf()?.n||(S.budget?"The Budget":"None");
+function budgetFx(B=S.budget){return Array.isArray(B)?Object.assign({},...OLD_BUDGET.areas.map((A,i)=>A.fx(worth(B[i])))):budgetOf(B)?.fx||null}
+// One Budget of each kind, or something else if a kind has run out. Kept in the save, so there's no second go
+function onTable(){
+  const ok=id=>{const b=budgetOf(id);return !!b&&b.id!==S.lastBudget&&(!b.can||b.can(S))},keep=(S.offer||[]).filter(ok);
+  if(keep.length>=BUDGET.kinds.length)return keep;
+  const o=BUDGET.kinds.map(k=>{const i=keep.findIndex(id=>budgetOf(id).kind===k);return i<0?null:keep.splice(i,1)[0]});
+  const deal=k=>{const p=BUDGETS.filter(b=>ok(b.id)&&!o.includes(b.id)&&(!k||b.kind===k));return p.length?p[Math.floor(Math.random()*p.length)].id:null};
+  BUDGET.kinds.forEach((k,i)=>o[i]??=keep.shift()||deal(k));o.forEach((id,i)=>{if(!id)o[i]=deal()});
+  S.offer=o;save();return o;
+}
+const ARROW={up:"M6 1l5 6H8v4H4V7H1z",dn:"M6 11L1 5h3V1h4v4h3z"};
+const tradeOff=b=>[["up","You get"],["dn","It costs you"]].map(([k,t])=>`<span class="${k==="up"?"gain":"loss"}"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="${ARROW[k]}"/></svg><span><span class="sr">${t}: </span>${b[k]}<span class="sr">.</span></span></span>`).join("");
 let budSig=null;
 function paintBudget(){
-  const sig=S.terms+"|"+S.budget+"|"+S.lastBudget;if(sig===budSig)return;budSig=sig;
-  html($("budT"),S.budget?`<ul class="split">${AREAS.map((A,i)=>`<li><b>${A.n}, $${S.budget[i]}b</b><span>${areaSays(S.budget,i)}</span></li>`).join("")}</ul>`:"Split ten billion between five areas. It's free, and the bonuses last until the next election.");
-  hid($("budB"),!!S.budget);hid($("budS"),!!S.budget||!S.lastBudget);txt($("budH"),S.budget?"This term's Budget":"It's Budget day");
+  const due=budgetDue(),late=S.camp!==null,sig=[S.terms,S.budget,due,late,!!S.talks].join("|");if(sig===budSig)return;budSig=sig;const b=budgetOf();
+  txt($("budH"),S.budget?"This term's Budget":S.talks?"No Budget yet":late?"No Budget this term":"It's Budget day");hid($("budB"),!due);
+  html($("budT"),b?`<div class="budnow"><b>${b.n}</b><span class="joke">${b.q}</span>${tradeOff(b)}</div><p>It lasts until the next election. Then Treasury will have three more.</p>`
+    :S.budget?`<ul class="split">${OLD_BUDGET.areas.map((A,i)=>`<li><b>${A.n}, $${S.budget[i]}b</b><span>${S.budget[i]?A.say(worth(S.budget[i])):"Nothing"}</span></li>`).join("")}</ul><p>These bonuses last until the next election. Then Treasury will have three new Budgets, and you pick one.</p>`
+    :S.talks?"A caretaker government can't deliver a Budget. Sign a coalition agreement first."
+    :late?"The campaign has started, so it's too late to deliver one. Treasury will have three more after the election."
+    :"Treasury has put three Budgets on the table. Pick one. It lasts until the next election.");
 }
-function writeBudget(){
+function pickBudget(){
   if(!budgetDue()||$("dlg").open)return;
-  const B=[...(S.lastBudget||AREAS.map(()=>BUDGET.total/AREAS.length))];
-  show(`<h2>Budget day</h2><p>You have ten billion to split. The first few billion in an area do the most. Leave an area with nothing and it costs you ${BUDGET.snub} approval today.</p>
-   ${AREAS.map((A,i)=>`<div class="area" role="group" aria-label="${A.n}"><span><b>${A.n}</b><small></small></span><button data-x="-${i}" aria-label="Less for ${A.n}">\u2212</button><strong></strong><button data-x="+${i}" aria-label="More for ${A.n}">+</button></div>`).join("")}
-   <p class="left" id="budLeft" aria-live="polite"></p><button class="opt" data-x="go"><b>Deliver the Budget</b><span></span></button><button class="opt" data-x="no"><b>Not yet</b>The pie charts will keep.</button>`,x=>{
-    if(x==="no"){$("dlg").close();return}
-    if(x==="go"){if(spent(B)===BUDGET.total)deliver(B);return}
-    const i=+x[1],d=x[0]==="+"?1:-1;if(B[i]+d<0||(d>0&&spent(B)>=BUDGET.total))return;B[i]+=d;draw();
+  const last=budgetOf(S.lastBudget),at=Date.now();
+  show(`<h2 tabindex="-1">Pick a Budget</h2><p>Treasury has put three on the table. Yours lasts until the next election.</p><div class="buds">${onTable().map(budgetOf).map(b=>`<button class="opt bud" data-x="${b.id}"><b>${b.n}</b><span class="joke">${b.q}</span>${tradeOff(b)}</button>`).join("")}</div>
+   ${last?`<p class="gone">You had ${last.n.replace("The","the")} last term, so it's off the table.</p>`:""}<button class="opt later" data-x="no"><b>Decide later</b></button>`,x=>{
+    if(x==="no")$("dlg").close();else if(Date.now()-at>300)deliver(x); // so a double click on the way in can't choose for you
   });
-  const d=$("dlg"),rows=[...d.querySelectorAll(".area")],off=(e,no)=>{cls(e,"off",no);e.setAttribute("aria-disabled",!!no)};
-  function draw(){
-    const left=BUDGET.total-spent(B),none=B.filter(n=>!n).length,go=d.querySelector("[data-x=go]"),f=baseFps(),gain=whatIf({budget:[B[0],0,0,0,0]},baseFps)-f;
-    rows.forEach((e,i)=>{const [less,more]=e.querySelectorAll("button");txt(e.querySelector("small"),areaSays(B,i)+(!i&&gain>0?`, +${rateFmt(gain,true)} a second`:""));txt(e.querySelector("strong"),`$${B[i]}b`);off(less,!B[i]);off(more,!left)});
-    txt(d.querySelector("#budLeft"),left?`$${left} billion left to spend`:"All spent. To give an area more, take some from another.");off(go,left>0);
-    txt(go.querySelector("span"),left?"Every billion needs a home first.":none?`${none} ${none===1?"area gets":"areas get"} nothing: \u2212${none*BUDGET.snub} approval today.`:"Every area gets something.");
-  }
-  draw();rows[0].querySelectorAll("button")[1].focus({preventScroll:true});
+  $("dlg").querySelector("h2").focus({preventScroll:true}); // not on the first card, where a stray Space would pick it
 }
-function deliver(B,quiet){
-  if(!budgetDue())return;const any=a=>a[Math.floor(Math.random()*a.length)],most=Math.max(...B),none=B.filter(n=>!n).length,top=B.indexOf(most);
-  S.budget=[...B];S.lastBudget=[...B];S.budgets++;if(none)opinion(-none*BUDGET.snub);
-  const heads=[any(most===BUDGET.total?VERDICTS.all:most-Math.min(...B)<2?VERDICTS.even:VERDICTS.mix)];
-  if(most-Math.min(...B)>1)heads.unshift(any(AREAS[top].top));if(none){const z=AREAS.filter((_,i)=>!B[i]);heads.push(any(any(z).none))}
-  sound("ribbon");strip(heads[0]+".");save();paint();
-  if(quiet){toast(`Same Budget, new cover.${none?` Approval down ${none*BUDGET.snub}.`:""}`);return}
-  show(`<h2>The Budget is delivered</h2><p>${none?`Approval drops ${none*BUDGET.snub} points, and your`:"Your"} bonuses are now working. They last until the next election.</p><h3 class="hh">The headlines</h3><ul class="heads">${heads.map(h=>`<li>${h}</li>`).join("")}</ul><button class="opt" data-x="ok"><b>Back to work</b></button>`,()=>$("dlg").close());
-  $("dlg").scrollTop=0;$("dlg").querySelector("[data-x=ok]").focus({preventScroll:true});
+function deliver(id){
+  const b=budgetOf(id);if(!budgetDue()||!b||!S.offer?.includes(id))return;
+  S.budget=id;S.offer=null;S.budgets++;if(b.once)opinion(b.once);
+  strip(b.h[Math.floor(Math.random()*b.h.length)]+".");sound("ribbon");save();$("dlg").close();paint();toast(`${b.n} is delivered. ${b.up}.`);
 }
 /* ---- the two "Why?" panels ---- */
 let why=null; // what the open panel shows, refreshed once a second
@@ -1324,14 +1326,14 @@ function formSteps(){ // from staff alone to the full rate, one thing at a time,
     const put=(k,n,t)=>{if(k==="season")season=sn;else delete none[k];const now=at(),x=was?now/was:1;was=now;if(Math.abs(x-1)>.0005)o.push([n,t,x])};
     put("ups","Reforms",`${S.ups.length} passed`);put("apv","Approval",`${Math.round(S.apv)}%. Halfway is normal speed`);put("laws","The constitution",`${S.laws.length} written`);
     put("seats","Seats",`${fmt(S.seats)} in the House`);put("hon","Honours",`${S.hon.length} awarded`);put("chDone","Challenges",`${S.chDone.length} complete`);
-    put("partner","Coalition",partner().n);put("cab","Cabinet","Ministers who speed up the floors");put("budget","The Budget","Until the next election");put("works","Regional projects",`${built()} built`);put("season","The season",sn?.n);
+    put("partner","Coalition",partner().n);put("cab","Cabinet","Ministers who speed up the floors");put("budget",budgetName(),"Until the next election");put("works","Regional projects",`${built()} built`);put("season","The season",sn?.n);
     return o;
   }finally{season=sn}
 }
 function advice(){ // whatever pays for itself soonest, counting the wait to afford it
   if(S.talks)return {t:"Form a government",n:"You are in caretaker mode until you do.",at:()=>$("tray"),x:1,ready:true};
   if(slots()>S.cab.length)return {t:"Appoint a minister",n:"You have a free cabinet seat, and it costs nothing.",tab:"cab",at:()=>$("cabs").querySelector(".can")};
-  if(budgetDue())return {t:"Write your Budget",n:"It costs nothing, and its bonuses last until the next election.",tab:"bud",at:()=>$("budB")};
+  if(budgetDue())return {t:"Pick a Budget",n:"Treasury has three on the table. Yours lasts until the next election.",tab:"bud",at:()=>$("budB")};
   const f=baseFps();if(!f)return null;let best=null;
   const put=(c,gain,t,tab,at)=>{if(!(gain>0))return;const back=c/gain,score=back+Math.max(0,c-S.forms)/f;if(!best||score<best.score)best={score,t,tab,at,n:`${S.forms>=c?"You can afford it now. It":`It costs ${fmt(c,true)} papers,`} adds ${rateFmt(gain,true)} a second and pays for itself in ${wait(Math.max(1,back))}.`}};
   DEPTS.forEach((D,i)=>{if(isOpen(i))put(costOf(i,1),deptEach(i),S.own[i]?`Hire on level ${LV(i)}, ${D.n.toLowerCase()}`:`Open level ${LV(i)}, ${D.n.toLowerCase()}`,"hire",()=>deptEls[i].b)});
@@ -1357,12 +1359,12 @@ function drift(){ // where approval is heading, and what is taking it there
   const to=Math.min(cap,Math.max(5,F.base+(F.rise+sc)/k));return {to,from,k,cap,perMin:(F.base-S.apv)*k*60+(F.rise+sc)*60};
 }
 function apvPanel(){
-  const a=Math.round(S.apv),D=drift(),to=Math.round(D.to),still=Math.abs(S.apv-D.to)<1.5,m=Math.abs(D.perMin),one=whatIf({apv:S.apv+1},baseFps)-baseFps(),F=fx();
+  const a=Math.round(S.apv),D=drift(),to=Math.round(D.to),still=Math.abs(S.apv-D.to)<1.5,m=Math.abs(D.perMin),one=whatIf({apv:S.apv+1},baseFps)-baseFps(),F=fx(),B=budgetOf();
   return `<h2>Approval is ${a}%</h2><p>${still?`It has settled. It will stay near ${to}% until something changes.`:`It is ${D.to<S.apv?"slipping":"climbing"} towards <b>${to}%</b>, by about ${m<.95?"less than a point":`${r1(m)} ${r1(m)===1?"point":"points"}`} a minute.`}</p>
    <h3>Where it settles, left alone</h3><ul class="sum">${row("To begin with","Every government starts here",FX0.base)}${D.from.map(x=>row(x[0],"",pts(x[1]),x[1]<0?"down":"")).join("")}${row("Settles at",D.cap===40?"This term's challenge stops it at 40%":"",`${r1(D.to)}%`,"total")}</ul>
    ${Math.abs(F.decay-1)>.005?`<p style="margin-top:8px">It moves ${Math.round(Math.abs(1-F.decay)*100)}% ${F.decay<1?"slower":"faster"} than usual.</p>`:""}
    <h3>What it's worth</h3><p>At ${a}% every floor works at ${Math.round(apvX()*100)}% speed.${one>0?` One more point is worth ${rateFmt(one,true)} papers a second.`:""} Higher approval also wins more seats.${oppOn()?` ${pollText()}`:""}</p>
-   <h3>What you can do</h3><p>Announcements, popular briefing choices and good answers in question time lift it. Going into urgency costs ${r1(F.urgA)}.</p>`;
+   <h3>What you can do</h3><p>Announcements, popular briefing choices and good answers in question time lift it. Going into urgency costs ${r1(F.urgA)}.</p>${B?.about?`<p style="margin-top:8px"><b>${B.n}:</b> ${B[B.about][0].toLowerCase()+B[B.about].slice(1)}.</p>`:""}`;
 }
 function whyApv(){if(!shown("apv")||$("dlg").open)return;panel(apvPanel,`<button class="opt" data-x="ann"><b>Announce something</b><span></span></button>`,()=>annMenu())}
 let canSave=true,savedAt=Date.now(),warned=false,paused=false;
@@ -1396,7 +1398,7 @@ hold($("hive"),stamp,180);
 $("hive").addEventListener("click",e=>{if(!held||!e.detail)stamp(e)});
 // after a mouse click, let go of the button so Space goes back to stamping
 document.addEventListener("click",e=>{if(e.detail&&!$("dlg").open)e.target.closest("button,summary,a")?.blur()});
-const KEYS=[["Space","Stamp a paper (or hold the mouse down)"],["1 to 9, 0","Hire on levels 1 to 10"],["Shift + 1 to 4","Hire in basements B1 to B4"],["M","Change how many you hire at once"],["H","Hire all: the best hires you can afford"],["R","Pass every reform you can afford"],["F","See where your papers come from"],["W","See why approval is moving"],["A","Choose something to announce, then 1 to 4"],["N","Announce good news straight away"],["B","Write the Budget, once a term"],["U","Go into urgency"],["Z and X","Answer a briefing, left or right"],["K","Catch the kererū"],["T","Take question time, when it's in the in-tray"],["G","Go to the regions"],["Q and E","Previous and next tab"],["?","Show this list"]];
+const KEYS=[["Space","Stamp a paper (or hold the mouse down)"],["1 to 9, 0","Hire on levels 1 to 10"],["Shift + 1 to 4","Hire in basements B1 to B4"],["M","Change how many you hire at once"],["H","Hire all: the best hires you can afford"],["R","Pass every reform you can afford"],["F","See where your papers come from"],["W","See why approval is moving"],["A","Choose something to announce, then 1 to 4"],["N","Announce good news straight away"],["B","Pick a Budget, once a term"],["U","Go into urgency"],["Z and X","Answer a briefing, left or right"],["K","Catch the kererū"],["T","Take question time, when it's in the in-tray"],["G","Go to the regions"],["Q and E","Previous and next tab"],["?","Show this list"]];
 const keyList=()=>`<dl class="keys">${KEYS.map(k=>`<dt>${k[0]}</dt><dd>${k[1]}</dd>`).join("")}</dl>`;
 const help=()=>show(`<h2>Keyboard shortcuts</h2>${keyList()}<button class="opt" data-x="ok"><b>Close</b></button>`,()=>$("dlg").close());
 document.addEventListener("keydown",e=>{
@@ -1412,11 +1414,11 @@ document.addEventListener("keydown",e=>{
   }
   const go=k=>{const i=tabs.findIndex(b=>b.dataset.tab===mainOf(tab));for(let n=1;n<tabs.length;n++){const b=tabs[(i+k*n+tabs.length*n)%tabs.length];if(!b.hidden){setTab(b.dataset.tab);break}}};
   const f={m:()=>{const b=[...document.querySelectorAll("#bulk [data-n]")],i=b.findIndex(x=>x.dataset.n===String(bulk));b[(i+1)%b.length].click()},
-    r:()=>shown("ups")&&passAll(),h:()=>shown("bulk")&&hireAll(),f:whyForms,w:whyApv,b:()=>budgetDue()&&writeBudget(),a:annMenu,n:()=>shown("desk")&&announce(),u:()=>shown("urg")&&urgency(),z:()=>answer(0),x:()=>answer(1),k:()=>document.querySelector(".bird")?.click(),t:()=>S.brief==="ask"&&answer(0),g:()=>regOn()&&setTab("reg"),q:()=>go(-1),e:()=>go(1),"?":help}[e.key.toLowerCase()];
+    r:()=>shown("ups")&&passAll(),h:()=>shown("bulk")&&hireAll(),f:whyForms,w:whyApv,b:pickBudget,a:annMenu,n:()=>shown("desk")&&announce(),u:()=>shown("urg")&&urgency(),z:()=>answer(0),x:()=>answer(1),k:()=>document.querySelector(".bird")?.click(),t:()=>S.brief==="ask"&&answer(0),g:()=>regOn()&&setTab("reg"),q:()=>go(-1),e:()=>go(1),"?":help}[e.key.toLowerCase()];
   if(f)f();
 });
 $("hive").addEventListener("keydown",e=>{if(e.repeat&&(e.key==="Enter"||e.key===" "))e.preventDefault()});
-$("budB").onclick=writeBudget;$("budS").onclick=()=>S.lastBudget&&deliver(S.lastBudget,true);$("whyF").onclick=whyForms;$("whyA").onclick=whyApv;$("announce").onclick=annMenu;$("annQ").onclick=()=>announce();$("urgency").onclick=urgency;$("callEl").onclick=callElection;
+$("budB").onclick=pickBudget;$("whyF").onclick=whyForms;$("whyA").onclick=whyApv;$("announce").onclick=annMenu;$("annQ").onclick=()=>announce();$("urgency").onclick=urgency;$("callEl").onclick=callElection;
 $("tray").onclick=e=>{const b=e.target.closest("[data-k]");if(b)answer(+b.dataset.k)};
 $("ups").onclick=e=>{const b=e.target.closest("[data-u]");if(b)reform(b.dataset.u)};
 $("bulk").onclick=e=>{const b=e.target.closest("[data-n]");if(b)setBulk(+b.dataset.n||b.dataset.n)};$("hireAll").onclick=hireAll;

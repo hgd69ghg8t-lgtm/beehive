@@ -61,6 +61,9 @@ try:
     J('($("opts").querySelector("summary").focus(),0)');ActionChains(d).send_keys(Keys.SPACE).perform();time.sleep(.2);T('Space closes it and stamps nothing',not q('#bigB').is_displayed() and J('S.clicks')==n);d.save_screenshot(k+'_settings.png');q('#opts summary').click();time.sleep(.2)
     T('settings fit',J('$("p-set").scrollWidth<=$("p-set").clientWidth+1&&[...$("p-set").querySelectorAll("button,a,summary,.plate,.keep")].every(e=>e.scrollWidth<=e.clientWidth+1)'))
     q('#t-prog').click();time.sleep(.2);q('#t-rec').click();time.sleep(.2);T('Record shows all 18',J('[...document.querySelectorAll("#p-rec dd")].filter(e=>e.offsetHeight&&e.textContent).length')==18)
+    J('(Object.assign(S,{budget:null,offer:["roads","feel","diy"],lastBudget:"belt",camp:null,talks:null,terms:6,gentle:false,brief:null}),$("dlg").open&&$("dlg").close(),setTab("bud"),paint(),0)');time.sleep(.2);q('#budB').click();time.sleep(.5)
+    T('three Budgets side by side',J('new Set([...document.querySelectorAll(".bud")].map(e=>Math.round(e.getBoundingClientRect().top))).size===1&&document.querySelectorAll(".bud").length===3'));T('Budgets fit',J('[...document.querySelectorAll(".bud,.gain,.loss")].every(e=>e.scrollWidth<=e.clientWidth+1)&&$("dlg").scrollWidth<=$("dlg").clientWidth+1'));d.save_screenshot(k+'_budget.png')
+    q('.later').click();time.sleep(.2);T('Decide later keeps the three',J('S.budget')is None and J('S.offer.join()')=='roads,feel,diy');q('#budB').click();time.sleep(.5);q('[data-x=feel]').click();time.sleep(.3);T('a card delivers it',J('S.budget')=='feel' and 'Approval settles 15 higher' in q('#budT').text)
     for w in (1100,): d.set_window_size(w,760);time.sleep(.3);T('no sideways scroll',J('document.documentElement.scrollWidth<=innerWidth'))
     T('no script errors '+str(J('ERR')),J('ERR.length')==0)
 finally:

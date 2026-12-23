@@ -23,39 +23,11 @@ It's free, and it saves as you go here too. The two versions keep separate saves
 
 ## Hot off the photocopier
 
-**Version 29**
+**Version 30: The Short Version**
 
-- Typing your name on an iPhone no longer brings you closer to the paperwork than anyone needs to be. The page stays still behind open boxes.
+- Treasury offers three Budgets a term. Pick one, and live with it.
 
-**Version 28: A Tidier Office**
-
-- Settings has been tidied into fewer, larger things. Your statistics are now in Record, where the record can reflect them.
-
-**Version 27: Tell the Beehive**
-
-- A feedback button in Settings. Submissions are open, and nobody will form a committee.
-
-**Version 26**
-
-- Forms are now papers. A paper explaining this is on its way up to you.
-
-**Version 25: The Floors, Tidied**
-
-- The floors have been tidied up. Every button is the same size and in a straight line, which took a working group.
-
-**Version 24: Hung Parliament**
-
-- Fall short in a close election and nobody can govern. Haggle with four small parties, or hold out while the biscuits last.
-
-**Version 23**
-
-- Headlines now keep up with you, from coalition talks to the long count. All of them are invented.
-
-**Version 22: The Full Term**
-
-- From your second term, you get 100 days of goodwill, then you have to govern, then you have to campaign.
-- Campaign stops: sausages, babies, and a hoarding with a moustache.
-- Polling day waits until you're ready. This is not how it works for anyone else.
+Earlier releases are in the [change log](CHANGELOG.md).
 
 ## Feedback
 

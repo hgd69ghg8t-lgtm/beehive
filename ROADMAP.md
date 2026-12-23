@@ -44,6 +44,25 @@ From term 2, a term has three parts. A first term is as it was.
 
 **Next, from the same plan:** finish the game at five clauses, then playtest with real people.
 
+## Budget day: pick one of three (built, version 29)
+
+Once a term, Treasury offers one Budget for speed, one for approval and one for style of play. There are nine, in `BUDGETS` in `src/content.js`, and each has something to gain and something to lose. Pressing a card delivers it until the next election.
+
+- **No second go.** The three are kept in the save (`S.offer`), so reloading doesn't change them. Last term's Budget isn't offered.
+- **Not during a campaign,** or players would keep the Lolly Scramble for polling day. Starting a campaign without a Budget warns you first.
+- **Never one that can't help.** Each has a `can` rule, and a gap is filled from another kind. A new challenge that switches something off may need one too.
+- **Saves use ids,** so don't change them. Saves from before version 29 can hold a five-way split, which keeps its bonuses until the election (`OLD_BUDGET`).
+
+**Pacing.** Simulated full games, in hours of play, at least 20 of each. A single Budget here is taken every term, which the real rules don't allow.
+
+| Player | Before | Random pick | No Budget | Fastest | Slowest |
+|---|---|---|---|---|---|
+| **Active** | 3.7 | 3.6 | 4.0 | DIY, 3.2 | Rainy Day, 4.3 |
+| **Casual** | 13.7 | 14.8 | 15.9 | Top-Heavy, 13.1 | Rainy Day, 16.4 |
+| **Casual, away every night** | 8.7 | 9.0 | 9.8 | Top-Heavy, 8.1 | Rainy Day, 10.0 |
+
+Two to watch. Top-Heavy is first or second for everyone, and Level 6 and up at 40% faster would bring it back to the pack. The Rainy Day Budget brings in 1.8 to 3.6 times the papers from a night away, but doesn't make a whole game shorter.
+
 ## Settings and Record (built, version 28)
 
 Settings has only what people come for: the prime minister's name, sound, saving, feedback, and everything else under **More options**, which is closed at first. Record, the third section under Progress, holds all 18 statistics and the legacy page.
@@ -148,12 +167,12 @@ New things to do in the long middle, where a term currently feels much like the 
 
 | Feature | What it does | Size |
 |---|---|---|
-| **Budget day (built)** | From the second term, split ten billion between five areas, under Government. The split sets bonuses until the next election, areas left with nothing cost 2 approval each, and the headlines have opinions. It replaced the short Budget day event | Medium |
+| **Budget day (built, changed in version 29)** | From the second term, pick one of three Budgets, under Government. Each helps with one thing and costs you another until the next election | Medium |
 | **Pass a bill** | Choose a bill and take it through first reading, select committee and third reading. Each step is a choice, and lobbyists turn up. It becomes law for that term, or dies in committee | Large |
 | **Stories that remember** | Briefings that run over three or four parts, where an early shortcut comes back later. Start with three stories | Medium |
 | **Coalition moods** | Your partner wants things. Keep them happy for a bigger bonus, or call their bluff | Medium |
 
-**Budget day came first** because it's the smallest. Ask players whether they change their split or just press "Same as last term". If they change it, they want more decisions, and bills are worth building.
+**Budget day came first** because it's the smallest. It began as five sliders, and every split we simulated finished in about the same time. Now ask players whether they stop to think about the three, or just take the first. If they stop, they want more decisions, and bills are worth building.
 
 ## 7. Reasons to come back
 
