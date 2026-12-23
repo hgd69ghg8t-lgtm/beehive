@@ -76,7 +76,6 @@ $("p-set").innerHTML=`<h2 class="sr">Settings</h2>
 <div class="pick"><span>Numbers</span><div class="seg" data-g="num"><button>1.23 billion</button><button>1.23e9</button></div></div>
 <div class="trio nok" style="margin-top:10px"><button class="btn" data-c="newB">What's new</button><button class="btn" data-c="tourB">Replay the tour</button><button class="btn keysB" data-c="keyB">Shortcuts</button></div>
 <button class="btn risk" data-c="wipe" style="width:100%;margin-top:8px;padding:12px 6px 9px">Start over</button>
-<p class="fine">Tell the Beehive opens a Google form, so you'll need the internet. It fills in your version, term and type of device, and nothing else from your game.</p>
 <p class="fine">Version 27. A work of satire. The parties, projects, headlines and briefings are invented, and nothing here is connected to the New Zealand Government. The kererū is real and does behave like that.</p></details>`;
 let was=.7;const P=$("p-set"),q=s=>P.querySelector(s),nm=q("#nm"),sv=q("#sv");
 nm.value=S.pm;nm.oninput=()=>{S.pm=tidyName(nm.value);save()};nm.onkeydown=e=>{if(e.key==="Enter")nm.blur()};
