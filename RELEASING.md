@@ -46,7 +46,7 @@ Versions are **major.minor.fix**. When a release fits two rows, use the higher o
 
 1. **Agree what's in it.** Write a short list in a GitHub issue. Anything thought of later waits for the next one.
 2. **Build it on a branch,** never on `main`.
-3. **Set the version** and write the "What's new" entry in `src/content.js`. Run `node build.js`.
+3. **Set the version** and write the "What's new" entry in `src/content.js`. Run `node build.js`. Add the same news to the top of `CHANGELOG.md`, in a line or two. `README.md` has only the latest release.
 4. **Open a pull request** with the version in the title, what changed, and the steps above ticked off.
 5. **Owner plays it,** then merges.
 6. **Check the live game** once it has published: it loads, shows the new version, and an existing save still opens.
