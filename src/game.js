@@ -6,8 +6,8 @@ const fresh=()=>({v:1,forms:0,term:0,all:0,clicks:0,own:DEPTS.map(()=>0),ups:[],
   laws:[],picks:0,done:false,ch:null,nextCh:null,chDone:[],
   opp:OPP.start,termT:0,nextMove:240,nextAsk:120,askT:0,chCd:0,scandal:null,nextGaffe:420,gaffe:null,exp:{},asked:[],aces:0,weathered:0,slides:0,upsets:0,relaxed:false,
   works:REGIONS.map(()=>0),moods:REGIONS.map(()=>REG.rest),trip:null,trips:0,place:null,debated:false,debates:0,grudges:[],incidents:0,nextNews:200,vol:.7,big:0,contrast:false,sky:true,
-  best:-1,goals:[],gdone:0,sweeps:0,hs:0,hr:0,tc:0,ta:0,
-  tut:0,gift:false,tips:[]}); // tut: tour step, or -1 when finished
+  best:-1,goals:[],gsets:0,gdone:0,sweeps:0,hs:0,hr:0,tc:0,ta:0,
+  tut:0,guide:1,gift:false,tips:[]}); // tut: tour step, or -1 when finished. guide: 1 shows things as they matter, 2 only says what is next, 0 is off
 let S=fresh(),bulk=1,tab="hire";
 
 function clean(o){ // only accept well-formed values, so a mangled save can't break the game
@@ -37,9 +37,12 @@ function clean(o){ // only accept well-formed values, so a mangled save can't br
   f.best=Math.floor(num(o.best,-1,-1,DEPTS.length-1));
   if(!("best" in o))DEPTS.forEach((D,i)=>{if(f.own[i]||(f.terms>1&&D.c<=f.all/20))f.best=i}); // older saves: work out how far they got
   f.goals=Array.isArray(o.goals)?o.goals.filter(g=>g&&GOALS[g.k]&&(g.i===undefined||DEPTS[g.i])&&g.n>0).slice(0,3).map(g=>({k:g.k,i:g.i,n:Math.floor(g.n),done:!!g.done})):[];
+  if(!("gsets" in o)&&f.goals.length&&f.goals.every(g=>g.done)){f.gsets=1;f.goals=[]} // older saves stopped at one set, so deal the next
   // saves from before the tour belong to people who already know the game
   f.pm=tidyName(o.pm);
   f.tut="tut" in o?Math.floor(num(o.tut,-1,-1,TOUR.length-1)):-1;f.gift=!!o.gift;
+  if(!("guide" in o)){f.guide=f.tut>=0?1:0;if(f.tut>0)f.tut=-1} // saves from the old tour keep what they have on screen
+  f.guide=Math.min(2,Math.floor(f.guide));
   f.tips=Array.isArray(o.tips)?TIPS.map(t=>t.id).filter(id=>o.tips.includes(id)):TIPS.map(t=>t.id);
   f.pending=!!o.pending;
   f.vol=typeof o.vol==="number"?Math.min(1,f.vol):o.snd===false?0:.7; // older saves only had sound on or off
@@ -121,7 +124,7 @@ const baseGain=()=>Math.floor((S.term/FIRST_SEAT)**SEAT_CURVE*apvX()+1e-9);
 const oppOn=()=>S.terms>1; // the Opposition gets organised after your first election
 const lead=()=>Math.round(S.apv)-Math.round(S.opp); // in whole points, as shown
 const gainFrom=g=>g>0&&oppOn()?Math.max(1,Math.floor(g*pollX(lead())+1e-9)):g;
-const swept=()=>S.goals.length>0&&S.goals.every(g=>g.done);
+const swept=()=>S.gsets>0; // finished the first set of goals this term
 function seatGain(){
   let g=gainFrom(baseGain());if(g<1)return g;
   if(promise()?.kept(S))g=Math.max(g+1,Math.floor(g*1.2));
@@ -137,6 +140,7 @@ function headStart(seats){
   return {own,ups,hs:own.reduce((a,b)=>a+b,0),hr:ups.length};
 }
 function setGoals(){
+  if(S.gsets)return moreGoals();
   const side=SIDE_GOALS.filter(g=>!(S.ch==="hands"&&g.k==="stamp")&&!(S.ch==="grump"&&g.k==="loved"));
   const first=(S.own.findIndex((n,i)=>!n&&!(S.ch==="lean"&&i===5))+DEPTS.length+1)%(DEPTS.length+1),again=S.laws.length||S.best>=DEPTS.length-1; // second time around, aim a little past the head start
   let next=Math.min(DEPTS.length-1,again?Math.max(4,first+2):Math.max(S.terms>1?S.best+1:4,first)),crew=Math.max(0,next-3);
@@ -145,13 +149,25 @@ function setGoals(){
   S.goals=[{k:"open",i:next,n:1},{k:"staff",i:crew,n},{...side[(S.terms-1)%side.length]}];
   if(S.own[next])S.goals[0]={k:"staff",i:next,n:S.own[next]+25}; // every floor is open already
 }
+// Each later set in a term starts from where you are now and asks for a bit more
+function moreGoals(){
+  const k=S.gsets,open=S.own.findIndex((n,i)=>!n&&!(S.ch==="lean"&&i===5)),top=DEPTS.length-1-(k%3);
+  const more=i=>({k:"staff",i,n:[25,50,75,100,150,200].find(n=>n>=S.own[i]+10)||S.own[i]+25});
+  let crew=Math.max(0,(open<0?DEPTS.length-1:open)-3);if(S.ch==="lean"&&crew===5)crew=4;
+  const side=SIDE_GOALS.filter(g=>!(S.ch==="hands"&&g.k==="stamp")&&!(g.k==="loved"&&(S.ch==="grump"||S.apv>=88))),g=side[(S.terms-1+k)%side.length];
+  const n=g.k==="loved"?Math.max(80,Math.floor(S.apv)+7):Math.floor(GOALS[g.k].now(S,g))+Math.round(g.n*(1+k*.25));
+  S.goals=[open<0?more(top):{k:"open",i:open,n:1},more(open<0?DEPTS.length-5:crew),{k:g.k,n}];
+}
 function checkGoals(){
   S.goals.forEach(g=>{
     if(g.done||GOALS[g.k].now(S,g)<g.n)return;
-    g.done=true;S.gdone++;sound("goal");const pay=Math.max(50,baseFps()*GOAL_PAY);earn(pay);
-    if(swept()){S.sweeps++;toast("All three goals met. One extra seat at the next election.")}
-    else toast(`Goal met: ${GOALS[g.k].t(g)}. ${fmt(pay)} forms.`);
+    g.done=true;S.gdone++;sound("goal");const pay=Math.max(50,baseFps()*(S.gsets?GOAL_PAY/2:GOAL_PAY));earn(pay);
+    toast(`Goal met: ${GOALS[g.k].t(g)}. ${fmt(pay)} forms.`);
   });
+  if(S.goals.length&&S.goals.every(g=>g.done)){
+    if(S.gsets++)opinion(5);else S.sweeps++;
+    toast(S.gsets===1?"All three goals met. One extra seat at the next election, and three new goals.":`Goal set ${S.gsets} finished. Approval up 5, and three new goals.`);setGoals();
+  }
 }
 const needFor=g=>(g/apvX())**(1/SEAT_CURVE)*FIRST_SEAT;
 const secs=f=>f>0?Math.max(15*f/60,baseFps()*f):baseFps()*f;
@@ -350,7 +366,7 @@ const dareNeeds=()=>Math.max(5,Math.ceil(S.seats/10));
 const clauseNeeds=()=>HOUSE_SEATS+CLAUSE_STEP*S.laws.length; // seats for the next clause
 const lawsDue=()=>S.seats<clauseNeeds()?0:Math.min(CLAUSES.length-S.laws.length,1+Math.floor(Math.log2(S.seats/clauseNeeds()))); // double the seats, one more clause
 function newTerm(){return {forms:0,term:0,partner:null,urg:0,urgCd:0,annCd:0,fever:0,brief:null,nextBrief:45,nextBird:60,
-  promise:null,tb:0,tk:0,tu:0,tc:0,ta:0,tlow:100,follow:null,day:null,dayT:0,nextDay:150,
+  promise:null,gsets:0,tb:0,tk:0,tu:0,tc:0,ta:0,tlow:100,follow:null,day:null,dayT:0,nextDay:150,
   opp:OPP.start,termT:0,nextMove:240,nextAsk:120,askT:0,chCd:0,scandal:null,gaffe:null,nextGaffe:420,trip:null,place:null,debated:false}}
 function convene(){
   const n=lawsDue();if(n<1)return;
@@ -388,11 +404,16 @@ function drawLegacy(){
   const sky=g.createLinearGradient(0,0,0,560);sky.addColorStop(0,"#1C4A58");sky.addColorStop(.6,"#4A8088");sky.addColorStop(1,"#E8C79B");g.fillStyle=sky;g.fillRect(0,0,W,560);
   const hill=(p,col)=>{g.fillStyle=col;g.beginPath();g.moveTo(0,560);p.forEach((y,i)=>g.lineTo(i*W/(p.length-1),y));g.lineTo(W,560);g.fill()};
   hill([430,370,420,350,410,360,425],"#527C78");hill([480,440,475,430,480,445,470],"#2C5B54");
-  const HW=[121,126,127,126,124,120,115,109,101,91,79],k=1.28,cx=800,y0=500,h=25*k; // the building, with the furthest floors you reached lit
-  for(let i=0;i<10;i++){const y=y0-i*h,a=HW[i]*k,b=HW[i+1]*k;g.fillStyle="#C9C3B4";g.beginPath();g.moveTo(cx-a,y);g.lineTo(cx-b,y-h);g.lineTo(cx+b,y-h);g.lineTo(cx+a,y);g.fill();box(cx-a-3,y-6,2*a+6,6,"#DDD8CB");
-    for(let w=0;w<16;w++){const t0=(-84+w*10.5)*Math.PI/180,t1=t0+8*Math.PI/180,m=(a+b)/2;box(cx+m*Math.sin(t0),y-25,m*(Math.sin(t1)-Math.sin(t0)),16,i<=S.best&&(w*7+i*3)%16<13?"#F5BE1E":"#29474B")}}
-  g.fillStyle="#8C4A33";g.beginPath();const ty=y0-10*h;g.moveTo(cx-101,ty);g.lineTo(cx-72,ty-24);g.quadraticCurveTo(cx,ty-42,cx+72,ty-24);g.lineTo(cx+101,ty);g.fill();
-  box(cx-202,y0,404,14,"#DDD8CB");box(cx-192,y0+14,384,46,"#5E6E69");for(let x=cx-188;x<cx+190;x+=31)box(x,y0+14,9,46,"#C9C3B4");
+  g.save();g.translate(614,137);g.scale(1.08,1.08); // the building on screen, with the floors you reached lit
+  const shade=g.createLinearGradient(13,0,387,0);[[0,"rgba(16,41,43,.5)"],[.3,"rgba(255,255,255,.1)"],[.62,"rgba(16,41,43,0)"],[1,"rgba(16,41,43,.55)"]].forEach(a=>shade.addColorStop(...a));
+  document.querySelectorAll("#hiveSvg .bld path,#hiveSvg .bld circle").forEach(e=>{
+    const a=k=>e.getAttribute(k),f=+e.dataset.f,w=+e.dataset.w;if(f>9||a("clip-path")||/^b\d$/.test(e.parentNode.id))return;
+    const p=new Path2D(a("d")||undefined);if(!a("d"))p.arc(+a("cx"),+a("cy"),+a("r"),0,7);
+    const fill=e.matches(".win")?f<=S.best&&(w*7+f*3)%16<13?"#F5BE1E":"#2C4A55":e.matches(".lamp")?"#FFF3C9":a("fill")||(a("stroke")?"none":"#000");
+    if(fill!=="none"){g.fillStyle=/^url/.test(fill)?shade:fill;g.fill(p)}
+    if(a("stroke")){g.strokeStyle=a("stroke");g.lineWidth=+a("stroke-width")||1;g.stroke(p)}
+  });
+  g.restore();
   if(S.pm){ // shrink the name until it fits beside the building
     let z=78,ls;const fits=()=>{ls=lines(S.pm,530,z,900);return ls.length<=2&&ls.every(l=>g.measureText(l).width<=530)};while(!fits()&&z>24)z-=2;
     say("The legacy of",60,120,34,600,"#FBFCF9");const gap=ls.length>1?z:0,top=ls.length>1?196-(78-z)*.5:228;ls.forEach((t,i)=>say(t,56,top+i*gap,z,900,"#FBFCF9"));
@@ -446,7 +467,8 @@ function show(html,cb,forced=false){
 $("dlg").addEventListener("cancel",e=>{if(must)e.preventDefault()});
 $("dlg").addEventListener("close",()=>{if(round){clearTimeout(round.timer);round=null}if(S.picks)pickLaw();else if(S.pending)coalition(0);else if(S.askP)makePromise()});
 const toasts=[];let toasting=false;
-function toast(t){if(!toasts.includes(t))toasts.push(t);if(!toasting)nextToast()} // messages queue instead of replacing each other
+function toast(t){if(S.tut>0&&!/saves/.test(t))return; // the tour card has the floor
+  if(!toasts.includes(t))toasts.push(t);if(!toasting)nextToast()} // messages queue instead of replacing each other
 function nextToast(){
   const n=$("toast"),t=toasts.shift();toasting=!!t;
   if(!t){n.classList.remove("show");return}
@@ -454,29 +476,65 @@ function nextToast(){
 }
 
 /* ============ drawing ============ */
+// The building, seen from the forecourt. Each floor is a ring: y = its height at the front, a = half its width, s = how far it curves down at the sides
 function drawHive(){
-  const HW=[121,126,127,126,124,120,115,109,101,91,79],cx=200,H=25,Y0=338;let s="";
-  s+=`<defs><linearGradient id="round"><stop offset="0" stop-color="#10292B" stop-opacity=".5"/><stop offset=".35" stop-color="#fff" stop-opacity=".12"/><stop offset=".6" stop-color="#10292B" stop-opacity="0"/><stop offset="1" stop-color="#10292B" stop-opacity=".58"/></linearGradient></defs><g class="bld">`;
-  s+=`<path d="M200 63V20" stroke="#10292B" stroke-width="3"/><g id="sock"><path d="M200 18 246 23 246 31 200 34Z" fill="#fff"/><path d="M200 18l12 1.300v13.900L200 34ZM224 20.600l11 1.200v10l-11 .8Z" fill="#C5283D"/></g>`;
-  s+=`<path d="M121 88 143 69Q200 55 257 69L279 88Z" fill="#8C4A33"/><path d="M143 69Q200 55 257 69L261 73H139Z" fill="#A9654B"/>`;
-  let outline=`M${cx-HW[0]} ${Y0}`;
-  for(let i=0;i<10;i++){
-    const y=Y0-i*H,a=HW[i],b=HW[i+1];
-    s+=`<path d="M${cx-a} ${y}L${cx-b} ${y-H}H${cx+b}L${cx+a} ${y}Z" fill="#C9C3B4"/><path d="M${cx-a-3} ${y}h${2*a+6}v-5h-${2*a+6}Z" fill="#DDD8CB"/>`;
-    for(let w=0;w<16;w++){
-      const t0=(-84+w*10.5)*Math.PI/180,t1=t0+8*Math.PI/180,m=(a+b)/2-1,x0=cx+m*Math.sin(t0),x1=cx+m*Math.sin(t1);
-      s+=`<rect class="win" data-f="${i}" data-w="${w}" x="${x0.toFixed(1)}" y="${y-20}" width="${Math.max(1,x1-x0).toFixed(1)}" height="13"/>`;
-    }
-    outline+=`L${cx-b} ${y-H}`;
+  const cx=200,ink="#10292B",stone="#C9C3B4",pale="#E2DDD0",rad=Math.PI/180,f1=n=>n.toFixed(1);
+  const at=(r,t)=>[cx+r.a*Math.sin(t*rad),r.y+r.s*(1-Math.cos(t*rad))],P=p=>f1(p[0])+" "+f1(p[1]);
+  const mix=(p,q,k)=>({y:p.y+(q.y-p.y)*k,a:p.a+(q.a-p.a)*k,s:p.s+(q.s-p.s)*k});
+  const quad=(lo,hi,t0,t1)=>`M${P(at(lo,t0))}L${P(at(hi,t0))}L${P(at(hi,t1))}L${P(at(lo,t1))}Z`;
+  const band=(lo,hi)=>`M${P(at(lo,-90))}L${P(at(hi,-90))}A${hi.a} ${f1(hi.s)} 0 0 1 ${P(at(hi,90))}L${P(at(lo,90))}A${lo.a} ${f1(lo.s)} 0 0 0 ${P(at(lo,-90))}Z`;
+  const wins=(f,lo,hi,from=-84,step=10.5,wide=9)=>{let o="";for(let w=0;w<16;w++)o+=`<path class="win" data-f="${f}" data-w="${w}" d="${quad(lo,hi,from+w*step,from+w*step+wide)}"/>`;return o};
+  const posts=(lo,hi,n,w,fill,lim=88)=>{let d="";for(let i=0;i<=n;i++){const t=-lim+i*2*lim/n,p=at(lo,t),q=at(hi,t);d+=`M${f1(p[0]-w/2)} ${f1(p[1])}L${f1(q[0]-w/2)} ${f1(q[1])}h${w}L${f1(p[0]+w/2)} ${f1(p[1])}Z`}return `<path d="${d}" fill="${fill}"/>`};
+  let s=`<defs><linearGradient id="round"><stop offset="0" stop-color="${ink}" stop-opacity=".5"/><stop offset=".3" stop-color="#fff" stop-opacity=".1"/><stop offset=".62" stop-color="${ink}" stop-opacity="0"/><stop offset="1" stop-color="${ink}" stop-opacity=".55"/></linearGradient></defs><g class="bld">`;
+  // flag, which droops with your approval
+  s+=`<path d="M200 50V3" stroke="${pale}" stroke-width="2.4"/><g id="sock"><path d="M201 5h42v22h-42Z" fill="#1B2A6B"/><path d="M201 5h20v11h-20Z" fill="#24367F"/><path d="M201 5l20 11M221 5l-20 11" stroke="#fff" stroke-width="2.4"/><path d="M211 5v11M201 10.500h20" stroke="#fff" stroke-width="4"/><path d="M211 5v11M201 10.500h20" stroke="#C5283D" stroke-width="2"/>${[[232,9.5],[227.5,15],[237,14],[232,22.500]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.9" fill="#C5283D" stroke="#fff" stroke-width=".8"/>`).join("")}</g>`;
+  // copper roof with its louvres, which is level 10
+  const eave={y:94,a:139,s:32},top={y:44,a:106,s:16},roof=(k,out=0)=>{const r=mix(eave,top,k);r.a+=out;return r};
+  s+=`<path d="${band(eave,top)}" fill="#6B4336"/><path d="${band(top,{y:41,a:104,s:14})}" fill="#8C5A48"/>`;
+  s+=posts(eave,top,44,.7,"#55332A",86);
+  const boxes=[[-88,3,7],[-41,7,7],[34,6,7.5]];let w=0;
+  for(const [from,n,step] of boxes){
+    const lo=roof(.2,5),hi=roof(1.02,5);hi.y-=5;
+    s+=`<path d="${quad(lo,hi,from-1,from+n*step+1)}" fill="#1D1A1C"/>`;
+    const l1=roof(.36,5),h1=roof(.78,5);
+    for(let i=0;i<n;i++)s+=`<path class="win" data-f="9" data-w="${w++}" d="${quad(l1,h1,from+i*step+1,from+(i+1)*step-1)}"/>`;
+    let d="";for(let i=0;i<=n*2;i++){const t=from+i*step/2,p=at(lo,t),q=at(hi,t);d+=`M${P(p)}L${f1(q[0]+(t<0?-1.5:1.5))} ${f1(q[1]-3)}`}
+    s+=`<path d="${d}" stroke="#4A3A38" stroke-width="1.5"/>`;
   }
-  for(let i=10;i>=0;i--)outline+=`L${cx+HW[i]} ${Y0-i*H}`;
-  s+=`<path d="${outline}Z" fill="url(#round)"/>`;
-  s+=`<path d="M42 337H358V350H42Z" fill="#DDD8CB"/><path d="M50 350H350V388H50Z" fill="#5E6E69"/>`;
-  for(let x=54;x<350;x+=24.4)s+=`<path d="M${x} 350h7v38h-7Z" fill="#C9C3B4"/>`;
-  s+=`<path id="base" d="M30 388H370V392H30Z" fill="#DDD8CB"/>`;
+  // underside of the roof, then level 9 set back beneath it
+  const nLo={y:123,a:127,s:29},nHi={y:104,a:122,s:31};
+  s+=`<path d="${band(nLo,{y:100,a:124,s:31})}" fill="#1B2F31"/>${wins(8,mix(nLo,nHi,.12),mix(nLo,nHi,.86))}${posts(nLo,nHi,16,3.4,stone,84)}`;
+  s+=`<path d="${band({y:105,a:123,s:31.500},{...eave,y:96})}" fill="#A79F90"/>`;
+  {let d="";for(let t=-80;t<=80;t+=16)d+=`M${P(at({y:105,a:123,s:31.500},t))}L${P(at({...eave,y:96},t))}`;s+=`<path d="${d}" stroke="#7D7669" stroke-width="1.2"/>`}
+  s+=`<path d="${band({...eave,y:97},{...eave,y:92,a:138})}" fill="#4B2F27"/>`;
+  // levels 4 to 8: bands of concrete with fins between them
+  const ys=[250,223,197,171.500,147,123],as=[187,167,153,142.500,134.500,128.500],ss=[17,20,22.500,25,27,29],ring=i=>({y:ys[i],a:as[i],s:ss[i]});
+  s+=`<path d="${band({y:262,a:190,s:16},ring(0))}" fill="#A79F90"/>`;
+  for(let i=0;i<5;i++){
+    const lo=ring(i),hi=ring(i+1),sill=mix(lo,hi,.3),head=mix(lo,hi,.95);
+    s+=`<path d="${band(lo,hi)}" fill="#24393A"/>${wins(3+i,sill,head)}${posts(sill,head,48,1.900,"#B9B2A2",88)}<path d="${band(lo,sill)}" fill="${stone}"/><path d="${band(sill,mix(lo,hi,.37))}" fill="${pale}"/>`;
+  }
+  s+=`<path d="${band(ring(5),{...ring(5),y:120.500})}" fill="${pale}"/>`;
+  {let o=`M${P(at(ring(0),-90))}`;for(let i=1;i<6;i++)o+=`L${P(at(ring(i),-90))}`;o+=`L${P(at(top,-90))}L${P(at(top,90))}`;for(let i=5;i>=0;i--)o+=`L${P(at(ring(i),90))}`;s+=`<path d="${o}A187 17 0 0 0 ${P(at(ring(0),-90))}Z" fill="url(#round)"/>`}
+  // levels 1 to 3: the tall glass hall behind its columns
+  const gLo={y:370,a:182,s:3},gHi={y:262,a:182,s:16},deck={y:262,a:208,s:16};
+  s+=`<path d="${band(gLo,gHi)}" fill="#16292D"/>`;
+  for(let i=0;i<3;i++)s+=wins(i,mix(gLo,gHi,i/3+.02),mix(gLo,gHi,(i+1)/3-.02),-84,10.5,9.700);
+  s+=posts(gLo,gHi,16,1.600,"#3C5355",84);
+  s+=`<path d="${band({y:268,a:186,s:16},{y:258,a:206,s:16})}" fill="#7F796C"/>`;
+  s+=posts({y:371,a:203,s:3},{y:262,a:203,s:16},13,9,"#D6D0C2",83);
+  {let d="";for(let i=0;i<=13;i++){const t=-83+i*166/13,p=at({y:371,a:203,s:3},t),q=at({y:262,a:203,s:16},t);d+=`M${f1(p[0]+2.500)} ${f1(p[1])}L${f1(q[0]+2.500)} ${f1(q[1])}h2L${f1(p[0]+4.500)} ${f1(p[1])}Z`}s+=`<path d="${d}" fill="#A8A192"/>`}
+  s+=`<path d="${band(deck,{...deck,y:253})}" fill="${pale}"/><path d="${band(deck,{...deck,y:259})}" fill="#ABA596"/>`;
+  s+=posts({...deck,y:253},{...deck,y:246},52,.8,"#4C5C5C",89)+`<path d="M${P(at({...deck,y:246},-89))}A208 16 0 0 1 ${P(at({...deck,y:246},89))}" fill="none" stroke="#4C5C5C" stroke-width="1.3"/>`;
+  s+=`<path d="M-8 262H408V374H-8Z" fill="url(#round)" opacity=".55" clip-path="path('M-8 278Q200 246 408 278V374H-8Z')"/>`;
+  // terrace, wall and forecourt
+  s+=`<path d="M-18 371Q200 366 418 371L404 380Q200 384 -4 380Z" fill="#8E8B80"/><path d="M-18 371Q200 366 418 371V374Q200 369 -18 374Z" fill="${pale}"/><path d="M-20 379H420V389H-20Z" fill="#B7B9B4"/><path d="M-20 379H420V381H-20Z" fill="#D8D9D3"/>`;
+  s+=`<path d="M62 388V318M104 388V318M174 388V318M226 388V318M296 388V318M338 388V318" stroke="#F1EFE7" stroke-width="1.500"/>`;
+  for(const x of [134,392])s+=`<path d="M${x} 389V306M${x-7} 309h14" stroke="#16292D" stroke-width="2.200"/><circle class="lamp" cx="${x-7}" cy="305" r="3.600"/><circle class="lamp" cx="${x+7}" cy="305" r="3.600"/>`;
+  s+=`<path id="base" d="M-20 388H420V392H-20Z" fill="#6E7F6A"/>`;
   for(let i=0;i<4;i++){
-    const y=392+i*21;s+=`<g id="b${i}"><path d="M56 ${y}H344V${y+21}H56Z" fill="#7F8A80"/><path d="M56 ${y+17}H344V${y+21}H56Z" fill="#A9AC9D"/>`;
-    for(let w=0;w<16;w++)s+=`<rect class="win" data-f="${10+i}" data-w="${w}" x="${64+w*17.2}" y="${y+4}" width="12" height="9"/>`;
+    const y=392+i*21;s+=`<g id="b${i}"><path d="M20 ${y}H380V${y+21}H20Z" fill="#7F8A80"/><path d="M20 ${y+17}H380V${y+21}H20Z" fill="#A9AC9D"/>`;
+    for(let w=0;w<16;w++)s+=`<path class="win" data-f="${10+i}" data-w="${w}" d="M${30+w*21.500} ${y+4}h16v9h-16Z"/>`;
     s+="</g>";
   }
   s+="</g>";
@@ -488,13 +546,13 @@ function drawHive(){
 let wins=[],litNow=[];
 function lights(){ // only touch floors whose number of lit windows has changed
   if(!wins.length){wins=DEPTS.map(()=>[]);document.querySelectorAll(".win").forEach(w=>wins[w.dataset.f].push([w,(w.dataset.w*7+w.dataset.f*3)%16]))}
-  S.own.forEach((n,f)=>{const lit=Math.ceil(16*Math.min(1,n/50));if(litNow[f]===lit)return;litNow[f]=lit;for(const [w,k] of wins[f])w.classList.toggle("on",k<lit)});
+  S.own.forEach((n,f)=>{const lit=Math.ceil(16*Math.min(1,n/50));if(litNow[f]===lit)return;litNow[f]=lit;for(const [w,k] of wins[f])cls(w,"on",k<lit)});
   let n=0;for(let i=0;i<4;i++)if(S.own[10+i]>0)n=i+1;if(n!==dug)ground();
 }
 let dug=-1;
 function ground(){ // show dug-out basements, then line the lawn and hills up with the foot of the building
   let n=0;for(let i=0;i<4;i++)if(S.own[10+i]>0)n=i+1;
-  if(n!==dug){dug=n;for(let i=0;i<4;i++)$("b"+i).style.display=i<n?"":"none";$("hiveSvg").setAttribute("viewBox",`0 0 400 ${392+n*21}`)}
+  if(n!==dug){dug=n;for(let i=0;i<4;i++)$("b"+i).style.display=i<n?"":"none";$("hiveSvg").setAttribute("viewBox",`-22 0 444 ${392+n*21}`)}
   const sc=$("scene").getBoundingClientRect(),y=sc.bottom-$("base").getBoundingClientRect().bottom;
   document.querySelector(".lawn").style.height=y+28+"px";document.querySelector(".hills").style.bottom=y+10+"px";
 }
@@ -529,54 +587,60 @@ function tray(){
 }
 function trayFx(){if(S.brief!==null)trayEls.forEach((s,k)=>txt(s,effect(brief().o[k][1])))}
 let upsSig=null,cabSig=null,seatSig=null,seatEls=[],upEls=[],trayEls=[];
-const txt=(n,t)=>{if(n.textContent!==t)n.textContent=t};
+// These remember what they last wrote, so an unchanged value never touches the page
+const txt=(n,t)=>{if(n._t===t)return;n._t=t;const c=n.firstChild;if(c&&c===n.lastChild&&c.nodeType===3)c.data=t;else n.textContent=t};
+const cls=(n,c,on)=>{on=!!on;const k="_c"+c;if(n[k]!==on){n[k]=on;n.classList.toggle(c,on)}};
+const hid=(n,v)=>{if(n.hidden!==v)n.hidden=v},dis=(n,v)=>{if(n.disabled!==v)n.disabled=v};
 const css=(n,k,v)=>{if(n["_"+k]!==v){n["_"+k]=v;n.style[k]=v}};
 const ANN_BAR=$("announce").querySelector("i"),URG_BAR=$("urgency").querySelector("i");
 const html=(n,t)=>{if(n._h!==t){n._h=t;n.innerHTML=t}};
+let frame=0; // each floor's rate is refreshed twice a second, or at once when you hire
 function paint(){
+  frame++;reveals();paintNext();
   const fps=baseFps(),x=boostX();
   txt($("count"),fmt(S.forms));txt($("bal"),fmt(S.forms)+" forms");txt($("rate"),!S.all?(TOUCH?"Tap":"Click")+" the Beehive to stamp your first form.":`${rateFmt(fps*x)} per second. ${rateFmt(clickVal())} per stamp.`);
   const bs=[];if(S.fever>0)bs.push(`Kererū fever ×7, ${Math.ceil(S.fever)}s`);if(S.urg>0)bs.push(`Urgency ×3, ${Math.ceil(S.urg)}s`);
-  $("boost").hidden=!bs.length;txt($("boost"),bs.join(" and "));
-  txt($("apv"),Math.round(S.apv)+"%");txt($("apvx"),`Processing at ${Math.round(apvX()*100)}%`);css($("apvbar"),"transform",`scaleX(${(S.apv/100).toFixed(3)})`);
-  css($("sock"),"transform",`rotate(${((65-S.apv)*1.1).toFixed(1)}deg)`);
+  hid($("boost"),!bs.length);txt($("boost"),bs.join(" and "));
+  txt($("apv"),Math.round(S.apv)+"%");txt($("apvx"),`Processing at ${Math.round(apvX()*100)}%`);css($("apvbar"),"transform",`scaleX(${(S.apv/100).toFixed(2)})`);
+  css($("sock"),"transform",`rotate(${Math.round((65-S.apv)*1.1)}deg)`);
   const ac=fps*30,F=fx();
-  $("announce").disabled=S.annCd>0||S.forms<ac;
+  dis($("announce"),S.annCd>0||S.forms<ac);
   txt($("announceT"),S.annCd>0?`Ready in ${Math.ceil(S.annCd)}s`:ac?`+${r1(F.ann)} approval, costs ${fmt(ac,true)} forms`:`+${r1(F.ann)} approval, free for now`);
   css(ANN_BAR,"transform",`scaleX(${(S.annCd/60).toFixed(3)})`);
-  $("urgency").disabled=S.urgCd>0;
+  dis($("urgency"),S.urgCd>0);
   txt($("urgencyT"),S.urgCd>0?`Ready in ${Math.ceil(S.urgCd)}s`:`Triple for ${F.urgLen}s, −${r1(F.urgA)} approval`);
   css(URG_BAR,"transform",`scaleX(${(S.urgCd/F.urgCd).toFixed(3)})`);
   trayFx();
   const day=DAYS.find(d=>d.id===S.day);
-  txt($("day"),day?`${day.n}: ${day.d}. ${Math.ceil(S.dayT)}s left.`:oppOn()?`${RIVAL} are on ${Math.round(S.opp)}%. ${lead()>=0?"You lead":"You trail"} by ${Math.abs(Math.round(S.apv)-Math.round(S.opp))}.`:"Nothing special on the order paper.");$("day").classList.toggle("on",!!day);
-  const on=oppOn();$("oppMark").hidden=!on;if(on)css($("oppMark"),"left",S.opp.toFixed(1)+"%");
-  $("ask").hidden=!on;if(on){$("ask").parentNode.classList.add("three");$("ask").disabled=S.askT<=0;$("ask").classList.toggle("live",S.askT>0);txt($("askT"),S.askT>0?`Starts without you in ${Math.ceil(S.askT)}s`:`Next sitting in ${wait(Math.max(1,S.nextAsk))}`)}else $("ask").parentNode.classList.remove("three");
+  txt($("day"),day?`${day.n}: ${day.d}. ${Math.ceil(S.dayT)}s left.`:oppOn()?`${RIVAL} are on ${Math.round(S.opp)}%. ${lead()>=0?"You lead":"You trail"} by ${Math.abs(Math.round(S.apv)-Math.round(S.opp))}.`:"Nothing special on the order paper.");cls($("day"),"on",day);
+  const on=oppOn();$("oppMark").hidden=!on;if(on)css($("oppMark"),"left",Math.round(S.opp)+"%");
+  $("ask").hidden=!on;if(on){cls($("ask").parentNode,"three",true);dis($("ask"),S.askT<=0);cls($("ask"),"live",S.askT>0);txt($("askT"),S.askT>0?`Starts without you in ${Math.ceil(S.askT)}s`:`Next sitting in ${wait(Math.max(1,S.nextAsk))}`)}else cls($("ask").parentNode,"three",false);
   const free=slots()-S.cab.length;$("cabN").hidden=free<1;txt($("cabN"),String(free));
 
   const ready=S.ch==="quo"?[]:mults().left.filter(u=>u.show(S)),can=ready.filter(u=>u.c<=S.forms).length;
   $("upsN").hidden=!can;txt($("upsN"),String(can));
   const rg=regOn();if($("t-reg").hidden===rg){$("t-reg").hidden=!rg;$("t-reg").parentNode.classList.toggle("seven",rg);if(!rg&&tab==="reg")setTab("hire")}
+  if($("t-"+tab).hidden)setTab("hire");
   if(rg){const n=S.works.reduce((a,_,i)=>a+(S.works[i]<3&&workCost(i)<=S.forms),0);$("regN").hidden=!n;txt($("regN"),String(n))}
   const g=seatGain();$("electN").hidden=g<1;txt($("electN"),"+"+g);
 
-  if(tab==="hire"){const n=S.goals.filter(g=>g.done).length;html($("goals"),S.goals.length?`<h2>${n===3?"All three goals met: one extra seat at the next election":`Goals this term: ${n} of 3`}</h2>`+(n===3?"":S.goals.map(g=>{const G=GOALS[g.k],at=Math.min(g.n,G.now(S,g));return `<p class="${g.done?"got":""}"><span>${G.t(g)}</span><b>${g.done?"Done":g.n===1?"Not yet":`${GROUPED.format(at)} of ${GROUPED.format(g.n)}`}</b></p>`}).join(""))+(S.ch?`<p class="dare"><span>Challenge: ${CHALLENGES.find(c=>c.id===S.ch).n}</span><b>Win ${dareNeeds()} seats</b></p>`:"")+(season?`<p class="dare"><span>${season.n}: ${season.d}.</span></p>`:""):"")}
+  if(tab==="hire"){const n=S.goals.filter(g=>g.done).length;html($("goals"),S.goals.length?`<h2>${S.gsets?`Goals, set ${S.gsets+1}`:"Goals this term"}: ${n} of 3</h2>${S.gsets?`<p class="got"><span>First set finished</span><b>1 extra seat</b></p>`:""}`+(S.goals.map(g=>{const G=GOALS[g.k],at=Math.min(g.n,G.now(S,g));return `<p class="${g.done?"got":""}"><span>${G.t(g)}</span><b>${g.done?"Done":g.n===1?"Not yet":`${GROUPED.format(at)} of ${GROUPED.format(g.n)}`}</b></p>`}).join(""))+(S.ch?`<p class="dare"><span>Challenge: ${CHALLENGES.find(c=>c.id===S.ch).n}</span><b>Win ${dareNeeds()} seats</b></p>`:"")+(season?`<p class="dare"><span>${season.n}: ${season.d}.</span></p>`:""):"")}
   if(tab==="hire")DEPTS.forEach((D,i)=>{
     const el=deptEls[i],open=isOpen(i),vis=open||(i<2||S.own[i-2]>0);
     el.b.hidden=!vis;if(!vis)return;
-    el.b.classList.toggle("locked",!open);
-    if(!open){html(el.nm,i>9?"Locked basement":"Vacant floor");if(S.ch==="lean"&&i===5){txt(el.rt,"");txt(el.ds,"No consultants this term. That's the challenge.");html(el.pr,"Closed");el.b.disabled=true;el.b.classList.remove("can");return}txt(el.rt,"");txt(el.ds,`Staff level ${LV(i-1)} to open this one.`);html(el.pr,"Closed");el.b.disabled=true;el.b.classList.remove("can");return}
+    cls(el.b,"locked",!open);
+    if(!open){html(el.nm,i>9?"Locked basement":"Vacant floor");if(S.ch==="lean"&&i===5){txt(el.rt,"");txt(el.ds,"No consultants this term. That's the challenge.");html(el.pr,"Closed");dis(el.b,true);cls(el.b,"can",false);return}txt(el.rt,"");txt(el.ds,`Staff level ${LV(i-1)} to open this one.`);html(el.pr,"Closed");dis(el.b,true);cls(el.b,"can",false);return}
     const n=buyN(i),c=costOf(i,n),ok=S.forms>=c;
     html(el.nm,D.n+(S.own[i]?` <span>× ${S.own[i]}</span>`:""));
-    const mine=deptEach(i)*S.own[i],nt=nextTier(i);txt(el.rt,S.own[i]?`${rateFmt(mine)} per second (${mine/fps<.01?"under 1":Math.round(mine/fps*100)}%)${nt?`, reform at ${nt}`:""}`:"");txt(el.ds,D.d);
-    html(el.pr,`${fmt(c,true)}<small>hire ${n}</small>`);el.b.disabled=!ok;el.b.classList.toggle("can",ok);
+    const mine=deptEach(i)*S.own[i],nt=nextTier(i);if(el.n!==S.own[i]||(frame+i)%5===0){el.n=S.own[i];txt(el.rt,S.own[i]?`${rateFmt(mine)} per second (${mine/fps<.01?"under 1":Math.round(mine/fps*100)}%)${nt?`, reform at ${nt}`:""}`:"")}txt(el.ds,D.d);
+    html(el.pr,`${fmt(c,true)}<small>hire ${n}</small>`);dis(el.b,!ok);cls(el.b,"can",ok);
   });
   if(tab==="ups"){
     const sig=ready.map(u=>u.id).join();
     if((S.ch==="quo"?"quo":sig)!==upsSig){upsSig=S.ch==="quo"?"quo":sig;$("ups").innerHTML=S.ch==="quo"?"<h2>No reforms this term</h2><p>That's the challenge.</p>":ready.length?ready.map(u=>`<button class="up" data-u="${u.id}"><span><b>${u.n}</b>${u.d}</span><span class="price">${fmt(u.c,true)}</span></button>`).join(""):"<h2>No reforms on the table</h2><p>Hire 10 of any role to draft its first reform.</p>";upEls=[...$("ups").querySelectorAll(".up")]}
     upEls.forEach((b,k)=>{const ok=ready[k].c<=S.forms;b.disabled=!ok;b.classList.toggle("can",ok)});
   }
-  if(tab==="ups"){$("passAll").disabled=!can;txt($("passAll"),can?`Pass ${can===1?"the 1 reform":`all ${can} reforms`} you can afford`:"No affordable reforms yet");txt($("upsNote"),`${S.ups.length} of ${UPS.length} passed this term.`)}
+  if(tab==="ups"){dis($("passAll"),!can);txt($("passAll"),can?`Pass ${can===1?"the 1 reform":`all ${can} reforms`} you can afford`:"No affordable reforms yet");txt($("upsNote"),`${S.ups.length} of ${UPS.length} passed this term.`)}
   if(tab==="cab"){
     const n=slots(),sig=n+"|"+S.cab+"|"+JSON.stringify(S.exp)+"|"+(S.trip?S.trip.m+S.trip.i:"");
     txt($("cabTitle"),n?`Cabinet: ${S.cab.length} of ${n} ${n===1?"seat":"seats"} filled`:"No cabinet yet");
@@ -588,7 +652,7 @@ function paint(){
     if(seatSig!==S.seats+"+"+g){seatSig=S.seats+"+"+g;seatEls.forEach((c,i)=>{c.classList.toggle("held",i<S.seats);c.classList.toggle("next",i>=S.seats&&i<S.seats+g)})}
     const over=S.seats-HOUSE_SEATS;
     txt($("elText"),(over>0?`Every seat is yours, plus ${over} overhang ${over===1?"seat":"seats"} in the corridor. `:"")+(g?`An election today would win ${g} more ${g===1?"seat":"seats"}.`:"You have not processed enough this term to win a seat."));
-    $("callEl").disabled=g<1;txt($("callEl"),g?`Call an election for ${g} more ${g===1?"seat":"seats"}`:"Election not winnable yet");
+    dis($("callEl"),g<1);txt($("callEl"),g?`Call an election for ${g} more ${g===1?"seat":"seats"}`:"Election not winnable yet");
     let nb=baseGain()+1;const cur=gainFrom(nb-1);while(gainFrom(nb)<=cur)nb++;const need=needFor(nb);
     txt($("elNext"),`The next seat needs ${fmt(need)} forms this term at current approval. You have processed ${fmt(S.term)}${fps>0&&need>S.term&&(need-S.term)/fps<172800?`, so about ${wait((need-S.term)/fps)} to go`:""}.`);
     $("polls").hidden=!oppOn();
@@ -596,7 +660,7 @@ function paint(){
     if(!$("conBox").hidden){
       txt($("conH"),S.done?`The constitution: ${S.laws.length} of ${CLAUSES.length} clauses`:`The constitution: ${S.laws.length} of ${FINISHED} clauses`);
       txt($("conT"),S.laws.length>=CLAUSES.length?"Every clause is written. There is nothing left to add, and no room in the margins.":(due?`Your ${fmt(S.seats)} seats are worth ${due} ${due===1?"clause":"clauses"}. ${due<CLAUSES.length-S.laws.length?`${fmt(clauseNeeds()*2**due)} seats would be worth ${due+1}.`:""}`:`At ${clauseNeeds()} seats you can trade them all for a clause that changes the rules for good. Each clause needs ${CLAUSE_STEP} more seats than the last.`)+(S.done?"":` Write ${FINISHED} to finish it.`));
-      $("conB").disabled=!due;txt($("conB"),due?"Hold a constitutional convention":`Needs ${clauseNeeds()} seats`);$("conB").hidden=S.laws.length>=CLAUSES.length;
+      dis($("conB"),!due);txt($("conB"),due?"Hold a constitutional convention":`Needs ${clauseNeeds()} seats`);$("conB").hidden=S.laws.length>=CLAUSES.length;
       html($("conL"),S.laws.map(id=>{const c=CLAUSES.find(c=>c.id===id);return `<div class="hon"><b>${c.n}</b><span>${c.d}</span></div>`}).join(""));
     }
     $("dareBox").hidden=!daresOn();
@@ -606,7 +670,7 @@ function paint(){
       $("dareQ").hidden=!S.ch;
     }
     if(oppOn()){
-      txt($("pollT"),pollText());css($("pollA"),"transform",`scaleX(${(S.apv/100).toFixed(3)})`);css($("pollB"),"transform",`scaleX(${(S.opp/100).toFixed(3)})`);txt($("pollAn"),Math.round(S.apv)+"%");txt($("pollBn"),Math.round(S.opp)+"%");
+      txt($("pollT"),pollText());css($("pollA"),"transform",`scaleX(${(S.apv/100).toFixed(2)})`);css($("pollB"),"transform",`scaleX(${(S.opp/100).toFixed(3)})`);txt($("pollAn"),Math.round(S.apv)+"%");txt($("pollBn"),Math.round(S.opp)+"%");
       const cc=fps*60;$("chal").disabled=S.chCd>0||S.forms<cc;txt($("chal"),S.chCd>0?`Challenge their costings again in ${Math.ceil(S.chCd)}s`:`Challenge their costings: ${fmt(cc,true)} forms, rivals −${-OPP.challenge}`);
     }
     const pr=promise(),k=pr&&pr.kept(S);
@@ -640,15 +704,67 @@ function news(){
   lastNews=early[Math.floor(Math.random()*early.length)];const n=$("news");n.style.opacity=0;setTimeout(()=>{if(Date.now()<flashT)return;n.textContent=lastNews.replace("{PM}",()=>pmOr("Prime Minister"));n.style.opacity=1},350);
 }
 
-let tourAt=null,ready=false,tip=null,tipGap=0;
-function endTour(skipped){S.tut=-1;tourAt=null;save();tour();if(skipped)toast("Tour skipped. You can replay it from the Office tab.")}
+/* ============ help for new players ============ */
+const early=()=>S.guide===1&&S.terms===1,guided=()=>S.guide>0&&S.terms<=2;
+// In a new player's first term, each part of the screen turns up when it starts to matter
+const SHOW={
+  ups:()=>S.tut<0||S.tut>=3||S.ups.length>0,apv:()=>S.tips.includes("apv")||tip?.id==="apv"||S.ta>0,desk:()=>S.tips.includes("apv")||S.ta>0||S.briefs>0,
+  bulk:()=>S.own[0]>=10,goals:()=>S.own[2]>0,day:()=>S.own[2]>0,urg:()=>S.own[2]>=3||S.tu>0,hon:()=>S.own[1]>0,elect:()=>S.own[3]>0||seatGain()>0,cab:()=>slots()>0
+};
+const shown=k=>!early()||SHOW[k]();
+let booted=false;
+function reveal(el,k){const on=shown(k);if(el.hidden===on){el.hidden=!on;el.classList.toggle("new",on&&booted)}}
+function reveals(){
+  reveal($("t-ups"),"ups");reveal($("t-cab"),"cab");reveal($("t-elect"),"elect");reveal($("t-hon"),"hon");
+  reveal($("bulk"),"bulk");reveal($("goals"),"goals");reveal($("announce"),"desk");reveal($("tray"),"desk");reveal($("urgency"),"urg");
+  cls($("top"),"pre",!shown("apv"));booted=true;
+}
+// One clear thing to do next: whatever costs least and moves you on
+function nextUp(){
+  const F=S.forms,fps=baseFps()*boostX(),click=clickVal();
+  const buy=(c,t,o)=>{const left=c-F,n=Math.ceil(left/click);return {t,...o,x:F/c,ready:left<=0,n:left<=0?"Ready now":`${fmt(F)} of ${fmt(c,true)} forms`+(n<=99?`, ${n} more ${n===1?TAP.toLowerCase():TAP.toLowerCase()+"s"}`:fps>0&&left/fps<5400?`, about ${wait(left/fps)}`:"")}};
+  if(slots()>S.cab.length)return {t:"Appoint a minister",n:"You have a free cabinet seat",tab:"cab",at:()=>$("t-cab"),x:1,ready:true};
+  const ref=S.ch==="quo"?[]:mults().left.filter(u=>u.show(S)).sort((a,b)=>a.c-b.c)[0];
+  const pass=ref&&ref.c?()=>buy(ref.c,`Pass a reform: ${ref.n}`,{tab:"ups",at:()=>tab==="ups"?document.querySelector(`[data-u="${ref.id}"]`):$("t-ups")}):null;
+  if(pass&&ref.c<=F)return pass();
+  const g=seatGain();if(g>0)return {t:"Call an election",n:`Worth ${g} ${g===1?"seat":"seats"} now. Waiting wins more`,tab:"elect",at:()=>tab==="elect"?$("callEl"):$("t-elect"),x:1,ready:true};
+  if(S.apv<45&&shown("desk")&&!$("announce").disabled)return {t:"Announce something",n:"Approval is low, so work is slow",at:()=>$("announce"),x:1,ready:true};
+  const list=pass?[[ref.c,pass]]:[];
+  const i=S.own.findIndex((n,i)=>!n&&isOpen(i));
+  if(i>=0){const c=costOf(i,1);list.push([c,()=>buy(c,`Open level ${LV(i)}`,{tab:"hire",at:()=>tab==="hire"?deptEls[i].b:$("t-hire")})])}
+  let k=0;for(let i=DEPTS.length-1;i>=0&&k<3;i--)if(S.own[i]&&isOpen(i)&&nextTier(i)){
+    k++;const at=nextTier(i),c=costOf(i,at-S.own[i]),one=costOf(i,1);
+    list.push([c,()=>({...buy(one,`Hire more on level ${LV(i)}`,{tab:"hire",at:()=>tab==="hire"?deptEls[i].b:$("t-hire")}),x:S.own[i]/at,n:`${S.own[i]} of ${at}. At ${at} you unlock an upgrade`})]);
+  }
+  return list.length?list.reduce((a,b)=>b[0]<a[0]?b:a)[1]():null;
+}
+let nxNow=null,nxEl=null;
+function paintNext(){
+  const hide=!guided()||(S.tut>=0&&S.tut<TOUR.length-1)||$("dlg").open||(S.tut<0&&tip&&innerWidth<=900);
+  nxNow=hide?null:nextUp();const q=nxNow;
+  if($("nx").hidden===!!q)$("nx").hidden=!q;
+  cls(document.body,"guided",guided()&&S.tut<0);cls(document.body,"touring",S.tut>=0);
+  const el=q&&S.tut<0?q.at():null;if(el!==nxEl){nxEl?.classList.remove("aim");nxEl=el}if(el&&!el.classList.contains("aim"))el.classList.add("aim");
+  if(!q)return;
+  txt($("nxT"),q.t);txt($("nxN"),q.n);css($("nxB"),"transform",`scaleX(${Math.min(1,q.x).toFixed(3)})`);cls($("nx"),"ready",q.ready);
+}
+const smooth=()=>matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth";
+function goNext(){
+  const q=nxNow;if(!q)return;if(q.tab&&q.tab!==tab)setTab(q.tab);
+  const el=q.at();if(!el)return;
+  const r=el.getBoundingClientRect();if(r.top<130||r.bottom>innerHeight-80)el.scrollIntoView({block:"center",behavior:smooth()});
+  el.classList.remove("wave");void el.offsetWidth;el.classList.add("wave");
+}
+
+let tourAt=null,tourEl=null,ready=false,tip=null,tipGap=0;
+function endTour(skipped){const knows=skipped&&S.tut===0;if(knows){S.guide=0;booted=false}S.tut=-1;tourAt=null;tipGap=Date.now()+4000;save();paint();tour();if(skipped)toast(knows?"Good to have you back. The tour is in the Office tab if you want it.":"Tour skipped. You can replay it from the Office tab.")}
 function nextStep(){if(S.tut<0)return;if(++S.tut>=TOUR.length)endTour();else{save();tour()}}
 function closeTip(){if(tip){S.tips.push(tip.id);tip=null;tipGap=Date.now()+8000;save();tour()}}
-function startTour(){S.tut=1;tourAt=null;tip=null;replay=true;scrollTo(0,0);tour()}
+function startTour(){S.guide=S.guide||2;S.tut=1;tourAt=null;tip=null;replay=true;scrollTo(0,0);tour()}
 let replay=false;
 function tour(){
   const card=$("coach"),ring=$("ring");
-  if($("dlg").open||paused){card.hidden=ring.hidden=true;return}
+  if($("dlg").open||paused){hid(card,true);hid(ring,true);return}
   let c=null;
   if(S.tut>=0){
     c=TOUR[S.tut];
@@ -656,28 +772,33 @@ function tour(){
       tourAt=S.tut;if(!S.tut)$("pmNew").value=S.pm;if(c.tab)setTab(c.tab);if(c.enter)c.enter();
       ready=!c.done||replay||c.done(S); // nothing left to do here, so offer a Next button
       paint();
-      const el=c.at&&c.at();if(el&&innerWidth<=900)el.scrollIntoView({block:"center",behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});
+      tourEl=null;
       $("sr").textContent=(typeof c.t==="function"?c.t():c.t)+". "+(typeof c.p==="function"?c.p():c.p);
     }else if(c.done&&!ready&&c.done(S)){nextStep();return}
+    const el=c.at&&c.at();if(el&&el!==tourEl&&innerWidth<=900&&el!==$("nx")){if(el.closest("#hiveSvg"))scrollTo({top:0,behavior:smooth()});else el.scrollIntoView({block:"center",behavior:smooth()})} // follow the target on phones
+    tourEl=el;
   }else{
     replay=false;
     if(tip&&tip.over()){closeTip();return}
     if(!tip&&Date.now()>tipGap){tip=TIPS.find(t=>!S.tips.includes(t.id)&&t.when())||null;if(tip)$("sr").textContent=tip.t+". "+(typeof tip.p==="function"?tip.p():tip.p)}
     c=tip;
   }
-  if(!c){card.hidden=ring.hidden=true;return}
+  if(!c){hid(card,true);hid(ring,true);return}
   const on=S.tut>=0;card.hidden=false;
   txt($("coT"),typeof c.t==="function"?c.t():c.t);$("coName").hidden=S.tut!==0;txt($("coP"),typeof c.p==="function"?c.p():c.p);
-  txt($("coN"),on&&S.tut?`Step ${S.tut} of ${TOUR.length-1}`:"");
-  $("coGo").hidden=on&&!ready;txt($("coGo"),on?c.go||"Next":"Got it");
+  txt($("coN"),on&&S.tut?`${S.tut} of ${TOUR.length-1}`:"");
+  $("coGo").hidden=on&&!ready;txt($("coGo"),c.go||(on?"Next":"Got it"));
   $("coSkip").hidden=!on||S.tut===TOUR.length-1;txt($("coSkip"),c.skip||"Skip tour");
+  $("coHow").hidden=!on||S.tut!==0;
+  const bar=on&&c.bar&&!ready?c.bar():null;$("coBar").hidden=!bar;
+  if(bar){const v=Math.min(bar[1],Math.floor(bar[0]));css($("coFill"),"transform",`scaleX(${(v/bar[1]).toFixed(3)})`);txt($("coBarT"),`${v} of ${bar[1]} ${bar[2]}`)}
   placeCoach(c.at&&c.at(),on);
 }
 function placeCoach(el,dim){
   const card=$("coach"),ring=$("ring"),W=innerWidth,H=innerHeight,w=card.offsetWidth,h=card.offsetHeight,g=16,m=12;
   let b=el&&el.getBoundingClientRect();
   if(b&&(b.bottom<20||b.top>H-20||!b.width))b=null; // scrolled out of sight
-  ring.hidden=!b&&!dim;ring.classList.toggle("dim",dim);
+  ring.hidden=!b&&!dim;cls(ring,"dim",dim);cls(ring,"arrow",b&&b.top>44);
   const pad=6,q=b?{l:Math.max(0,b.left-pad),t:Math.max(0,b.top-pad),r:Math.min(W,b.right+pad),b:Math.min(H,b.bottom+pad)}:{l:W/2,t:H/2,r:W/2,b:H/2};
   css(ring,"left",q.l+"px");css(ring,"top",q.t+"px");css(ring,"width",q.r-q.l+"px");css(ring,"height",q.b-q.t+"px");
   const fitX=x=>Math.min(W-w-m,Math.max(m,x)),fitY=y=>Math.min(H-h-m,Math.max(m,y)),cx=(q.l+q.r)/2-w/2,cy=(q.t+q.b)/2-h/2;
@@ -697,25 +818,26 @@ function step(dt){
   const boost=(1+2*cut("urg"))*(1+6*cut("fever"));
   earn(baseFps()*boost*dt);cut("urgCd");cut("annCd");
   const F=fx();
-  S.apv+=(F.base-S.apv)*(1-Math.exp(-.002*F.decay*dt));if(F.rise)opinion(F.rise*dt);
-  if(S.tut<0&&(S.nextNews-=dt)<=0){S.nextNews=130+Math.random()*120;breaking()}
+  if(shown("apv"))S.apv+=(F.base-S.apv)*(1-Math.exp(-.002*F.decay*dt));if(F.rise)opinion(F.rise*dt);
+  if(S.tut<0&&shown("day")&&(S.nextNews-=dt)<=0){S.nextNews=130+Math.random()*120;breaking()}
   campaign(dt);regionsTick(dt);cut("chCd");
   S.tlow=Math.min(S.tlow,S.apv);
   for(let i=S.best+1;i<DEPTS.length;i++)if(S.own[i]>0)S.best=i;
   if(!S.goals.length)setGoals();checkGoals();
   staffWork(dt);
   if(S.day){if((S.dayT-=dt)<=0){S.day=null;S.nextDay=120+Math.random()*120}}
-  else if((S.nextDay-=dt)<=0){S.day=DAYS[Math.floor(Math.random()*DAYS.length)].id;S.dayT=60;$("sr").textContent=DAYS.find(d=>d.id===S.day).n}
-  if(S.brief===null&&(S.nextBrief-=dt)<=0){
+  else if(shown("day")&&(S.nextDay-=dt)<=0){S.day=DAYS[Math.floor(Math.random()*DAYS.length)].id;S.dayT=60;$("sr").textContent=DAYS.find(d=>d.id===S.day).n}
+  if(S.brief===null&&shown("desk")&&(S.nextBrief-=dt)<=0){
     let k=S.follow;const held=S.follow;
     if(k===null){const pool=BRIEFS.map((_,i)=>i).filter(i=>!BRIEFS[i].id&&!S.seen.includes(i));k=pool[Math.floor(Math.random()*pool.length)]}
     S.follow=null;S.briefAge=0;
     if(held===null&&regOn()&&!S.gaffe&&!S.scandal&&Math.random()<REG.briefs)k=localBrief();
     if(S.gaffe){S.follow=held;k="gaffe"}else if(S.scandal){S.follow=held;k="scandal"}
+    if(early()&&!S.briefs)k=BRIEFS.findIndex(b=>b.t==="School kids are visiting"); // an easy one to start with
     S.brief=k;tray();$("sr").textContent="New briefing: "+brief().t;
   }
-  if((S.nextBird-=dt)<=0){S.nextBird=(90+Math.random()*90)*F.bird;if(!document.hidden)releaseBird()}
-  HONOURS.forEach((h,i)=>{if(!S.hon.includes(i)&&h[2](S)){S.hon.push(i);toast(`Honour awarded: ${h[0]}`)}});
+  if((S.tut<0||!early())&&(S.nextBird-=dt)<=0){S.nextBird=(90+Math.random()*90)*F.bird;if(!document.hidden)releaseBird()}
+  HONOURS.forEach((h,i)=>{if(!S.hon.includes(i)&&h[2](S)){S.hon.push(i);if(S.tut<0)toast(`Honour awarded: ${h[0]}`)}});
 }
 let work=0;
 function staffWork(dt){ // ministers who do things for you
@@ -784,7 +906,7 @@ document.addEventListener("keydown",e=>{
   }
   const go=k=>{const i=tabs.findIndex(b=>b.dataset.tab===tab);for(let n=1;n<tabs.length;n++){const b=tabs[(i+k*n+tabs.length*n)%tabs.length];if(!b.hidden){setTab(b.dataset.tab);break}}};
   const f={m:()=>{const b=[...document.querySelectorAll("#bulk button")],i=b.findIndex(x=>x.dataset.n===String(bulk));b[(i+1)%b.length].click()},
-    r:()=>passAll(),a:announce,u:urgency,z:()=>answer(0),x:()=>answer(1),k:()=>document.querySelector(".bird")?.click(),t:askMe,c:challenge,g:()=>regOn()&&setTab("reg"),q:()=>go(-1),e:()=>go(1),"?":help}[e.key.toLowerCase()];
+    r:()=>shown("ups")&&passAll(),a:()=>shown("desk")&&announce(),u:()=>shown("urg")&&urgency(),z:()=>answer(0),x:()=>answer(1),k:()=>document.querySelector(".bird")?.click(),t:askMe,c:challenge,g:()=>regOn()&&setTab("reg"),q:()=>go(-1),e:()=>go(1),"?":help}[e.key.toLowerCase()];
   if(f)f();
 });
 $("hive").addEventListener("keydown",e=>{if(e.repeat&&(e.key==="Enter"||e.key===" "))e.preventDefault()});
@@ -802,7 +924,7 @@ $("pmNew").oninput=$("pmSet").oninput=rename;
 $("pmNew").onkeydown=e=>{if(e.key==="Enter"&&!e.isComposing){e.preventDefault();e.target.blur();nextStep()}};
 $("pmSet").onkeydown=e=>{if(e.key==="Enter"&&!e.isComposing)e.target.blur()};
 $("pmSet").onchange=()=>toast(S.pm?`The letterhead now says ${S.pm}.`:"The letterhead now just says Prime Minister.");
-$("coGo").onclick=()=>S.tut>=0?nextStep():closeTip();$("coSkip").onclick=()=>endTour(true);
+$("nx").onclick=goNext;$("coGo").onclick=()=>S.tut>=0?nextStep():closeTip();$("coSkip").onclick=()=>endTour(true);
 for(const ev of ["resize","scroll"])addEventListener(ev,()=>{if(!$("coach").hidden)tour()},{passive:true});
 const groundWatch=new ResizeObserver(ground);groundWatch.observe($("scene"));groundWatch.observe($("hive")); // the buttons below can change height too
 $("vol").oninput=e=>{S.vol=e.target.value/100;paint()};$("vol").onchange=()=>{sound("ribbon");save()};
@@ -815,7 +937,7 @@ $("exp").onclick=()=>{
 };
 const readSave=t=>{t=t.replace(/^\uFEFF/,"").trim();return clean(JSON.parse(t[0]==="{"?t:atob(t)))}; // older versions gave out codes; one pasted into a text file still opens
 function useSave(game){
-  S=game;looks();tourAt=tip=null;replay=false;last=Date.now();toasts.length=0;lights();tray();save();paint();toast("Saved game opened.");
+  S=game;booted=false;looks();tourAt=tip=null;replay=false;last=Date.now();toasts.length=0;lights();tray();save();paint();toast("Saved game opened.");
   if(S.picks)pickLaw();else if(S.pending)coalition(0);else if(S.askP)makePromise();
 }
 $("imp").onclick=()=>$("file").click();

@@ -176,8 +176,8 @@ const HONOURS=[
  ["Ten terms","Reach your tenth term",s=>s.terms>=10],
  ["Overhang","Hold more than 120 seats",s=>s.seats>120],
  ["Key performance indicated","Meet 10 term goals",s=>s.gdone>=10],
- ["Clean sweep","Meet all three goals in one term",s=>s.sweeps>=1],
- ["Overachiever","Sweep the goals in 5 terms",s=>s.sweeps>=5],
+ ["Clean sweep","Finish the first set of goals in a term",s=>s.sweeps>=1],
+ ["Overachiever","Finish the first set of goals in 5 terms",s=>s.sweeps>=5],
  ["Point of order","Get all three right at question time",s=>s.aces>=1],
  ["Hansard regular","Get all three right 10 times",s=>s.aces>=10],
  ["Nothing to see here","End a scandal after it has grown",s=>s.weathered>=1],
@@ -461,22 +461,26 @@ const NAME_MAX=24;
 const tidyName=v=>typeof v==="string"?[...v.replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u2069]/g,"").replace(/\s+/g," ").trim()].slice(0,NAME_MAX).join("").trim():"";
 const pmOr=other=>S.pm||other;
 const withComma=()=>S.pm?", "+S.pm:"";
+const TAP=TOUCH?"Tap":"Click",tempsFor=()=>S.own[0]<3?costOf(0,1):0; // price of the next temp the tour asks for
+// The tour teaches one loop: stamp, hire, get faster. One instruction a card. bar = [so far, needed, what]
 const TOUR=[
- {t:"Kia ora, Prime Minister",p:"Everything in this building runs on forms. You process them, spend them on staff, and try to stay popular while you do it. The tour takes about two minutes.",go:"Show me around",skip:"Skip the tour"},
- {t:"Stamp some forms",at:()=>document.querySelector("#hiveSvg .bld"),p:()=>`${TOUCH?"Tap":"Click"} the Beehive to stamp a form. You need 15 to hire your first worker. You have ${Math.min(15,Math.floor(S.forms))}.`,done:s=>s.forms>=15||s.own[0]>0},
- {t:"Hire a mailroom temp",tab:"hire",at:()=>deptEls[0].b,p:"Level 1 is empty. Spend your 15 forms here and someone will start work straight away.",done:s=>s.own[0]>0},
- {t:"Forms now process themselves",at:()=>document.querySelector(".tally"),p:"Staff keep working while you do something else, even with the game closed. Each floor you open is faster than the one below, and the windows light up as it fills.",go:"Next"},
- {t:"Watch your approval",at:()=>document.querySelector(".approval"),p:"Popular governments work faster. At the white line you run at normal speed. Above it you speed up, below it you slow down, and it slips if you do nothing.",go:"Next"},
- {t:"Announce something",at:()=>$("announce"),p:"An announcement lifts approval for a few forms, once a minute. Try it now. If you're short, stamp a few more first.",done:s=>s.annCd>0},
- {t:"You have a briefing",at:()=>$("tray"),enter(){if(S.brief===null){S.brief=BRIEFS.findIndex(b=>b.t==="School kids are visiting");S.briefAge=0;tray()}},p:"Problems land in your in-tray every minute or so. Most trade forms for approval, and each button shows what you gain or lose. Pick either one.",done:s=>s.brief===null},
- {t:"Pass your first reform",at:()=>tab!=="ups"?$("t-ups"):$("ups").querySelector(".up")||$("passAll"),enter(){if(!S.gift&&!S.ups.length){S.gift=true;earn(100)}},p:()=>(tab!=="ups"?"Reforms make things permanently better for the rest of the term. Open the Reforms tab.":"Pass Self-inking stamp to double every stamp you make.")+(S.gift&&!S.ups.length?" Petty cash has given you 100 forms to cover it.":""),done:s=>s.ups.includes("s0")},
- {t:"Win the House",tab:"elect",at:()=>$("chamber"),p:"This is the goal. Once you've processed about a million forms you can call an election. It resets your floors, but seats are yours for good and make everything faster. Hold 61 and you govern alone.",go:"Next"},
- {t:()=>"Over to you"+withComma(),tab:"hire",at:()=>$("goals"),p:()=>`Three goals each term show you what to aim for, and each one pays out forms. Keep hiring, and open the next floor when you can afford it. ${TOUCH?"":"Press ? at any time for keyboard shortcuts. "}You can replay this tour from the Office tab.`,go:"Start governing"}
+ {t:"Kia ora, Prime Minister",p:"You run the country from this building, and the country runs on paperwork.",go:"Start",skip:"I know how to play"},
+ {t:"Stamp 15 forms",at:()=>document.querySelector("#hiveSvg .bld"),p:TAP+" the Beehive. Each "+TAP.toLowerCase()+" stamps one form, and forms are what you spend.",bar:()=>[S.own[0]?15:S.forms,15,"forms"],done:s=>s.forms>=15||s.own[0]>0},
+ {t:"Hire your first worker",tab:"hire",at:()=>deptEls[0].b,p:TAP+" Mailroom temp to spend your 15 forms. They'll stamp forms for you, even while you're away.",done:s=>s.own[0]>0},
+ {t:()=>tab==="ups"||S.ups.length?"Pass this reform":"Open the Reforms tab",at:()=>tab!=="ups"?$("t-ups"):$("ups").querySelector(".up")||$("passAll"),enter(){if(!S.gift&&!S.ups.length){S.gift=true;earn(100)}},p:()=>tab!=="ups"?(S.gift&&!S.ups.length?"Petty cash has given you 100 forms. ":"")+"Spend forms here to get faster.":"Self-inking stamp makes every "+TAP.toLowerCase()+" worth twice as much.",done:s=>s.ups.includes("s0")},
+ {t:()=>S.own[0]<3&&S.forms<tempsFor()?"Stamp for another worker":"Hire another worker",tab:"hire",at:()=>S.own[0]<3&&S.forms<tempsFor()?document.querySelector("#hiveSvg .bld"):deptEls[0].b,
+  p:()=>S.own[0]<3&&S.forms<tempsFor()?"Each one costs a little more than the last. Your first worker is stamping too.":"You have enough forms. More workers means more forms every second.",
+  bar:()=>S.own[0]<3&&S.forms<tempsFor()?[S.forms,tempsFor(),"forms"]:[S.own[0],3,"workers"],done:s=>s.own[0]>=3},
+ {t:()=>"Over to you"+withComma(),tab:"hire",at:()=>$("nx").hidden?null:$("nx"),p:()=>"That's the whole game: stamp, hire, get faster, and win elections. "+(guided()?"If you're ever unsure, do what it says here. New things will be explained as they turn up.":"Your goals for the term are on the Floors tab."),go:"Start governing"}
 ];
 // One-off tips, each shown the first time it matters. over = no longer relevant
 const TIPS=[
+ {id:"apv",t:"Voters have opinions",at:()=>document.querySelector(".approval"),when:()=>early()&&(S.own[1]>0||S.own[0]>=8),over:()=>!early(),p:"This is your approval. The higher it is, the faster everyone works. It slowly slips if you do nothing."},
+ {id:"ann",t:"Lift your approval",go:"Later",at:()=>$("announce"),when:()=>early()&&S.tips.includes("apv")&&!S.ta&&!$("announce").disabled,over:()=>S.ta>0||!early(),p:()=>TAP+" Announce something. It costs a few forms, and you can do it once a minute."},
+ {id:"brief",t:"Your first briefing",go:"Later",at:()=>$("tray"),when:()=>early()&&S.brief!==null&&!S.briefs,over:()=>S.brief===null||!early(),p:"Someone needs a decision. The small print on each button shows what you gain and lose. There's no wrong answer."},
+ {id:"house",t:"This is how you win",at:()=>$("t-elect"),when:()=>early()&&shown("elect")&&seatGain()<1&&tab!=="elect",over:()=>tab==="elect"||!early(),p:"Win elections to collect seats. Hold 61 of the 120 and you govern alone. Your first election opens at about a million forms, so keep growing."},
  {id:"bird",t:"A kererū!",when:()=>document.querySelector(".bird")?.getBoundingClientRect().top>0,over:()=>!document.querySelector(".bird"),p:"Catch it before it flies off. It carries either a sack of forms or a very productive mood."},
- {id:"next",t:"Hire in bulk",at:()=>$("bulk"),when:()=>S.own[0]>=10&&tab==="hire",over:()=>tab!=="hire"||bulk!==1,p:"Every 10, 25, 50, 100, 150 and 200 staff on a floor unlocks a reform that doubles it. Choose Next reform to hire exactly enough."},
+ {id:"next",t:"Hire faster",at:()=>$("bulk"),when:()=>S.own[0]>=10&&tab==="hire",over:()=>tab!=="hire"||bulk!==1,p:"You can now hire several at once. “Next reform” hires just enough to unlock the next upgrade for that floor."},
  {id:"urg",t:"In a hurry?",at:()=>$("urgency"),when:()=>S.own[2]>=3&&S.urgCd<=0&&S.apv>=50,over:()=>S.urgCd>0,p:"Going into urgency triples everything for a short time, but it costs you approval. Best used when you're popular."},
  {id:"day",t:"Something's on",at:()=>$("day"),when:()=>S.day,over:()=>!S.day,p:"The order paper changes the rules for a minute at a time. It's worth a glance before you spend big."},
  {id:"elect",t:"You could win a seat",at:()=>$("t-elect"),when:()=>seatGain()>0,over:()=>tab==="elect",p:"You can call an election whenever you like. Waiting for 2 or 3 seats makes the reset more worthwhile, and higher approval wins more."},

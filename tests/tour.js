@@ -1,19 +1,40 @@
-// Walks the whole tour and the tips on three screen sizes, checking nothing is covered
-const {chromium,GAME,OLD}=require('./play');(async()=>{const b=await chromium.launch(),U=GAME;
-const run=async(n,o)=>{const errs=[],c=await b.newContext(o),p=await c.newPage(),L=[];p.on('pageerror',e=>errs.push(e.message));await p.goto(U);const ev=f=>p.evaluate(f);const tap=s=>o.hasTouch?p.tap(s):p.click(s);
-const shot=async k=>{await p.waitForTimeout(750);await p.screenshot({path:`${n}${k}.png`});
- // the card must stay on screen and never cover what it points at
- L.push(await ev(()=>{const c=$('coach').getBoundingClientRect(),r=$('ring').getBoundingClientRect(),t=(S.tut>=0?TOUR[S.tut]:tip)?.at;const ox=t?Math.max(0,Math.min(c.right,r.right)-Math.max(c.left,r.left))*Math.max(0,Math.min(c.bottom,r.bottom)-Math.max(c.top,r.top)):0;return [S.tut,$('coT').textContent,c.left>=0&&c.right<=innerWidth&&c.top>=0&&c.bottom<=innerHeight?'on':'OFF','overlap%'+Math.round(100*ox/(r.width*r.height||1))].join(' ')}))};
-await p.waitForTimeout(200);await shot(0);await tap('#coGo');await shot(1);
-for(let i=0;i<15;i++)await tap('#hive');await p.waitForTimeout(200);await shot(2);await tap('.dept');await p.waitForTimeout(200);await shot(3);await tap('#coGo');await shot(4);await tap('#coGo');await shot(5);
-for(let i=0;i<4;i++)await tap('#hive');await p.waitForTimeout(200);await tap('#announce');await p.waitForTimeout(200);await shot(6);
-await tap('.choices button');await p.waitForTimeout(200);await shot(7);await tap('#t-ups');await shot('7b');await tap('#ups .up');await p.waitForTimeout(200);await shot(8);
-await p.reload();await p.waitForTimeout(300);L.push('after reload step '+await ev(()=>S.tut));
-await tap('#coGo');await shot(9);await tap('#coGo');await p.waitForTimeout(200);L.push('finished '+await ev(()=>[S.tut,$('coach').hidden,$('ring').hidden,S.gift]));
-// tips
-for(const [id,f] of [['bird',()=>{scrollTo(0,9999);releaseBird()}],['next',()=>{S.own[0]=12;setTab('hire')}],['urg',()=>{S.own[2]=3;S.apv=60}],['day',()=>{S.day='budget';S.dayT=60}],['elect',()=>{S.term=3e6}],['cab',()=>{S.seats=2}]]){await ev(()=>{tipGap=0});await p.evaluate(f);await p.waitForTimeout(250);if(id==='bird'&&o.hasTouch){L.push('offscreen bird tip: '+await ev(()=>tip));await ev(()=>scrollTo(0,0));await p.waitForTimeout(300)}await shot('t'+id);L.push('  tip '+id+' '+await ev(()=>tip?.id));await tap('#coGo');}
-L.push('tips seen '+await ev(()=>S.tips.length));await ev(()=>{tipGap=0});await p.waitForTimeout(300);L.push('no repeat '+await ev(()=>$('coach').hidden));
-await tap('#t-set');await tap('#tourB');await p.waitForTimeout(300);let f0=await ev(()=>S.forms);for(let i=1;i<10;i++){await p.waitForTimeout(100);await tap('#coGo')}L.push('replay done '+await ev(()=>[S.tut,S.ups.length]));
-await tap('#t-set');await tap('#tourB');if(!o.hasTouch){await p.keyboard.press('Enter');L.push('enter->'+await ev(()=>S.tut));await p.keyboard.press('Escape')}else await tap('#coSkip');L.push('skipped '+await ev(()=>S.tut));
-console.log(n+'\n '+L.join('\n '),'\n errs',errs)};
-await Promise.all([run('d',{viewport:{width:1366,height:768}}),run('p',{viewport:{width:390,height:844},isMobile:true,hasTouch:true}),run('q',{viewport:{width:1024,height:700}})]);await b.close()})()
+// Plays the walkthrough as a brand new person on five screens. At every step the thing to press must be in view and uncovered
+const {chromium,GAME,OLD}=require('./play');(async()=>{const b=await chromium.launch();let bad=0;const all=[];
+const run=async(n,o,big=0)=>{const T=(t,c,x)=>{if(!c)bad++;all.push((c?'pass ':'FAIL ')+n+' '+t+(x===undefined?'':' '+JSON.stringify(x)))},errs=[];
+const p=await(await b.newContext(o)).newPage();p.on('pageerror',e=>errs.push(e.message));await p.goto(GAME);const ev=(f,a)=>p.evaluate(f,a),tap=s=>o.hasTouch?p.tap(s):p.click(s);
+if(big)await ev(k=>{S.big=k;looks()},big);let k=0;
+const look=async(name,sel)=>{await p.waitForTimeout(700);await p.screenshot({path:`t_${n}${k++}.png`});const r=await ev(sel=>{
+  const c=$('coach').getBoundingClientRect(),on=$('coach').hidden||c.left>=0&&c.right<=innerWidth&&c.top>=0&&c.bottom<=innerHeight;if(!sel)return [on,true];
+  const e=document.querySelector(sel),r=e.getBoundingClientRect(),h=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return [on,!!h&&(e===h||e.contains(h))]},sel);T(name+': card on screen, target pressable',r[0]&&r[1],r)};
+const tabs=()=>ev(()=>[...document.querySelectorAll('.tabs button:not([hidden])')].map(b=>b.dataset.tab).join());
+await look('welcome','#coGo');T('starts simple',await ev(()=>['bulk','goals','announce','urgency','tray','nx'].every(i=>$(i).hidden))&&await tabs()==='hire,set',await tabs());
+await tap('#coGo');await look('stamp','#hive');T('form count in view while stamping',await ev(()=>{const r=$('count').getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight}));
+for(let i=0;i<5;i++)await tap('#hive');await p.waitForTimeout(150);T('progress shown',await p.textContent('#coBarT')==='5 of 15 forms');await p.reload();await p.waitForTimeout(300);T('reload keeps place',await ev(()=>S.tut===1&&Math.floor(S.forms)===5),await ev(()=>[S.tut,S.forms]));
+for(let i=0;i<10;i++)await tap('#hive');await look('hire','.dept');await tap('.dept');await look('reforms tab','#t-ups');T('reforms tab has appeared',await tabs()==='hire,ups,set');await tap('#t-ups');await look('reform','#ups .up');await tap('#ups .up');
+await look('stamp again','#hive');for(let i=0;i<9;i++)await tap('#hive');await look('hire again','.dept');await tap('.dept');for(let i=0;i<13&&await ev(()=>S.forms<costOf(0,1));i++){await p.waitForTimeout(60);await tap('#hive')}await look('third hire','.dept');await tap('.dept');
+await look('over to you','#coGo');T('next bar is there',await p.isVisible('#nx')&&await p.textContent('#nxT')==='Open level 2');T('no messages during the tour',await ev(()=>!toasts.length));await tap('#coGo');await p.waitForTimeout(200);
+T('tour done',await ev(()=>S.tut===-1&&$('coach').hidden));await look('next bar','#nx');T('next target marked',await ev(()=>deptEls[1].b.classList.contains('aim')));await tap('#nx');await look('next bar brings it into view','.dept:nth-child(2)');
+// lessons turn up when they matter
+const tip=async(id,sel,act)=>{await ev(()=>{tipGap=0});await p.waitForTimeout(250);T('lesson '+id,await ev(()=>tip?.id)===id,await ev(()=>tip?.id));if(sel&&o.hasTouch)await ev(s=>document.querySelector(s).scrollIntoView({block:'center'}),sel);await look(id,sel);await act();await p.waitForTimeout(200)};
+await ev(()=>{S.nextBird=1e9;S.forms=300;hire(1,1)});await tip('apv','#coGo',()=>tap('#coGo'));T('approval, announce and in-tray are out',await ev(()=>!$('announce').disabled&&!$('tray').hidden&&!$('top').classList.contains('pre')&&$('urgency').hidden));
+await tip('ann','#announce',()=>tap('#announce'));T('announcing closes the card',await ev(()=>$('coach').hidden&&S.ta===1));
+await ev(()=>{S.nextBrief=.01;step(.1)});T('first briefing is the easy one',await ev(()=>brief().t)==='School kids are visiting');await tip('brief','.choices button',()=>tap('.choices button'));
+await ev(()=>{S.own[0]=12});await tip('next','#coGo',()=>tap('#coGo'));T('bulk hiring is out',await p.isVisible('#bulk'));
+await ev(()=>{S.own[2]=3;S.apv=60});await tip('urg','#coGo',()=>tap('#coGo'));T('urgency and goals are out',await ev(()=>!$('urgency').hidden&&!$('goals').hidden));
+await ev(()=>{S.own[3]=1});await tip('house','#t-elect',()=>tap('#t-elect'));T('election tab opens',await ev(()=>tab==='elect'&&$('coach').hidden));
+await ev(()=>{S.term=3e6;S.forms=0;setTab('hire')});await tip('elect','#coGo',()=>tap('#coGo'));await p.waitForTimeout(150);T('next bar points to the election',/^Call an election/.test(await p.textContent('#nxT')));await tap('#nx');await p.waitForTimeout(150);T('and takes you there',await ev(()=>tab)==='elect');
+await ev(()=>{S.seats=2;S.terms=2;S.tips.push('opp')});await tip('cab','#coGo',()=>tap('#coGo'));T('everything is out from term 2',await ev(()=>['bulk','goals','announce','urgency','tray','t-hon'].every(i=>!$(i).hidden)));
+await ev(()=>{S.terms=3;paint()});T('next bar retires in term 3',await ev(()=>$('nx').hidden&&!document.body.classList.contains('guided')));
+// replay and skip
+await tap('#t-set');await tap('#tourB');for(let i=1;i<6;i++){await p.waitForTimeout(250);if(i<5&&!await p.isVisible('#coGo'))break;await tap('#coGo')}T('replay runs to the end',await ev(()=>S.tut===-1&&S.ups.length===1));
+if(!o.hasTouch){await tap('#t-set');await tap('#tourB');await p.keyboard.press('Escape');T('Escape skips',await ev(()=>S.tut)===-1)}
+const f=await(await b.newContext(o)).newPage();f.on('pageerror',e=>errs.push(e.message));await f.goto(GAME);await f.waitForTimeout(200);await f.click('#coSkip');await f.waitForTimeout(200);T('“I know how to play” shows everything',await f.evaluate(()=>S.guide===0&&$('nx').hidden&&['bulk','goals','announce','urgency','tray','t-elect','t-cab','t-hon'].every(i=>!$(i).hidden)));
+T('wide enough',await ev(()=>document.documentElement.scrollWidth<=innerWidth));T('no errors',!errs.length,errs);return p};
+const ph=(w,h)=>({viewport:{width:w,height:h},isMobile:true,hasTouch:true});
+const [p]=await Promise.all([run('desktop',{viewport:{width:1366,height:768}}),run('phone',ph(390,844)),run('small-window',{viewport:{width:1024,height:700}}),run('small-phone',ph(360,640)),run('large-text',{viewport:{width:1280,height:800}},2)]);
+const T=(t,c,x)=>{if(!c)bad++;all.push((c?'pass ':'FAIL ')+t+(x===undefined?'':' '+JSON.stringify(x)))};
+// saves made before this walkthrough
+T('older saves',JSON.stringify(await p.evaluate(()=>[clean({v:1,tut:-1,tips:[]}),clean({v:1,tut:5,tips:[],own:[2]}),clean({v:1,tut:0,tips:[]}),clean({v:1}),clean({v:1,tut:4,guide:1})].map(s=>[s.tut,s.guide])))==='[[-1,0],[-1,1],[0,1],[-1,0],[4,1]]');
+// the advice must always be something you can act on
+T('advice makes sense all the way through a term',await p.evaluate(()=>{S=fresh();S.tut=-1;S.tips=TIPS.map(t=>t.id);season=null;const odd=[];for(let i=0;i<4000;i++){S.forms+=costOf(0,1)*(1+i/40);const q=nextUp();if(!q||/undefined|NaN|Infinity/.test(q.t+q.n)||!(q.x>=0)){odd.push(q);break}if(q.tab&&q.tab!==tab)tab=q.tab;paint();const r=nextUp();if(r.ready){const e=r.at();if(!e||e.hidden){odd.push(r.t);break}if(e.id==='callEl')break;e.click()}}return !odd.length&&S.own[3]>0}));
+console.log(all.join('\n'));console.log('FAILED',bad);await b.close()})().catch(e=>{console.log('CRASH',e.message.slice(0,500));process.exit(1)});

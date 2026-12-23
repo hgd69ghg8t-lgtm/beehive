@@ -10,12 +10,12 @@ Simulated players show how it paces. These are estimates from a bot, not real pe
 
 | Milestone | Active play | Casual play |
 |---|---|---|
-| First election | 28 to 38 min | a little over 1 h |
+| First election | 32 to 40 min | a little over 1 h |
 | Level 10 | about 1 h 45 min | about 4 h |
 | First clause | 1 h 45 min to 2 h | about 4 h 30 min |
-| Constitution finished | 3 h 20 min to 4 h 40 min | about 16 h 20 min |
+| Constitution finished | 3 h 40 min to 5 h 15 min | about 16 h |
 
-Regional projects make the later game about a quarter faster than before. The low end of the finish is someone who waits to write two clauses at a time. The casual column comes from one simulated run, so treat it as rough.
+A simulated beginner who only follows the Next bar reaches a first election in 18 to 41 minutes, depending on how much they click. The low end of the finish is someone who waits to write two clauses at a time. The casual column comes from one simulated run, so treat it as rough.
 
 The biggest gap now: **the later game hasn't been reported on by a real player.** The numbers say it works. They can't say whether it's fun in hour four.
 
@@ -26,6 +26,12 @@ Head start, pacing and term goals are done, and the game runs in Chromium, Firef
 **Play test:** done, with no big problems reported. No timings or notes were passed on, so the pacing figures above are still from simulations. `PLAYTEST.pdf` is the guide to print for any later round.
 
 Casual players still wait 2 hours or more for some floors from level 9 up. Nobody raised it in the play test, though an hour's play wouldn't reach that far.
+
+**Walkthrough, rebuilt after feedback that it wasn't clear.** Five hands-on steps teach one loop: stamp, hire, get faster. In a first term, tabs and buttons turn up only when they matter, each with a short explanation. A Next bar shows one clear thing to do until the end of the second term.
+
+**Goals keep coming.** Finish three and you get three harder ones, for as long as the term lasts. The first set earns the extra seat. Later sets pay forms and 5 approval.
+
+**The building** is drawn from a photo of the real one: nine glazed floors, and level 10 in the copper roof.
 
 ## 2. The Opposition (built)
 
