@@ -433,6 +433,7 @@ function urgency(){
 }
 const wt=id=>MINISTERS.find(m=>m.id===id).n;
 const rival=x=>{if(oppOn())S.opp=Math.min(95,Math.max(3,S.opp+x))};
+const FIRST_BRIEF="School kids are visiting";
 function brief(){ // the briefing on the desk: an ordinary one, the current scandal, or a minister in trouble
   if(S.brief==="scandal"){
     const {i,at}=S.scandal,X=SCANDALS[i],cost=3+2*at;
@@ -458,7 +459,9 @@ function brief(){ // the briefing on the desk: an ordinary one, the current scan
     const {i,k}=S.place,L=LOCAL[k],n=REGIONS[i].n;
     return {t:`${n}: ${L.t.replace(/^(A|The) /,x=>x.toLowerCase())}`,p:L.p.replace("{R}",n),o:L.o.map(([t,e])=>[t,{...bigger(e),place:n},null,()=>{cheer(i,e.m);if(e.m<0&&S.moods[i]<REG.grumpy){remember("grumpy");flash("grumpy",n)}}])};
   }
-  return bigBriefs[S.brief]??={...BRIEFS[S.brief],o:BRIEFS[S.brief].o.map(([t,e,...x])=>[t,bigger(e),...x])};
+  const B=bigBriefs[S.brief]??={...BRIEFS[S.brief],o:BRIEFS[S.brief].o.map(([t,e,...x])=>[t,bigger(e),...x])};
+  // the very first one: nobody has papers to spare yet, so being honest is free and the other answer pays half
+  return early()&&!S.briefs&&B.t===FIRST_BRIEF?{...B,o:B.o.map(([t,e,...x])=>[t,{...e,f:e.f<0?0:e.f/2},...x])}:B;
 }
 // Briefings come about half as often as the list was written for, so each one counts for more
 const bigBriefs=[],bigger=e=>e.g?{...e,g:e.g.map(bigger)}:{...e,...e.f?{f:e.f*2}:{},...e.a?{a:Math.sign(e.a)*Math.round(Math.abs(e.a)*1.5)}:{}};
@@ -709,11 +712,11 @@ $("dlg").addEventListener("close",()=>{keepStill();if(round){clearTimeout(round.
 const toasts=[];let toasting=false;
 function toast(t){if(S.tut>0&&!/saves/.test(t))return; // the tour card has the floor
   if(!toasts.includes(t))toasts.push(t);if(!toasting)nextToast()} // messages queue instead of replacing each other
-const underNews=()=>css($("toast"),"top",Math.round(Math.max(5,$(phone?"mh":"newsbar").getBoundingClientRect().bottom+6))+"px"); // the bar grows with a long headline, so paint() checks again
+const underNews=()=>css($("toast"),"top",Math.round(Math.max(5,...["mh","newsbar"].map($).filter(e=>e.getClientRects().length).map(e=>e.getBoundingClientRect().bottom+6)))+"px"); // whichever is lower and on screen. The bar grows with a long headline, so paint() checks again
 function nextToast(){
   const n=$("toast"),t=toasts.shift();toasting=!!t;
   if(!t){n.classList.remove("show");return}
-  n.textContent=t;underNews();n.classList.add("show"); // just under the headlines, or a phone's top bar
+  n.textContent=t;underNews();n.classList.add("show"); // just under the headlines, or a phone's top bar on the other tabs
   setTimeout(nextToast,t===FORM.vote?6000:toasts.length?1500:2800);
 }
 
@@ -1255,7 +1258,7 @@ function step(dt){
     S.follow=null;S.briefAge=0;
     if(held===null&&regOn()&&!S.gaffe&&!S.scandal&&!(oppOn()&&S.nextAsk<=0)&&!S.camp&&Math.random()<REG.briefs)k=localBrief();
     if(S.gaffe){S.follow=held;k="gaffe"}else if(S.scandal){S.follow=held;k="scandal"}else if(S.camp>0){S.follow=held;k="trail";S.trail=nextStop()}else if(oppOn()&&S.nextAsk<=0){S.follow=held;k="ask";S.askT=GAP.bell;$("sr").textContent="Question time is at 2:00pm. You have 45 seconds to go in."}
-    if(early()&&!S.briefs)k=BRIEFS.findIndex(b=>b.t==="School kids are visiting"); // an easy one to start with
+    if(early()&&!S.briefs)k=BRIEFS.findIndex(b=>b.t===FIRST_BRIEF); // an easy one to start with
     S.brief=k;tray();$("sr").textContent="New briefing: "+brief().t;
   }
   if((S.tut<0||!early())&&(S.nextBird-=dt)<=0){S.nextBird=(90+Math.random()*90)*F.bird;if(!document.hidden)releaseBird()}
