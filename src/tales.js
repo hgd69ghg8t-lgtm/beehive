@@ -201,7 +201,11 @@ function cluesFirst(go){
 
 /* ---- the last scene ---- */
 // S.p1 is 0 until it has been played to the end. After that it also says what you told the archivist, and whether you read the new paper
-const P1={seen:1,claim:2,read:4};
+const P1={seen:1,claim:2,read:4,invite:8}; // invite: finished before this scene was written, so it waits to be asked for
+// Once a term, or each time the game opens, until they say yes
+let notToday=0;
+const inviteDue=()=>S.p1===P1.invite&&S.tut<0&&notToday!==S.terms;
+const inviteBrief=()=>({t:"Archie Vist has found something",p:"It's Paper 1. It has your stamp on it.",o:[["Ask him up",{note:"opens the last scene"},null,()=>{S.p1=0;setTimeout(()=>{if(!$("dlg").open)carryOn()})}],["Not today",{note:"he'll ask again"},null,()=>{notToday=S.terms}]]});
 const COUNT=["No","One","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten","Eleven","Twelve","Thirteen"];
 const termsN=()=>`${fmt(S.terms)} ${S.terms===1?"term":"terms"}`;
 const INK=`<svg viewBox="0 0 120 92" aria-hidden="true"><g fill="none" stroke="currentColor"><rect x="3" y="3" width="114" height="86" rx="7" stroke-width="5"/><rect x="10" y="10" width="100" height="72" rx="3" stroke-width="1.6"/></g><path fill="currentColor" transform="translate(39 13) scale(1.32)" d="M4 29h24v-4H4zM7 23h18l-1-6H8zM9 15h14l-2-6H11zM13 7h6l-1-4h-4z"/><text x="60" y="73" text-anchor="middle" font-size="17" font-weight="900" letter-spacing="1.5" fill="currentColor">SIGNED</text></svg>`;

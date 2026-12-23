@@ -73,7 +73,8 @@ function clean(o){ // only accept well-formed values, so a mangled save can't br
   f.conf=Math.min(CONF.max,Math.floor(f.conf));f.fell=Math.floor(f.fell);f.fellT=Math.min(f.terms,Math.floor(f.fellT));f.lostTo=memoSays(o.lostTo)?o.lostTo:null;
   f.memo=Array.isArray(o.memo)?o.memo.filter(m=>Array.isArray(m)&&memoSays(m[0])&&Number.isInteger(m[1])&&m[1]&&Math.abs(m[1])<=6).slice(-12).map(m=>[m[0],m[1]]):[]; // marks can be negative
   cleanTales(o,f,num);
-  f.clue=Math.min(CLUES.length,Math.floor(f.clue));f.p1=f.done?Math.min(7,Math.floor(f.p1)):0;
+  f.clue=Math.min(CLUES.length,Math.floor(f.clue));f.p1=!f.done?0:"p1" in o?Math.min(P1.invite,Math.floor(f.p1)):P1.invite; // finished before there was a last scene
+  if(o.brief==="invite"&&f.p1===P1.invite&&!f.talks&&f.camp!==0)f.brief="invite";
   if(o.brief==="clue"&&!f.done&&!f.talks&&f.camp!==0&&CLUES[f.clue]?.o&&CLUES[f.clue].when(f))f.brief="clue";
   f.v=1;f.t=Math.min(f.t,Date.now());
   return f;
@@ -489,6 +490,7 @@ function brief(){ // the briefing on the desk: an ordinary one, the current scan
   }
   if(S.brief==="tale")return taleBrief();
   if(S.brief==="clue")return clueBrief();
+  if(S.brief==="invite")return inviteBrief();
   if(S.brief==="place"){
     const {i,k}=S.place,L=LOCAL[k],n=REGIONS[i].n;
     return {t:`${n}: ${L.t.replace(/^(A|The) /,x=>x.toLowerCase())}`,p:L.p.replace("{R}",n),o:L.o.map(([t,e])=>[t,{...bigger(e),place:n},null,()=>{cheer(i,e.m);if(e.m<0&&S.moods[i]<REG.grumpy){remember("grumpy");flash("grumpy",n)}}])};
@@ -498,6 +500,7 @@ function brief(){ // the briefing on the desk: an ordinary one, the current scan
   return early()&&!S.briefs&&B.t===FIRST_BRIEF?{...B,o:B.o.map(([t,e,...x])=>[t,{...e,f:e.f<0?0:e.f/2},...x])}:B;
 }
 // Briefings come about half as often as the list was written for, so each one counts for more
+const OWN=["tale","clue","invite"]; // these are for you, so the Diary Secretary leaves them alone
 const bigBriefs=[],bigger=e=>e.g?{...e,g:e.g.map(bigger)}:{...e,...e.f?{f:e.f*2}:{},...e.a?{a:Math.sign(e.a)*Math.round(Math.abs(e.a)*1.5)}:{}};
 const laterBrief=()=>{S.nextBrief=S.camp>0?TERM.stop:GAP.brief+Math.random()*GAP.more},laterAsk=()=>{S.askT=0;S.nextAsk=GAP.ask+Math.random()*120};
 function late(){ // the bells stopped and you were somewhere else
@@ -873,7 +876,7 @@ function effect(e){
 function tray(){
   const t=$("tray");t.classList.toggle("empty",S.brief===null);
   if(S.brief===null){t.innerHTML="<p style='margin:0'>"+(S.scandal?`${SCANDALS[S.scandal.i].n} is in the news, and costing you approval.`:"In-tray empty. Enjoy it while it lasts.")+"</p>";return}
-  const B=brief();t.classList.toggle("hot",typeof S.brief==="string"&&S.brief!=="place"&&S.brief!=="ask"&&S.brief!=="tale"&&S.brief!=="clue");
+  const B=brief();t.classList.toggle("hot",typeof S.brief==="string"&&S.brief!=="place"&&S.brief!=="ask"&&!OWN.includes(S.brief));
   t.innerHTML=`<h2>${B.t}${S.brief==="ask"&&!S.relaxed?'<em class="bell"></em>':""}</h2><p>${B.p}</p><div class="choices">${B.o.map((o,k)=>`<button data-k="${k}"${B.o.length<2?' class="wide"':""}>${o[0]}<span></span></button>`).join("")}</div>`;
   trayEls=[...t.querySelectorAll(".choices span")];trayFx();
 }
@@ -1313,7 +1316,7 @@ function step(dt){
     let k=S.follow;const held=S.follow;
     if(k===null){const pool=BRIEFS.map((_,i)=>i).filter(i=>!BRIEFS[i].id&&!BRIEFS[i].old&&!S.seen.includes(i));k=pool[Math.floor(Math.random()*pool.length)]}
     S.follow=null;S.briefAge=0;
-    if(!S.gaffe&&!S.scandal&&!(oppOn()&&S.nextAsk<=0)&&!S.camp){const own=taleNext(false)?"tale":held!==null?null:clueDue()&&!clueAsked()?"clue":taleNext()?"tale":null;if(own){S.follow=held;k=own}else if(held===null&&regOn()&&Math.random()<REG.briefs)k=localBrief()}
+    if(!S.gaffe&&!S.scandal&&!(oppOn()&&S.nextAsk<=0)&&!S.camp){const own=taleNext(false)?"tale":held!==null?null:clueDue()&&!clueAsked()?"clue":inviteDue()?"invite":taleNext()?"tale":null;if(own){S.follow=held;k=own}else if(held===null&&regOn()&&Math.random()<REG.briefs)k=localBrief()}
     if(S.gaffe){S.follow=held;k="gaffe"}else if(S.scandal){S.follow=held;k="scandal"}else if(S.camp>0){S.follow=held;k="trail";S.trail=nextStop()}else if(oppOn()&&S.nextAsk<=0){S.follow=held;k="ask";S.askT=GAP.bell;$("sr").textContent="Question time is at 2:00pm. You have 45 seconds to go in."}
     if(early()&&!S.briefs)k=BRIEFS.findIndex(b=>b.t===FIRST_BRIEF); // an easy one to start with
     S.brief=k;tray();$("sr").textContent="New briefing: "+brief().t;
@@ -1330,7 +1333,7 @@ let work=0;
 function staffWork(dt){ // ministers who do things for you
   const has=id=>S.cab.includes(id)&&here(id);if(!S.cab.length||S.ch==="chairs")return;
   if(has("auto"))earn(clickVal()*5*skill("auto")*dt);
-  if(S.brief!==null&&S.brief!=="talks"){S.briefAge+=dt;if(has("diary")&&S.brief!=="tale"&&S.brief!=="clue"&&(S.brief==="ask"?!S.relaxed&&S.askT<=2:S.briefAge>=10)){const v=o=>o.g?(o.g[0].a||0)/2+(o.g[1].a||0)/2:o.a||0,o=brief().o;answer(S.brief==="ask"?1:typeof S.brief==="string"||v(o[0][1])>=v(o[1][1])?0:1)}}
+  if(S.brief!==null&&S.brief!=="talks"){S.briefAge+=dt;if(has("diary")&&!OWN.includes(S.brief)&&(S.brief==="ask"?!S.relaxed&&S.askT<=2:S.briefAge>=10)){const v=o=>o.g?(o.g[0].a||0)/2+(o.g[1].a||0)/2:o.a||0,o=brief().o;answer(S.brief==="ask"?1:typeof S.brief==="string"||v(o[0][1])>=v(o[1][1])?0:1)}}
   if((work+=dt)<1)return;work=0;
   if(has("deleg"))passAll(true);
   if(has("chief"))for(let k=0;k<5;k++){

@@ -13,7 +13,7 @@ One HTML file that needs no internet. It's on GitHub Pages, and players can down
 | Briefings | 38 national, 22 regional |
 | Stories | 12: six from the capital, six warnings from the regions |
 | Regions and projects | 16 regions, 48 projects |
-| Honours | 59 |
+| Honours | 61 |
 | Ministers | 13 |
 | Budgets | 9 |
 | Promises | 6 |
@@ -28,6 +28,8 @@ One HTML file that needs no internet. It's on GitHub Pages, and players can down
 - **Stamp, hire, get faster.** Papers buy staff and reforms. Approval sets how fast everyone works, and slips if you do nothing.
 - **Elections trade progress for seats.** The building resets, and seats make the next term faster.
 - **The constitution is the finish.** At 80 seats, with the full confidence of the House, trade them all, your cabinet and the building for one clause that changes the rules for good. After five you see the ending, and you can carry on. The sixth needs 320 seats, and each one after that 40 more.
+- **The last scene is played, not read.** It takes six short screens, uses how your stories ended, and starts again if the game closes partway. Six small clues come before it, in order: two early on and one after each of the first four clauses. They never change the balance. The words are in `CLUES` and `ending()` in `src/tales.js`. That file gives the ending away, so keep it out of pull request titles, the change log, the readme and “What's new”.
+- **Players who finished before the last scene existed** get an invitation in the in-tray, once a term, until they accept.
 - **Challenge terms open after the ending.** Take on a restriction for a term, and everything gets 10% faster for good.
 
 ### A term
@@ -63,6 +65,7 @@ Used when the screen is up to 900px wide or 500px tall. `shape()` in `src/game.j
 
 - **The page never moves.** Only lists and boxes scroll, and two fingers can always zoom.
 - **The Beehive is a tab,** called `home`, which computers don't have.
+- **The first screen shows the Beehive at dusk.** It's the building already on the page, with one window lit. Words go below it, or beside it sideways and on a computer.
 - **The walkthrough has three steps, not five.** Tips marked `dup` repeat the Next bar, so phones skip them.
 - **A shorter screen of the same width is the keyboard opening,** not the phone turning.
 

@@ -434,7 +434,8 @@ const CHALLENGES=[
 ];
 // Headlines for the legacy page, best match first
 const LEGACY=[
- [s=>s.done,s=>`Constitution signed ${s.terms} ${s.terms===1?"term":"terms"} ago, by accident`],
+ [s=>s.p1===P1.invite,s=>`Constitution finished after ${s.terms} terms. Pencil included.`],
+ [s=>s.done&&s.p1!==P1.invite,s=>`Constitution signed ${s.terms} ${s.terms===1?"term":"terms"} ago, by accident`],
  [s=>s.chDone.length>=6,()=>pmOr("Prime Minister")+" completes every challenge, asks for harder ones"],
  [s=>s.works.every(n=>n>=3),()=>"All 48 regional projects built. Ribbon supplier retires"],
  [s=>s.works.reduce((a,b)=>a+b,0)>=10,s=>`${s.works.reduce((a,b)=>a+b,0)} regional projects opened, including one very large fruit or similar`],
