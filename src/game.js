@@ -1,4 +1,6 @@
-const KEY="beehive-save-v1",els={},$=id=>els[id]||(els[id]=document.getElementById(id));
+// Beta shares a web address with the live game, so everything it stores goes under its own names. build.js switches this on
+const BETA=false,STORE=BETA?"beehive-beta-":"beehive-";
+const KEY=STORE+"save-v1",els={},$=id=>els[id]||(els[id]=document.getElementById(id));
 const SEAT_CURVE=.25,HOUSE_SEATS=120,FIRST_SEAT=1e6;
 const fresh=()=>({v:1,forms:0,term:0,all:0,clicks:0,own:DEPTS.map(()=>0),ups:[],apv:55,seats:0,terms:1,partner:null,pending:false,
   hon:[],briefs:0,birds:0,brief:null,lastBrief:-1,nextBrief:45,nextBird:75,urg:0,urgCd:0,annCd:ANN.every,annN:1,heard:{},plan:0,fever:0,t:Date.now(),
@@ -1184,15 +1186,17 @@ function away(sec){ // reduced speed and limited hours, both improvable
   show(`<h2>Back from the bach</h2><p>While you were away the public service kept going at ${Math.round(F.away*100)}% speed and processed <b>${fmt(g)}</b> papers.</p><button class="opt" data-x="ok"><b>Back to work</b></button>`,()=>$("dlg").close());
 }
 // What's new: once per release, to everyone. Kept outside the save, so starting over doesn't bring it back
-const SEEN="beehive-seen";
+const SEEN=STORE+"seen";
+// Players see a version like 2.1.0. The plain build count, v, only decides who sees this box. Older entries had no version, so they count as 0.x
+const verOf=c=>c.ver||`0.${c.v}.0`,isFix=c=>!verOf(c).endsWith(".0"),VERSION=verOf(CHANGES[0]);
 function whatsNew(seen=0){
   const part=(h,a)=>a?`<h3>${h}</h3><ul>${a.map(t=>`<li>${t}</li>`).join("")}</ul>`:"",body=c=>part("New",c.add)+part("Better",c.better)+part("Fixed",c.fix);
-  const fresh1=CHANGES.filter((c,i)=>!i||(seen&&c.v>seen)),old=CHANGES.filter(c=>!fresh1.includes(c)),ver=c=>`<p class="ver">Version ${c.v}${c.n?`: ${c.n}`:""}</p>`;
+  const since=seen||CHANGES.find(c=>!isFix(c)).v-1,fresh1=CHANGES.filter((c,i)=>!i||c.v>since),old=CHANGES.filter(c=>!fresh1.includes(c)),ver=c=>`<p class="ver">Version ${verOf(c)}${c.n?`: ${c.n}`:""}</p>`;
   show(`<div class="log"><h2>What's new in Beehive</h2>${S.tut===0?"<p>First time here? Close this and a short walkthrough will show you how to play.</p>":""}${fresh1.map(c=>ver(c)+body(c)).join("")}${old.length?`<details><summary>Earlier updates</summary>${old.map(c=>ver(c)+body(c)).join("")}</details>`:""}</div><button class="opt" data-x="ok" autofocus style="margin-top:18px"><b>${S.tut===0?"Start playing":"Back to the game"}</b></button>`,()=>$("dlg").close());
 }
 function newsOnce(){ // waits its turn behind any other box
   let seen=0;try{seen=+localStorage.getItem(SEEN)||0}catch{}
-  if(seen>=CHANGES[0].v)return;
+  if(!CHANGES.some(c=>c.v>seen&&!isFix(c)))return; // fixes wait, and are listed with the next release that isn't one
   if($("dlg").open){$("dlg").addEventListener("close",()=>newsOnce(),{once:true});return}
   try{localStorage.setItem(SEEN,CHANGES[0].v)}catch{}
   whatsNew(seen);
@@ -1400,5 +1404,5 @@ looks();weather();setInterval(()=>{season=seasonOn(new Date())},600000);
 lights();tray();setBulk(1);setTab("hire");news();
 if(gone>60)away(gone);
 if(S.picks)pickLaw();else if(S.pending)coalition(0);else if(S.askP)makePromise();
-newsOnce();$("newB").onclick=()=>whatsNew();
+$("verS").textContent=`Version ${VERSION}${BETA?" Beta":""}`;newsOnce();$("newB").onclick=()=>whatsNew();
 setInterval(loop,100);setInterval(save,10000);setInterval(news,11000);

@@ -330,3 +330,5 @@ dialog :focus-visible{outline-color:var(--copper)}
 @media (max-width:389px){.tabs{padding:0 5px}.tabs button{padding:13px 3px 10px;font-size:13.5px}.tabs .gear{padding:10px 3px 6px}}
 
 .tray h2:has(.bell){display:flex;justify-content:space-between;align-items:baseline}.bell{font-style:normal;font-size:15px;font-weight:700}.bell.soon{color:#A8321A}
+/* ---- the beta build says so ---- */
+.tally{position:relative}.beta{position:absolute;left:14px;top:100%;margin-top:6px;padding:4px 10px 1px;border-radius:3px;background:var(--kowhai);color:var(--ink);font-weight:900;font-size:15px;line-height:1.3;pointer-events:none}

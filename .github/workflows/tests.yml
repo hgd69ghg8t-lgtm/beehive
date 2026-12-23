@@ -1,0 +1,34 @@
+name: tests
+on: pull_request
+permissions:
+  contents: read
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  tests:
+    name: tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build the game
+        run: node build.js
+      - name: Check index.html matches src
+        run: git diff --exit-code --stat -- index.html || { echo "::error::index.html doesn't match src/. Run node build.js and commit the result."; exit 1; }
+      - name: Install the test browser
+        run: |
+          npm install --no-save --no-package-lock playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: Run every test
+        run: node tests/run.js
+      - name: Keep the logs and pictures if something failed
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tests-out
+          path: tests/out
+          if-no-files-found: ignore
