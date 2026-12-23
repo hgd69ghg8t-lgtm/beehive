@@ -398,7 +398,7 @@ html:not(.ph) .toast{left:28%}
 .ph .news{height:56px;min-height:0;padding:3px 12px 0;font-size:14px;line-height:1.2}.ph .news b{margin-right:9px;padding:4px 7px 2px;font-size:13px}.ph.big1 .news{height:72px}.ph.big2 .news{height:88px}
 .ph .tally{padding:0 12px}.ph .tally :is(.count,.rate){display:none}.ph .aim-line{margin-top:7px;padding:4px 12px 2px;font-size:14.5px;position:relative}.ph .aim-line::after{content:"";position:absolute;inset:-9px -12px -10px}
 .ph .boostrow{height:30px}.ph .boost{margin-top:4px;font-size:14px}
-.ph .hive{min-height:0}.ph:not(.side) .hive{min-height:112px}.ph:not(.side) .desk{flex:0 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain}.ph .beta{left:auto;right:8px;top:4px;margin:0;font-size:13px;padding:3px 8px 0}
+.ph .hive{min-height:0}.ph:not(.side) .hive{min-height:112px}.ph:not(.side) .desk{flex:0 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain}.ph .beta{left:auto;right:8px;margin-top:34px;font-size:13px;padding:3px 8px 0;pointer-events:none;z-index:1}
 .ph .desk{padding:0 12px 8px;gap:8px}.ph .acts{gap:8px}.ph .act{padding:8px 11px 5px;min-height:58px}.ph .act b{font-size:15.5px;line-height:1.2}.ph .act span{font-size:13.5px;line-height:1.2;display:block}
 .ph .traybox{height:190px}.ph.big1 .traybox{height:214px}.ph.big2 .traybox{height:262px}.ph .tray{padding:11px 12px 10px}.ph .choices button{min-height:44px}
 .ph #p-home>*{zoom:1}
