@@ -1,0 +1,105 @@
+<!-- Settings redesign, approved by the owner. A mockup, not finished code: it was added to the end of index.html (version 27) to replace Settings and add Record. Build it properly in src/. -->
+<style>
+/* Settings mockup. Only the game's own colours, font and corner sizes */
+#p-set{padding-top:16px}
+.plate{background:var(--paper);color:var(--ink);border-top:6px solid var(--copper);border-radius:4px;padding:11px 16px 9px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;align-items:center}
+.plate label{font-size:14px;font-weight:700;color:var(--leather)}
+.plate input{grid-column:1;width:100%;border:0;border-bottom:2px solid transparent;border-radius:0;background:none;font:900 27px/1.2 var(--font);letter-spacing:-.015em;color:var(--ink);padding:0 0 1px;text-overflow:ellipsis}
+.plate input:hover{border-bottom-color:var(--concrete)}.plate input:focus{outline:0;border-bottom-color:var(--kowhai)}
+.plate .pen{display:inline;width:12px;height:12px;margin-left:3px;vertical-align:-1px}.plate>svg{grid-column:2;grid-row:1/3;width:54px;height:46px}
+.ctl{display:grid;grid-template-columns:92px minmax(0,1fr) 44px;gap:12px;align-items:center;margin-top:14px;font-weight:800}
+.ctl>span:first-child,.pick>span{padding-top:3px}.ctl b{text-align:right;padding-top:3px}
+.storey{position:relative;height:36px;display:grid;grid-template-columns:repeat(10,1fr);gap:4px;background:var(--leather-deep);border-radius:4px;padding:5px}
+.storey i{background:#2C4A55;border-radius:1px;transition:background .15s}.storey i.on{background:var(--kowhai)}
+.storey input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;margin:0}.storey:focus-within{outline:3px solid var(--kowhai);outline-offset:2px}
+.panes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.pn{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;align-items:center;text-align:left;background:var(--leather-deep);border-radius:4px;padding:9px 12px;min-height:58px}
+.pn:hover{background:#0E2F27}
+.pn .w{width:40px;height:40px;border-radius:2px;background:#2C4A55;display:grid;place-items:center;box-shadow:inset 0 0 0 3px var(--concrete);transition:background .15s}
+.pn .w svg{width:24px;height:24px;fill:none;stroke:#8FA9A6;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.pn[aria-checked=true] .w{background:var(--kowhai)}.pn[aria-checked=true] .w svg{stroke:var(--ink)}
+.pn b{display:block;font-weight:800;line-height:1.2;padding-top:3px}.pn small{display:block;font-size:14px;color:var(--mint);line-height:1.25}
+.pick{display:grid;grid-template-columns:92px minmax(0,1fr);gap:12px;align-items:center;margin-top:10px;font-weight:800}
+.seg{display:flex;background:var(--leather-deep);border-radius:4px;overflow:hidden}
+.seg button{flex:1;padding:10px 6px 7px;font-weight:700;white-space:nowrap}.seg button:hover{background:#0E2F27}.seg button[aria-pressed=true]{background:var(--paper);color:var(--ink)}
+.tell{display:block;width:100%;text-align:left;text-decoration:none;color:var(--ink);background:var(--kowhai);border-radius:4px;padding:11px 16px 8px;margin-top:16px;line-height:1.3}
+.tell:hover{background:#FFD04A}.tell b{display:block;font-weight:900;font-size:18px}.tell small{font-size:14px;font-weight:600}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.trio .btn{padding:12px 6px 9px;text-align:center;line-height:1.2}
+.save{display:flex;justify-content:space-between;align-items:baseline;margin-top:18px}.save h3{margin:0}.save span{color:var(--mint);font-size:15px}
+.snd{display:grid;grid-template-columns:52px minmax(0,1fr);gap:14px;align-items:center;margin-top:12px}
+.spk{width:52px;height:48px;border-radius:4px;background:var(--leather-deep);display:grid;place-items:center;color:var(--mint)}.spk:hover{background:#0E2F27}
+.spk svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.spk .f{fill:currentColor}
+.spk[aria-pressed=true]{color:var(--kowhai)}.spk[aria-pressed=true] .x,.spk[aria-pressed=false] .o{display:none}
+.snd input{-webkit-appearance:none;appearance:none;width:100%;height:48px;margin:0;background:none;cursor:pointer;--v:70%}
+.snd input::-webkit-slider-runnable-track{height:14px;border-radius:4px;background:linear-gradient(90deg,var(--kowhai) var(--v),var(--leather-deep) var(--v))}
+.snd input::-moz-range-track{height:14px;border-radius:4px;background:linear-gradient(90deg,var(--kowhai) var(--v),var(--leather-deep) var(--v))}
+.snd input::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:34px;margin-top:-10px;border-radius:4px;background:var(--paper);box-shadow:0 0 0 3px var(--leather)}
+.snd input::-moz-range-thumb{width:26px;height:34px;border:0;border-radius:4px;background:var(--paper);box-shadow:0 0 0 3px var(--leather)}
+.hero{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.hero>*{display:flex;flex-direction:column;align-items:flex-start;text-align:left;text-decoration:none;color:var(--ink);border-radius:4px;padding:14px 16px 11px;line-height:1.3;min-height:140px}
+.hero svg{width:44px;height:44px;flex:none;margin-left:-4px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.hero b{font-size:21px;font-weight:900;letter-spacing:-.01em;margin-top:10px;line-height:1.15}.hero small{font-size:14px;font-weight:600}
+.hero .sv{background:var(--mint)}.hero .sv:hover{background:#B4D3C4}.hero .tl{background:var(--kowhai)}.hero .tl:hover{background:#FFD04A}
+.keep{background:var(--mint);color:var(--ink);border-radius:4px;padding:14px 16px;margin-top:12px;display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px 14px;align-items:center;line-height:1.3}
+.keep>svg,.tell svg{width:44px;height:44px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.keep b{display:block;font-size:21px;font-weight:900;letter-spacing:-.01em;line-height:1.15;padding-top:2px}.keep small{font-size:14.5px;font-weight:600}
+.kb{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px}.kb button{background:var(--leather);color:var(--paper);border-radius:4px;padding:13px 6px 10px;font-weight:800;font-size:17px}.kb button:hover{background:var(--leather-deep)}
+.keep.bad{background:var(--kowhai)}
+.tell{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;align-items:center;margin-top:8px;padding:9px 16px 7px}.tell svg{width:36px;height:36px;margin-left:4px}
+.xtra{margin-top:12px;background:none}.xtra summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;background:var(--leather-deep);border-radius:4px;padding:13px 14px 10px;font-weight:800}.xtra summary::-webkit-details-marker{display:none}.xtra summary:hover{background:#0E2F27}
+.xtra summary i{width:10px;height:10px;border:solid var(--mint);border-width:0 3px 3px 0;transform:rotate(45deg);margin:-6px 4px 0}.xtra[open] summary i{transform:rotate(-135deg);margin-top:4px}
+.btn.risk{background:none;box-shadow:inset 0 0 0 2px #C98468}.btn.risk:hover{background:var(--copper)}
+.front{display:block;width:100%;text-align:left;background:var(--paper);color:var(--ink);border-top:6px solid var(--copper);border-radius:4px;padding:12px 16px 10px;margin-top:10px;line-height:1.3}.front b{display:block;font-size:20px;font-weight:900}
+.rec{display:grid;grid-template-columns:1fr auto;gap:0;margin:4px 0 0}.rec dt,.rec dd{margin:0;padding:8px 2px 5px;border-bottom:1px solid #34705D}.rec dd{font-weight:800;text-align:right}
+@media (max-width:900px){.pn{padding:9px 10px;gap:10px}.keysB{display:none}.trio.nok{grid-template-columns:1fr 1fr}}
+@media (max-width:420px){.ctl{grid-template-columns:76px minmax(0,1fr) 42px;gap:10px}.pick{grid-template-columns:76px minmax(0,1fr);gap:10px}.pn b{font-size:15px}.pn small{font-size:13.5px}.save span{font-size:14px}}
+.hc :is(.storey,.pn,.seg){box-shadow:inset 0 0 0 1.5px #9FC2B4}
+@media (prefers-reduced-motion:reduce){.pn .w,.storey i{transition:none}}
+</style>
+<script>
+(()=>{
+for(const id of ["stats","formB","formT","volN","verS","numB","relB","papB","skyB","bigB","hcB","vol","pmSet","newB","tourB","keyB","legB","exp","imp","wipe","file","p-set"])$(id);
+Object.assign(S,{tut:-1,guide:0,gentle:false,pm:"Hinemoa",terms:7,seats:48,partner:"farm",all:4.2e13,term:8e11,forms:3.4e9,briefs:31,clicks:4210,birds:12,kept:3,aces:2,trips:9,incidents:22,gdone:8,apv:63,own:S.own.map((_,i)=>[120,90,70,55,40,28,15,6][i]||0),nextBrief:1e9,nextAsk:1e9,nextGaffe:1e9,nextNews:1e9,nextMove:1e9,budget:[2,2,2,2,2],age:200,tips:TIPS.map(t=>t.id),hon:HONOURS.map((_,i)=>i).slice(0,24),cab:["stat","news","pop"].filter(x=>MINISTERS.some(m=>m.id===x)),told:["vote","end"]});
+$("dlg").open&&$("dlg").close();setGoals();
+const ic={sky:'<path d="M7 15a4 4 0 0 1 .5-8 5.5 5.5 0 0 1 10.3 1.6A3.3 3.3 0 0 1 17.500 15z"/><path d="M8 19l-1 2M13 19l-1 2M18 19l-1 2"/>',pap:'<path d="M6 3h8l4 4v14H6z"/><path d="M9 11h6M9 15h6"/>',rel:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5h4"/>',hc:'<circle cx="12" cy="12" r="9"/><path d="M12 3v18M15 5v14M18 8v8"/>'};
+const sw=(k,b,s)=>`<button class="pn" role="switch" data-k="${k}"><span class="w"><svg viewBox="0 0 24 24" aria-hidden="true">${ic[k]}</svg></span><span><b>${b}</b><small data-s="${s}"></small></span></button>`;
+$("p-set").innerHTML=`<h2 class="sr">Settings</h2>
+<div class="plate"><label for="nm">Prime Minister <svg class="pen" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 14l1-4 8-8 3 3-8 8z" fill="#1E5A49"/></svg></label><input id="nm" maxlength="24" autocomplete="off" spellcheck="false" placeholder="Your name"><svg viewBox="0 0 54 46" aria-hidden="true"><path d="M26 1v6" stroke="#10292B" stroke-width="1.5"/><path d="M18 7h18l5 9H13z" fill="#8C4A33"/><path d="M13 18h28l1.500 5h-31zM11 25h32l1.500 5h-35zM9 32h36l1 4H8z" fill="#C9C3B4"/><path d="M5 38h44v7H5z" fill="#1E5A49"/><path d="M9 40h5v5H9zM20 40h5v5h-5zM36 40h5v5h-5z" fill="#F5BE1E"/></svg></div>
+<div class="snd"><button class="spk" id="spk" aria-label="Sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="f" d="M4 9.500h3.500L12 5.500v13l-4.500-4H4z"/><path class="o" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="x" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button><input type="range" id="sv" min="0" max="100" step="5" aria-label="Sound volume"></div>
+<div class="keep"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h13l3 3v13H4z"/><path d="M8 4v5h7V4M7 20v-7h10v7"/></svg><div><b id="kT"></b><small id="kS"></small></div><div class="kb"><button data-c="exp">Save a copy</button><button data-c="imp">Open a copy</button></div></div>
+<a class="tell" id="tl" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v12H11l-5 4v-4H3z"/><path d="M8 9.500h8M8 13h5"/></svg><span><b>Tell the Beehive</b><small>Bugs, ideas, feedback or a better joke. We read it all.</small></span></a>
+<div class="pick" style="margin-top:12px"><span>Text size</span><div class="seg" data-g="big"><button>Normal</button><button>Large</button><button>Largest</button></div></div>
+<div class="panes" style="margin-top:10px">${sw("rel","Question clock","Answers are timed|Take your time")}${sw("hc","High contrast","Bolder colours|Usual colours")}</div>
+<details class="xtra"><summary>More options<i></i></summary>
+<div class="panes" style="margin-top:8px">${sw("sky","Weather","Rain, wind and dark|Always fine")}${sw("pap","Flying paper","Paper everywhere|A tidy office")}</div>
+<div class="pick"><span>Numbers</span><div class="seg" data-g="num"><button>1.23 billion</button><button>1.23e9</button></div></div>
+<div class="trio nok" style="margin-top:10px"><button class="btn" data-c="newB">What's new</button><button class="btn" data-c="tourB">Replay the tour</button><button class="btn keysB" data-c="keyB">Shortcuts</button></div>
+<button class="btn risk" data-c="wipe" style="width:100%;margin-top:8px;padding:12px 6px 9px">Start over</button>
+<p class="fine">Tell the Beehive opens a Google form, so you'll need the internet. It fills in your version, term and type of device, and nothing else from your game.</p>
+<p class="fine">Version 27. A work of satire. The parties, projects, headlines and briefings are invented, and nothing here is connected to the New Zealand Government. The kererū is real and does behave like that.</p></details>`;
+let was=.7;const P=$("p-set"),q=s=>P.querySelector(s),nm=q("#nm"),sv=q("#sv");
+nm.value=S.pm;nm.oninput=()=>{S.pm=tidyName(nm.value);save()};nm.onkeydown=e=>{if(e.key==="Enter")nm.blur()};
+sv.oninput=()=>{S.vol=sv.value/100;sync()};sv.onchange=()=>{sound("ribbon");save()};q("#spk").onclick=()=>{if(S.vol){was=S.vol;S.vol=0}else{S.vol=was;sound("ribbon")}save();sync()};
+P.onclick=e=>{const k=e.target.closest("[data-k]"),c=e.target.closest("[data-c]"),g=e.target.closest(".seg button");
+ if(k)$({sky:"skyB",pap:"papB",rel:"relB",hc:"hcB"}[k.dataset.k]).onclick();
+ if(c)$(c.dataset.c).onclick();
+ if(g){const i=[...g.parentNode.children].indexOf(g);if(g.parentNode.dataset.g==="big"){S.big=i;looks()}else S.num=i?"sci":"words";save();paint()}sync()};
+function kept(){const s=Math.max(0,Math.round((Date.now()-S.t)/1000));q(".keep").classList.toggle("bad",!canSave);q("#kT").textContent=canSave?"Your game is saved":"Your game isn't being saved";q("#kS").textContent=canSave?(s<5?"Saved just now, in this browser.":`Saved ${s} seconds ago, in this browser.`):"This browser is blocking it. Save a copy to keep your game."}
+setInterval(()=>P.hidden||kept(),1000);
+function sync(){sv.value=S.vol*100;sv.style.setProperty("--v",S.vol*100+"%");q("#spk").setAttribute("aria-pressed",S.vol>0);
+ const on={sky:S.sky,pap:S.paper,rel:!S.relaxed,hc:S.contrast};P.querySelectorAll(".pn").forEach(b=>{const v=!!on[b.dataset.k],s=b.querySelector("small");b.setAttribute("aria-checked",v);s.textContent=(v?"On. ":"Off. ")+s.dataset.s.split("|")[v?0:1]});
+ [...q("[data-g=big]").children].forEach((b,i)=>b.setAttribute("aria-pressed",S.big===i));[...q("[data-g=num]").children].forEach((b,i)=>b.setAttribute("aria-pressed",(S.num==="sci")===!!i));q("#tl").href=formUrl();kept();if(document.activeElement!==nm)nm.value=S.pm}
+/* Progress gets a Record section, where the numbers move to */
+const st=$("subs"),hb=$("t-hon"),rb=hb.cloneNode(false);rb.id="t-rec";rb.className="";rb.hidden=false;rb.tabIndex=0;rb.textContent="Record";rb.removeAttribute("data-sub");rb.setAttribute("aria-selected",false);st.append(rb);
+const R=document.createElement("div");R.className="pane";R.id="p-rec";R.hidden=true;$("p-set").after(R);
+const row=(a,b)=>`<dt>${a}</dt><dd>${b}</dd>`;
+function rec(){R.innerHTML=`<h2>Your record</h2><button class="front"><b>See your legacy</b>The front page so far, ready to save as a picture.</button>
+<h3>Paperwork</h3><dl class="rec">${row("Papers, all time",fmt(S.all))+row("Papers, this term",fmt(S.term))+row("Stamped by hand",fmt(S.clicks))+row("Staff",fmt(S.own.reduce((a,b)=>a+b,0)))}</dl>
+<h3>In office</h3><dl class="rec">${row("Briefings answered",S.briefs)+row("Promises kept",S.kept)+row("Term goals met",S.gdone)+row("Perfect question times",S.aces)+row("Ministerial visits",S.trips)+row("Kererū caught",S.birds)}</dl>
+<h3>Bonuses</h3><dl class="rec">${row("From seats","+"+Math.round((seatX(S.seats)-1)*100)+"%")+row("From honours","+"+S.hon.length+"%")+row("Speed while away",Math.round(fx().away*100)+"%, up to "+fx().cap+" hours")}</dl>`;R.querySelector(".front").onclick=()=>$("legB").onclick()}
+const old=setTab;setTab=t=>{R.hidden=true;rb.setAttribute("aria-selected",false);old(t);rb.classList.toggle("away",mainOf(t)!=="prog");if(t==="set")sync()};
+rb.onclick=()=>{$("p-"+tab).hidden=true;[...st.children].forEach(b=>b.setAttribute("aria-selected",b===rb));rec();R.hidden=false};
+document.title="Beehive: Settings mockup";looks();lights();tray();setTab("set");paint();sync();
+})();
+</script>
