@@ -96,7 +96,7 @@ const BRIEFS=[
  {t:"Koha for the tea fund",p:"The staffroom tea fund is short by $11.40.",o:[["Cover it and stay for a cuppa",{a:5,f:-10}],["Commission a tea fund review",{a:-5,f:75},"tea"]]},
  // follow-ups: these only appear after the choice that leads to them
  {id:"stad",t:"The scale model is bigger than expected",p:"It seats 4,000. A band has asked to book it.",o:[["Book the band",{a:9,f:-40}],["Call it the stadium",{f:200,a:-4}]]},
- {id:"eff",t:"They found another efficiency",p:"It is the invoice for the first one.",o:[["Pay both",{a:-2,f:-60}],["End the contract",{a:9,f:-20}]]},
+ {id:"eff",t:"They found another efficiency",p:"It is the invoice for the first one.",o:[["Pay both",{a:-2,f:-60}],["End the contract",{a:4}]]},
  {id:"tea",t:"The tea fund review reports back",p:"It cost $84,000 and recommends biscuits.",o:[["Accept the biscuits",{a:7,f:-30}],["Accept in principle",{a:-6,f:140}]]},
  {id:"ferry",t:"The ferry report has arrived",p:"By ferry. It is late.",o:[["Fund the repair after all",{a:10,f:-70}],["Bet on fine weather",{g:[{f:220},{a:-12}]}]]}
 ];
@@ -497,10 +497,12 @@ const TIPS=[
 /* ============ state ============ */
 // What's new, newest first. Give each release the next number: everyone sees the screen once per number
 const CHANGES=[
+ {v:15,better:["Floors no longer get squeezed. Nine show at once, and you scroll for the rest. The list moves down by itself when a new floor turns up.","The game does less work in the background, which helps older phones and batteries."],
+  fix:["Announce something is back on its one-minute timer, and works at full approval again.","You can no longer pick a briefing choice you can't afford. It used to take you down to zero."]},
  {v:14,add:["Hire all: one button that spends your forms on the best hires across every floor.","This screen. It opens once after each update, and you can find it again in the Office tab."],
   better:["Each floor now says what you have, and its button says what you'd get and what it costs.","When you hire, a note shows how many you just hired and how many you have now."]},
  {v:13,add:["Goals have their own tab, with progress bars."],better:["All your open floors fit on the screen at once on most screens."],
-  fix:["Announce something now tells you why when it can't go ahead.","Announcing at full approval no longer takes your forms."]},
+  fix:["Announce something now tells you why when it can't go ahead."]},
  {v:12,add:["A shorter walkthrough that you learn by doing.","A Next bar that shows new players one useful thing to do.","Three new goals each time you finish a set."],better:["The Beehive looks much more like the real one.","The game does less work while it sits idle."]},
  {v:11,add:["A map of the regions, with projects to fund.","Breaking news, and many more headlines.","The Opposition, question time and an ending.","Name your own prime minister."]},
 ];

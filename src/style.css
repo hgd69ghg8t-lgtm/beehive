@@ -183,6 +183,13 @@ dialog :focus-visible{outline-color:var(--copper)}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 
 @media (max-width:900px){.bulk .all{width:100%;padding:8px 6px 5px}}
+.choices button.off{opacity:.78;cursor:not-allowed}.choices button.off:hover{background:var(--mint)}
+/* ---- more than nine floors: the list scrolls ---- */
+.long{max-height:var(--max);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#7FB5A0 transparent;padding-right:8px}
+.long .dept{scroll-margin-bottom:calc(38px + var(--foot))}
+.more{position:sticky;bottom:var(--foot);z-index:2;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:34px;padding-top:3px;background:var(--leather-deep);font-weight:800;font-size:15px;box-shadow:0 -10px 14px -6px rgba(9,32,30,.55)}
+.more[hidden]{display:none}.more i{border:7px solid transparent;border-top-color:var(--kowhai);border-bottom:0;margin-top:-3px}.more.end i{transform:rotate(180deg)}
+@media (max-width:900px){.long{max-height:none;overflow:visible;padding-right:0}}
 /* ---- what's new ---- */
 .log h3{font-size:16px;font-weight:800;margin:14px 0 2px}.log ul{margin:0;padding-left:20px;list-style:disc}.log li{margin:4px 0;line-height:1.35}.log summary{margin-top:16px;padding:6px 0;font-weight:800;cursor:pointer}.log .ver{font-size:19px;font-weight:900;margin-top:16px}
 /* ---- goals, and floors that fit the screen ---- */

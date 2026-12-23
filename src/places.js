@@ -107,7 +107,7 @@ function paintRegions(){
   hexes.forEach((h,i)=>{
     const m=Math.round(S.moods[i]),w=moodWord(m),c=`hex ${w}${i===regSel?" sel":""}`;if(h.b.className!==c)h.b.className=c;
     txt(h.n,String(m));h.p.forEach((p,k)=>p.classList.toggle("on",k<S.works[i]));
-    const l=`${REGIONS[i].n}, mood ${m}, ${w}, ${S.works[i]} of 3 projects`;if(h.b.title!==l){h.b.title=l;h.b.setAttribute("aria-label",l)}h.b.setAttribute("aria-pressed",i===regSel);
+    const l=`${REGIONS[i].n}, mood ${m}, ${w}, ${S.works[i]} of 3 projects`;if(h.b.title!==l){h.b.title=l;h.b.setAttribute("aria-label",l)}{const on=String(i===regSel);if(h.b._on!==on){h.b._on=on;h.b.setAttribute("aria-pressed",on)}}
   });
   const R=REGIONS[regSel],n=S.works[regSel],m=S.moods[regSel],c=workCost(regSel);
   txt($("regName"),R.n);txt($("regMood"),`Mood ${Math.round(m)}, ${moodWord(m)}`);css($("regBar"),"transform",`scaleX(${(m/100).toFixed(2)})`);

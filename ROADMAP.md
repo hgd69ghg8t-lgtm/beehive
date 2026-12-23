@@ -1,6 +1,6 @@
 # Beehive roadmap
 
-Everything on this roadmap is built except one item: the te reo Māori version, which needs a fluent speaker. What's left at the end is ideas, not commitments.
+Stages 1 to 4 are built, apart from the te reo Māori version, which needs a fluent speaker. **Stages 5 to 7 are the next phase.** They are proposals, and nothing in them is built yet.
 
 ## Where it stands
 
@@ -13,7 +13,7 @@ Simulated players show how it paces. These are estimates from a bot, not real pe
 | First election | 32 to 40 min | a little over 1 h |
 | Level 10 | about 1 h 45 min | about 4 h |
 | First clause | 1 h 45 min to 2 h | about 4 h 30 min |
-| Constitution finished | 3 h 40 min to 5 h 15 min | about 16 h |
+| Constitution finished | 3 h 40 min to 5 h 30 min | about 16 h |
 
 A simulated beginner who only follows the Next bar reaches a first election in about 17 to 41 minutes, depending on how much they click. The low end of the finish is someone who waits to write two clauses at a time. The casual column comes from one simulated run, so treat it as rough.
 
@@ -29,11 +29,13 @@ Casual players still wait 2 hours or more for some floors from level 9 up. Nobod
 
 **Walkthrough, rebuilt after feedback that it wasn't clear.** Five hands-on steps teach one loop: stamp, hire, get faster. In a first term, tabs and buttons turn up only when they matter, each with a short explanation. A Next bar shows one clear thing to do until the end of the second term.
 
-**Goals keep coming.** Finish three and you get three harder ones, for as long as the term lasts. They have their own tab, so every open floor fits on the screen. Each floor says what you have, and its button says what a hire adds and costs. The first set earns the extra seat. Later sets pay forms and 5 approval.
+**Goals keep coming.** Finish three and you get three harder ones, for as long as the term lasts. They have their own tab, which leaves room for nine floors on the screen. After that the list scrolls, and moves down by itself when a new floor turns up. Each floor says what you have, and its button says what a hire adds and costs. The first set earns the extra seat. Later sets pay forms and 5 approval.
 
 **The building** is drawn from a photo of the real one: nine glazed floors, and level 10 in the copper roof.
 
 **Hire all** spends your forms on the best-value hires across every floor, and says what you'd get first.
+
+**Briefings** lock any choice you can't afford and say how many more forms you need. At least one choice is always free, so nobody gets stuck. Keep to that when adding new ones: a test checks it.
 
 **What's new** opens once after each update, for new and returning players. For each release, add an entry with the next number to the top of `CHANGES` in `src/content.js`.
 
@@ -72,6 +74,50 @@ The ending is a real finish, and you can carry on afterwards.
 | **Regional briefings** | One for each region and six that can happen anywhere. They change the mood of that region |
 | **Ministerial travel** | Send a minister away for 4 minutes to lift a region's mood by 20, and go without their help |
 
+## 5. Clear at a glance (next)
+
+Nearly all the feedback so far has been about the same thing: people couldn't tell what something did, or what they'd get. This stage finishes that job before adding more to learn.
+
+| Feature | What it does | Size |
+|---|---|---|
+| **Where do my forms come from?** | Tap "per second" to see it added up: staff, reforms, approval, seats, cabinet, regions. Shows which one is worth improving next | Medium |
+| **Why is approval moving?** | Tap the approval bar to see what's pushing it up, what's pulling it down and where it will settle | Small |
+| **Say it before you press it** | Every choice shows its result first, the way hiring does now: reforms, ministers, projects and calling an election | Medium |
+| **A shorter middle** | Casual players can wait two hours or more for some floors from level 9 up. Aim for no wait over an hour, without making active play faster | Medium |
+| **Real phones and real people** | Three new players for five minutes each, one person for a full evening, and the game opened on a real iPhone, Android phone and Mac | Yours to run |
+
+**Done when** a new player can answer "what should I do next, and why?" at any point without help.
+
+## 6. The business of government
+
+New things to do in the long middle, where a term currently feels much like the last one.
+
+| Feature | What it does | Size |
+|---|---|---|
+| **Budget day** | Once a term, split the Budget between five areas. Your split sets bonuses for the whole term, and the headlines have opinions. It replaces the short Budget day event | Medium |
+| **Pass a bill** | Choose a bill and take it through first reading, select committee and third reading. Each step is a choice, and lobbyists turn up. It becomes law for that term, or dies in committee | Large |
+| **Stories that remember** | Briefings that run over three or four parts, where an early shortcut comes back later. Start with three stories | Medium |
+| **Coalition moods** | Your partner wants things. Keep them happy for a bigger bonus, or call their bluff | Medium |
+
+**Build Budget day first.** It's the smallest, it gives every term its own shape, and it shows whether players want more decisions before the bigger bill feature is built.
+
+## 7. Reasons to come back
+
+| Feature | What it does | Size |
+|---|---|---|
+| **Today's order paper** | One small challenge a day, picked from the date, so it works offline and is the same for everyone. Missing a day costs nothing | Small |
+| **The scrapbook** | Collects the headlines, quotes and incidents you've seen, with gaps for the ones you haven't | Small |
+| **Personal bests** | Fastest first election, biggest win, longest government, all kept on the device | Small |
+| **Dress the Beehive** | Flags, lights and seasonal decorations, earned through honours | Medium |
+
+## Suggested order
+
+1. The two "why" panels and showing results first (stage 5)
+2. A play test with new people, then fix the middle using what they say
+3. Budget day (stage 6)
+4. Today's order paper and the scrapbook (stage 7)
+5. Pass a bill, stories and coalition moods, if Budget day goes down well
+
 ## Small things (built, one left)
 
 - **Name your prime minister** and **save to a file.**
@@ -90,6 +136,8 @@ The ending is a real finish, and you can carry on afterwards.
 - **Never break a save.** Add new floors, briefings and honours to the end of their lists, because saves refer to them by position.
 
 ## Decisions for you
+
+Neither of these holds up stage 5.
 
 1. **Does it stay a single offline file?** Installing it as a phone app, or having leaderboards, means putting it on a website. Everything so far works without that.
 2. **How pointed should the satire be?** It currently avoids real people and parties. I'd keep that: it ages better and doesn't take sides.

@@ -225,7 +225,7 @@ let allAt=0,allPlan={n:0,gain:0};
 // For a moment, the "You have" line says what you just got. Quick hires in a row add up in one note
 function hired1(i,n){
   const el=deptEls[i],now=Date.now();el.got=now-(el.at||0)<1400?el.got+n:n;el.at=now;
-  el.n=null;clearTimeout(el.off);el.off=setTimeout(()=>{el.got=0;el.n=null},1400);
+  lastHire=now;el.n=null;clearTimeout(el.off);el.off=setTimeout(()=>{el.got=0;el.n=null},1400);
 }
 function hire(i,how=bulk,quiet){
   if(!isOpen(i))return false;
@@ -251,14 +251,13 @@ function appoint(id){
 const slots=()=>SLOTS.filter(n=>S.seats>=n).length+(law("car")?1:0);
 // Why you can't announce right now, or null if you can. The button always answers, so it never looks broken
 function annStop(){
-  const c=baseFps()*30,top=S.ch==="grump"?40:100;
-  if(S.annCd>0)return [`Ready in ${Math.ceil(S.annCd)}s`,`You can announce again in ${wait(S.annCd)}.`];
-  if(Math.round(S.apv)>=top)return [`Approval is at its ${top}% limit`,`Approval is already at its ${top}% limit, so there's nothing to gain.`];
-  if(S.forms<c)return [`Costs ${fmt(Math.ceil(c),true)} forms, you have ${fmt(S.forms,true)}`,`An announcement costs ${fmt(Math.ceil(c))} forms. You need ${fmt(Math.ceil(c-S.forms))} more.`];
+  const c=baseFps()*30;
+  if(S.annCd>0)return `You can announce again in ${wait(S.annCd)}.`;
+  if(S.forms<c)return `An announcement costs ${fmt(Math.ceil(c))} forms. You need ${fmt(Math.ceil(c-S.forms))} more.`;
   return null;
 }
 function announce(){
-  const no=annStop();if(no){toast(no[1]);return}
+  const no=annStop();if(no){toast(no);return}
   const c=baseFps()*30;
   S.forms-=c;S.annCd=60;S.ta++;opinion(fx().ann);toast(`Announced. Approval up ${r1(fx().ann)} points.`);paint();
 }
@@ -291,8 +290,11 @@ function brief(){ // the briefing on the desk: an ordinary one, the current scan
 }
 const remember=g=>{if(oppOn())S.grudges=[...S.grudges.filter(x=>x!==g),g].slice(-3)};
 function forget(id){if(!here(id))S.trip=null;remember("sacked");flash("sacked");const e={...S.exp};delete e[id];S.exp=e}
+// The most a choice could take. A gamble has to be able to cover its worse side
+const priceOf=e=>Math.max(0,...(e.g||[e]).map(x=>-secs(Math.min(0,x.f||0))));
 function answer(k){
   if(S.brief===null)return;
+  const short=priceOf(brief().o[k][1])-S.forms;if(short>0){toast(`You need ${fmt(Math.ceil(short))} more forms for that.`);return}
   if(typeof S.brief==="string"){
     const [,e,,act]=brief().o[k];if(e.f)earn(secs(e.f));opinion(e.a||0);rival(e.o||0);act();
     if(S.brief==="gaffe")S.gaffe=null;S.brief=S.place=null;S.briefs++;S.tb++;S.nextBrief=60+Math.random()*50;tray();paint();return;
@@ -601,6 +603,9 @@ function buildLists(){
     b.innerHTML=`<span class="lv">${LV(i)}</span><span><span class="nm"></span><span class="rt"></span><span class="ds"></span></span><span class="price"></span>`;
     $("depts").append(b);deptEls.push({b,nm:b.querySelector(".nm"),ds:b.querySelector(".ds"),rt:b.querySelector(".rt"),pr:b.querySelector(".price")});
   });
+  const more=document.createElement("button");more.id="more";more.className="more";more.hidden=true;more.innerHTML='<i></i><span id="moreN"></span>';$("depts").append(more);
+  more.onclick=()=>{const all=shownRows();glide(all[more.classList.contains("end")?0:all.length-1].b,more.classList.contains("end")?"start":"end")};
+  $("depts").addEventListener("scroll",below,{passive:true});addEventListener("scroll",()=>{if(tab==="hire")below()},{passive:true});
   HONOURS.forEach(h=>{const d=document.createElement("div");d.className="hon";d.innerHTML=`<b>${h[0]}</b><span>${h[1]}</span>`;$("hons").append(d)});
 }
 function effect(e){
@@ -614,7 +619,10 @@ function tray(){
   t.innerHTML=`<h2>${B.t}</h2><p>${B.p}</p><div class="choices">${B.o.map((o,k)=>`<button data-k="${k}">${o[0]}<span></span></button>`).join("")}</div>`;
   trayEls=[...t.querySelectorAll(".choices span")];trayFx();
 }
-function trayFx(){if(S.brief!==null)trayEls.forEach((s,k)=>txt(s,effect(brief().o[k][1])))}
+function trayFx(){if(S.brief!==null)trayEls.forEach((s,k)=>{
+  const e=brief().o[k][1],short=priceOf(e)-S.forms,b=s.parentNode;txt(s,effect(e)+(short>0?`. You need ${fmt(Math.ceil(short),true)} more`:""));
+  cls(b,"off",short>0);if(b._off!==(short>0)){b._off=short>0;b.setAttribute("aria-disabled",b._off)}
+})}
 let upsSig=null,cabSig=null,seatSig=null,seatEls=[],upEls=[],trayEls=[];
 // These remember what they last wrote, so an unchanged value never touches the page
 const txt=(n,t)=>{if(n._t===t)return;n._t=t;const c=n.firstChild;if(c&&c===n.lastChild&&c.nodeType===3)c.data=t;else n.textContent=t};
@@ -623,28 +631,53 @@ const hid=(n,v)=>{if(n.hidden!==v)n.hidden=v},dis=(n,v)=>{if(n.disabled!==v)n.di
 const css=(n,k,v)=>{if(n["_"+k]!==v){n["_"+k]=v;k[0]==="-"?n.style.setProperty(k,v):n.style[k]=v}};
 const ANN_BAR=$("announce").querySelector("i"),URG_BAR=$("urgency").querySelector("i");
 const html=(n,t)=>{if(n._h!==t){n._h=t;n.innerHTML=t}};
-// When the floors stop fitting on the screen, make the rows shorter so they all show. The jokes move to the tooltip
-let dense=false,narrow=false,fitSig="";
+// Rows get shorter until nine fill the screen. After that they keep their size and the list scrolls
+let dense=false,narrow=false,fitSig="",rowsWere=0,showT,lastHire=0;
+const NINE=9,calm=matchMedia("(prefers-reduced-motion:reduce)");
 function fit(n){
-  const sig=[n,innerWidth,innerHeight,S.big,$("nx").hidden,$("bulk").hidden,$("t-hire").parentNode.className].join();if(sig===fitSig)return;fitSig=sig;
-  const box=$("depts"),pane=$("p-hire"),phone=innerWidth<=900,z=[1,1.12,1.26][S.big];cls(box,"dense",false);cls(pane,"tight",false);
-  const space=()=>phone?innerHeight-$("top").offsetHeight-(box.getBoundingClientRect().top-pane.getBoundingClientRect().top)-($("nx").hidden?0:$("nx").offsetHeight):pane.getBoundingClientRect().bottom-box.getBoundingClientRect().top-pane.scrollTop;
-  dense=box.getBoundingClientRect().height>space()-10;
-  if(dense){cls(box,"dense",true);cls(pane,"tight",true);css(box,"--rh",Math.max(38,Math.min(60,Math.floor((space()-6)/n/z*10)/10))+"px")}
-  narrow=deptEls[0].nm.parentNode.clientWidth<285;deptEls.forEach(e=>e.n=null);
+  const sig=[n,innerWidth,innerHeight,S.big,$("nx").hidden,$("bulk").hidden,$("t-hire").parentNode.className].join();
+  if(sig!==fitSig){
+    fitSig=sig;const box=$("depts"),pane=$("p-hire"),phone=innerWidth<=900,z=[1,1.12,1.26][S.big],at=box.scrollTop,bar=$("nx").hidden?0:$("nx").offsetHeight;
+    cls(box,"dense",false);cls(box,"long",false);cls(pane,"tight",false);css(box,"--max","none");
+    const space=()=>phone?innerHeight-$("top").offsetHeight-(box.getBoundingClientRect().top-pane.getBoundingClientRect().top)-bar:pane.getBoundingClientRect().bottom-box.getBoundingClientRect().top-pane.scrollTop;
+    dense=box.getBoundingClientRect().height>space()-10;
+    if(dense){
+      cls(box,"dense",true);cls(pane,"tight",true);const room=space()-6,all=room/n/z,long=n>NINE&&all<56;
+      css(box,"--rh",Math.max(38,Math.min(60,Math.floor((long?(room-34*z)/NINE/z:all)*10)/10))+"px");
+      cls(box,"long",long);css(box,"--foot",(phone?bar:0)+"px");if(long&&!phone){css(box,"--max",Math.floor(room/z)+"px");box.scrollTop=at}
+    }
+    narrow=deptEls[0].nm.parentNode.clientWidth<285;deptEls.forEach(e=>e.n=null);below();
+  }
+  if(rowsWere&&n>rowsWere&&n>NINE){clearTimeout(showT);showT=setTimeout(showNew,900)} // a new floor has turned up off the screen
+  rowsWere=n;
 }
-let frame=0; // each floor's rate is refreshed twice a second, or at once when you hire
+const shownRows=()=>deptEls.filter(e=>!e.b.hidden);
+function below(){ // how many floors are still to come further down
+  const more=$("more");if(!$("depts").classList.contains("long")){hid(more,true);return}
+  hid(more,false);const end=more.getBoundingClientRect().top+4,n=shownRows().filter(e=>e.b.getBoundingClientRect().bottom>end).length;
+  cls(more,"end",!n);txt($("moreN"),n?`${n} more ${n===1?"floor":"floors"} below`:"Back to level 1");
+}
+const glide=(e,block)=>e.scrollIntoView({block,behavior:calm.matches?"auto":"smooth"});
+function showNew(){ // wait for a pause in hiring, so a button never moves from under someone's finger
+  if(tab!=="hire"||$("dlg").open||!$("depts").classList.contains("long"))return;
+  if(held||Date.now()-lastHire<900){showT=setTimeout(showNew,400);return}
+  const y=$("depts").getBoundingClientRect();if(y.top>innerHeight*.8)return; // on a phone, they're up at the Beehive
+  glide(shownRows().at(-1).b,"end");
+}
+let rateWas=null,perWas=0,frame=0; // each floor's rate is refreshed once a second, or at once when you hire
 function paint(){
   frame++;reveals();paintNext();
   const fps=baseFps(),x=boostX();
-  txt($("count"),fmt(S.forms));txt($("bal"),fmt(S.forms)+" forms");txt($("rate"),!S.all?(TOUCH?"Tap":"Click")+" the Beehive to stamp your first form.":`${rateFmt(fps*x)} per second. ${rateFmt(clickVal())} per stamp.`);
+  txt($("count"),fmt(S.forms));txt($("bal"),fmt(S.forms)+" forms");
+  // approval drifts all the time, so this line waits for a second to pass or a change worth seeing
+  const now=fps*x,per=clickVal();if(frame%10===1||!S.all||rateWas===null||Math.abs(now-rateWas)>rateWas*.005||Math.abs(per-perWas)>perWas*.005){rateWas=now;perWas=per;txt($("rate"),!S.all?(TOUCH?"Tap":"Click")+" the Beehive to stamp your first form.":`${rateFmt(now)} per second. ${rateFmt(per)} per stamp.`)}
   const bs=[];if(S.fever>0)bs.push(`Kererū fever ×7, ${Math.ceil(S.fever)}s`);if(S.urg>0)bs.push(`Urgency ×3, ${Math.ceil(S.urg)}s`);
   hid($("boost"),!bs.length);txt($("boost"),bs.join(" and "));
   txt($("apv"),Math.round(S.apv)+"%");txt($("apvx"),`Processing at ${Math.round(apvX()*100)}%`);css($("apvbar"),"transform",`scaleX(${(S.apv/100).toFixed(2)})`);
   css($("sock"),"transform",`rotate(${Math.round((65-S.apv)*1.1)}deg)`);
   const ac=fps*30,F=fx();
   const no=annStop();cls($("announce"),"off",no);if($("announce").getAttribute("aria-disabled")!==String(!!no))$("announce").setAttribute("aria-disabled",!!no);
-  txt($("announceT"),no?no[0]:ac?`+${r1(F.ann)} approval, costs ${fmt(ac,true)} forms`:`+${r1(F.ann)} approval, free for now`);
+  txt($("announceT"),S.annCd>0?`Ready in ${Math.ceil(S.annCd)}s`:Math.round(S.apv)>=(S.ch==="grump"?40:100)?`Approval is full. Costs ${fmt(ac,true)} forms`:ac?`+${r1(F.ann)} approval, costs ${fmt(ac,true)} forms`:`+${r1(F.ann)} approval, free for now`);
   css(ANN_BAR,"transform",`scaleX(${(S.annCd/60).toFixed(3)})`);
   dis($("urgency"),S.urgCd>0);
   txt($("urgencyT"),S.urgCd>0?`Ready in ${Math.ceil(S.urgCd)}s`:`Triple for ${F.urgLen}s, −${r1(F.urgA)} approval`);
@@ -675,19 +708,21 @@ function paint(){
     const el=deptEls[i],open=isOpen(i),vis=open||(i<2||S.own[i-2]>0);
     hid(el.b,!vis);if(!vis)return;rows++;
     cls(el.b,"locked",!open);
-    if(!open){html(el.nm,i>9?"Locked basement":"Vacant floor");if(S.ch==="lean"&&i===5){txt(el.rt,"");txt(el.ds,"No consultants this term. That's the challenge.");html(el.pr,"Closed");dis(el.b,true);cls(el.b,"can",false);return}txt(el.rt,"");txt(el.ds,`Staff level ${LV(i-1)} to open this one.`);html(el.pr,"Closed");dis(el.b,true);cls(el.b,"can",false);return}
+    if(!open){html(el.nm,i>9?"Locked basement":"Vacant floor");if(S.ch==="lean"&&i===5){txt(el.rt,"");txt(el.ds,"No consultants this term. That's the challenge.");html(el.pr,"Closed");dis(el.b,true);cls(el.b,"can",false);return}txt(el.rt,"");txt(el.ds,`Staff level ${LV(i-1)} first.`);html(el.pr,"Closed");dis(el.b,true);cls(el.b,"can",false);return}
     const n=buyN(i),c=costOf(i,n),ok=S.forms>=c;
     // left: what you have. Button: what you would get, and what it costs
     const nt=nextTier(i);html(el.nm,D.n+(nt&&!dense&&innerWidth>600&&S.own[i]?` <span>reform at ${nt}</span>`:""));txt(el.ds,D.d);
-    if(el.n!==S.own[i]||el.k!==n||(frame+i)%5===0){
+    if(el.n!==S.own[i]||el.k!==n||(frame+i)%10===0){
       const each=deptEach(i),mine=each*S.own[i],slim=dense&&narrow;el.n=S.own[i];el.k=n;el.gain=`+${rateFmt(each*n,true)} a second`;
       html(el.rt,el.got?`<b class="note">+${GROUPED.format(el.got)} hired, now ${GROUPED.format(S.own[i])}</b>`:S.own[i]?`<b>You have ${GROUPED.format(S.own[i])}</b>${slim?`, ${rateFmt(mine,true)}/s`:`, making ${rateFmt(mine,dense)} a second`}`:"<b>You have none yet</b>");
     }
-    html(el.pr,dense?`Hire ${n} for ${fmt(c,true)}<small>${el.gain}</small>`:`Hire ${n}<small>${el.gain}</small><small>Costs ${fmt(c,true)} forms</small>`);dis(el.b,!ok);cls(el.b,"can",ok);
+    if(el.pr._h!=="row"){el.pr.innerHTML="<span></span><small></small><small></small>";el.pr._h="row";el.p=[...el.pr.children]}
+    txt(el.p[0],dense?`Hire ${n} for ${fmt(c,true)}`:`Hire ${n}`);txt(el.p[1],el.gain);txt(el.p[2],dense?"":`Costs ${fmt(c,true)} forms`);
+dis(el.b,!ok);cls(el.b,"can",ok);
   });
   if(rows){
     if(!$("bulk").hidden&&Date.now()>=allAt){allAt=Date.now()+500;allPlan=planAll()}
-    html($("hireAll"),`Hire all<small>${allPlan.n?`${GROUPED.format(allPlan.n)} more, +${rateFmt(allPlan.gain,true)} a second`:"Not enough forms yet"}</small>`);cls($("hireAll"),"ready",allPlan.n);
+    html($("hireAll"),`Hire all${allPlan.n?` ${GROUPED.format(allPlan.n)}`:""}<small>${allPlan.n?`+${rateFmt(allPlan.gain,true)} a second`:"Not enough forms yet"}</small>`);cls($("hireAll"),"ready",allPlan.n);
     fit(rows);
   }
   if(tab==="ups"){
@@ -722,7 +757,7 @@ function paint(){
     if(daresOn()){
       txt($("dareT"),`Take on a restriction for a whole term. Win ${dareNeeds()} or more seats at the end of it, and everything is 10% faster for good. ${S.chDone.length} of ${CHALLENGES.length} complete.`);
       html($("dares"),CHALLENGES.map(c=>{const st=S.ch===c.id?"On now":S.nextCh===c.id?"Next term":S.chDone.includes(c.id)?"Complete":"Choose";return `<button class="up${st==="Choose"?" can":st==="Next term"||st==="On now"?" in":""}" data-c="${c.id}" ${st==="On now"||st==="Complete"?"disabled":""}><span><b>${c.n}</b>${c.d}</span><span class="price">${st}</span></button>`}).join(""));
-      $("dareQ").hidden=!S.ch;
+      hid($("dareQ"),!S.ch);
     }
     if(oppOn()){
       txt($("pollT"),pollText());css($("pollA"),"transform",`scaleX(${(S.apv/100).toFixed(2)})`);css($("pollB"),"transform",`scaleX(${(S.opp/100).toFixed(3)})`);txt($("pollAn"),Math.round(S.apv)+"%");txt($("pollBn"),Math.round(S.opp)+"%");
