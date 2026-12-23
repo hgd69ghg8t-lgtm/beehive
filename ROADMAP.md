@@ -2,6 +2,8 @@
 
 Stages 1 to 4 are built, apart from the te reo Māori version, which needs a fluent speaker. **Stage 5 is built, except the play test, which is yours to run.** Budget day, from stage 6, is built.
 
+**The Full Term (version 22) is built.** Later terms had shrunk to about 3 minutes, too short for a Budget, a promise or a debate to matter.
+
 **The Caretaker Update (version 19) is built.** Players said the game was overcrowded, so it does less at once. The rest of stages 6 and 7 are on hold until players say it feels right.
 
 ## Where it stands
@@ -12,14 +14,31 @@ Simulated players show how it paces. These are estimates from a bot, not real pe
 
 | Milestone | Active play | Casual play |
 |---|---|---|
-| First election | 25 to 30 min | 50 to 57 min |
+| First election | 25 to 30 min | 50 to 60 min |
 | Level 10 | about 1 h 30 min | about 3 h to 3 h 40 min |
-| First clause | 1 h 30 min to 1 h 45 min | 3 h 40 min to 4 h 30 min |
-| Constitution finished | 3 h to 5 h | about 13 to 14 h |
+| First clause | about 1 h 40 min | 3 h 30 min to 3 h 45 min |
+| Constitution finished | 3 h 30 min to 4 h 15 min | about 13 h 30 min |
+| Elections on the way | 16 to 21 | about 55 |
 
 A simulated beginner who only follows the Next bar reaches a first election in about 18 to 43 minutes, depending on how much they click. The low end of the finish is someone who waits to write two clauses at a time. The casual column comes from a few simulated runs, so treat it as rough. It is an hour or two longer than before the Caretaker Update.
 
 The biggest gap now: **the later game hasn't been reported on by a real player.** The numbers say it works. They can't say whether it's fun in hour four.
+
+## The Full Term (built)
+
+From term 2, a term has three parts. A first term is as it was.
+
+| Part | Length | What's different |
+|---|---|---|
+| **First 100 days** | 3 minutes | Reforms cost 25% less, and approval settles 10 points higher |
+| **Governing** | From 3 minutes until you call an election, 7 at the earliest | Nothing: briefings, question time and scandals as usual |
+| **Campaign** | 3 minutes | The House rises. Campaign stops replace briefings, announcements win 2 points more, and rivals launch policies twice as often. Then polling day waits for you |
+
+**Measured with simulated players,** a few runs each: active players used to hold 50 to 68 elections and now hold 16 to 21. Their game is about 10% shorter, mostly because promises can now be kept. Casual players hold about 55 elections, down from about 70, and take about 5% longer.
+
+**Ask players:** does the campaign feel like an event or a wait? Do they do anything different in the first 100 days?
+
+**Next, from the same plan:** headlines drawn from real events with every name, number and object changed, then a hung Parliament with coalition demands, then finishing the constitution at five clauses, not eight.
 
 ## The Caretaker Update (built)
 
@@ -155,7 +174,7 @@ New things to do in the long middle, where a term currently feels much like the 
 
 ## Under the bonnet
 
-- **The tests are with the game.** `node tests/run.js` runs all twelve, and `python3 tests/browsers.py firefox` plays it in another browser. They need Playwright and Selenium.
+- **The tests are with the game.** `node tests/run.js` runs all thirteen, and `python3 tests/browsers.py firefox` plays it in another browser. They need Playwright and Selenium.
 - **The source is split** into `src/`. Edit there, then run `node build.js` to make `index.html`. Players only need `index.html`.
 - **Never break a save.** Add new floors, briefings and honours to the end of their lists, because saves refer to them by position.
 

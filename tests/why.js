@@ -8,7 +8,7 @@ const open=async(o={})=>{const p=await(await b.newContext({viewport:{width:1366,
   {own:[60,56,52,48,40,30,20,12,4],terms:4,seats:20,partner:'handshake',cab:['stat','pop'],term:4e11,ups:['s0','s1','h0','h1','d0_0','d0_1','d1_0'],works:[1,0,2],apv:71},
   {own:[150,140,130,120,110,100,90,80,60,40,20],terms:9,seats:75,partner:'alone',cab:['base','freeze','auto','chief'],exp:{base:3,auto:2},term:9e17,ups:UPS.slice(0,60).map(u=>u.id),works:REGIONS.map((_,i)=>i%4),chDone:['lean'],day:'year',apv:33,ch:'rise',nextCh:'grump'},
   {own:DEPTS.map((_,i)=>200-i*10),terms:14,seats:190,partner:'tunnel',cab:['pop','base'],laws:['pencil','bolt','team','kettle'],term:1e21,ups:UPS.slice(0,95).map(u=>u.id),works:REGIONS.map(()=>3),moods:REGIONS.map((_,i)=>i%3?70:20),apv:88,scandal:{i:0,at:1}}];
- globalThis.load=(g,more)=>{S=fresh();Object.assign(S,{tut:-1,guide:0,tips:TIPS.map(t=>t.id),nextBird:1e9,nextNews:1e9,nextDay:1e9,nextBrief:1e9,nextMove:1e9,dayT:1e9,goals:[{k:'bird',n:1e9}]},JSON.parse(JSON.stringify(g)));
+ globalThis.load=(g,more)=>{S=fresh();Object.assign(S,{tut:-1,guide:0,tips:TIPS.map(t=>t.id),nextBird:1e9,nextNews:1e9,nextDay:1e9,nextBrief:1e9,nextMove:1e9,age:TERM.call,camp:0,dayT:1e9,goals:[{k:'bird',n:1e9}]},JSON.parse(JSON.stringify(g)));
   S.own=DEPTS.map((_,i)=>g.own[i]||0);S.works=REGIONS.map((_,i)=>(g.works||[])[i]||0);S.moods=g.moods?[...g.moods]:REGIONS.map(()=>55);S.best=S.own.findLastIndex(n=>n>0);S.hon=HONOURS.map((_,i)=>i).slice(0,g.seats?20:0);S.forms=1e40;Object.assign(S,more)};
 });return p};
 const p=await open(),ev=f=>p.evaluate(f);

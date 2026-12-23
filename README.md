@@ -18,11 +18,11 @@ It's free, it works offline, and it saves as you go.
 
 ## Hot off the photocopier
 
-**Version 21**
+**Version 22: The Full Term**
 
-- The news banner looks like a news banner: bright, along the top, and red all over when it's breaking.
-- Every minister can visit a region at once. Nobody has asked who's running the building.
-- Question time is at 2:00pm. Miss it and you walk in unprepared.
+- From your second term, you get 100 days of goodwill, then you have to govern, then you have to campaign.
+- Campaign stops: sausages, babies, and a hoarding with a moustache.
+- Polling day waits until you're ready. This is not how it works for anyone else.
 
 ## Feedback
 

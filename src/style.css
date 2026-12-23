@@ -107,6 +107,8 @@ dialog h2,dialog p,.coach h2,.toast{overflow-wrap:anywhere}
 .meter{height:12px;background:#0E2F27;border-radius:2px;margin-top:6px;position:relative}
 .meter{overflow:hidden}.meter i{display:block;height:100%;background:var(--kowhai);transform-origin:left;transition:transform .4s}
 .meter::after{z-index:0;content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;background:var(--paper)}
+.term{display:flex;gap:4px;margin-top:8px}.term span{position:relative;flex:1;height:22px;border-radius:2px;background:#0E2F27;overflow:hidden;text-align:center}.term i{position:absolute;inset:0;background:var(--leather-lit);transform-origin:left;transform:scaleX(0)}.term b{position:relative;font-size:13px!important;line-height:24px;font-weight:600;color:var(--mint);white-space:nowrap}.term .now::after{content:"";position:absolute;inset:0;border-radius:2px;box-shadow:inset 0 0 0 1.5px var(--kowhai)}.term .now b{color:var(--paper);font-weight:800}
+ul.plain{margin:8px 0 0;padding-left:20px}ul.plain li{margin:4px 0}
 .day{font-size:15px;color:var(--mint);margin-top:8px!important;min-height:21px}
 .day.on{color:var(--kowhai);font-weight:700}
 .up.in{background:var(--leather-lit)}

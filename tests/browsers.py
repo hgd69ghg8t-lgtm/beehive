@@ -33,7 +33,7 @@ try:
     n=J('S.clicks');ActionChains(d).send_keys(Keys.SPACE).perform();time.sleep(.1);T('space stamps',J('S.clicks')==n+1)
     n=J('S.clicks');a=ActionChains(d);a.click_and_hold(q('#hive')).pause(1.4).release().perform();time.sleep(.3);h=J('S.clicks')-n;time.sleep(.4);T('hold stamps %d then stops'%h,h>=3 and J('S.clicks')-n==h)
     J('(S.forms=1e9,S.term=1e9,S.all=1e9,0)');ActionChains(d).send_keys('r').perform();time.sleep(.2);T('R passes reforms',J('S.ups.length')>3)
-    J('(S.gentle=false,0)');q('#t-elect').click();time.sleep(.4);d.save_screenshot(k+'_elect.png');q('#callEl').click();time.sleep(.2);q('[data-x=go]').click();time.sleep(.2);q('[data-x=compost]').click();time.sleep(.2);q('dialog .opt').click();time.sleep(.3)
+    J('(S.gentle=false,S.camp=S.terms>1?0:null,0)');q('#t-elect').click();time.sleep(.4);d.save_screenshot(k+'_elect.png');q('#callEl').click();time.sleep(.2);q('[data-x=go]').click();time.sleep(.2);q('[data-x=compost]').click();time.sleep(.2);q('dialog .opt').click();time.sleep(.3)
     T('election with head start',J('S.seats')>0 and J('S.own[0]')>0 and J('S.promise')); st=J('[S.seats,S.own[0]]')
     d.get(U);time.sleep(.5);T('save survives reload',J('[S.seats,S.own[0]]')==st)
     J('(S.seats=40,S.forms=1e12,S.tips=TIPS.map(t=>t.id),S.nextNews=1e9,paint(),0)');q('#t-gov').click();time.sleep(.2);q('#t-reg').click();time.sleep(.3);q('[data-r="12"]').click();time.sleep(.2);q('#regFund').click();time.sleep(.2)

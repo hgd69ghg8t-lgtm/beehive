@@ -125,12 +125,27 @@ const MINISTERS=[
  {id:"chief",n:"Chief of Staff",d:"Hires for you whenever someone costs under a tenth of your forms."},
  {id:"diary",n:"Diary Secretary",d:"Answers briefings after 10 seconds, taking the more popular option. Sends a junior minister to question time if you're about to miss it."}
 ];
+// The three parts of a term, in seconds. Starts with term 2: a first term stays simple. An election can be called at `call`,
+// then the campaign runs. fx works as it does for reforms, and `off` is the share taken off the price of a reform
+const TERM={from:2,first:180,call:420,camp:180,stop:35};
+const PHASES={first:{n:"First 100 days",s:"100 days",off:.25,fx:{base:10}},gov:{n:"Governing",s:"Governing"},camp:{n:"Campaign",s:"Campaign",fx:{ann:2}},poll:{n:"Polling day",s:"Polling day"}};
+// Campaign stops take the place of briefings while the House is up. One choice in each must be free. opp = needs a rival
+const TRAIL=[
+ {t:"The sausage sizzle",p:"Four stops, four sausages, and a camera at every one.",o:[["Eat all four",{a:3,f:-60}],["Explain your policy on onions",{f:90,a:-3}]]},
+ {t:"Your hoarding has a moustache",p:"It suits you. That's the problem.",o:[["Say you drew it",{g:[{a:6},{a:-5}]}],["Print a clean one",{a:2,f:-60}]]},
+ {t:"The last hard hat",p:"The building site has one left. It has cat ears.",o:[["Wear it with pride",{g:[{a:6},{a:-5}]}],["Admire the site from the car",{f:90,a:-3}]]},
+ {t:"A baby is approaching",p:"The parents are undecided. So is the baby.",o:[["Hold the baby",{g:[{a:6},{a:-5}]}],["Wave at the baby",{a:1}]]},
+ {t:"Walkabout at the mall",p:"Three shoppers, eleven cameras, and someone who wants to talk about parking.",o:[["Talk about parking",{a:4,f:-60}],["Buy a scented candle",{f:90,a:-3}]]},
+ {t:"The campaign bus won't start",p:"It has stopped outside a rally that isn't yours. They've offered biscuits.",o:[["Accept the biscuits",{a:4,o:3}],["Get out and push",{a:3,f:-60}]]},
+ {t:"A reporter has a calculator",p:"They would like to see how the sums add up.",opp:1,o:[["Show your working",{a:2,o:-3,f:-60}],["Point at the other side's sums",{o:-7,a:-3}]]},
+ {t:"A very small poll",p:"Two people were asked. One of them drives your car.",opp:1,o:[["Publish it",{g:[{o:-10},{a:-5}]}],["Keep it for morale",{f:90}]]}
+];
 // Election promises: kept(state) is true, false, or null while undecided
 const hired=s=>s.own.reduce((a,b)=>a+b,0)-s.hs; // not counting the head start
 const PROMISES=[
- {id:"tray",n:"Clear the in-tray",d:"Answer 8 briefings this term.",kept:s=>s.tb>=8||null,now:s=>`${Math.min(8,s.tb)} of 8 answered`},
+ {id:"tray",n:"Clear the in-tray",d:"Answer 5 briefings or campaign stops this term.",kept:s=>s.tb>=5||null,now:s=>`${Math.min(5,s.tb)} of 5 answered`},
  {id:"steady",n:"Steady hands",d:"Never fall below 45% approval this term.",kept:s=>s.tlow>=45,now:s=>`Lowest so far ${Math.floor(s.tlow)}%`},
- {id:"birds",n:"A home for every kererū",d:"Catch 5 kererū this term.",kept:s=>s.tk>=5||null,now:s=>`${Math.min(5,s.tk)} of 5 caught`},
+ {id:"birds",n:"A home for every kererū",d:"Catch 4 kererū this term.",kept:s=>s.tk>=4||null,now:s=>`${Math.min(4,s.tk)} of 4 caught`},
  {id:"order",n:"Do things properly",d:"Never go into urgency this term.",kept:s=>s.tu===0,now:s=>s.tu?"You went into urgency":"No urgency so far"},
  {id:"jobs",n:"Two hundred jobs",d:"Hire 200 people this term.",kept:s=>hired(s)>=200||null,now:s=>`${Math.min(200,hired(s))} of 200 hired`},
  {id:"build",n:"A hundred-day plan",d:"Pass 25 reforms this term.",kept:s=>s.ups.length-s.hr>=25||null,now:s=>`${Math.min(25,s.ups.length-s.hr)} of 25 passed`}
@@ -422,6 +437,9 @@ const TOPICS=[
  {id:"swipe",n:"A swipe at The Other Lot",a:0,c:30,h:["The Other Lot can't count, says Minister, holding up four fingers for five","Rival plan “just our plan in a hat”","The Other Lot accused of having a go","Minister brings prop to debate. Prop wins","Rival costings found on back of a pie bag","The Other Lot “reject the premise” of Tuesday"]}
 ];
 const FLASH={
+  settled:["First 100 days end. Government asks for another 100","Honeymoon over. Sunburn to be reviewed"],
+  called:["Election called. Nation reaches for the remote","Election called. Corflute shortage feared"],
+  polls:["Polls open. Sausages already gone","Polling day. Orange pen on a string reported missing"],
   landslide:["Landslide confirmed. Geologists asked to stop ringing","Election night over by 7.04 pm. Snacks untouched"],
   behind:["Winner trails in polls, wins anyway. Pollsters lie down in dark room"],
   election:["Election result in. Returning officer returns","Voters return government, keep the receipt","Polling booth sausage named the real winner"],
@@ -512,12 +530,15 @@ const TIPS=[
  {id:"con",t:"Time to write a constitution",at:()=>$("t-elect"),when:()=>lawsDue()>0&&tab!=="elect",over:()=>tab==="elect"||!lawsDue(),p:()=>`You hold every seat in the House. In the Election tab you can trade them for clauses that change the rules for good. Write ${FINISHED} to finish the constitution, and the game.`},
  {id:"dare",t:"Challenge terms",at:()=>$("t-elect"),when:()=>daresOn()&&tab!=="elect"&&!lawsDue(),over:()=>tab==="elect"||!daresOn(),p:"You can now take on a restriction for a term, such as no consultants. Each one you complete makes everything 10% faster for good. They're at the bottom of the Election tab."},
  {id:"cab",t:"Appoint a minister",at:()=>way("cab"),when:()=>slots()>S.cab.length,over:()=>tab==="cab",p:"You've earned a cabinet seat. Each minister bends one rule in your favour, and they stay on through elections."},
+ {id:"term",t:"A term now has three parts",at:()=>$("term"),when:()=>S.terms>=TERM.from&&!$("term").hidden,over:()=>S.camp!==null,p:()=>"In your first 100 days, reforms cost 25% less and approval holds up better. Then you govern. From 7 minutes in you can call an election, which starts a 3 minute campaign. The polls wait for you."},
  {id:"bud",t:"It's Budget day",at:()=>way("bud"),when:()=>budgetDue()&&tab!=="bud",over:()=>tab==="bud"||!budgetDue(),p:"Once a term you split ten billion between five areas, and each one gives you a bonus until the next election. It's under Government."}
 ];
 
 /* ============ state ============ */
 // What's new, newest first. Give each release the next number: everyone sees the screen once per number
 const CHANGES=[
+ {v:22,n:"The Full Term",add:["From your second term, each term has three parts: your first 100 days, governing, and a campaign. The bar under approval shows where you are.","In your first 100 days, reforms cost 25% less and approval settles 10 points higher.","Call an election from 7 minutes in and the campaign begins. For 3 minutes the House rises, briefings become campaign stops, and announcements win 2 more points each. Polling day waits until you're ready."],
+  better:["Later terms used to fly past in 3 minutes. Now there's time for the Budget, a promise and a debate, and a full game is still about as long.","Two election promises are easier: answer 5 briefings, not 8, and catch 4 kererū, not 5.","If you're partway through a term, you can call an election straight away."]},
  {v:21,better:["The news banner looks like a news banner again: bright, with a red tag, and red all over when it's breaking."],fix:["On small phones, the walkthrough could leave the next button half off the screen."]},
  {v:20,add:["Send every minister on a visit at once, each to a different region. The map marks where they are."],better:["News now runs along the top.","The question time clock also waits while you replay the walkthrough."]},
  {v:19,n:"The Caretaker Update",add:["A calmer Beehive: fewer tabs, fewer interruptions, one thing at a time.","Cabinet, Budget and Regions are now under Government. Goals and Honours are under Progress. Settings is the cog.","Question time is at 2:00pm. Pick your moment to go in within 45 seconds, or walk in unprepared and lose approval."],
