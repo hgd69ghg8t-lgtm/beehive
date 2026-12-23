@@ -34,7 +34,7 @@ Work in the order below, with a commit for each part. **If a part isn't right, l
   | Enough seats for a clause | Ready to write clause 3 of 5 |
   | Finished | Constitution finished |
 
-- **The Next bar lasts all game.** It stops after term 2 today. Add what it's missing for later terms: write a clause, fund a regional project you can afford, and answer a warning. Add a "Next bar" switch to More options. It's on by default, but stays off for anyone who skipped the walkthrough.
+- **The Next bar lasts all game.** It stops after term 2 today. Add what it's missing for later terms: write a clause, and fund a regional project you can afford. Add a "Next bar" switch to More options. It's on by default, but stays off for anyone who skipped the walkthrough.
 - **Say what papers are for.** The first card should make clear that papers win seats, 61 seats let you govern alone, and the game ends with a constitution. Keep it as short as it is now.
 
 ## 3. A simpler game
@@ -121,7 +121,7 @@ The approved mockup is beside this file on the branch `claude/modest-cray-dw1bxw
 ## Tests
 
 - Cover every rule above. Don't weaken or delete a check, except where this file changes the rule, and list those in the pull request.
-- Teach `tests/pacing.js` to pick Budgets, use urgency, write one clause at a time and answer warnings. Give before and after figures.
+- Teach `tests/pacing.js` to pick Budgets, use urgency and write one clause at a time. Give before and after figures.
 
 | Rough target | Active | Casual |
 |---|---|---|
