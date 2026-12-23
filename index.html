@@ -133,17 +133,20 @@ dialog h2,dialog p,.coach h2,.toast{overflow-wrap:anywhere}
 .bulk{display:flex;align-items:center;gap:6px;margin-bottom:6px}
 .bulk span{padding-top:3px;margin-right:4px;font-weight:700}
 .bulk button{padding:7px 12px 4px;border-radius:3px;font-weight:700;background:var(--leather-deep)}
+.bulk{flex-wrap:wrap}.bulk .all{margin-left:auto;width:176px;padding:5px 6px 2px;line-height:1.1;font-weight:800}.bulk .all small{display:block;font-size:12.5px;font-weight:600;white-space:nowrap}.bulk .all.ready{background:var(--kowhai);color:var(--ink)}
 .bulk button[aria-pressed=true]{background:var(--paper);color:var(--ink)}
-.dept{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:left;padding:11px 8px 9px;border-bottom:1px solid #34705D}
+.dept{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:left;padding:8px 8px 6px;border-bottom:1px solid #34705D}
 .dept .lv{font-size:32px;font-weight:900;line-height:1;text-align:center;color:var(--mint)}
 .dept .nm{display:block;font-size:18px;font-weight:800;line-height:1.2}
 .dept .nm span{font-weight:600;color:var(--mint)}
 .dept .rt{display:block;font-size:14.5px;font-weight:700;color:var(--mint);line-height:1.3}
 .dept .ds,.up span,.tray p,.coach p,dialog p{text-wrap:pretty}
 .dept .ds{font-size:14.5px;color:#DCEAE3;line-height:1.3}
-.price{min-width:104px;text-align:center;padding:9px 10px 5px;border-radius:3px;background:var(--leather-deep);color:var(--mint);font-weight:800;font-size:15px;line-height:1.15}
+.price{width:148px;white-space:nowrap;text-align:center;padding:9px 10px 5px;border-radius:3px;background:var(--leather-deep);color:var(--mint);font-weight:800;font-size:15px;line-height:1.15}
 .price small{display:block;font-size:13px;font-weight:600}
 .can .price{background:var(--kowhai);color:var(--ink)}
+.dept .rt b{font-weight:800;color:var(--paper)}.dept .nm span{font-size:14px;margin-left:4px}.dept .price{font-size:17px}
+.dept .rt .note{padding:1px 8px 0;border-radius:3px;background:var(--paper);color:var(--ink)}
 .can:hover{background:var(--leather-lit)}
 .dept.locked{cursor:default}
 .dept.locked .nm,.dept.locked .ds{color:var(--mint)}
@@ -187,6 +190,9 @@ dialog :focus-visible{outline-color:var(--copper)}
 .toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);opacity:0;background:var(--paper);color:var(--ink);padding:12px 18px 9px;border-radius:4px;font-weight:700;pointer-events:none;transition:.25s;z-index:20;width:max-content;max-width:calc(100% - 28px);box-shadow:0 6px 24px rgba(0,0,0,.35)}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 
+@media (max-width:900px){.bulk .all{width:100%;padding:8px 6px 5px}}
+/* ---- what's new ---- */
+.log h3{font-size:16px;font-weight:800;margin:14px 0 2px}.log ul{margin:0;padding-left:20px;list-style:disc}.log li{margin:4px 0;line-height:1.35}.log summary{margin-top:16px;padding:6px 0;font-weight:800;cursor:pointer}.log .ver{font-size:19px;font-weight:900;margin-top:16px}
 /* ---- goals, and floors that fit the screen ---- */
 .goal{padding:9px 0 12px}.goal+.goal{border-top:1px solid #34705D}.goals .goal p{font-size:17px}
 .gbar{height:10px;margin-top:7px;border-radius:3px;background:#0E2F27;overflow:hidden}.gbar i{display:block;height:100%;background:var(--kowhai);transform-origin:left}
@@ -194,8 +200,8 @@ dialog :focus-visible{outline-color:var(--copper)}
 .tight{padding-top:10px!important;padding-bottom:6px!important}.guided .tight{padding-bottom:6px!important}
 .dense .dept{height:var(--rh);padding-top:0;padding-bottom:0;overflow:hidden}
 .dense .dept:not(.locked) .ds,.dense .locked .rt{display:none}
-.dense .lv{font-size:22px}.dense .nm{font-size:16px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dense .rt,.dense .ds{font-size:13.500px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.dense .price{padding:4px 8px 1px;font-size:14px;line-height:1.05}.dense .price small{font-size:12px}
+.dense .locked .ds{display:block}.dense .lv{font-size:22px}.dense .nm{font-size:16px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dense .rt,.dense .ds{font-size:13.500px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dense .price{width:176px;padding:4px 6px 1px;font-size:14px;line-height:1.05}.dense .price small{font-size:12px}
 
 /* ---- help for new players ---- */
 .pre .meter,.pre .day,.pre .line>:not(.bal){display:none}
@@ -282,7 +288,7 @@ dialog :focus-visible{outline-color:var(--copper)}
   .desk{padding:0 12px 10px}
   .news{padding:9px 14px 6px}
 }
-@media (max-width:420px){.dept{grid-template-columns:32px minmax(0,1fr) auto;gap:8px;padding-left:0;padding-right:0}.price{min-width:92px;font-size:14px}.dept .lv{font-size:22px}}
+@media (max-width:420px){.dept{grid-template-columns:32px minmax(0,1fr) auto;gap:8px;padding-left:0;padding-right:0}.price{width:132px;font-size:14px}.dense .price{width:146px;padding:4px 3px 1px;font-size:12.5px}.dept .lv{font-size:22px}}
 @media (min-width:901px) and (max-height:720px){.tray{height:142px}.tally{padding-top:12px}}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{transition:none!important}
@@ -351,7 +357,7 @@ dialog :focus-visible{outline-color:var(--copper)}
     </div>
     </div>
     <div class="pane" id="p-hire" role="tabpanel" aria-labelledby="t-hire">
-      <div class="bulk" id="bulk"><span>Hire</span><button data-n="1">1</button><button data-n="10">10</button><button data-n="100">100</button><button data-n="next" title="Hire up to the next reform">Next reform</button><button data-n="max">Max</button></div>
+      <div class="bulk" id="bulk"><span>Hire</span><button data-n="1">1</button><button data-n="10">10</button><button data-n="100">100</button><button data-n="next" title="Hire up to the next reform">Next reform</button><button data-n="max">Max</button><button class="all" id="hireAll" title="Spend your forms on the best hires across every floor"></button></div>
       <div id="depts"></div>
     </div>
     <div class="pane" id="p-goals" role="tabpanel" aria-labelledby="t-goals" hidden><h2 id="goalT"></h2><p id="goalP" style="margin:4px 0 12px"></p><div class="goals" id="goals"></div><div id="goalX"></div></div>
@@ -393,7 +399,7 @@ dialog :focus-visible{outline-color:var(--copper)}
       <dl class="keys" id="stats"></dl>
       <h3>Settings</h3>
       <div class="vol"><label for="vol">Sound volume</label><input type="range" id="vol" min="0" max="100" step="5"><b id="volN"></b></div>
-      <div class="row"><button class="btn" id="bigB"></button><button class="btn" id="hcB"></button><button class="btn" id="skyB"></button><button class="btn" id="numB"></button><button class="btn" id="papB"></button><button class="btn" id="relB"></button><button class="btn" id="keyB">Keyboard shortcuts</button><button class="btn" id="tourB">Replay the tour</button><button class="btn" id="legB">See your legacy</button></div>
+      <div class="row"><button class="btn" id="bigB"></button><button class="btn" id="hcB"></button><button class="btn" id="skyB"></button><button class="btn" id="numB"></button><button class="btn" id="papB"></button><button class="btn" id="relB"></button><button class="btn" id="keyB">Keyboard shortcuts</button><button class="btn" id="newB">What's new</button><button class="btn" id="tourB">Replay the tour</button><button class="btn" id="legB">See your legacy</button></div>
       <h3>Saved game</h3>
       <p>Your game saves itself in this browser, so there's nothing you need to do. To keep a backup or carry on somewhere else, save it to a file and open that file there.</p>
       <div class="row"><button class="btn" id="exp">Save to a file</button><button class="btn" id="imp">Open a saved file</button><button class="btn" id="wipe">Start over</button></div>
@@ -890,7 +896,7 @@ const TIPS=[
  {id:"house",t:"This is how you win",at:()=>$("t-elect"),when:()=>early()&&shown("elect")&&seatGain()<1&&tab!=="elect",over:()=>tab==="elect"||!early(),p:"Win elections to collect seats. Hold 61 of the 120 and you govern alone. Your first election opens at about a million forms, so keep growing."},
  {id:"goal",t:"Three things to aim for",at:()=>$("t-goals"),when:()=>early()&&shown("goals")&&tab!=="goals",over:()=>tab==="goals"||!early(),p:"Your goals have their own tab. Each one pays forms, and finishing all three wins you an extra seat."},
  {id:"bird",t:"A kererū!",when:()=>document.querySelector(".bird")?.getBoundingClientRect().top>0,over:()=>!document.querySelector(".bird"),p:"Catch it before it flies off. It carries either a sack of forms or a very productive mood."},
- {id:"next",t:"Hire faster",at:()=>$("bulk"),when:()=>S.own[0]>=10&&tab==="hire",over:()=>tab!=="hire"||bulk!==1,p:"You can now hire several at once. “Next reform” hires just enough to unlock the next upgrade for that floor."},
+ {id:"next",t:"Hire faster",at:()=>$("bulk"),when:()=>S.own[0]>=10&&tab==="hire",over:()=>tab!=="hire"||bulk!==1,p:"You can now hire several at once. “Next reform” hires just enough to unlock the next upgrade for that floor. “Hire all” spends your forms on the best hires across every floor."},
  {id:"urg",t:"In a hurry?",at:()=>$("urgency"),when:()=>S.own[2]>=3&&S.urgCd<=0&&S.apv>=50,over:()=>S.urgCd>0,p:"Going into urgency triples everything for a short time, but it costs you approval. Best used when you're popular."},
  {id:"day",t:"Something's on",at:()=>$("day"),when:()=>S.day,over:()=>!S.day,p:"The order paper changes the rules for a minute at a time. It's worth a glance before you spend big."},
  {id:"elect",t:"You could win a seat",at:()=>$("t-elect"),when:()=>seatGain()>0,over:()=>tab==="elect",p:"You can call an election whenever you like. Waiting for 2 or 3 seats makes the reset more worthwhile, and higher approval wins more."},
@@ -904,6 +910,15 @@ const TIPS=[
 ];
 
 /* ============ state ============ */
+// What's new, newest first. Give each release the next number: everyone sees the screen once per number
+const CHANGES=[
+ {v:14,add:["Hire all: one button that spends your forms on the best hires across every floor.","This screen. It opens once after each update, and you can find it again in the Office tab."],
+  better:["Each floor now says what you have, and its button says what you'd get and what it costs.","When you hire, a note shows how many you just hired and how many you have now."]},
+ {v:13,add:["Goals have their own tab, with progress bars."],better:["All your open floors fit on the screen at once on most screens."],
+  fix:["Announce something now tells you why when it can't go ahead.","Announcing at full approval no longer takes your forms."]},
+ {v:12,add:["A shorter walkthrough that you learn by doing.","A Next bar that shows new players one useful thing to do.","Three new goals each time you finish a set."],better:["The Beehive looks much more like the real one.","The game does less work while it sits idle."]},
+ {v:11,add:["A map of the regions, with projects to fund.","Breaking news, and many more headlines.","The Opposition, question time and an ending.","Name your own prime minister."]},
+];
 
 /* ============ the regions ============ */
 // x and y place each region on the honeycomb. Each project stage adds fx again, d says what one stage does.
@@ -1262,7 +1277,7 @@ function fmt(x,short){
 }
 const wait=t=>t<90?`${Math.ceil(t)} seconds`:t<5400?`${Math.ceil(t/60)} minutes`:`${Math.round(t/3600)} hours`;
 const r1=x=>+x.toFixed(1);
-const rateFmt=x=>x<100?String(+x.toFixed(1)):fmt(x);
+const rateFmt=(x,s)=>x<100?String(+x.toFixed(x<1?2:1)):fmt(x,s);
 const plus=n=>(n>0?"+":n<0?"\u2212":"")+fmt(Math.abs(n),true);
 
 /* ============ doing things ============ */
@@ -1284,10 +1299,31 @@ function stamp(e){
   if(!queued){queued=true;requestAnimationFrame(()=>{queued=false;paint()})}
 }
 const isOpen=i=>S.ch==="lean"&&i===5?false:i===0||S.own[i]>0||S.own[i-1]>0||(S.ch==="lean"&&i===6&&S.own[4]>0);
+// Hire all: open any floor you can afford, then keep taking the best value for money until nothing is affordable
+function planAll(){
+  const add=DEPTS.map(()=>0),f=fx(),each=DEPTS.map((_,i)=>deptEach(i)),own=[...S.own],price=i=>Math.ceil(DEPTS[i].c*f.cost*1.15**own[i]),now=own.map((_,i)=>price(i));let left=S.forms,gain=0,n=0;
+  const open=i=>!(S.ch==="lean"&&i===5)&&(i===0||own[i]>0||own[i-1]>0||(S.ch==="lean"&&i===6&&own[4]>0));
+  for(;n<5000;n++){
+    let best=-1;for(let i=0;i<add.length;i++)if(now[i]<=left&&open(i)){if(!own[i]){best=i;break}if(best<0||now[i]/each[i]<now[best]/each[best])best=i}
+    if(best<0)break;left-=now[best];own[best]++;add[best]++;gain+=each[best];now[best]=price(best);
+  }
+  return {add,n,gain};
+}
+function hireAll(){
+  const p=planAll();if(!p.n){toast("Not enough forms to hire anyone yet.");return}
+  let got=0,floors=0;p.add.forEach((n,i)=>{if(n&&hire(i,n,true)){got+=n;floors++;hired1(i,n)}});
+  sound("buy");toast(`Hired ${GROUPED.format(got)} ${got===1?"person":"people"} on ${floors} ${floors===1?"floor":"floors"}. That's ${rateFmt(p.gain)} more a second.`);allAt=0;paint();
+}
+let allAt=0,allPlan={n:0,gain:0};
+// For a moment, the "You have" line says what you just got. Quick hires in a row add up in one note
+function hired1(i,n){
+  const el=deptEls[i],now=Date.now();el.got=now-(el.at||0)<1400?el.got+n:n;el.at=now;
+  el.n=null;clearTimeout(el.off);el.off=setTimeout(()=>{el.got=0;el.n=null},1400);
+}
 function hire(i,how=bulk,quiet){
   if(!isOpen(i))return false;
   const n=buyN(i,how),c=costOf(i,n);if(S.forms<c)return false;
-  S.forms-=c;S.own[i]+=n;lights();if(!quiet){sound("buy");paint()}return true;
+  S.forms-=c;S.own[i]+=n;lights();if(!quiet){sound("buy");hired1(i,n);paint()}return true;
 }
 function reform(id){
   const u=UPS.find(u=>u.id===id);if(!u||S.ups.includes(id)||S.forms<u.c||S.ch==="quo")return;
@@ -1681,14 +1717,14 @@ const css=(n,k,v)=>{if(n["_"+k]!==v){n["_"+k]=v;k[0]==="-"?n.style.setProperty(k
 const ANN_BAR=$("announce").querySelector("i"),URG_BAR=$("urgency").querySelector("i");
 const html=(n,t)=>{if(n._h!==t){n._h=t;n.innerHTML=t}};
 // When the floors stop fitting on the screen, make the rows shorter so they all show. The jokes move to the tooltip
-let dense=false,fitSig="";
+let dense=false,narrow=false,fitSig="";
 function fit(n){
   const sig=[n,innerWidth,innerHeight,S.big,$("nx").hidden,$("bulk").hidden,$("t-hire").parentNode.className].join();if(sig===fitSig)return;fitSig=sig;
   const box=$("depts"),pane=$("p-hire"),phone=innerWidth<=900,z=[1,1.12,1.26][S.big];cls(box,"dense",false);cls(pane,"tight",false);
   const space=()=>phone?innerHeight-$("top").offsetHeight-(box.getBoundingClientRect().top-pane.getBoundingClientRect().top)-($("nx").hidden?0:$("nx").offsetHeight):pane.getBoundingClientRect().bottom-box.getBoundingClientRect().top-pane.scrollTop;
   dense=box.getBoundingClientRect().height>space()-10;
   if(dense){cls(box,"dense",true);cls(pane,"tight",true);css(box,"--rh",Math.max(38,Math.min(60,Math.floor((space()-6)/n/z*10)/10))+"px")}
-  deptEls.forEach(e=>e.n=null);
+  narrow=deptEls[0].nm.parentNode.clientWidth<285;deptEls.forEach(e=>e.n=null);
 }
 let frame=0; // each floor's rate is refreshed twice a second, or at once when you hire
 function paint(){
@@ -1734,11 +1770,19 @@ function paint(){
     cls(el.b,"locked",!open);
     if(!open){html(el.nm,i>9?"Locked basement":"Vacant floor");if(S.ch==="lean"&&i===5){txt(el.rt,"");txt(el.ds,"No consultants this term. That's the challenge.");html(el.pr,"Closed");dis(el.b,true);cls(el.b,"can",false);return}txt(el.rt,"");txt(el.ds,`Staff level ${LV(i-1)} to open this one.`);html(el.pr,"Closed");dis(el.b,true);cls(el.b,"can",false);return}
     const n=buyN(i),c=costOf(i,n),ok=S.forms>=c;
-    html(el.nm,D.n+(S.own[i]?` <span>× ${S.own[i]}</span>`:""));
-    const mine=deptEach(i)*S.own[i],nt=nextTier(i);if(el.n!==S.own[i]||(frame+i)%5===0){el.n=S.own[i];txt(el.rt,S.own[i]?dense?`${rateFmt(mine)} a second${nt?`, reform at ${nt}`:""}`:`${rateFmt(mine)} per second (${mine/fps<.01?"under 1":Math.round(mine/fps*100)}%)${nt?`, reform at ${nt}`:""}`:dense?"Nobody here yet":"")}txt(el.ds,D.d);
-    html(el.pr,`${fmt(c,true)}<small>hire ${n}</small>`);dis(el.b,!ok);cls(el.b,"can",ok);
+    // left: what you have. Button: what you would get, and what it costs
+    const nt=nextTier(i);html(el.nm,D.n+(nt&&!dense&&innerWidth>600&&S.own[i]?` <span>reform at ${nt}</span>`:""));txt(el.ds,D.d);
+    if(el.n!==S.own[i]||el.k!==n||(frame+i)%5===0){
+      const each=deptEach(i),mine=each*S.own[i],slim=dense&&narrow;el.n=S.own[i];el.k=n;el.gain=`+${rateFmt(each*n,true)} a second`;
+      html(el.rt,el.got?`<b class="note">+${GROUPED.format(el.got)} hired, now ${GROUPED.format(S.own[i])}</b>`:S.own[i]?`<b>You have ${GROUPED.format(S.own[i])}</b>${slim?`, ${rateFmt(mine,true)}/s`:`, making ${rateFmt(mine,dense)} a second`}`:"<b>You have none yet</b>");
+    }
+    html(el.pr,dense?`Hire ${n} for ${fmt(c,true)}<small>${el.gain}</small>`:`Hire ${n}<small>${el.gain}</small><small>Costs ${fmt(c,true)} forms</small>`);dis(el.b,!ok);cls(el.b,"can",ok);
   });
-  if(rows)fit(rows);
+  if(rows){
+    if(!$("bulk").hidden&&Date.now()>=allAt){allAt=Date.now()+500;allPlan=planAll()}
+    html($("hireAll"),`Hire all<small>${allPlan.n?`${GROUPED.format(allPlan.n)} more, +${rateFmt(allPlan.gain,true)} a second`:"Not enough forms yet"}</small>`);cls($("hireAll"),"ready",allPlan.n);
+    fit(rows);
+  }
   if(tab==="ups"){
     const sig=ready.map(u=>u.id).join();
     if((S.ch==="quo"?"quo":sig)!==upsSig){upsSig=S.ch==="quo"?"quo":sig;$("ups").innerHTML=S.ch==="quo"?"<h2>No reforms this term</h2><p>That's the challenge.</p>":ready.length?ready.map(u=>`<button class="up" data-u="${u.id}"><span><b>${u.n}</b>${u.d}</span><span class="price">${fmt(u.c,true)}</span></button>`).join(""):"<h2>No reforms on the table</h2><p>Hire 10 of any role to draft its first reform.</p>";upEls=[...$("ups").querySelectorAll(".up")]}
@@ -1788,7 +1832,7 @@ function paint(){
 function setTab(t){
   tab=t;document.querySelectorAll("[data-tab]").forEach(b=>{const on=b.dataset.tab===t;b.setAttribute("aria-selected",on);b.tabIndex=on?0:-1;$("p-"+b.dataset.tab).hidden=!on});paint();
 }
-function setBulk(n){bulk=n;document.querySelectorAll("#bulk button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.n===String(n)));paint()}
+function setBulk(n){bulk=n;document.querySelectorAll("#bulk [data-n]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.n===String(n)));paint()}
 let lastNews="",flashT=0;
 const lately=[]; // don't repeat recent incidents
 function breaking(){ // an incident nobody planned, with a small effect
@@ -1964,6 +2008,20 @@ function away(sec){ // reduced speed and limited hours, both improvable
   if($("dlg").open||S.pending||S.picks)return;
   show(`<h2>Back from the bach</h2><p>While you were away the public service kept going at ${Math.round(F.away*100)}% speed and processed <b>${fmt(g)}</b> forms.</p><button class="opt" data-x="ok"><b>Back to work</b></button>`,()=>$("dlg").close());
 }
+// What's new: once per release, to everyone. Kept outside the save, so starting over doesn't bring it back
+const SEEN="beehive-seen";
+function whatsNew(seen=0){
+  const part=(h,a)=>a?`<h3>${h}</h3><ul>${a.map(t=>`<li>${t}</li>`).join("")}</ul>`:"",body=c=>part("New",c.add)+part("Better",c.better)+part("Fixed",c.fix);
+  const fresh1=CHANGES.filter((c,i)=>!i||(seen&&c.v>seen)),old=CHANGES.filter(c=>!fresh1.includes(c)),ver=c=>`<p class="ver">Version ${c.v}</p>`;
+  show(`<div class="log"><h2>What's new in Beehive</h2>${S.tut===0?"<p>First time here? Close this and a short walkthrough will show you how to play.</p>":""}${fresh1.map(c=>ver(c)+body(c)).join("")}${old.length?`<details><summary>Earlier updates</summary>${old.map(c=>ver(c)+body(c)).join("")}</details>`:""}</div><button class="opt" data-x="ok" autofocus style="margin-top:18px"><b>${S.tut===0?"Start playing":"Back to the game"}</b></button>`,()=>$("dlg").close());
+}
+function newsOnce(){ // waits its turn behind any other box
+  let seen=0;try{seen=+localStorage.getItem(SEEN)||0}catch{}
+  if(seen>=CHANGES[0].v)return;
+  if($("dlg").open){$("dlg").addEventListener("close",()=>newsOnce(),{once:true});return}
+  try{localStorage.setItem(SEEN,CHANGES[0].v)}catch{}
+  whatsNew(seen);
+}
 let canSave=true,paused=false;
 // Only one tab may play at a time, otherwise two tabs would overwrite each other's save.
 const ME=Math.random().toString(36).slice(2),TAB=KEY+"-tab";
@@ -1995,7 +2053,7 @@ hold($("hive"),stamp,180);
 $("hive").addEventListener("click",e=>{if(!held||!e.detail)stamp(e)});
 // after a mouse click, let go of the button so Space goes back to stamping
 document.addEventListener("click",e=>{if(e.detail&&!$("dlg").open)e.target.closest("button")?.blur()});
-const KEYS=[["Space","Stamp a form (or hold the mouse down)"],["1 to 9, 0","Hire on levels 1 to 10"],["Shift + 1 to 4","Hire in basements B1 to B4"],["M","Change how many you hire at once"],["R","Pass every reform you can afford"],["A","Announce something"],["U","Go into urgency"],["Z and X","Answer a briefing, left or right"],["K","Catch the kererū"],["T","Take question time"],["G","Go to the regions"],["C","Challenge your rivals' costings"],["Q and E","Previous and next tab"],["?","Show this list"]];
+const KEYS=[["Space","Stamp a form (or hold the mouse down)"],["1 to 9, 0","Hire on levels 1 to 10"],["Shift + 1 to 4","Hire in basements B1 to B4"],["M","Change how many you hire at once"],["H","Hire all: the best hires you can afford"],["R","Pass every reform you can afford"],["A","Announce something"],["U","Go into urgency"],["Z and X","Answer a briefing, left or right"],["K","Catch the kererū"],["T","Take question time"],["G","Go to the regions"],["C","Challenge your rivals' costings"],["Q and E","Previous and next tab"],["?","Show this list"]];
 const keyList=()=>`<dl class="keys">${KEYS.map(k=>`<dt>${k[0]}</dt><dd>${k[1]}</dd>`).join("")}</dl>`;
 const help=()=>show(`<h2>Keyboard shortcuts</h2>${keyList()}<button class="opt" data-x="ok"><b>Close</b></button>`,()=>$("dlg").close());
 document.addEventListener("keydown",e=>{
@@ -2009,15 +2067,15 @@ document.addEventListener("keydown",e=>{
     if(e.key==="Enter"&&!$("coGo").hidden&&!e.target.closest("button")){$("coGo").click();return}
   }
   const go=k=>{const i=tabs.findIndex(b=>b.dataset.tab===tab);for(let n=1;n<tabs.length;n++){const b=tabs[(i+k*n+tabs.length*n)%tabs.length];if(!b.hidden){setTab(b.dataset.tab);break}}};
-  const f={m:()=>{const b=[...document.querySelectorAll("#bulk button")],i=b.findIndex(x=>x.dataset.n===String(bulk));b[(i+1)%b.length].click()},
-    r:()=>shown("ups")&&passAll(),a:()=>shown("desk")&&announce(),u:()=>shown("urg")&&urgency(),z:()=>answer(0),x:()=>answer(1),k:()=>document.querySelector(".bird")?.click(),t:askMe,c:challenge,g:()=>regOn()&&setTab("reg"),q:()=>go(-1),e:()=>go(1),"?":help}[e.key.toLowerCase()];
+  const f={m:()=>{const b=[...document.querySelectorAll("#bulk [data-n]")],i=b.findIndex(x=>x.dataset.n===String(bulk));b[(i+1)%b.length].click()},
+    r:()=>shown("ups")&&passAll(),h:()=>shown("bulk")&&hireAll(),a:()=>shown("desk")&&announce(),u:()=>shown("urg")&&urgency(),z:()=>answer(0),x:()=>answer(1),k:()=>document.querySelector(".bird")?.click(),t:askMe,c:challenge,g:()=>regOn()&&setTab("reg"),q:()=>go(-1),e:()=>go(1),"?":help}[e.key.toLowerCase()];
   if(f)f();
 });
 $("hive").addEventListener("keydown",e=>{if(e.repeat&&(e.key==="Enter"||e.key===" "))e.preventDefault()});
 $("announce").onclick=announce;$("urgency").onclick=urgency;$("callEl").onclick=callElection;
 $("tray").onclick=e=>{const b=e.target.closest("[data-k]");if(b)answer(+b.dataset.k)};
 $("ups").onclick=e=>{const b=e.target.closest("[data-u]");if(b)reform(b.dataset.u)};
-$("bulk").onclick=e=>{const b=e.target.closest("button");if(b)setBulk(+b.dataset.n||b.dataset.n)};
+$("bulk").onclick=e=>{const b=e.target.closest("[data-n]");if(b)setBulk(+b.dataset.n||b.dataset.n)};$("hireAll").onclick=hireAll;
 const tabs=[...document.querySelectorAll("[data-tab]")];
 tabs.forEach((b,i)=>{b.onclick=()=>{setTab(b.dataset.tab);const y=document.querySelector(".lobby").offsetTop;if(innerWidth<=900&&scrollY>y)scrollTo(0,y)}; // on phones, start each tab from its top
   b.onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){let j=i;do j=(j+d+tabs.length)%tabs.length;while(tabs[j].hidden);const n=tabs[j];setTab(n.dataset.tab);n.focus()}}});
@@ -2068,6 +2126,7 @@ looks();weather();setInterval(()=>{season=seasonOn(new Date())},600000);
 lights();tray();setBulk(1);setTab("hire");news();
 if(gone>60)away(gone);
 if(S.picks)pickLaw();else if(S.pending)coalition(0);else if(S.askP)makePromise();
+newsOnce();$("newB").onclick=()=>whatsNew();
 setInterval(loop,100);setInterval(save,10000);setInterval(news,11000);
 </script>
 </body>

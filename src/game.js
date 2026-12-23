@@ -184,7 +184,7 @@ function fmt(x,short){
 }
 const wait=t=>t<90?`${Math.ceil(t)} seconds`:t<5400?`${Math.ceil(t/60)} minutes`:`${Math.round(t/3600)} hours`;
 const r1=x=>+x.toFixed(1);
-const rateFmt=x=>x<100?String(+x.toFixed(1)):fmt(x);
+const rateFmt=(x,s)=>x<100?String(+x.toFixed(x<1?2:1)):fmt(x,s);
 const plus=n=>(n>0?"+":n<0?"\u2212":"")+fmt(Math.abs(n),true);
 
 /* ============ doing things ============ */
@@ -206,10 +206,31 @@ function stamp(e){
   if(!queued){queued=true;requestAnimationFrame(()=>{queued=false;paint()})}
 }
 const isOpen=i=>S.ch==="lean"&&i===5?false:i===0||S.own[i]>0||S.own[i-1]>0||(S.ch==="lean"&&i===6&&S.own[4]>0);
+// Hire all: open any floor you can afford, then keep taking the best value for money until nothing is affordable
+function planAll(){
+  const add=DEPTS.map(()=>0),f=fx(),each=DEPTS.map((_,i)=>deptEach(i)),own=[...S.own],price=i=>Math.ceil(DEPTS[i].c*f.cost*1.15**own[i]),now=own.map((_,i)=>price(i));let left=S.forms,gain=0,n=0;
+  const open=i=>!(S.ch==="lean"&&i===5)&&(i===0||own[i]>0||own[i-1]>0||(S.ch==="lean"&&i===6&&own[4]>0));
+  for(;n<5000;n++){
+    let best=-1;for(let i=0;i<add.length;i++)if(now[i]<=left&&open(i)){if(!own[i]){best=i;break}if(best<0||now[i]/each[i]<now[best]/each[best])best=i}
+    if(best<0)break;left-=now[best];own[best]++;add[best]++;gain+=each[best];now[best]=price(best);
+  }
+  return {add,n,gain};
+}
+function hireAll(){
+  const p=planAll();if(!p.n){toast("Not enough forms to hire anyone yet.");return}
+  let got=0,floors=0;p.add.forEach((n,i)=>{if(n&&hire(i,n,true)){got+=n;floors++;hired1(i,n)}});
+  sound("buy");toast(`Hired ${GROUPED.format(got)} ${got===1?"person":"people"} on ${floors} ${floors===1?"floor":"floors"}. That's ${rateFmt(p.gain)} more a second.`);allAt=0;paint();
+}
+let allAt=0,allPlan={n:0,gain:0};
+// For a moment, the "You have" line says what you just got. Quick hires in a row add up in one note
+function hired1(i,n){
+  const el=deptEls[i],now=Date.now();el.got=now-(el.at||0)<1400?el.got+n:n;el.at=now;
+  el.n=null;clearTimeout(el.off);el.off=setTimeout(()=>{el.got=0;el.n=null},1400);
+}
 function hire(i,how=bulk,quiet){
   if(!isOpen(i))return false;
   const n=buyN(i,how),c=costOf(i,n);if(S.forms<c)return false;
-  S.forms-=c;S.own[i]+=n;lights();if(!quiet){sound("buy");paint()}return true;
+  S.forms-=c;S.own[i]+=n;lights();if(!quiet){sound("buy");hired1(i,n);paint()}return true;
 }
 function reform(id){
   const u=UPS.find(u=>u.id===id);if(!u||S.ups.includes(id)||S.forms<u.c||S.ch==="quo")return;
@@ -603,14 +624,14 @@ const css=(n,k,v)=>{if(n["_"+k]!==v){n["_"+k]=v;k[0]==="-"?n.style.setProperty(k
 const ANN_BAR=$("announce").querySelector("i"),URG_BAR=$("urgency").querySelector("i");
 const html=(n,t)=>{if(n._h!==t){n._h=t;n.innerHTML=t}};
 // When the floors stop fitting on the screen, make the rows shorter so they all show. The jokes move to the tooltip
-let dense=false,fitSig="";
+let dense=false,narrow=false,fitSig="";
 function fit(n){
   const sig=[n,innerWidth,innerHeight,S.big,$("nx").hidden,$("bulk").hidden,$("t-hire").parentNode.className].join();if(sig===fitSig)return;fitSig=sig;
   const box=$("depts"),pane=$("p-hire"),phone=innerWidth<=900,z=[1,1.12,1.26][S.big];cls(box,"dense",false);cls(pane,"tight",false);
   const space=()=>phone?innerHeight-$("top").offsetHeight-(box.getBoundingClientRect().top-pane.getBoundingClientRect().top)-($("nx").hidden?0:$("nx").offsetHeight):pane.getBoundingClientRect().bottom-box.getBoundingClientRect().top-pane.scrollTop;
   dense=box.getBoundingClientRect().height>space()-10;
   if(dense){cls(box,"dense",true);cls(pane,"tight",true);css(box,"--rh",Math.max(38,Math.min(60,Math.floor((space()-6)/n/z*10)/10))+"px")}
-  deptEls.forEach(e=>e.n=null);
+  narrow=deptEls[0].nm.parentNode.clientWidth<285;deptEls.forEach(e=>e.n=null);
 }
 let frame=0; // each floor's rate is refreshed twice a second, or at once when you hire
 function paint(){
@@ -656,11 +677,19 @@ function paint(){
     cls(el.b,"locked",!open);
     if(!open){html(el.nm,i>9?"Locked basement":"Vacant floor");if(S.ch==="lean"&&i===5){txt(el.rt,"");txt(el.ds,"No consultants this term. That's the challenge.");html(el.pr,"Closed");dis(el.b,true);cls(el.b,"can",false);return}txt(el.rt,"");txt(el.ds,`Staff level ${LV(i-1)} to open this one.`);html(el.pr,"Closed");dis(el.b,true);cls(el.b,"can",false);return}
     const n=buyN(i),c=costOf(i,n),ok=S.forms>=c;
-    html(el.nm,D.n+(S.own[i]?` <span>× ${S.own[i]}</span>`:""));
-    const mine=deptEach(i)*S.own[i],nt=nextTier(i);if(el.n!==S.own[i]||(frame+i)%5===0){el.n=S.own[i];txt(el.rt,S.own[i]?dense?`${rateFmt(mine)} a second${nt?`, reform at ${nt}`:""}`:`${rateFmt(mine)} per second (${mine/fps<.01?"under 1":Math.round(mine/fps*100)}%)${nt?`, reform at ${nt}`:""}`:dense?"Nobody here yet":"")}txt(el.ds,D.d);
-    html(el.pr,`${fmt(c,true)}<small>hire ${n}</small>`);dis(el.b,!ok);cls(el.b,"can",ok);
+    // left: what you have. Button: what you would get, and what it costs
+    const nt=nextTier(i);html(el.nm,D.n+(nt&&!dense&&innerWidth>600&&S.own[i]?` <span>reform at ${nt}</span>`:""));txt(el.ds,D.d);
+    if(el.n!==S.own[i]||el.k!==n||(frame+i)%5===0){
+      const each=deptEach(i),mine=each*S.own[i],slim=dense&&narrow;el.n=S.own[i];el.k=n;el.gain=`+${rateFmt(each*n,true)} a second`;
+      html(el.rt,el.got?`<b class="note">+${GROUPED.format(el.got)} hired, now ${GROUPED.format(S.own[i])}</b>`:S.own[i]?`<b>You have ${GROUPED.format(S.own[i])}</b>${slim?`, ${rateFmt(mine,true)}/s`:`, making ${rateFmt(mine,dense)} a second`}`:"<b>You have none yet</b>");
+    }
+    html(el.pr,dense?`Hire ${n} for ${fmt(c,true)}<small>${el.gain}</small>`:`Hire ${n}<small>${el.gain}</small><small>Costs ${fmt(c,true)} forms</small>`);dis(el.b,!ok);cls(el.b,"can",ok);
   });
-  if(rows)fit(rows);
+  if(rows){
+    if(!$("bulk").hidden&&Date.now()>=allAt){allAt=Date.now()+500;allPlan=planAll()}
+    html($("hireAll"),`Hire all<small>${allPlan.n?`${GROUPED.format(allPlan.n)} more, +${rateFmt(allPlan.gain,true)} a second`:"Not enough forms yet"}</small>`);cls($("hireAll"),"ready",allPlan.n);
+    fit(rows);
+  }
   if(tab==="ups"){
     const sig=ready.map(u=>u.id).join();
     if((S.ch==="quo"?"quo":sig)!==upsSig){upsSig=S.ch==="quo"?"quo":sig;$("ups").innerHTML=S.ch==="quo"?"<h2>No reforms this term</h2><p>That's the challenge.</p>":ready.length?ready.map(u=>`<button class="up" data-u="${u.id}"><span><b>${u.n}</b>${u.d}</span><span class="price">${fmt(u.c,true)}</span></button>`).join(""):"<h2>No reforms on the table</h2><p>Hire 10 of any role to draft its first reform.</p>";upEls=[...$("ups").querySelectorAll(".up")]}
@@ -710,7 +739,7 @@ function paint(){
 function setTab(t){
   tab=t;document.querySelectorAll("[data-tab]").forEach(b=>{const on=b.dataset.tab===t;b.setAttribute("aria-selected",on);b.tabIndex=on?0:-1;$("p-"+b.dataset.tab).hidden=!on});paint();
 }
-function setBulk(n){bulk=n;document.querySelectorAll("#bulk button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.n===String(n)));paint()}
+function setBulk(n){bulk=n;document.querySelectorAll("#bulk [data-n]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.n===String(n)));paint()}
 let lastNews="",flashT=0;
 const lately=[]; // don't repeat recent incidents
 function breaking(){ // an incident nobody planned, with a small effect
@@ -886,6 +915,20 @@ function away(sec){ // reduced speed and limited hours, both improvable
   if($("dlg").open||S.pending||S.picks)return;
   show(`<h2>Back from the bach</h2><p>While you were away the public service kept going at ${Math.round(F.away*100)}% speed and processed <b>${fmt(g)}</b> forms.</p><button class="opt" data-x="ok"><b>Back to work</b></button>`,()=>$("dlg").close());
 }
+// What's new: once per release, to everyone. Kept outside the save, so starting over doesn't bring it back
+const SEEN="beehive-seen";
+function whatsNew(seen=0){
+  const part=(h,a)=>a?`<h3>${h}</h3><ul>${a.map(t=>`<li>${t}</li>`).join("")}</ul>`:"",body=c=>part("New",c.add)+part("Better",c.better)+part("Fixed",c.fix);
+  const fresh1=CHANGES.filter((c,i)=>!i||(seen&&c.v>seen)),old=CHANGES.filter(c=>!fresh1.includes(c)),ver=c=>`<p class="ver">Version ${c.v}</p>`;
+  show(`<div class="log"><h2>What's new in Beehive</h2>${S.tut===0?"<p>First time here? Close this and a short walkthrough will show you how to play.</p>":""}${fresh1.map(c=>ver(c)+body(c)).join("")}${old.length?`<details><summary>Earlier updates</summary>${old.map(c=>ver(c)+body(c)).join("")}</details>`:""}</div><button class="opt" data-x="ok" autofocus style="margin-top:18px"><b>${S.tut===0?"Start playing":"Back to the game"}</b></button>`,()=>$("dlg").close());
+}
+function newsOnce(){ // waits its turn behind any other box
+  let seen=0;try{seen=+localStorage.getItem(SEEN)||0}catch{}
+  if(seen>=CHANGES[0].v)return;
+  if($("dlg").open){$("dlg").addEventListener("close",()=>newsOnce(),{once:true});return}
+  try{localStorage.setItem(SEEN,CHANGES[0].v)}catch{}
+  whatsNew(seen);
+}
 let canSave=true,paused=false;
 // Only one tab may play at a time, otherwise two tabs would overwrite each other's save.
 const ME=Math.random().toString(36).slice(2),TAB=KEY+"-tab";
@@ -917,7 +960,7 @@ hold($("hive"),stamp,180);
 $("hive").addEventListener("click",e=>{if(!held||!e.detail)stamp(e)});
 // after a mouse click, let go of the button so Space goes back to stamping
 document.addEventListener("click",e=>{if(e.detail&&!$("dlg").open)e.target.closest("button")?.blur()});
-const KEYS=[["Space","Stamp a form (or hold the mouse down)"],["1 to 9, 0","Hire on levels 1 to 10"],["Shift + 1 to 4","Hire in basements B1 to B4"],["M","Change how many you hire at once"],["R","Pass every reform you can afford"],["A","Announce something"],["U","Go into urgency"],["Z and X","Answer a briefing, left or right"],["K","Catch the kererū"],["T","Take question time"],["G","Go to the regions"],["C","Challenge your rivals' costings"],["Q and E","Previous and next tab"],["?","Show this list"]];
+const KEYS=[["Space","Stamp a form (or hold the mouse down)"],["1 to 9, 0","Hire on levels 1 to 10"],["Shift + 1 to 4","Hire in basements B1 to B4"],["M","Change how many you hire at once"],["H","Hire all: the best hires you can afford"],["R","Pass every reform you can afford"],["A","Announce something"],["U","Go into urgency"],["Z and X","Answer a briefing, left or right"],["K","Catch the kererū"],["T","Take question time"],["G","Go to the regions"],["C","Challenge your rivals' costings"],["Q and E","Previous and next tab"],["?","Show this list"]];
 const keyList=()=>`<dl class="keys">${KEYS.map(k=>`<dt>${k[0]}</dt><dd>${k[1]}</dd>`).join("")}</dl>`;
 const help=()=>show(`<h2>Keyboard shortcuts</h2>${keyList()}<button class="opt" data-x="ok"><b>Close</b></button>`,()=>$("dlg").close());
 document.addEventListener("keydown",e=>{
@@ -931,15 +974,15 @@ document.addEventListener("keydown",e=>{
     if(e.key==="Enter"&&!$("coGo").hidden&&!e.target.closest("button")){$("coGo").click();return}
   }
   const go=k=>{const i=tabs.findIndex(b=>b.dataset.tab===tab);for(let n=1;n<tabs.length;n++){const b=tabs[(i+k*n+tabs.length*n)%tabs.length];if(!b.hidden){setTab(b.dataset.tab);break}}};
-  const f={m:()=>{const b=[...document.querySelectorAll("#bulk button")],i=b.findIndex(x=>x.dataset.n===String(bulk));b[(i+1)%b.length].click()},
-    r:()=>shown("ups")&&passAll(),a:()=>shown("desk")&&announce(),u:()=>shown("urg")&&urgency(),z:()=>answer(0),x:()=>answer(1),k:()=>document.querySelector(".bird")?.click(),t:askMe,c:challenge,g:()=>regOn()&&setTab("reg"),q:()=>go(-1),e:()=>go(1),"?":help}[e.key.toLowerCase()];
+  const f={m:()=>{const b=[...document.querySelectorAll("#bulk [data-n]")],i=b.findIndex(x=>x.dataset.n===String(bulk));b[(i+1)%b.length].click()},
+    r:()=>shown("ups")&&passAll(),h:()=>shown("bulk")&&hireAll(),a:()=>shown("desk")&&announce(),u:()=>shown("urg")&&urgency(),z:()=>answer(0),x:()=>answer(1),k:()=>document.querySelector(".bird")?.click(),t:askMe,c:challenge,g:()=>regOn()&&setTab("reg"),q:()=>go(-1),e:()=>go(1),"?":help}[e.key.toLowerCase()];
   if(f)f();
 });
 $("hive").addEventListener("keydown",e=>{if(e.repeat&&(e.key==="Enter"||e.key===" "))e.preventDefault()});
 $("announce").onclick=announce;$("urgency").onclick=urgency;$("callEl").onclick=callElection;
 $("tray").onclick=e=>{const b=e.target.closest("[data-k]");if(b)answer(+b.dataset.k)};
 $("ups").onclick=e=>{const b=e.target.closest("[data-u]");if(b)reform(b.dataset.u)};
-$("bulk").onclick=e=>{const b=e.target.closest("button");if(b)setBulk(+b.dataset.n||b.dataset.n)};
+$("bulk").onclick=e=>{const b=e.target.closest("[data-n]");if(b)setBulk(+b.dataset.n||b.dataset.n)};$("hireAll").onclick=hireAll;
 const tabs=[...document.querySelectorAll("[data-tab]")];
 tabs.forEach((b,i)=>{b.onclick=()=>{setTab(b.dataset.tab);const y=document.querySelector(".lobby").offsetTop;if(innerWidth<=900&&scrollY>y)scrollTo(0,y)}; // on phones, start each tab from its top
   b.onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){let j=i;do j=(j+d+tabs.length)%tabs.length;while(tabs[j].hidden);const n=tabs[j];setTab(n.dataset.tab);n.focus()}}});
@@ -990,4 +1033,5 @@ looks();weather();setInterval(()=>{season=seasonOn(new Date())},600000);
 lights();tray();setBulk(1);setTab("hire");news();
 if(gone>60)away(gone);
 if(S.picks)pickLaw();else if(S.pending)coalition(0);else if(S.askP)makePromise();
+newsOnce();$("newB").onclick=()=>whatsNew();
 setInterval(loop,100);setInterval(save,10000);setInterval(news,11000);

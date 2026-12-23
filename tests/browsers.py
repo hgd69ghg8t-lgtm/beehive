@@ -4,7 +4,7 @@ from selenium import webdriver
 from selenium.webdriver.common.by import By
 from selenium.webdriver.common.action_chains import ActionChains
 from selenium.webdriver.common.keys import Keys
-k=sys.argv[1]; HERE=os.path.dirname(os.path.abspath(__file__)); OUT=os.path.join(HERE,'out'); os.makedirs(OUT,exist_ok=True); os.chdir(OUT); PAGE=os.path.join(OUT,'page-%s.html'%k); open(PAGE,'w').write(open(os.path.join(HERE,'..','index.html')).read().replace('<meta charset="utf-8">','<meta charset="utf-8"><script>window.ERR=[];Date.prototype.getMonth=()=>5;addEventListener("error",e=>ERR.push(e.message));addEventListener("unhandledrejection",e=>ERR.push(""+e.reason))</script>',1)); FF=os.environ.get('FIREFOX','firefox'); GD=os.environ.get('GECKODRIVER','geckodriver')
+k=sys.argv[1]; HERE=os.path.dirname(os.path.abspath(__file__)); OUT=os.path.join(HERE,'out'); os.makedirs(OUT,exist_ok=True); os.chdir(OUT); PAGE=os.path.join(OUT,'page-%s.html'%k); open(PAGE,'w').write(open(os.path.join(HERE,'..','index.html')).read().replace('<meta charset="utf-8">','<meta charset="utf-8"><script>const g=Storage.prototype.getItem;Storage.prototype.getItem=function(k){return k==="beehive-seen"?"1e9":g.call(this,k)};window.ERR=[];Date.prototype.getMonth=()=>5;addEventListener("error",e=>ERR.push(e.message));addEventListener("unhandledrejection",e=>ERR.push(""+e.reason))</script>',1)); FF=os.environ.get('FIREFOX','firefox'); GD=os.environ.get('GECKODRIVER','geckodriver')
 if k=='firefox':
     from selenium.webdriver.firefox.service import Service
     o=webdriver.FirefoxOptions();o.add_argument('-headless');o.binary_location=FF

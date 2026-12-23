@@ -481,7 +481,7 @@ const TIPS=[
  {id:"house",t:"This is how you win",at:()=>$("t-elect"),when:()=>early()&&shown("elect")&&seatGain()<1&&tab!=="elect",over:()=>tab==="elect"||!early(),p:"Win elections to collect seats. Hold 61 of the 120 and you govern alone. Your first election opens at about a million forms, so keep growing."},
  {id:"goal",t:"Three things to aim for",at:()=>$("t-goals"),when:()=>early()&&shown("goals")&&tab!=="goals",over:()=>tab==="goals"||!early(),p:"Your goals have their own tab. Each one pays forms, and finishing all three wins you an extra seat."},
  {id:"bird",t:"A kererū!",when:()=>document.querySelector(".bird")?.getBoundingClientRect().top>0,over:()=>!document.querySelector(".bird"),p:"Catch it before it flies off. It carries either a sack of forms or a very productive mood."},
- {id:"next",t:"Hire faster",at:()=>$("bulk"),when:()=>S.own[0]>=10&&tab==="hire",over:()=>tab!=="hire"||bulk!==1,p:"You can now hire several at once. “Next reform” hires just enough to unlock the next upgrade for that floor."},
+ {id:"next",t:"Hire faster",at:()=>$("bulk"),when:()=>S.own[0]>=10&&tab==="hire",over:()=>tab!=="hire"||bulk!==1,p:"You can now hire several at once. “Next reform” hires just enough to unlock the next upgrade for that floor. “Hire all” spends your forms on the best hires across every floor."},
  {id:"urg",t:"In a hurry?",at:()=>$("urgency"),when:()=>S.own[2]>=3&&S.urgCd<=0&&S.apv>=50,over:()=>S.urgCd>0,p:"Going into urgency triples everything for a short time, but it costs you approval. Best used when you're popular."},
  {id:"day",t:"Something's on",at:()=>$("day"),when:()=>S.day,over:()=>!S.day,p:"The order paper changes the rules for a minute at a time. It's worth a glance before you spend big."},
  {id:"elect",t:"You could win a seat",at:()=>$("t-elect"),when:()=>seatGain()>0,over:()=>tab==="elect",p:"You can call an election whenever you like. Waiting for 2 or 3 seats makes the reset more worthwhile, and higher approval wins more."},
@@ -495,3 +495,12 @@ const TIPS=[
 ];
 
 /* ============ state ============ */
+// What's new, newest first. Give each release the next number: everyone sees the screen once per number
+const CHANGES=[
+ {v:14,add:["Hire all: one button that spends your forms on the best hires across every floor.","This screen. It opens once after each update, and you can find it again in the Office tab."],
+  better:["Each floor now says what you have, and its button says what you'd get and what it costs.","When you hire, a note shows how many you just hired and how many you have now."]},
+ {v:13,add:["Goals have their own tab, with progress bars."],better:["All your open floors fit on the screen at once on most screens."],
+  fix:["Announce something now tells you why when it can't go ahead.","Announcing at full approval no longer takes your forms."]},
+ {v:12,add:["A shorter walkthrough that you learn by doing.","A Next bar that shows new players one useful thing to do.","Three new goals each time you finish a set."],better:["The Beehive looks much more like the real one.","The game does less work while it sits idle."]},
+ {v:11,add:["A map of the regions, with projects to fund.","Breaking news, and many more headlines.","The Opposition, question time and an ending.","Name your own prime minister."]},
+];
