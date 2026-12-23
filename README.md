@@ -23,6 +23,10 @@ It's free, and it saves as you go here too. The two versions keep separate saves
 
 ## Hot off the photocopier
 
+**Version 27: Tell the Beehive**
+
+- A feedback button in Settings. Submissions are open, and nobody will form a committee.
+
 **Version 26**
 
 - Forms are now papers. A paper explaining this is on its way up to you.
@@ -47,7 +51,9 @@ It's free, and it saves as you go here too. The two versions keep separate saves
 
 ## Feedback
 
-Submissions are open. Found a bug, got stuck, or thought of a better joke? [Tell me about it](https://github.com/hgd69ghg8t-lgtm/beehive/issues/new).
+Submissions are open. Found a bug, got stuck, or thought of a better joke? **[Tell the Beehive](https://forms.gle/Z4fRr25amxuaXhq28)**. It takes about a minute, and you don't need an account.
+
+Rather use GitHub? [Open an issue](https://github.com/hgd69ghg8t-lgtm/beehive/issues/new).
 
 Most useful to know:
 

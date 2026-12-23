@@ -575,7 +575,11 @@ const TIPS=[
 // ver is major.minor.fix. A release whose ver doesn't end in .0 is a fix, and doesn't open the screen by itself.
 // Players see the build count until SHOW_VER is true. Only the owner decides when that is
 const SHOW_VER=false;
+// The feedback form. The numbers are the form's own names for two of its questions
+const FORM={url:"https://docs.google.com/forms/d/e/1FAIpQLSf7CXhbALP9frjocFkzS1TwrVk9SF79pSDSEVCwradYfENaTg/viewform?usp=pp_url",device:"entry.1901406207",version:"entry.1381161421",
+  vote:"One election down. Any feedback? “Tell the Beehive” is in Settings.",end:"If you have thoughts on how it went, “Tell the Beehive” is in Settings. It's the one form here that gets read."};
 const CHANGES=[
+ {v:27,ver:"0.27.0",n:"Tell the Beehive",add:["There's a new “Tell the Beehive” button in Settings. Found a bug, got stuck or thought of a better joke? It opens a short form, and a real person reads the answers."]},
  {v:26,ver:"0.26.0",n:"Papers, Please Note",better:["Forms are now papers, which is what government calls them. You have exactly as many as before."]},
  {v:25,n:"The Floors, Tidied",better:["Hire all and every floor's button are now the same size, in one straight line, with the price first and what you get underneath.","1, 10 and Max are one switch, and Hire all sits beside it on phones too.","Floors that aren't open yet are just an outline."],fixed:["Long floor names and big numbers are no longer cut off."]},
  {v:24,n:"Hung Parliament",add:["Win a close election but end up with fewer than 61 seats, and nobody can govern alone. Your first one comes early. Partners offer better deals than usual, and want three things in return. You can agree to disagree on one.","Until you sign, you're in caretaker mode: floors work at 75%, with no reforms, urgency or Budget. Hold out, and partners drop a demand each minute, but you lose approval.","A new honour, and headlines from outside the talks."],
