@@ -29,7 +29,7 @@ function clean(o){ // only accept well-formed values, so a mangled save can't br
   f.opp=num(o.opp,OPP.start,0,100);f.relaxed=!!o.relaxed;f.gentle=o.gentle===true;
   f.asked=Array.isArray(o.asked)?o.asked.filter(i=>QUESTIONS[i]).slice(-30):[];
   f.scandal=o.scandal&&SCANDALS[o.scandal.i]?{i:o.scandal.i,at:Math.floor(num(o.scandal.at,0,0,3))}:null;
-  f.exp={};for(const m of MINISTERS)if(o.exp&&m.id in o.exp)f.exp[m.id]=Math.floor(num(o.exp[m.id],0,0,5));
+  f.exp={};for(const m of MINISTERS)if(o.exp&&typeof o.exp==="object"&&m.id in o.exp)f.exp[m.id]=Math.floor(num(o.exp[m.id],0,0,5));
   f.gaffe=typeof o.gaffe==="string"&&GAFFES[o.gaffe]&&Array.isArray(o.cab)&&o.cab.includes(o.gaffe)?o.gaffe:null;
   f.brief=o.brief==="ask"&&f.terms>1||o.brief==="scandal"&&f.scandal||o.brief==="gaffe"&&f.gaffe?o.brief:typeof o.brief==="number"&&BRIEFS[o.brief]?o.brief:null;
   f.askT=f.brief==="ask"?num(o.askT,0,0,GAP.bell)||GAP.bell:0;
