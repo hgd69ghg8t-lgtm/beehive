@@ -51,9 +51,9 @@ It's free, and it saves as you go here too. The two versions keep separate saves
 
 ## Feedback
 
-Submissions are open. Found a bug, got stuck, or thought of a better joke? **[Tell the Beehive](https://forms.gle/Z4fRr25amxuaXhq28)**. It's a short form, and there's a button for it in the game's Settings too.
+Submissions are open. Found a bug, got stuck, or thought of a better joke? **[Tell the Beehive](https://forms.gle/Z4fRr25amxuaXhq28)**. It takes about a minute, and you don't need an account.
 
-If you use GitHub, you can [open an issue](https://github.com/hgd69ghg8t-lgtm/beehive/issues/new) instead.
+Rather use GitHub? [Open an issue](https://github.com/hgd69ghg8t-lgtm/beehive/issues/new).
 
 Most useful to know:
 
