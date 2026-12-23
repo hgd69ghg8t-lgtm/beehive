@@ -138,12 +138,14 @@ ul.plain{margin:8px 0 0;padding-left:20px}ul.plain li{margin:4px 0}
 .goals p{display:flex;justify-content:space-between;gap:14px;max-width:none;font-size:15px;line-height:1.3;margin-top:4px}
 .goals b{white-space:nowrap}
 .goals .got{color:var(--mint)}.goals .got b{color:var(--kowhai)}
-.bulk{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+.bulk,#depts{--bw:176px}
+.bulk{display:flex;align-items:center;gap:6px;margin-bottom:6px;padding-right:var(--gut,0)}
+.sw{display:flex;border-radius:4px;overflow:hidden;background:var(--leather-deep)}.sw button+button{border-left:1px solid #34705D}
 .bulk span{padding-top:3px;margin-right:4px;font-weight:700}
-.bulk button{padding:7px 12px 4px;border-radius:3px;font-weight:700;background:var(--leather-deep)}
-.bulk{flex-wrap:wrap}.bulk .all{margin-left:auto;width:176px;padding:5px 6px 2px;line-height:1.1;font-weight:800}.bulk .all small{display:block;font-size:12.5px;font-weight:600;white-space:nowrap}.bulk .all.ready{background:var(--kowhai);color:var(--ink)}
+.bulk button{padding:9px 14px 6px;font-weight:700;background:var(--leather-deep)}.sw button:focus-visible{outline-offset:-3px}
+.bulk .all,.dept .price{flex:none;width:var(--bw);padding:5px 4px 2px;border-radius:3px;font-size:14px;font-weight:800;line-height:1.15;white-space:nowrap;text-align:center}.bulk .all{margin-left:auto}.bulk .all small,.dept .price small{display:block;font-size:12.5px;font-weight:600}.bulk .all.ready{background:var(--kowhai);color:var(--ink)}
 .bulk button[aria-pressed=true]{background:var(--paper);color:var(--ink)}
-.dept{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:left;padding:8px 8px 6px;border-bottom:1px solid #34705D}
+.dept{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:left;padding:8px 0 6px;border-bottom:1px solid #34705D}
 .dept .lv{font-size:32px;font-weight:900;line-height:1;text-align:center;color:var(--mint)}
 .dept .nm{display:block;font-size:18px;font-weight:800;line-height:1.2}
 .dept .nm span{font-weight:600;color:var(--mint)}
@@ -153,10 +155,10 @@ ul.plain{margin:8px 0 0;padding-left:20px}ul.plain li{margin:4px 0}
 .price{width:148px;white-space:nowrap;text-align:center;padding:9px 10px 5px;border-radius:3px;background:var(--leather-deep);color:var(--mint);font-weight:800;font-size:15px;line-height:1.15}
 .price small{display:block;font-size:13px;font-weight:600}
 .can .price{background:var(--kowhai);color:var(--ink)}
-.dept .rt b{font-weight:800;color:var(--paper)}.dept .nm span{font-size:14px;margin-left:4px}.dept .price{font-size:17px}
+.dept .rt b{font-weight:800;color:var(--paper)}.dept .nm span{font-size:14px;margin-left:4px}
 .dept .rt .note{padding:1px 8px 0;border-radius:3px;background:var(--paper);color:var(--ink)}
 .can:hover{background:var(--leather-lit)}
-.dept.locked{cursor:default}
+.dept.locked{cursor:default}.dept.locked .price{padding:10px 4px 7px;background:none;box-shadow:inset 0 0 0 1.5px #4E8A76}
 .dept.locked .nm,.dept.locked .ds{color:var(--mint)}
 .up{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:left;padding:11px 8px 9px;border-bottom:1px solid #34705D}
 .up b{font-size:17px;font-weight:800;display:block;line-height:1.2}
@@ -198,7 +200,7 @@ dialog :focus-visible{outline-color:var(--copper)}
 .toast{position:fixed;left:50%;top:5px;transform:translate(-50%,-20px);opacity:0;background:var(--ink);color:var(--paper);padding:12px 18px 9px;border-radius:4px;font-weight:700;pointer-events:none;transition:.25s;z-index:20;width:max-content;max-width:calc(100% - 28px);box-shadow:0 6px 24px rgba(0,0,0,.35)}
 .toast.low{top:auto;bottom:22px}.toast.show{opacity:1;transform:translate(-50%,0)}
 
-@media (max-width:900px){.bulk .all{width:100%;padding:8px 6px 5px}}
+
 .choices button.off{opacity:.78;cursor:not-allowed}.choices button.off:hover{background:var(--mint)}
 /* ---- Budget day, and the locked map ---- */
 .split{list-style:none;margin:6px 0 0;padding:0}.split li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 14px;padding:4px 0 2px;line-height:1.3}
@@ -227,10 +229,18 @@ dialog :focus-visible{outline-color:var(--copper)}
 .goal{padding:9px 0 12px}.goal+.goal{border-top:1px solid #34705D}.goals .goal p{font-size:17px}
 .gbar{height:10px;margin-top:7px;border-radius:3px;background:#0E2F27;overflow:hidden}.gbar i{display:block;height:100%;background:var(--kowhai);transform-origin:left}
 .tight{padding-top:10px!important;padding-bottom:6px!important}.guided .tight{padding-bottom:6px!important}
-.dense .dept{height:var(--rh);padding-top:0;padding-bottom:0;overflow:hidden}
+.dense .dept{min-height:var(--rh);padding-top:0;padding-bottom:0;overflow:hidden}
 .dense .dept:not(.locked) .ds,.dense .locked .rt{display:none}
-.dense .locked .ds{display:block}.dense .lv{font-size:22px}.dense .nm{font-size:16px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dense .rt,.dense .ds{font-size:13.500px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.dense .price{width:176px;padding:4px 6px 1px;font-size:14px;line-height:1.05}.dense .price small{font-size:12px}
+.dense .locked .ds{display:block}.dense .lv{font-size:22px}.dense .nm{font-size:16px;line-height:1.1}.dense .rt,.dense .ds{font-size:13.5px;line-height:1.15}
+.dense .price{line-height:1.05}.dense .locked .price{padding:7px 4px 4px}
+/* narrow panels: phones, small windows, large text */
+.slim :is(.bulk,#depts){--bw:148px}.slim .dept{grid-template-columns:24px minmax(0,1fr) auto;gap:8px}.slim .dept .lv{font-size:20px}
+.slim .dept .price,.slim .bulk .all{font-size:12.5px;padding-left:2px;padding-right:2px}.slim .dept .price small,.slim .bulk .all small{font-size:12px}
+.slim .dense .nm{font-size:14.5px;line-height:1.05}.slim .dense :is(.rt,.ds){font-size:12.5px;line-height:1.1}.slim .sw button{padding-left:12px;padding-right:12px}
+.mini :is(.bulk,#depts){--bw:126px}.mini .dept{grid-template-columns:18px minmax(0,1fr) auto;gap:6px}.mini .dept .lv{font-size:16px}
+.mini .dept .price,.mini .bulk .all{font-size:10.5px}.mini .dept .price small,.mini .bulk .all small{font-size:10.5px}.mini .sw button{padding-left:7px;padding-right:7px;font-size:14px}
+.mini .dept .nm{font-size:13.5px}.mini .dept :is(.rt,.ds){font-size:12px}.dept :is(.nm,.rt,.ds){overflow-wrap:break-word}
+.tiny .dept .nm{font-size:12.5px;line-height:1}.tiny .dept :is(.rt,.ds){font-size:11.5px;line-height:1.05}.tiny .dept .price{padding-top:3px;padding-bottom:0;line-height:1}
 
 /* ---- help for new players ---- */
 .pre .mrow,.pre .meter,.pre .day,.pre .line>:not(.bal){display:none}
@@ -310,14 +320,14 @@ dialog :focus-visible{outline-color:var(--copper)}
   .approval,.tabs{padding-left:14px;padding-right:14px}
   .top{position:sticky;top:0;z-index:6;box-shadow:0 4px 12px rgba(9,32,30,.35)}
   .approval{padding-top:10px;padding-bottom:4px}.approval b{font-size:17px}.bal{display:block}#apvx{display:none}.day{margin-top:5px!important}
-  .bulk button{padding:12px 13px 9px}.dept,.up{scroll-margin-top:200px}
-  .tabs{padding:0 8px;gap:0;justify-content:space-between}.tabs button{padding:13px 4px 10px;font-size:14px;white-space:nowrap}.tabs .gear{margin:0;padding:10px 4px 6px}.subs{margin:12px 14px 0}.subs button{padding:11px 6px 8px}.bulk{flex-wrap:wrap}.bulk span{display:none}
+  .sw button{padding:12px 14px 9px}.bulk .all{padding:8px 4px 5px}.dept,.up{scroll-margin-top:200px}
+  .tabs{padding:0 8px;gap:0;justify-content:space-between}.tabs button{padding:13px 4px 10px;font-size:14px;white-space:nowrap}.tabs .gear{margin:0;padding:10px 4px 6px}.subs{margin:12px 14px 0}.subs button{padding:11px 6px 8px}.bulk span{display:none}
   .duo,#urgency{grid-column:1/-1}.duo #annQ{width:104px}
   .traybox{height:204px}.big1 .traybox{height:270px}.big2 .traybox{height:360px}.lawn{height:372px}.hills{bottom:354px}
   .desk{padding:0 12px 10px}
   .news{height:66px;padding:3px 12px 0;font-size:14px;line-height:1.2}.news b{margin-right:9px;padding:4px 7px 2px;font-size:13px}.big1 .news{height:84px}.big2 .news{height:112px}
 }
-@media (max-width:420px){.dept{grid-template-columns:32px minmax(0,1fr) auto;gap:8px;padding-left:0;padding-right:0}.price{width:132px;font-size:14px}.dense .price{width:146px;padding:4px 3px 1px;font-size:12.5px}.dept .lv{font-size:22px}}
+@media (max-width:420px){.price{width:132px;font-size:14px}}
 @media (min-width:901px) and (max-height:720px){.traybox{height:142px}.tally{padding-top:12px}}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{transition:none!important}
@@ -394,7 +404,7 @@ dialog :focus-visible{outline-color:var(--copper)}
       <button role="tab" id="t-hon" data-sub="hon" aria-controls="p-hon">Honours</button>
     </div>
     <div class="pane" id="p-hire" role="tabpanel" aria-labelledby="t-hire">
-      <div class="bulk" id="bulk"><span>Hire</span><button data-n="1">1</button><button data-n="10">10</button><button data-n="max">Max</button><button class="all" id="hireAll" title="Spend your forms on the best hires across every floor"></button></div>
+      <div class="bulk" id="bulk"><span>Hire</span><div class="sw" role="group" aria-label="How many to hire at once"><button data-n="1">1</button><button data-n="10">10</button><button data-n="max">Max</button></div><button class="all" id="hireAll" title="Spend your forms on the best hires across every floor"></button></div>
       <div id="depts"></div>
     </div>
     <div class="pane" id="p-goals" role="tabpanel" aria-labelledby="t-goals" hidden><h2 id="goalT"></h2><p id="goalP" style="margin:4px 0 12px"></p><div class="goals" id="goals"></div><div id="goalX"></div></div>
@@ -1027,6 +1037,7 @@ const TIPS=[
 /* ============ state ============ */
 // What's new, newest first. Give each release the next number: everyone sees the screen once per number
 const CHANGES=[
+ {v:25,n:"The Floors, Tidied",better:["Hire all and every floor's button are now the same size, in one straight line, with the price first and what you get underneath.","1, 10 and Max are one switch, and Hire all sits beside it on phones too.","Floors that aren't open yet are just an outline."],fixed:["Long floor names and big numbers are no longer cut off."]},
  {v:24,n:"Hung Parliament",add:["Win a close election but end up with fewer than 61 seats, and nobody can govern alone. Your first one comes early. Partners offer better deals than usual, and want three things in return. You can agree to disagree on one.","Until you sign, you're in caretaker mode: floors work at 75%, with no reforms, urgency or Budget. Hold out, and partners drop a demand each minute, but you lose approval.","A new honour, and headlines from outside the talks."],
   better:["The election box warns you when a hung Parliament is likely."]},
  {v:23,add:["Over 40 new headlines that keep up with you: coalition talks in your first 100 days, gaffes on the campaign trail, long counts on polling day, and plenty about The Other Lot.","Unpopular leaders may read about their caucus's full support."],better:["Around half the news is now about what's happening in your game."]},
@@ -1528,7 +1539,7 @@ function fmt(x,short){
   let e=Math.min(UNITS.length-1,Math.floor(Math.log10(x)/3)-2),v=x/10**(6+3*e);
   if(v>=999.995&&e<UNITS.length-1){e++;v/=1000}
   const u=UNITS[e];
-  return (v>=1e6?v.toExponential(2):short?v.toFixed(2).replace(".00",""):v.toFixed(2))+" "+(short?({million:"mil",billion:"bil",trillion:"tril"}[u]||u):u);
+  return (v>=1e6?v.toExponential(2):short?v.toFixed(2).replace(".00",""):v.toFixed(2))+" "+(short?({million:"mil",billion:"bil",trillion:"tril",quadrillion:"quad",quintillion:"quint",sextillion:"sextil",septillion:"septil",octillion:"octil"}[u]||u):u);
 }
 const wait=t=>t<90?`${Math.ceil(t)} seconds`:t<5400?`${Math.ceil(t/60)} minutes`:`${Math.round(t/3600)} hours`;
 const r1=x=>+x.toFixed(1);
@@ -2046,21 +2057,34 @@ const step200=x=>`scaleX(${Math.round(x*200)/200})`; // steps too small to see, 
 const ANN_BAR=$("announce").querySelector("i"),URG_BAR=$("urgency").querySelector("i");
 const html=(n,t)=>{if(n._h!==t){n._h=t;n.innerHTML=t}};
 // Rows get shorter until nine fill the screen. After that they keep their size and the list scrolls
-let dense=false,narrow=false,fitSig="",rowsWere=0,showT,lastHire=0;
+let rowText=null,dense=false,narrow=false,mini=false,fitSig="",rowsWere=0,showT,lastHire=0;
 const NINE=9,calm=matchMedia("(prefers-reduced-motion:reduce)");
+function rowSays(i,n){ // what you have, and what the button would add
+  const el=deptEls[i];
+  const each=deptEach(i),mine=each*S.own[i],slim=narrow;el.n=S.own[i];el.k=n;el.gain=`+${rateFmt(each*n,true)} a second`;
+  html(el.rt,el.got?`<b class="note">+${GROUPED.format(el.got)} hired, now ${GROUPED.format(S.own[i])}</b>`:S.own[i]?`<b>${mini?"Have":"You have"} ${GROUPED.format(S.own[i])}</b>${slim?`, ${rateFmt(mine,true).replace(" ","\u00a0")}/s`:`, making ${rateFmt(mine,dense)} a second`}`:`<b>You have none yet</b>${helped(i)?`, Treasury pays ${Math.round(helped(i)*100)}%`:""}`);
+}
+rowText=()=>DEPTS.forEach((_,i)=>{if(!deptEls[i].b.hidden&&isOpen(i))rowSays(i,buyN(i))});
 function fit(n){
   const sig=[n,innerWidth,innerHeight,S.big,$("nx").hidden,$("bulk").hidden,$("t-hire").parentNode.className].join();
   if(sig!==fitSig){
     fitSig=sig;const box=$("depts"),pane=$("p-hire"),phone=innerWidth<=900,z=[1,1.12,1.26][S.big],at=box.scrollTop,bar=$("nx").hidden?0:$("nx").offsetHeight;
-    cls(box,"dense",false);cls(box,"long",false);cls(pane,"tight",false);css(box,"--max","none");
+    narrow=box.offsetWidth<530;cls(pane,"slim",narrow);mini=box.offsetWidth<300;cls(pane,"mini",mini); // by the width of the panel, so large text counts too
+    deptEls.forEach(e=>e.n=null);if(rowText)rowText();
+    cls(box,"dense",false);cls(box,"long",false);cls(box,"tiny",false);cls(pane,"tight",false);css(box,"--max","none");
     const space=()=>phone?innerHeight-$("top").offsetHeight-(box.getBoundingClientRect().top-pane.getBoundingClientRect().top)-bar:pane.getBoundingClientRect().bottom-box.getBoundingClientRect().top-pane.scrollTop;
     dense=box.getBoundingClientRect().height>space()-10;
     if(dense){
       cls(box,"dense",true);cls(pane,"tight",true);const room=space()-6,all=room/n/z,long=n>NINE&&all<56;
       css(box,"--rh",Math.max(38,Math.min(60,Math.floor((long?(room-34*z)/NINE/z:all)*10)/10))+"px");
+      // names that take two lines get their room from the rows that don't
+      const nine=shownRows().slice(0,NINE),aim=long?room-34*z:room;
+      const trim=()=>{for(let k=0;k<6;k++){const over=nine.at(-1).b.getBoundingClientRect().bottom-nine[0].b.getBoundingClientRect().top-aim,at=parseFloat(box.style.getPropertyValue("--rh"));if(over<=0||at<=34)return over<=0;css(box,"--rh",Math.max(34,at-Math.max(.5,over/n/z*(n>NINE?n/NINE:1)))+"px")}return false};
+      if(!trim()){cls(box,"tiny",true);trim()}
       cls(box,"long",long);css(box,"--foot",(phone?bar:0)+"px");if(long&&!phone){css(box,"--max",Math.floor(room/z)+"px");box.scrollTop=at}
     }
-    narrow=deptEls[0].nm.parentNode.clientWidth<285;deptEls.forEach(e=>e.n=null);below();
+    css($("bulk"),"--gut",(phone||!box.classList.contains("long")?0:box.offsetWidth-box.clientWidth+8)+"px"); // keep Hire all in line with the buttons when the list has a scrollbar
+    below();
   }
   if(rowsWere&&n>rowsWere&&n>NINE){clearTimeout(showT);showT=setTimeout(showNew,900)} // a new floor has turned up off the screen
   rowsWere=n;
@@ -2126,13 +2150,10 @@ function paint(){
     const n=buyN(i),c=costOf(i,n),ok=S.forms>=c;
     // left: what you have. Button: what you would get, and what it costs
     const nt=nextTier(i);html(el.nm,D.n+(nt&&!dense&&innerWidth>600&&S.own[i]?` <span>reform at ${nt}</span>`:""));txt(el.ds,D.d);
-    if(el.n!==S.own[i]||el.k!==n||(frame+i)%10===0){
-      const each=deptEach(i),mine=each*S.own[i],slim=dense&&narrow;el.n=S.own[i];el.k=n;el.gain=`+${rateFmt(each*n,true)} a second`;
-      html(el.rt,el.got?`<b class="note">+${GROUPED.format(el.got)} hired, now ${GROUPED.format(S.own[i])}</b>`:S.own[i]?`<b>You have ${GROUPED.format(S.own[i])}</b>${slim?`, ${rateFmt(mine,true)}/s`:`, making ${rateFmt(mine,dense)} a second`}`:`<b>You have none yet</b>${helped(i)?`, Treasury pays ${Math.round(helped(i)*100)}%`:""}`);
-    }
-    if(el.pr._h!=="row"){el.pr.innerHTML="<span></span><small></small><small></small>";el.pr._h="row";el.p=[...el.pr.children]}
-    txt(el.p[0],dense?`Hire ${n} for ${fmt(c,true)}`:`Hire ${n}`);txt(el.p[1],el.gain);txt(el.p[2],dense?"":`Costs ${fmt(c,true)} forms`);
-dis(el.b,!ok);cls(el.b,"can",ok);
+    if(el.n!==S.own[i]||el.k!==n||(frame+i)%10===0)rowSays(i,n);
+    if(el.pr._h!=="row"){el.pr.innerHTML="<span></span><small></small>";el.pr._h="row";el.p=[...el.pr.children]}
+    txt(el.p[0],`Hire ${GROUPED.format(n)} for ${fmt(c,true)}`);txt(el.p[1],el.gain);
+    dis(el.b,!ok);cls(el.b,"can",ok);
   });
   if(rows){
     if(!$("bulk").hidden&&Date.now()>=allAt){allAt=Date.now()+500;allPlan=planAll()}
