@@ -18,6 +18,10 @@ It's free, it works offline, and it saves as you go.
 
 ## Hot off the photocopier
 
+**Version 23**
+
+- Headlines now keep up with you, from coalition talks to the long count. All of them are invented.
+
 **Version 22: The Full Term**
 
 - From your second term, you get 100 days of goodwill, then you have to govern, then you have to campaign.

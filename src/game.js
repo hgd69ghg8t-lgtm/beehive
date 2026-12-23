@@ -932,6 +932,7 @@ function paintTerm(){ // where you are in the term
     txt(e.lastElementChild,(innerWidth<=900||S.big?p.s:p.n)+(now&&left?` ${left}`:""));
   });
 }
+const printed=[]; // topical headlines come from short lists, so rest each one for a while
 let lastNews="",flashT=0;
 const lately=[]; // don't repeat recent incidents
 function breaking(){ // an incident nobody planned, with a small effect
@@ -948,7 +949,9 @@ function strip(t){
 function news(){
   if(Date.now()<flashT)return;$("newsbar").classList.remove("breaking");txt($("newsTag"),"News");
   const pool=(Math.random()<.5?QUOTES:NEWS).filter(n=>n[0](S)).flatMap((n,i)=>n[1]).filter(x=>x!==lastNews),early=S.all<100?NEWS[0][1].filter(x=>x!==lastNews):pool;
-  lastNews=early[Math.floor(Math.random()*early.length)];const n=$("news");n.style.opacity=0;setTimeout(()=>{if(Date.now()<flashT)return;n.textContent=lastNews.replace("{PM}",()=>pmOr("Prime Minister"));n.style.opacity=1},350);
+  const now=S.all<100||S.tut>=0||Math.random()<.5?[]:TOPICAL.filter(n=>n[0](S)).flatMap(n=>n[1]).filter(x=>!printed.includes(x)),list=now.length?now:early;
+  lastNews=list[Math.floor(Math.random()*list.length)];if(now.length){printed.push(lastNews);if(printed.length>12)printed.shift()}
+  const n=$("news");n.style.opacity=0;setTimeout(()=>{if(Date.now()<flashT)return;n.textContent=lastNews.replace("{PM}",()=>pmOr("Prime Minister"));n.style.opacity=1},350);
 }
 
 /* ============ help for new players ============ */

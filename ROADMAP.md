@@ -38,7 +38,9 @@ From term 2, a term has three parts. A first term is as it was.
 
 **Ask players:** does the campaign feel like an event or a wait? Do they do anything different in the first 100 days?
 
-**Next, from the same plan:** headlines drawn from real events with every name, number and object changed, then a hung Parliament with coalition demands, then finishing the constitution at five clauses, not eight.
+**Topical headlines (built, version 23).** Over 40, in `TOPICAL` in `src/content.js`, each tied to a moment: first 100 days, governing, low approval, a scandal, the campaign or polling day. About half the news comes from there. When adding more, change every name, number and object, balance the government with The Other Lot, and leave out anything where people were hurt, lost work or were singled out for who they are.
+
+**Next, from the same plan:** a hung Parliament with coalition demands, then finishing the constitution at five clauses, not eight.
 
 ## The Caretaker Update (built)
 

@@ -707,6 +707,26 @@ const NEWS=[
  [s=>true,["Road cone celebrates tenth birthday at same intersection.","Scientists confirm the wind was, in fact, a bit much.","Cheese roll recognised as infrastructure in Southland.","Minister opens door. Photographer asks for it again, but slower."]]
 ];
 
+// Headlines that suit what you're doing right now. About half of the news comes from here when any apply.
+// Keep them invented: a situation can be familiar, but never use a real name, number or project
+const inHouse=s=>["first","gov"].includes(phase());
+const TOPICAL=[
+ [s=>phase()==="first",["New government cancels last government's bridge. Invoice for bridge arrives.","Government ticks off 46 of 49 promises. Other three asked to wait in the car.","New government scraps big trains, orders nearly as big trains, for later.","Florists freed from 1983 rule on lamp brightness. Florists had not heard of rule.","Ban on offering customers a biscuit lifted. Customers stunned, holding biscuit."]],
+ [s=>phase()==="first"&&s.partner&&s.partner!=="alone",["Coalition deals agreed in three separate rooms. Search begins for one big room.","Coalition partner free to meet all week. Government free the week after.","Partners agree to disagree, then disagree on what was agreed.","Deputy leaders to swap at half-time. Oranges provided."]],
+ [s=>phase()==="gov",["Pothole hotline closes early, having met its target of closing.","Plan to publish plans no longer planned.","Government runs out of term to ask voters about longer terms.","Minister summons head of cheese. Talks constructive. Cheese still expensive.","Government's arms wide open to a third hardware chain. Arms getting tired.","New visitor slogan, “While Stocks Last”, tests poorly with stock.","Official car breaks down again. Spare car sent to wait with it."]],
+ [s=>inHouse()&&s.cab.length>0,["Minister rides mower into lobby. Believed permission had been given.","Minister's advice on late trains: own a horse.","Four ministries become one. Sign now wider than building."]],
+ [s=>inHouse()&&s.apv<42,["Leader has full support of caucus, says leader, counting again.","Leadership vote held in secret. Result so secret that everybody knows it.","Leader calls surprise vote on leader. Leader wins, looks surprised."]],
+ [s=>inHouse()&&s.tu>0,["Bill passes so quickly that its paperwork arrives second.","Law passed overnight. Members keen to find out what it does."]],
+ [s=>inHouse()&&s.own[2]>9,["Select committee receives 31,000 submissions and one free afternoon."]],
+ [s=>inHouse()&&oppOn(),["Speaker rules that answers are optional. Asked why, Speaker moves on.","Speaker bans badges in the House. Commemorative badge planned.","Member sent out for asking why members get sent out."]],
+ [s=>s.scandal,["No inquiry into leak, but leader would love a word with whoever it was.","Leaked memo on stopping leaks praised for its clear layout."]],
+ [s=>oppOn(),["The Other Lot launch secret policy early, as everyone has read it.","The Other Lot find $600 million down back of spreadsheet, call it a typo.","The Other Lot's fiscal plan replaced by error page. Error page is costed.","The Other Lot to explain the details after the election, for suspense.","Colleague gives rival leader eight out of ten. Search on for the two.","Government finds hole in rival plan. Rivals find hole in the hole."]],
+ [s=>phase()==="camp",["Leader praises local team, names wrong team, then wrong sport.","Candidate calls hecklers “poorly briefed pixies”. Pixies request briefing.","Parties try being funny online. Young voters ask them to stop.","Small parties' debate so polite that viewers check the sound.","Latest leaders' debate praised for its recycling."]],
+ [s=>phase()==="poll",["Booth reports that nobody voted. Queue disagrees.","Election coverage crosses live to iceberg. Iceberg too close to call.","Votes counted in a weekend. Checking the counting to take a fortnight."]],
+ [s=>s.own[8]>0,["Harbour crossing decision moved to next year, where there's more room.","Price of harbour crossing kept secret, so as not to spoil it."]],
+ [s=>s.seats>120,["Party wins more seats than it won. Explainer runs to nine pages.","Parliament runs out of chairs. Newest members bring own stools."]]
+];
+
 // The Opposition. Points are poll points out of 100
 const RIVAL="The Other Lot";
 const OPP={start:35,rest:24,pull:.35, // where they settle: rest, plus pull for each point your approval is under 55
@@ -990,6 +1010,7 @@ const TIPS=[
 /* ============ state ============ */
 // What's new, newest first. Give each release the next number: everyone sees the screen once per number
 const CHANGES=[
+ {v:23,add:["Over 40 new headlines that keep up with you: coalition talks in your first 100 days, gaffes on the campaign trail, long counts on polling day, and plenty about The Other Lot.","Unpopular leaders may read about their caucus's full support."],better:["Around half the news is now about what's happening in your game."]},
  {v:22,n:"The Full Term",add:["From your second term, each term has three parts: your first 100 days, governing, and a campaign. The bar under approval shows where you are.","In your first 100 days, reforms cost 25% less and approval settles 10 points higher.","Call an election from 7 minutes in and the campaign begins. For 3 minutes the House rises, briefings become campaign stops, and announcements win 2 more points each. Polling day waits until you're ready."],
   better:["Later terms used to fly past in 3 minutes. Now there's time for the Budget, a promise and a debate, and a full game is still about as long.","Two election promises are easier: answer 5 briefings, not 8, and catch 4 kererū, not 5.","If you're partway through a term, you can call an election straight away."]},
  {v:21,better:["The news banner looks like a news banner again: bright, with a red tag, and red all over when it's breaking."],fix:["On small phones, the walkthrough could leave the next button half off the screen."]},
@@ -2124,6 +2145,7 @@ function paintTerm(){ // where you are in the term
     txt(e.lastElementChild,(innerWidth<=900||S.big?p.s:p.n)+(now&&left?` ${left}`:""));
   });
 }
+const printed=[]; // topical headlines come from short lists, so rest each one for a while
 let lastNews="",flashT=0;
 const lately=[]; // don't repeat recent incidents
 function breaking(){ // an incident nobody planned, with a small effect
@@ -2140,7 +2162,9 @@ function strip(t){
 function news(){
   if(Date.now()<flashT)return;$("newsbar").classList.remove("breaking");txt($("newsTag"),"News");
   const pool=(Math.random()<.5?QUOTES:NEWS).filter(n=>n[0](S)).flatMap((n,i)=>n[1]).filter(x=>x!==lastNews),early=S.all<100?NEWS[0][1].filter(x=>x!==lastNews):pool;
-  lastNews=early[Math.floor(Math.random()*early.length)];const n=$("news");n.style.opacity=0;setTimeout(()=>{if(Date.now()<flashT)return;n.textContent=lastNews.replace("{PM}",()=>pmOr("Prime Minister"));n.style.opacity=1},350);
+  const now=S.all<100||S.tut>=0||Math.random()<.5?[]:TOPICAL.filter(n=>n[0](S)).flatMap(n=>n[1]).filter(x=>!printed.includes(x)),list=now.length?now:early;
+  lastNews=list[Math.floor(Math.random()*list.length)];if(now.length){printed.push(lastNews);if(printed.length>12)printed.shift()}
+  const n=$("news");n.style.opacity=0;setTimeout(()=>{if(Date.now()<flashT)return;n.textContent=lastNews.replace("{PM}",()=>pmOr("Prime Minister"));n.style.opacity=1},350);
 }
 
 /* ============ help for new players ============ */
