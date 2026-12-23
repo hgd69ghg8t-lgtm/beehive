@@ -1,52 +1,35 @@
-# Beehive
+# 🐝 Beehive
 
-An idle game of government, set in a certain round building in Wellington. Stamp forms, hire staff, pass reforms, win elections, and be in the House by 2:00pm.
+**An idle game about running New Zealand from a round building.**
 
-![The Beehive at night, with the floors you can hire on beside it](docs/screenshot.png)
+Stamp forms. Hire people to stamp forms. Hire consultants to review the forms. Win an election, somehow. Be in the House by 2:00pm.
+
+![The Beehive at night, with question time about to start and nine floors of staff to hire](docs/screenshot.png)
 
 ## Play
 
-Download `index.html` and open it in a browser. That one file is the whole game: nothing to install, and it works offline. Your progress saves in the browser, and Settings can save it to a file.
+1. Open [`index.html`](index.html) and press the download button.
+2. Open the file you downloaded in your browser.
+3. Click the Beehive. You're the Prime Minister now. Congratulations, and sorry.
 
-To update, replace the old `index.html` with the new one, keeping the same name and folder. Saved games carry on.
+It's free, it works offline, and it saves as you go.
 
-## Change it
+**Got an older version?** Replace your old `index.html` with the new one, using the same name and folder. Your government will carry on as if nothing happened, as governments do.
 
-Edit the files in `src/`, never `index.html`, then run:
+## Feedback
 
-```bash
-node build.js
-```
+Submissions are open. Found a bug, got stuck, or thought of a better joke? [Tell me about it](https://github.com/hgd69ghg8t-lgtm/beehive/issues/new).
 
-| File | What's in it |
-|---|---|
-| `src/content.js` | Words and numbers: floors, reforms, briefings, questions, honours, what's new |
-| `src/places.js` | Regions, local projects and regional briefings |
-| `src/scenery.js` | Weather and seasons |
-| `src/game.js` | How it all works |
-| `src/page.html`, `src/style.css` | The page and how it looks |
+Most useful to know:
 
-Two rules:
+- What confused you?
+- Where did you get bored?
+- What made you laugh?
 
-- **Never break a save.** Add new floors, briefings, questions, scandals, regions and honours to the end of their lists. Saves refer to them by position.
-- **Every briefing keeps one free choice,** so nobody gets stuck.
-
-For each release, add an entry to the top of `CHANGES` in `src/content.js`. Players see it once when they open the new version.
-
-## Test it
-
-The tests need [Playwright](https://playwright.dev) with Chromium.
-
-```bash
-node tests/run.js
-```
-
-`python3 tests/browsers.py firefox` (or `webkit`) plays the game in another browser, and needs Selenium. `node tests/pacing.js 1` simulates an active player, and `0` a casual one.
-
-## What's next
-
-See [ROADMAP.md](ROADMAP.md).
+All feedback will be read, and none of it will be referred to a working group.
 
 ## Credits
 
-The typeface is [Overpass](https://github.com/RedHatOfficial/Overpass), under the SIL Open Font License 1.1. Everyone in the game is made up, and so are both parties.
+- **Typeface:** [Overpass](https://github.com/RedHatOfficial/Overpass), under the SIL Open Font License 1.1.
+- **Politicians and parties:** all made up. Any resemblance to a real government is a matter for the select committee.
+- **Kererū:** played by themselves.
