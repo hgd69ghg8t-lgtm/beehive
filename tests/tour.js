@@ -7,7 +7,7 @@ const look=async(name,sel)=>{await p.waitForTimeout(700);await p.screenshot({pat
   const c=$('coach').getBoundingClientRect(),on=$('coach').hidden||c.left>=0&&c.right<=innerWidth&&c.top>=0&&c.bottom<=innerHeight;if(!sel)return [on,true];
   const e=document.querySelector(sel),r=e.getBoundingClientRect(),h=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return [on,!!h&&(e===h||e.contains(h))]},sel);T(name+': card on screen, target pressable',r[0]&&r[1],r)};
 const tabs=()=>ev(()=>[...document.querySelectorAll('.tabs button:not([hidden])')].map(b=>b.dataset.tab).join());
-await look('welcome','#coGo');T('starts simple',await ev(()=>['bulk','goals','announce','urgency','tray','nx'].every(i=>$(i).hidden))&&await tabs()==='hire,set',await tabs());
+await look('welcome','#coGo');T('starts simple',await ev(()=>['bulk','t-goals','announce','urgency','tray','nx'].every(i=>$(i).hidden))&&await tabs()==='hire,set',await tabs());
 await tap('#coGo');await look('stamp','#hive');T('form count in view while stamping',await ev(()=>{const r=$('count').getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight}));
 for(let i=0;i<5;i++)await tap('#hive');await p.waitForTimeout(150);T('progress shown',await p.textContent('#coBarT')==='5 of 15 forms');await p.reload();await p.waitForTimeout(300);T('reload keeps place',await ev(()=>S.tut===1&&Math.floor(S.forms)===5),await ev(()=>[S.tut,S.forms]));
 for(let i=0;i<10;i++)await tap('#hive');await look('hire','.dept');await tap('.dept');await look('reforms tab','#t-ups');T('reforms tab has appeared',await tabs()==='hire,ups,set');await tap('#t-ups');await look('reform','#ups .up');await tap('#ups .up');
@@ -16,19 +16,19 @@ await look('over to you','#coGo');T('next bar is there',await p.isVisible('#nx')
 T('tour done',await ev(()=>S.tut===-1&&$('coach').hidden));await look('next bar','#nx');T('next target marked',await ev(()=>deptEls[1].b.classList.contains('aim')));await tap('#nx');await look('next bar brings it into view','.dept:nth-child(2)');
 // lessons turn up when they matter
 const tip=async(id,sel,act)=>{await ev(()=>{tipGap=0});await p.waitForTimeout(250);T('lesson '+id,await ev(()=>tip?.id)===id,await ev(()=>tip?.id));if(sel&&o.hasTouch)await ev(s=>document.querySelector(s).scrollIntoView({block:'center'}),sel);await look(id,sel);await act();await p.waitForTimeout(200)};
-await ev(()=>{S.nextBird=1e9;S.forms=300;hire(1,1)});await tip('apv','#coGo',()=>tap('#coGo'));T('approval, announce and in-tray are out',await ev(()=>!$('announce').disabled&&!$('tray').hidden&&!$('top').classList.contains('pre')&&$('urgency').hidden));
+await ev(()=>{S.nextBird=1e9;S.forms=300;hire(1,1)});await tip('apv','#coGo',()=>tap('#coGo'));T('approval, announce and in-tray are out',await ev(()=>!annStop()&&!$('tray').hidden&&!$('top').classList.contains('pre')&&$('urgency').hidden));
 await tip('ann','#announce',()=>tap('#announce'));T('announcing closes the card',await ev(()=>$('coach').hidden&&S.ta===1));
 await ev(()=>{S.nextBrief=.01;step(.1)});T('first briefing is the easy one',await ev(()=>brief().t)==='School kids are visiting');await tip('brief','.choices button',()=>tap('.choices button'));
 await ev(()=>{S.own[0]=12});await tip('next','#coGo',()=>tap('#coGo'));T('bulk hiring is out',await p.isVisible('#bulk'));
-await ev(()=>{S.own[2]=3;S.apv=60});await tip('urg','#coGo',()=>tap('#coGo'));T('urgency and goals are out',await ev(()=>!$('urgency').hidden&&!$('goals').hidden));
+await ev(()=>{S.own[2]=3;S.apv=60});await tip('goal','#t-goals',()=>tap('#t-goals'));T('goals tab lists three',await ev(()=>tab==='goals'&&document.querySelectorAll('#goals .goal').length===3));await tap('#t-hire');await tip('urg','#coGo',()=>tap('#coGo'));T('urgency and goals are out',await ev(()=>!$('urgency').hidden&&!$('t-goals').hidden));
 await ev(()=>{S.own[3]=1});await tip('house','#t-elect',()=>tap('#t-elect'));T('election tab opens',await ev(()=>tab==='elect'&&$('coach').hidden));
 await ev(()=>{S.term=3e6;S.forms=0;setTab('hire')});await tip('elect','#coGo',()=>tap('#coGo'));await p.waitForTimeout(150);T('next bar points to the election',/^Call an election/.test(await p.textContent('#nxT')));await tap('#nx');await p.waitForTimeout(150);T('and takes you there',await ev(()=>tab)==='elect');
-await ev(()=>{S.seats=2;S.terms=2;S.tips.push('opp')});await tip('cab','#coGo',()=>tap('#coGo'));T('everything is out from term 2',await ev(()=>['bulk','goals','announce','urgency','tray','t-hon'].every(i=>!$(i).hidden)));
+await ev(()=>{S.seats=2;S.terms=2;S.tips.push('opp')});await tip('cab','#coGo',()=>tap('#coGo'));T('everything is out from term 2',await ev(()=>['bulk','t-goals','announce','urgency','tray','t-hon'].every(i=>!$(i).hidden)));
 await ev(()=>{S.terms=3;paint()});T('next bar retires in term 3',await ev(()=>$('nx').hidden&&!document.body.classList.contains('guided')));
 // replay and skip
 await tap('#t-set');await tap('#tourB');for(let i=1;i<6;i++){await p.waitForTimeout(250);if(i<5&&!await p.isVisible('#coGo'))break;await tap('#coGo')}T('replay runs to the end',await ev(()=>S.tut===-1&&S.ups.length===1));
 if(!o.hasTouch){await tap('#t-set');await tap('#tourB');await p.keyboard.press('Escape');T('Escape skips',await ev(()=>S.tut)===-1)}
-const f=await(await b.newContext(o)).newPage();f.on('pageerror',e=>errs.push(e.message));await f.goto(GAME);await f.waitForTimeout(200);await f.click('#coSkip');await f.waitForTimeout(200);T('“I know how to play” shows everything',await f.evaluate(()=>S.guide===0&&$('nx').hidden&&['bulk','goals','announce','urgency','tray','t-elect','t-cab','t-hon'].every(i=>!$(i).hidden)));
+const f=await(await b.newContext(o)).newPage();f.on('pageerror',e=>errs.push(e.message));await f.goto(GAME);await f.waitForTimeout(200);await f.click('#coSkip');await f.waitForTimeout(200);T('“I know how to play” shows everything',await f.evaluate(()=>S.guide===0&&$('nx').hidden&&['bulk','t-goals','announce','urgency','tray','t-elect','t-cab','t-hon'].every(i=>!$(i).hidden)));
 T('wide enough',await ev(()=>document.documentElement.scrollWidth<=innerWidth));T('no errors',!errs.length,errs);return p};
 const ph=(w,h)=>({viewport:{width:w,height:h},isMobile:true,hasTouch:true});
 const [p]=await Promise.all([run('desktop',{viewport:{width:1366,height:768}}),run('phone',ph(390,844)),run('small-window',{viewport:{width:1024,height:700}}),run('small-phone',ph(360,640)),run('large-text',{viewport:{width:1280,height:800}},2)]);

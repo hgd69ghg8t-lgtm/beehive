@@ -228,9 +228,17 @@ function appoint(id){
   save();paint();
 }
 const slots=()=>SLOTS.filter(n=>S.seats>=n).length+(law("car")?1:0);
+// Why you can't announce right now, or null if you can. The button always answers, so it never looks broken
+function annStop(){
+  const c=baseFps()*30,top=S.ch==="grump"?40:100;
+  if(S.annCd>0)return [`Ready in ${Math.ceil(S.annCd)}s`,`You can announce again in ${wait(S.annCd)}.`];
+  if(Math.round(S.apv)>=top)return [`Approval is at its ${top}% limit`,`Approval is already at its ${top}% limit, so there's nothing to gain.`];
+  if(S.forms<c)return [`Costs ${fmt(Math.ceil(c),true)} forms, you have ${fmt(S.forms,true)}`,`An announcement costs ${fmt(Math.ceil(c))} forms. You need ${fmt(Math.ceil(c-S.forms))} more.`];
+  return null;
+}
 function announce(){
-  if(S.annCd>0)return;
-  const c=baseFps()*30;if(S.forms<c)return;
+  const no=annStop();if(no){toast(no[1]);return}
+  const c=baseFps()*30;
   S.forms-=c;S.annCd=60;S.ta++;opinion(fx().ann);toast(`Announced. Approval up ${r1(fx().ann)} points.`);paint();
 }
 function urgency(){
@@ -567,7 +575,7 @@ function drawChamber(){
 const deptEls=[];
 function buildLists(){
   DEPTS.forEach((D,i)=>{
-    const b=document.createElement("button");b.className="dept";b.title="Shift-click hires 10. Ctrl-click hires as many as you can afford. Hold to keep hiring.";
+    const b=document.createElement("button");b.className="dept";b.title=D.d+"\n\nShift-click hires 10. Ctrl-click hires as many as you can afford. Hold to keep hiring.";
     hold(b,()=>hire(i),170);b.onclick=e=>{if(!held)hire(i,e.shiftKey?10:e.ctrlKey||e.metaKey?"max":bulk)};
     b.innerHTML=`<span class="lv">${LV(i)}</span><span><span class="nm"></span><span class="rt"></span><span class="ds"></span></span><span class="price"></span>`;
     $("depts").append(b);deptEls.push({b,nm:b.querySelector(".nm"),ds:b.querySelector(".ds"),rt:b.querySelector(".rt"),pr:b.querySelector(".price")});
@@ -591,9 +599,19 @@ let upsSig=null,cabSig=null,seatSig=null,seatEls=[],upEls=[],trayEls=[];
 const txt=(n,t)=>{if(n._t===t)return;n._t=t;const c=n.firstChild;if(c&&c===n.lastChild&&c.nodeType===3)c.data=t;else n.textContent=t};
 const cls=(n,c,on)=>{on=!!on;const k="_c"+c;if(n[k]!==on){n[k]=on;n.classList.toggle(c,on)}};
 const hid=(n,v)=>{if(n.hidden!==v)n.hidden=v},dis=(n,v)=>{if(n.disabled!==v)n.disabled=v};
-const css=(n,k,v)=>{if(n["_"+k]!==v){n["_"+k]=v;n.style[k]=v}};
+const css=(n,k,v)=>{if(n["_"+k]!==v){n["_"+k]=v;k[0]==="-"?n.style.setProperty(k,v):n.style[k]=v}};
 const ANN_BAR=$("announce").querySelector("i"),URG_BAR=$("urgency").querySelector("i");
 const html=(n,t)=>{if(n._h!==t){n._h=t;n.innerHTML=t}};
+// When the floors stop fitting on the screen, make the rows shorter so they all show. The jokes move to the tooltip
+let dense=false,fitSig="";
+function fit(n){
+  const sig=[n,innerWidth,innerHeight,S.big,$("nx").hidden,$("bulk").hidden,$("t-hire").parentNode.className].join();if(sig===fitSig)return;fitSig=sig;
+  const box=$("depts"),pane=$("p-hire"),phone=innerWidth<=900,z=[1,1.12,1.26][S.big];cls(box,"dense",false);cls(pane,"tight",false);
+  const space=()=>phone?innerHeight-$("top").offsetHeight-(box.getBoundingClientRect().top-pane.getBoundingClientRect().top)-($("nx").hidden?0:$("nx").offsetHeight):pane.getBoundingClientRect().bottom-box.getBoundingClientRect().top-pane.scrollTop;
+  dense=box.getBoundingClientRect().height>space()-10;
+  if(dense){cls(box,"dense",true);cls(pane,"tight",true);css(box,"--rh",Math.max(38,Math.min(60,Math.floor((space()-6)/n/z*10)/10))+"px")}
+  deptEls.forEach(e=>e.n=null);
+}
 let frame=0; // each floor's rate is refreshed twice a second, or at once when you hire
 function paint(){
   frame++;reveals();paintNext();
@@ -604,8 +622,8 @@ function paint(){
   txt($("apv"),Math.round(S.apv)+"%");txt($("apvx"),`Processing at ${Math.round(apvX()*100)}%`);css($("apvbar"),"transform",`scaleX(${(S.apv/100).toFixed(2)})`);
   css($("sock"),"transform",`rotate(${Math.round((65-S.apv)*1.1)}deg)`);
   const ac=fps*30,F=fx();
-  dis($("announce"),S.annCd>0||S.forms<ac);
-  txt($("announceT"),S.annCd>0?`Ready in ${Math.ceil(S.annCd)}s`:ac?`+${r1(F.ann)} approval, costs ${fmt(ac,true)} forms`:`+${r1(F.ann)} approval, free for now`);
+  const no=annStop();cls($("announce"),"off",no);if($("announce").getAttribute("aria-disabled")!==String(!!no))$("announce").setAttribute("aria-disabled",!!no);
+  txt($("announceT"),no?no[0]:ac?`+${r1(F.ann)} approval, costs ${fmt(ac,true)} forms`:`+${r1(F.ann)} approval, free for now`);
   css(ANN_BAR,"transform",`scaleX(${(S.annCd/60).toFixed(3)})`);
   dis($("urgency"),S.urgCd>0);
   txt($("urgencyT"),S.urgCd>0?`Ready in ${Math.ceil(S.urgCd)}s`:`Triple for ${F.urgLen}s, −${r1(F.urgA)} approval`);
@@ -619,22 +637,30 @@ function paint(){
 
   const ready=S.ch==="quo"?[]:mults().left.filter(u=>u.show(S)),can=ready.filter(u=>u.c<=S.forms).length;
   $("upsN").hidden=!can;txt($("upsN"),String(can));
-  const rg=regOn();if($("t-reg").hidden===rg){$("t-reg").hidden=!rg;$("t-reg").parentNode.classList.toggle("seven",rg);if(!rg&&tab==="reg")setTab("hire")}
+  const rg=regOn();if($("t-reg").hidden===rg){$("t-reg").hidden=!rg;if(!rg&&tab==="reg")setTab("hire")}
   if($("t-"+tab).hidden)setTab("hire");
+  cls($("t-hire").parentNode,"seven",tabs.reduce((n,b)=>n+!b.hidden,0)>6);
   if(rg){const n=S.works.reduce((a,_,i)=>a+(S.works[i]<3&&workCost(i)<=S.forms),0);$("regN").hidden=!n;txt($("regN"),String(n))}
   const g=seatGain();$("electN").hidden=g<1;txt($("electN"),"+"+g);
 
-  if(tab==="hire"){const n=S.goals.filter(g=>g.done).length;html($("goals"),S.goals.length?`<h2>${S.gsets?`Goals, set ${S.gsets+1}`:"Goals this term"}: ${n} of 3</h2>${S.gsets?`<p class="got"><span>First set finished</span><b>1 extra seat</b></p>`:""}`+(S.goals.map(g=>{const G=GOALS[g.k],at=Math.min(g.n,G.now(S,g));return `<p class="${g.done?"got":""}"><span>${G.t(g)}</span><b>${g.done?"Done":g.n===1?"Not yet":`${GROUPED.format(at)} of ${GROUPED.format(g.n)}`}</b></p>`}).join(""))+(S.ch?`<p class="dare"><span>Challenge: ${CHALLENGES.find(c=>c.id===S.ch).n}</span><b>Win ${dareNeeds()} seats</b></p>`:"")+(season?`<p class="dare"><span>${season.n}: ${season.d}.</span></p>`:""):"")}
-  if(tab==="hire")DEPTS.forEach((D,i)=>{
+  const met=S.goals.filter(g=>g.done).length;txt($("goalN"),`${met}/3`);
+  if(tab==="goals"){
+    txt($("goalT"),S.gsets?`Goals, set ${S.gsets+1}`:"Goals this term");
+    txt($("goalP"),S.gsets?"You've earned the extra seat for this term. Each goal still pays 5 minutes of forms, and finishing the set lifts approval by 5.":"Each goal pays 10 minutes of forms. Finish all three for an extra seat at the next election, and three new goals.");
+    html($("goals"),S.goals.map(g=>{const G=GOALS[g.k],at=Math.min(g.n,G.now(S,g));return `<div class="goal${g.done?" got":""}"><p><span>${G.t(g)}</span><b>${g.done?"Done":g.n===1?"Not yet":`${GROUPED.format(at)} of ${GROUPED.format(g.n)}`}</b></p><div class="gbar"><i style="transform:scaleX(${g.done?1:(at/g.n).toFixed(2)})"></i></div></div>`}).join(""));
+    html($("goalX"),(S.ch?`<h3>This term's challenge</h3><p>${CHALLENGES.find(c=>c.id===S.ch).n}. Win ${dareNeeds()} seats to complete it.</p>`:"")+(season?`<h3>${season.n}</h3><p>Until the season ends, ${season.d}.</p>`:""));
+  }
+  let rows=0;if(tab==="hire")DEPTS.forEach((D,i)=>{
     const el=deptEls[i],open=isOpen(i),vis=open||(i<2||S.own[i-2]>0);
-    el.b.hidden=!vis;if(!vis)return;
+    hid(el.b,!vis);if(!vis)return;rows++;
     cls(el.b,"locked",!open);
     if(!open){html(el.nm,i>9?"Locked basement":"Vacant floor");if(S.ch==="lean"&&i===5){txt(el.rt,"");txt(el.ds,"No consultants this term. That's the challenge.");html(el.pr,"Closed");dis(el.b,true);cls(el.b,"can",false);return}txt(el.rt,"");txt(el.ds,`Staff level ${LV(i-1)} to open this one.`);html(el.pr,"Closed");dis(el.b,true);cls(el.b,"can",false);return}
     const n=buyN(i),c=costOf(i,n),ok=S.forms>=c;
     html(el.nm,D.n+(S.own[i]?` <span>× ${S.own[i]}</span>`:""));
-    const mine=deptEach(i)*S.own[i],nt=nextTier(i);if(el.n!==S.own[i]||(frame+i)%5===0){el.n=S.own[i];txt(el.rt,S.own[i]?`${rateFmt(mine)} per second (${mine/fps<.01?"under 1":Math.round(mine/fps*100)}%)${nt?`, reform at ${nt}`:""}`:"")}txt(el.ds,D.d);
+    const mine=deptEach(i)*S.own[i],nt=nextTier(i);if(el.n!==S.own[i]||(frame+i)%5===0){el.n=S.own[i];txt(el.rt,S.own[i]?dense?`${rateFmt(mine)} a second${nt?`, reform at ${nt}`:""}`:`${rateFmt(mine)} per second (${mine/fps<.01?"under 1":Math.round(mine/fps*100)}%)${nt?`, reform at ${nt}`:""}`:dense?"Nobody here yet":"")}txt(el.ds,D.d);
     html(el.pr,`${fmt(c,true)}<small>hire ${n}</small>`);dis(el.b,!ok);cls(el.b,"can",ok);
   });
+  if(rows)fit(rows);
   if(tab==="ups"){
     const sig=ready.map(u=>u.id).join();
     if((S.ch==="quo"?"quo":sig)!==upsSig){upsSig=S.ch==="quo"?"quo":sig;$("ups").innerHTML=S.ch==="quo"?"<h2>No reforms this term</h2><p>That's the challenge.</p>":ready.length?ready.map(u=>`<button class="up" data-u="${u.id}"><span><b>${u.n}</b>${u.d}</span><span class="price">${fmt(u.c,true)}</span></button>`).join(""):"<h2>No reforms on the table</h2><p>Hire 10 of any role to draft its first reform.</p>";upEls=[...$("ups").querySelectorAll(".up")]}
@@ -716,7 +742,7 @@ let booted=false;
 function reveal(el,k){const on=shown(k);if(el.hidden===on){el.hidden=!on;el.classList.toggle("new",on&&booted)}}
 function reveals(){
   reveal($("t-ups"),"ups");reveal($("t-cab"),"cab");reveal($("t-elect"),"elect");reveal($("t-hon"),"hon");
-  reveal($("bulk"),"bulk");reveal($("goals"),"goals");reveal($("announce"),"desk");reveal($("tray"),"desk");reveal($("urgency"),"urg");
+  reveal($("bulk"),"bulk");reveal($("t-goals"),"goals");reveal($("announce"),"desk");reveal($("tray"),"desk");reveal($("urgency"),"urg");
   cls($("top"),"pre",!shown("apv"));booted=true;
 }
 // One clear thing to do next: whatever costs least and moves you on
@@ -728,7 +754,7 @@ function nextUp(){
   const pass=ref&&ref.c?()=>buy(ref.c,`Pass a reform: ${ref.n}`,{tab:"ups",at:()=>tab==="ups"?document.querySelector(`[data-u="${ref.id}"]`):$("t-ups")}):null;
   if(pass&&ref.c<=F)return pass();
   const g=seatGain();if(g>0)return {t:"Call an election",n:`Worth ${g} ${g===1?"seat":"seats"} now. Waiting wins more`,tab:"elect",at:()=>tab==="elect"?$("callEl"):$("t-elect"),x:1,ready:true};
-  if(S.apv<45&&shown("desk")&&!$("announce").disabled)return {t:"Announce something",n:"Approval is low, so work is slow",at:()=>$("announce"),x:1,ready:true};
+  if(S.apv<45&&shown("desk")&&!annStop())return {t:"Announce something",n:"Approval is low, so work is slow",at:()=>$("announce"),x:1,ready:true};
   const list=pass?[[ref.c,pass]]:[];
   const i=S.own.findIndex((n,i)=>!n&&isOpen(i));
   if(i>=0){const c=costOf(i,1);list.push([c,()=>buy(c,`Open level ${LV(i)}`,{tab:"hire",at:()=>tab==="hire"?deptEls[i].b:$("t-hire")})])}

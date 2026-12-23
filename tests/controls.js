@@ -13,7 +13,7 @@ await p.keyboard.press('z');console.log('answered',await ev(()=>[S.brief,S.tb]))
 await p.evaluate(()=>{S.forms=1e9;S.term=1e9;S.all=1e9});await p.keyboard.press('r');console.log('reforms',await ev(()=>[S.ups.length]));
 let bx=await p.locator('#hive').boundingBox();n=await ev(()=>S.clicks);await p.mouse.move(bx.x+300,bx.y+150);await p.mouse.down();await p.waitForTimeout(1500);await p.mouse.up();await p.waitForTimeout(400);const h=await ev(()=>S.clicks)-n;await p.waitForTimeout(500);console.log('hold stamps',h,'stopped',await ev(()=>S.clicks)-n===h);
 await p.keyboard.press('?');console.log('help',await ev(()=>$('dlg').open));await p.click('[data-x=ok]');
-await p.keyboard.press('e');await p.keyboard.press('e');console.log('tab',await ev(()=>tab));
+await p.keyboard.press('e');await p.keyboard.press('e');await p.keyboard.press('e');console.log('tab',await ev(()=>tab));
 await p.click('[data-m=auto]');await p.click('[data-m=deleg]');await p.click('[data-m=diary]');console.log('cab',await ev(()=>[...S.cab]),'4th blocked',await p.isDisabled('[data-m=chief]'));
 await p.screenshot({path:'n_cab.png'});await p.click('[data-m=diary]');console.log('stood down',await ev(()=>S.cab.length));
 // gamble + chain
@@ -26,4 +26,7 @@ await p.evaluate(()=>{$('dlg').close=$('dlg').close;S.pending=S.askP=false;$('dl
 const q=await c.newPage();q.on('pageerror',e=>errs.push(e.message));await q.goto(U);await p.bringToFront();await p.evaluate(()=>mine());console.log('first tab paused',await ev(()=>[paused,$('dlg').textContent.slice(0,22)]),'second',await q.evaluate(()=>[paused,S.seats]));
 // data sanity
 console.log('data',await q.evaluate(()=>({floors:DEPTS.length,reforms:UPS.length,unique:new Set(UPS.map(u=>u.id)).size,briefs:BRIEFS.length,badBrief:BRIEFS.filter(b=>b.o.length!==2||b.o.some(o=>o[2]&&!BRIEFS.some(x=>x.id===o[2]))).length,names:DEPTS.every(d=>d.u.length===6),hon:HONOURS.length})));
-console.log('errs',errs);await b.close()})()
+console.log('errs',errs);{const q=await(await b.newContext()).newPage();q.on('pageerror',e=>errs.push(e.message));await q.goto(GAME);const go=async(name,f,want,up)=>{await q.evaluate(f);await q.evaluate(()=>{toasts.length=0;toasting=false;S.hon=HONOURS.map((_,i)=>i);S.nextBird=1e9;S.goals=[{k:'bird',n:1e6}];paint()});const a=await q.evaluate(()=>[S.forms,S.ta]);await q.click('#announce',{force:true});const z=await q.evaluate(()=>[S.forms,S.ta,$('toast').textContent]);const ok=want.test(z[2])&&z[1]-a[1]===(up?1:0)&&(up||z[0]>=a[0]);console.log((ok?'pass ':'FAIL ')+'announce '+name,z[2])};
+const base=x=>`Object.assign(S,fresh(),{tut:-1,guide:0,own:[8,2,0,0,0,0,0,0,0,0,0,0,0,0],tips:TIPS.map(t=>t.id)},${x})`;
+await go('when affordable',base('{forms:900}'),/^Announced/,1);await go('says when it is ready',base('{forms:900,annCd:30}'),/again in/);await go('says how much is missing',base('{forms:5}'),/You need \d+ more/);await go('keeps your forms at 100%',base('{forms:900,apv:100}'),/nothing to gain/);await go('keeps your forms at the challenge limit',base('{forms:900,apv:40,ch:"grump",terms:5}'),/40% limit/)}
+await b.close()})()

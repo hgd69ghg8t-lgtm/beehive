@@ -57,6 +57,7 @@
     <button class="nx" id="nx" hidden><span class="nxl">Next</span><span class="nxm"><b id="nxT"></b><span id="nxN"></span></span><i id="nxB"></i></button>
     <div class="tabs" role="tablist">
       <button role="tab" id="t-hire" data-tab="hire" aria-controls="p-hire">Floors</button>
+      <button role="tab" id="t-goals" data-tab="goals" aria-controls="p-goals">Goals<em class="quiet" id="goalN"></em></button>
       <button role="tab" id="t-ups" data-tab="ups" aria-controls="p-ups">Reforms<em id="upsN" hidden></em></button>
       <button role="tab" id="t-cab" data-tab="cab" aria-controls="p-cab">Cabinet<em id="cabN" hidden></em></button>
       <button role="tab" id="t-elect" data-tab="elect" aria-controls="p-elect">Election<em id="electN" hidden></em></button>
@@ -66,10 +67,10 @@
     </div>
     </div>
     <div class="pane" id="p-hire" role="tabpanel" aria-labelledby="t-hire">
-      <div class="goals" id="goals"></div>
       <div class="bulk" id="bulk"><span>Hire</span><button data-n="1">1</button><button data-n="10">10</button><button data-n="100">100</button><button data-n="next" title="Hire up to the next reform">Next reform</button><button data-n="max">Max</button></div>
       <div id="depts"></div>
     </div>
+    <div class="pane" id="p-goals" role="tabpanel" aria-labelledby="t-goals" hidden><h2 id="goalT"></h2><p id="goalP" style="margin:4px 0 12px"></p><div class="goals" id="goals"></div><div id="goalX"></div></div>
     <div class="pane" id="p-ups" role="tabpanel" aria-labelledby="t-ups" hidden><button class="big" id="passAll" style="margin-top:0"></button><p id="upsNote" style="margin-bottom:6px"></p><div id="ups"></div></div>
     <div class="pane" id="p-cab" role="tabpanel" aria-labelledby="t-cab" hidden><h2 id="cabTitle"></h2><p id="cabText" style="margin:4px 0 8px"></p><div id="cabs"></div></div>
     <div class="pane" id="p-elect" role="tabpanel" aria-labelledby="t-elect" hidden>

@@ -28,7 +28,7 @@ try:
     time.sleep(.3);q('.dept').click();J('(S.forms=21,0)');time.sleep(.4);q('.dept').click();time.sleep(.5);T('last step',J('S.tut')==5);d.save_screenshot(k+'_goals.png');q('#coGo').click();time.sleep(.3)
     T('tour done, next bar says what to do',J('S.tut')==-1 and J('$("nxT").textContent')=='Open level 2')
     T('building drawn: 14 floors of 16 windows',J('wins.every(w=>w.length===16)'));J('(S.guide=0,paint(),0)')
-    T('goals listed',J('document.querySelectorAll("#goals p").length')==3)
+    q('#t-goals').click();time.sleep(.2);T('goals listed',J('document.querySelectorAll("#goals p").length')==3);q('#t-hire').click();time.sleep(.2)
     J('(S.tips=TIPS.map(t=>t.id),S.nextBird=1e9,S.nextDay=1e9,0)')
     n=J('S.clicks');ActionChains(d).send_keys(Keys.SPACE).perform();time.sleep(.1);T('space stamps',J('S.clicks')==n+1)
     n=J('S.clicks');a=ActionChains(d);a.click_and_hold(q('#hive')).pause(1.4).release().perform();time.sleep(.3);h=J('S.clicks')-n;time.sleep(.4);T('hold stamps %d then stops'%h,h>=3 and J('S.clicks')-n==h)
