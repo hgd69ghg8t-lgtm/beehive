@@ -5,7 +5,7 @@ const SEAT_CURVE=.25,HOUSE_SEATS=120,FIRST_SEAT=1e6;
 const fresh=()=>({v:1,forms:0,term:0,all:0,clicks:0,own:DEPTS.map(()=>0),ups:[],apv:55,seats:0,terms:1,partner:null,pending:false,
   hon:[],briefs:0,birds:0,brief:null,lastBrief:-1,nextBrief:45,nextBird:75,urg:0,urgCd:0,annCd:ANN.every,annN:1,heard:{},plan:0,fever:0,t:Date.now(),
   pm:"",cab:[],promise:null,lastVow:null,kept:0,tb:0,tk:0,tu:0,tlow:100,gwins:0,seen:[],follow:null,briefAge:0,num:"words",paper:true,
-  laws:[],picks:0,done:false,conf:CONF.max,memo:[],tales:[],beat:null,past:{},spot:{},begun:0,fell:0,fellT:0,lostTo:null,ch:null,nextCh:null,chDone:[],dares:false,
+  laws:[],picks:0,done:false,conf:CONF.max,memo:[],tales:[],beat:null,past:{},spot:{},begun:0,clue:0,p1:0,fell:0,fellT:0,lostTo:null,ch:null,nextCh:null,chDone:[],dares:false,
   opp:OPP.start,termT:0,age:0,camp:null,trail:null,talks:null,deal:null,hungs:0,nextMove:240,nextAsk:200,askT:0,scandal:null,nextGaffe:420,gaffe:null,exp:{},asked:[],aces:0,weathered:0,slides:0,upsets:0,relaxed:false,
   works:REGIONS.map(()=>0),moods:REGIONS.map(()=>REG.rest),trip:[],trips:0,place:null,debated:false,debates:0,grudges:[],incidents:0,nextNews:200,vol:.7,loud:.7,big:0,contrast:false,sky:true,
   budget:null,lastBudget:null,offer:null,budgets:0,
@@ -73,6 +73,9 @@ function clean(o){ // only accept well-formed values, so a mangled save can't br
   f.conf=Math.min(CONF.max,Math.floor(f.conf));f.fell=Math.floor(f.fell);f.fellT=Math.min(f.terms,Math.floor(f.fellT));f.lostTo=memoSays(o.lostTo)?o.lostTo:null;
   f.memo=Array.isArray(o.memo)?o.memo.filter(m=>Array.isArray(m)&&memoSays(m[0])&&Number.isInteger(m[1])&&m[1]&&Math.abs(m[1])<=6).slice(-12).map(m=>[m[0],m[1]]):[]; // marks can be negative
   cleanTales(o,f,num);
+  f.clue=Math.min(CLUES.length,Math.floor(f.clue));f.p1=!f.done?0:"p1" in o?Math.min(P1.invite,Math.floor(f.p1)):P1.invite; // finished before there was a last scene
+  if(o.brief==="invite"&&f.p1===P1.invite&&!f.talks&&f.camp!==0)f.brief="invite";
+  if(o.brief==="clue"&&!f.done&&!f.talks&&f.camp!==0&&CLUES[f.clue]?.o&&CLUES[f.clue].when(f))f.brief="clue";
   f.v=1;f.t=Math.min(f.t,Date.now());
   return f;
 }
@@ -356,11 +359,12 @@ function stamp(e){
   const v=clickVal();earn(v);S.clicks++;S.tc++;sound("stamp");
   const far=phone&&!side&&tab!=="home",h=$("hive"),on=far?$("game"):$("scene"),r=on.getBoundingClientRect(),hr=(far?$("stampB"):h).getBoundingClientRect(),key=!e.clientX&&!e.clientY;
   h.classList.add("hit");clearTimeout(stamp.t);stamp.t=setTimeout(()=>h.classList.remove("hit"),70);
-  if(S.paper&&sheets<24){
-    const n=document.createElement("div");n.className="sheet";n.textContent="+"+(v<10?+v.toFixed(1):fmt(v,true));
+  const paper1=S.clicks===1; // the very first one, even with flying paper turned off
+  if(paper1||S.paper&&sheets<24){
+    const n=document.createElement("div");n.className=paper1?"sheet p1":"sheet";n.textContent=paper1?"Paper 1":"+"+(v<10?+v.toFixed(1):fmt(v,true));
     n.style.left=(key?hr.left+hr.width/2:e.clientX)-r.left-16+"px";n.style.top=(key?hr.top+hr.height/2:e.clientY)-r.top-26+"px";
     n.style.setProperty("--dx",(Math.random()*120-60)+"px");n.style.setProperty("--r",(Math.random()*50-25)+"deg");
-    sheets++;on.append(n);setTimeout(()=>{n.remove();sheets--},950);
+    sheets++;on.append(n);setTimeout(()=>{n.remove();sheets--},paper1?2400:950);
   }
   if(!queued){queued=true;requestAnimationFrame(()=>{queued=false;paint()})}
 }
@@ -478,13 +482,15 @@ function brief(){ // the briefing on the desk: an ordinary one, the current scan
     return {t:"Trouble on breakfast radio",p:`Your ${wt(id)} ${GAFFES[id]}.`,o:[["Back them",{a:-5},null,()=>{}],
       ["Stand them down",{a:4,o:-3,note:"seat empties"},null,()=>{S.cab=S.cab.filter(x=>x!==id);forget(id)}]]};
   }
-  if(S.brief==="ask")return {t:"Question time, 2:00pm",p:`${RIVAL} have three questions for you. ${S.relaxed?"Go in whenever you are ready.":"Go in before the bells stop, while your officials are still briefing you."}`,o:[["Go in, fully briefed",{note:"up to +6 approval, rivals −18"},null,askMe],["Send a junior minister",{o:OPP.skip},null,()=>remember("skip")]]};
+  if(S.brief==="ask")return {t:"Question time, 2:00pm",p:`${RIVAL} have three questions for you. ${S.relaxed?"Go in whenever you are ready.":"Go in before the bells stop, while your officials are still briefing you."}`,o:[["Go in, fully briefed",{note:"up to +6 approval, rivals −18"},null,askMe],["Send a junior minister",{o:OPP.skip},null,()=>{remember("skip");clueSkip()}]]};
   if(S.brief==="talks")return {t:"Nobody has the numbers",p:dropped()<HUNG.drops?"You're running a caretaker government. The longer you hold out, the less your partners ask for, and the less voters like it.":"You're running a caretaker government. Your partners have made their final offer.",o:[["Go to the coalition talks",{note:"no reforms, urgency or Budget until you sign"},null,()=>{}]]};
   if(S.brief==="trail"){
     const L=TRAIL[S.trail],cut=e=>{if(e.g)return {g:e.g.map(cut)};const x={...e};if(!oppOn())delete x.o;return x};
     return {t:L.t,p:L.p,o:L.o.map(([t,e])=>[t,cut(e),null,()=>{S.trail=null}])};
   }
   if(S.brief==="tale")return taleBrief();
+  if(S.brief==="clue")return clueBrief();
+  if(S.brief==="invite")return inviteBrief();
   if(S.brief==="place"){
     const {i,k}=S.place,L=LOCAL[k],n=REGIONS[i].n;
     return {t:`${n}: ${L.t.replace(/^(A|The) /,x=>x.toLowerCase())}`,p:L.p.replace("{R}",n),o:L.o.map(([t,e])=>[t,{...bigger(e),place:n},null,()=>{cheer(i,e.m);if(e.m<0&&S.moods[i]<REG.grumpy){remember("grumpy");flash("grumpy",n)}}])};
@@ -494,11 +500,12 @@ function brief(){ // the briefing on the desk: an ordinary one, the current scan
   return early()&&!S.briefs&&B.t===FIRST_BRIEF?{...B,o:B.o.map(([t,e,...x])=>[t,{...e,f:e.f<0?0:e.f/2},...x])}:B;
 }
 // Briefings come about half as often as the list was written for, so each one counts for more
+const OWN=["tale","clue","invite"]; // these are for you, so the Diary Secretary leaves them alone
 const bigBriefs=[],bigger=e=>e.g?{...e,g:e.g.map(bigger)}:{...e,...e.f?{f:e.f*2}:{},...e.a?{a:Math.sign(e.a)*Math.round(Math.abs(e.a)*1.5)}:{}};
 const laterBrief=()=>{S.nextBrief=S.camp>0?TERM.stop:GAP.brief+Math.random()*GAP.more},laterAsk=()=>{S.askT=0;S.nextAsk=GAP.ask+Math.random()*120};
 function late(){ // the bells stopped and you were somewhere else
   const e=OPP.late;opinion(e.a);rival(e.o);S.brief=null;laterAsk();laterBrief();
-  sound("wrong");toast(`2:00pm. You walked in unprepared: ${effect(e)}.`);strip(LATE[Math.floor(Math.random()*LATE.length)]);tray();paint();
+  sound("wrong");toast(`2:00pm. You walked in unprepared: ${effect(e)}.`);strip(LATE[Math.floor(Math.random()*LATE.length)]);clueSkip();tray();paint();
 }
 const remember=g=>{if(oppOn())S.grudges=[...S.grudges.filter(x=>x!==g),g].slice(-3)};
 function forget(id){if(!here(id))S.trip=S.trip.filter(v=>v.m!==id);remember("sacked");flash("sacked");const e={...S.exp};delete e[id];S.exp=e}
@@ -529,8 +536,9 @@ function answer(k){
 let round=null;
 function askMe(){
   if($("dlg").open)return;
-  const pool=QUESTIONS.map((_,i)=>i).filter(i=>!S.asked.includes(i)),pick=[];
+  const pool=QUESTIONS.map((_,i)=>i).filter(i=>!S.asked.includes(i)&&i!==CLUE_Q),pick=[];
   while(pick.length<3)pick.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]);
+  if(clueAsked()){pick[0]=CLUE_Q;clueSeen()}
   S.asked=[...S.asked,...pick].slice(-30);round={pick,n:0,right:0,timer:0};sound("bell");askNext();
 }
 function askNext(){
@@ -619,6 +627,7 @@ function newTerm(){return {budget:null,offer:null,lastBudget:budgetOf()?.id||nul
   opp:OPP.start,termT:0,age:0,camp:null,trail:null,talks:null,deal:null,nextMove:240,nextAsk:200,scandal:null,gaffe:null,nextGaffe:420,trip:[],place:null,debated:false}}
 function convene(){
   if(!lawsDue())return;
+  if(S.laws.length===FINISHED-1&&clueDue()){cluesFirst(convene);return}
   show(`<h2>Hold a constitutional convention?</h2><p>You will write <b>one clause</b>. In return you give up all ${fmt(S.seats)} seats, your cabinet and its experience, and everything in the building. You keep your honours, completed challenges, regional projects and every clause${confShown()?", and start with full confidence":""}.</p>
    <button class="opt" data-x="go"><b>Call the convention</b>Tea and scones are booked. The scones have a subcommittee.</button><button class="opt" data-x="no"><b>Not yet</b>Keep governing for now.</button>`,x=>{
     if(x==="go")runConvention();else $("dlg").close();
@@ -640,14 +649,9 @@ function pickLaw(){
   },true);
 }
 // Five clauses finish the game, and it ends once. Saves from when it took eight get their ending the next time they open
-function finish(){if(S.done||S.picks||S.laws.length<FINISHED)return false;S.done=true;save();paint();ending();return true}
+function finish(){if(S.p1||S.picks||!S.done&&S.laws.length<FINISHED)return false;S.done=true;save();paint();ending();return true}
 // Whatever has to happen before play goes on: after opening a save, and after closing a box
 function carryOn(){if(paused)return;if(S.picks)pickLaw();else if(S.pending)coalition(0);else if(!finish())fall()}
-function ending(){
-  sound("bird");const ask=!S.told.includes("end");if(ask){S.told=[...S.told,"end"];save()}
-  show(`<h2>The constitution is finished</h2><p>${S.terms} terms, ${S.laws.length} clauses and ${fmt(S.all)} papers later, the country has it all in writing. Nobody has read it yet, but everyone agrees it's a good length.${S.pm?` ${esc(S.pm)} signed it on the first try.`:""}</p><p style="margin-top:8px">That's the end of the story. The building is still yours if you'd like to stay.</p>${ask?`<p style="margin-top:8px">${FORM.end}</p>`:""}
-   <button class="opt" data-x="leg"><b>See your legacy</b>The front page, ready to save as a picture.</button><button class="opt" data-x="stay"><b>Keep governing</b>${CLAUSES.length>S.laws.length?`There are ${CLAUSES.length-S.laws.length} clauses left to write, challenge terms to try, and`:"There are"} always more papers.</button>`,x=>{if(x==="leg")legacy();else $("dlg").close()});
-}
 /* ---- legacy page ---- */
 const headlines=()=>LEGACY.filter(l=>l[0](S)).slice(0,5).map(l=>l[1](S));
 function drawLegacy(){
@@ -679,10 +683,10 @@ function drawLegacy(){
   say("Beehive, an idle game of government. A work of satire.",W-40,H-14,18,500,"#CFE3D8","right");
   return c;
 }
-async function legacy(){
+async function legacy(next){ // next: in the last scene, where to go afterwards
   try{await Promise.all([500,700,900].map(w=>document.fonts.load(w+' 40px "Overpass Variable"',"Aaāū")))}catch{}
   const url=drawLegacy().toDataURL("image/png");
-  show(`<h2>Your legacy${S.done?"":" so far"}</h2><img class="legacy" src="${url}" alt="${esc("Front page. "+headlines().join(". "))}"><a class="opt save" href="${url}" download="beehive-legacy.png"><b>Save as a picture</b></a>${TOUCH?'<p style="margin-top:8px">If nothing happens, press and hold the picture to save it.</p>':""}<button class="opt" data-x="x"><b>Close</b></button>`,()=>$("dlg").close());
+  show(`<h2>Your legacy${S.done?"":" so far"}</h2><img class="legacy" src="${url}" alt="${esc("Front page. "+headlines().join(". "))}"><a class="opt save" href="${url}" download="beehive-legacy.png"><b>Save as a picture</b></a>${TOUCH?'<p style="margin-top:8px">If nothing happens, press and hold the picture to save it.</p>':""}<button class="opt" data-x="x"><b>${next?"Back to your desk":"Close"}</b></button>`,()=>next?next():$("dlg").close(),!!next);if(next){$("dlg").scrollTop=0;const h=$("dlg").querySelector("h2");if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}
 }
 const esc=t=>t.replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
 // At 0 confidence there's a snap election. It waits for any other box, and only comes up while you're here
@@ -872,7 +876,7 @@ function effect(e){
 function tray(){
   const t=$("tray");t.classList.toggle("empty",S.brief===null);
   if(S.brief===null){t.innerHTML="<p style='margin:0'>"+(S.scandal?`${SCANDALS[S.scandal.i].n} is in the news, and costing you approval.`:"In-tray empty. Enjoy it while it lasts.")+"</p>";return}
-  const B=brief();t.classList.toggle("hot",typeof S.brief==="string"&&S.brief!=="place"&&S.brief!=="ask"&&S.brief!=="tale");
+  const B=brief();t.classList.toggle("hot",typeof S.brief==="string"&&S.brief!=="place"&&S.brief!=="ask"&&!OWN.includes(S.brief));
   t.innerHTML=`<h2>${B.t}${S.brief==="ask"&&!S.relaxed?'<em class="bell"></em>':""}</h2><p>${B.p}</p><div class="choices">${B.o.map((o,k)=>`<button data-k="${k}"${B.o.length<2?' class="wide"':""}>${o[0]}<span></span></button>`).join("")}</div>`;
   trayEls=[...t.querySelectorAll(".choices span")];trayFx();
 }
@@ -1123,11 +1127,13 @@ function strip(t){
   if(S.tut>=0||document.hidden)return;
   flashT=Date.now()+13000;$("newsbar").classList.add("breaking");txt($("newsTag"),"Breaking");const n=$("news");n.textContent=t;n.style.opacity=1;$("sr").textContent="Breaking news: "+t;
 }
+let firstNews=false;
 function news(){
   if(Date.now()<flashT)return;$("newsbar").classList.remove("breaking");txt($("newsTag"),"News");
   const pool=(Math.random()<.5?QUOTES:NEWS).filter(n=>n[0](S)).flatMap((n,i)=>n[1]).filter(x=>x!==lastNews),early=S.all<100?NEWS[0][1].filter(x=>x!==lastNews):pool;
   const now=S.all<100||S.tut>=0||Math.random()<.5?[]:TOPICAL.filter(n=>n[0](S)).flatMap(n=>n[1]).filter(x=>!printed.includes(x)),list=now.length?now:early;
   lastNews=list[Math.floor(Math.random()*list.length)];if(now.length){printed.push(lastNews);if(printed.length>12)printed.shift()}
+  if(firstNews&&S.tut<0){firstNews=false;lastNews=FIRST_NEWS}
   const n=$("news");n.style.opacity=0;setTimeout(()=>{if(Date.now()<flashT)return;n.textContent=lastNews.replace("{PM}",()=>pmOr("Prime Minister"));n.style.opacity=1},350);
 }
 
@@ -1198,7 +1204,7 @@ function goNext(){
 
 let phone=false,side=false; // see shape()
 let tourAt=null,tourEl=null,ready=false,tip=null,tipGap=0;
-function endTour(skipped){const knows=skipped&&S.tut===0;if(knows){S.guide=0;S.bar=false;booted=false}S.tut=-1;tourAt=null;tipGap=Date.now()+4000;save();paint();tour();if(skipped)toast(knows?"Good to have you back. The tour is in Settings if you want it.":"Tour skipped. You can replay it from Settings.")}
+function endTour(skipped){if(!replay&&S.clicks&&S.terms===1)firstNews=true;const knows=skipped&&S.tut===0;if(knows){S.guide=0;S.bar=false;booted=false}S.tut=-1;tourAt=null;tipGap=Date.now()+4000;save();paint();tour();if(skipped)toast(knows?"Good to have you back. The tour is in Settings if you want it.":"Tour skipped. You can replay it from Settings.")}
 // On a phone the welcome is two screens, then three steps: stamp, hire, and what the Next bar is for. It introduces reforms itself
 let naming=false,wantTab=null;
 const PH_STEPS=[1,2,5];
@@ -1234,6 +1240,7 @@ function tour(){
     if(!tip&&Date.now()>tipGap){tip=TIPS.find(t=>!S.tips.includes(t.id)&&!(phone&&S.bar&&t.dup)&&t.when())||null;if(tip)$("sr").textContent=tip.t+". "+(typeof tip.p==="function"?tip.p():tip.p)}
     c=tip;
   }
+  dusk(S.tut===0&&!(phone?naming:tab==="set"));
   if(!c){hid(card,true);hid(ring,true);css($("scene"),"--card","");return}
   const on=S.tut>=0;card.hidden=false;
   txt($("coT"),typeof c.t==="function"?c.t():c.t);$("coName").hidden=S.tut!==0;txt($("coP"),typeof c.p==="function"?c.p():c.p);
@@ -1246,7 +1253,7 @@ function tour(){
   const first=phone&&S.tut===0;cls(card,"first",first);cls(card,"name",first&&naming);
   if(first){txt($("coGo"),naming?"Start":"Next");$("coName").hidden=!naming;$("coHow").hidden=$("coP").hidden=naming;if(naming){txt($("coT"),"What should we call you?");$("coSkip").hidden=true}}else $("coP").hidden=false;
   if(on&&phone&&S.tut)txt($("coN"),`${PH_STEPS.indexOf(S.tut)+1} of ${PH_STEPS.length}`);
-  if(first){for(const k of ["left","top","bottom","right"])css(card,k,"");hid(ring,true)}else (phone?placeCard:placeCoach)(reach(c.at&&c.at()),on);keepStill();
+  if(first){for(const k of ["left","top","bottom","right"])css(card,k,"");css(card,"width","");hid(ring,true);css(document.body,"--sheet",card.offsetHeight+"px")}else (phone?placeCard:placeCoach)(reach(c.at&&c.at()),on);keepStill();
 }
 function goTo(c){ // the tab a step needs, once each time that changes, so you're free to look around
   const t=typeof c.tab==="function"?c.tab():c.tab;if(!t||t===wantTab)return;wantTab=t;if(phone&&tab!==t)justMoved=Date.now()+350;setTab(t);
@@ -1269,11 +1276,15 @@ function placeCard(el,dim){
   if(b&&b.top<foot.top&&b.bottom+20>y&&b.top<y+h&&!el.closest("#hiveSvg")){cls(ring,"arrow",false);const over=b.top-h-26;y=over>=m?over:Math.max(m,Math.min(top+m,b.top-h-6))}
   css(card,"top",Math.round(y)+"px");
 }
+function dusk(on){ // the first screen: evening, and one light on. It's the building that's already there
+  cls(document.body,"welcome",on);const w=document.querySelector('.win[data-f="8"][data-w="9"]');if(w)cls(w,"lone",on);
+}
 function placeCoach(el,dim){
   const card=$("coach"),ring=$("ring"),W=innerWidth,H=innerHeight,w=card.offsetWidth,h=card.offsetHeight,g=16,m=12;
   let b=el&&el.getBoundingClientRect();
   if(b&&(b.bottom<20||b.top>H-20||!b.width))b=null; // scrolled out of sight
   ring.hidden=!b&&!dim;cls(ring,"dim",dim);cls(ring,"arrow",b&&b.top>44);
+  if(document.body.classList.contains("welcome")){const r=$("top").parentNode.getBoundingClientRect();ring.hidden=true;css(card,"left",Math.round(r.left+(r.width-w)/2)+"px");css(card,"top",Math.round(Math.max(m,(H-h)/2))+"px");return} // beside the building, not over it
   const pad=6,q=b?{l:Math.max(0,b.left-pad),t:Math.max(0,b.top-pad),r:Math.min(W,b.right+pad),b:Math.min(H,b.bottom+pad)}:{l:W/2,t:H/2,r:W/2,b:H/2};
   css(ring,"left",q.l+"px");css(ring,"top",q.t+"px");css(ring,"width",q.r-q.l+"px");css(ring,"height",q.b-q.t+"px");
   const fitX=x=>Math.min(W-w-m,Math.max(m,x)),fitY=y=>Math.min(H-h-m,Math.max(m,y)),cx=(q.l+q.r)/2-w/2,cy=(q.t+q.b)/2-h/2;
@@ -1305,7 +1316,7 @@ function step(dt){
     let k=S.follow;const held=S.follow;
     if(k===null){const pool=BRIEFS.map((_,i)=>i).filter(i=>!BRIEFS[i].id&&!BRIEFS[i].old&&!S.seen.includes(i));k=pool[Math.floor(Math.random()*pool.length)]}
     S.follow=null;S.briefAge=0;
-    if(!S.gaffe&&!S.scandal&&!(oppOn()&&S.nextAsk<=0)&&!S.camp){if(taleNext(held===null)){S.follow=held;k="tale"}else if(held===null&&regOn()&&Math.random()<REG.briefs)k=localBrief()}
+    if(!S.gaffe&&!S.scandal&&!(oppOn()&&S.nextAsk<=0)&&!S.camp){const own=taleNext(false)?"tale":held!==null?null:clueDue()&&!clueAsked()?"clue":inviteDue()?"invite":taleNext()?"tale":null;if(own){S.follow=held;k=own}else if(held===null&&regOn()&&Math.random()<REG.briefs)k=localBrief()}
     if(S.gaffe){S.follow=held;k="gaffe"}else if(S.scandal){S.follow=held;k="scandal"}else if(S.camp>0){S.follow=held;k="trail";S.trail=nextStop()}else if(oppOn()&&S.nextAsk<=0){S.follow=held;k="ask";S.askT=GAP.bell;$("sr").textContent="Question time is at 2:00pm. You have 45 seconds to go in."}
     if(early()&&!S.briefs)k=BRIEFS.findIndex(b=>b.t===FIRST_BRIEF); // an easy one to start with
     S.brief=k;tray();$("sr").textContent="New briefing: "+brief().t;
@@ -1322,7 +1333,7 @@ let work=0;
 function staffWork(dt){ // ministers who do things for you
   const has=id=>S.cab.includes(id)&&here(id);if(!S.cab.length||S.ch==="chairs")return;
   if(has("auto"))earn(clickVal()*5*skill("auto")*dt);
-  if(S.brief!==null&&S.brief!=="talks"){S.briefAge+=dt;if(has("diary")&&S.brief!=="tale"&&(S.brief==="ask"?!S.relaxed&&S.askT<=2:S.briefAge>=10)){const v=o=>o.g?(o.g[0].a||0)/2+(o.g[1].a||0)/2:o.a||0,o=brief().o;answer(S.brief==="ask"?1:typeof S.brief==="string"||v(o[0][1])>=v(o[1][1])?0:1)}}
+  if(S.brief!==null&&S.brief!=="talks"){S.briefAge+=dt;if(has("diary")&&!OWN.includes(S.brief)&&(S.brief==="ask"?!S.relaxed&&S.askT<=2:S.briefAge>=10)){const v=o=>o.g?(o.g[0].a||0)/2+(o.g[1].a||0)/2:o.a||0,o=brief().o;answer(S.brief==="ask"?1:typeof S.brief==="string"||v(o[0][1])>=v(o[1][1])?0:1)}}
   if((work+=dt)<1)return;work=0;
   if(has("deleg"))passAll(true);
   if(has("chief"))for(let k=0;k<5;k++){

@@ -253,8 +253,11 @@ const HONOURS=[
  ["Full support of caucus","Win ten elections without falling",s=>s.terms-(s.fell?s.fellT:1)>=10],
  ["Long memory","Finish six stories",s=>Object.keys(s.past).length>=6],
  ["Nothing up your sleeve","See six stories come good",s=>ended(s,"good")>=6],
- ["Got away with it","Have three shortcuts go unnoticed",s=>ended(s,"quiet")>=3]
+ ["Got away with it","Have three shortcuts go unnoticed",s=>ended(s,"quiet")>=3],
+ ["Read the small print","Read a new paper before you stamp it",s=>s.p1&P1.read],
+ ["Signed, unseen","Tell the archivist you read it",s=>s.p1&P1.claim]
 ];
+const FIRST_NEWS="First paper of new government signed. Contents to be confirmed."; // once, straight after the walkthrough
 const NEWS=[
  [s=>s.all<100,["New government promises to hit the ground running. Ground closed for resealing.","Stamp a paper to begin. The nation waits, but politely."]],
  [s=>true,["Wellington wins windiest capital again. Trophy last seen over Miramar.","Report into delays delayed.","Minister rules nothing in, nothing out, nothing else.","Nation unites briefly over an underarm delivery.","Four seasons recorded in one day, two of them in one bus stop.","Poll finds 60% of voters support it, 60% oppose it, and nobody read it.","Local man says yeah, nah. Analysts divided.","Regional town adds second big fruit. First big fruit declines to comment.","Traffic update: Auckland.","Officials confirm the document exists, but not which document."]],
@@ -361,7 +364,8 @@ const QUESTIONS=[
  {q:"Has the Prime Minister lost the remote again?",k:"j",r:"“It's under review. Or the cushion.” The nation checks its own couch."},
  {q:"Does the Minister always wear odd socks?",k:"j",r:"“They're a coalition.” Order is not restored for some time."},
  {q:"Why did the Minister cross the road?",k:"j",r:"“To announce the other side.” The Speaker needs a minute."},
- {q:"Would the Minister like a biscuit?",k:"j",r:"“Is it a leading question or a gingernut?” The biscuit is tabled."}
+ {q:"Would the Minister like a biscuit?",k:"j",r:"“Is it a leading question or a gingernut?” The biscuit is tabled."},
+ {q:"Did the Prime Minister read Paper 1 before signing it?",k:"d",r:"“I read all papers in the usual way.” Nobody asks what the usual way is.",clue:true} // only asked as a clue. See CLUES
 ];
 // Scandals grow a step each time you ride one out
 // The debate, once a term: f = figures, v = vision, c = charm
@@ -430,7 +434,8 @@ const CHALLENGES=[
 ];
 // Headlines for the legacy page, best match first
 const LEGACY=[
- [s=>s.done,s=>`Constitution finished after ${s.terms} terms. Pencil included.`],
+ [s=>s.p1===P1.invite,s=>`Constitution finished after ${s.terms} terms. Pencil included.`],
+ [s=>s.done&&s.p1!==P1.invite,s=>`Constitution signed ${s.terms} ${s.terms===1?"term":"terms"} ago, by accident`],
  [s=>s.chDone.length>=6,()=>pmOr("Prime Minister")+" completes every challenge, asks for harder ones"],
  [s=>s.works.every(n=>n>=3),()=>"All 48 regional projects built. Ribbon supplier retires"],
  [s=>s.works.reduce((a,b)=>a+b,0)>=10,s=>`${s.works.reduce((a,b)=>a+b,0)} regional projects opened, including one very large fruit or similar`],
@@ -572,8 +577,8 @@ const withComma=()=>S.pm?", "+S.pm:"";
 const TAP=TOUCH?"Tap":"Click",tempsFor=()=>S.own[0]<3?costOf(0,1):0; // price of the next temp the tour asks for
 // The tour teaches one loop: stamp, hire, get faster. One instruction a card. bar = [so far, needed, what]
 const TOUR=[
- {t:"Kia ora, Prime Minister",p:"Papers win seats, and 61 seats let you govern alone. The game ends when you finish a constitution.",go:"Start",skip:"I know how to play"},
- {t:"Stamp 15 papers",tab:"home",at:()=>document.querySelector("#hiveSvg .bld"),p:()=>phone?"Tap the Beehive. Papers are what you spend.":TAP+" the Beehive. Each "+TAP.toLowerCase()+" stamps one paper, and papers are what you spend.",bar:()=>[S.own[0]?15:S.forms,15,"papers"],done:s=>s.forms>=15||s.own[0]>0},
+ {t:"Kia ora, Prime Minister",p:"There's a paper on your desk. There will be others.",go:"Start",skip:"I know how to play"},
+ {t:"Stamp 15 papers",tab:"home",at:()=>document.querySelector("#hiveSvg .bld"),p:()=>phone?"Tap the Beehive. No need to read them.":TAP+" the Beehive. Each "+TAP.toLowerCase()+" stamps one paper. No need to read them.",bar:()=>[S.own[0]?15:S.forms,15,"papers"],done:s=>s.forms>=15||s.own[0]>0},
  {t:"Hire your first worker",tab:"hire",at:()=>deptEls[0].b,p:()=>phone?"Tap Mailroom temp. They'll stamp for you, even while you're away.":TAP+" Mailroom temp to spend your 15 papers. They'll stamp papers for you, even while you're away.",done:s=>s.own[0]>0},
  {t:()=>tab==="ups"||S.ups.length?"Pass this reform":"Open the Reforms tab",at:()=>tab!=="ups"?$("t-ups"):$("ups").querySelector(".up")||$("passAll"),enter(){if(!S.gift&&!S.ups.length){S.gift=true;earn(100)}},p:()=>tab!=="ups"?(S.gift&&!S.ups.length?"The mailroom has found you 100 papers. ":"")+"Spend papers here to get faster.":"Self-inking stamp makes every "+TAP.toLowerCase()+" worth twice as much.",done:s=>s.ups.includes("s0")},
  {t:()=>S.own[0]<3&&S.forms<tempsFor()?"Stamp for another worker":"Hire another worker",tab:()=>S.own[0]<3&&S.forms<tempsFor()?"home":"hire",at:()=>S.own[0]<3&&S.forms<tempsFor()?document.querySelector("#hiveSvg .bld"):deptEls[0].b,

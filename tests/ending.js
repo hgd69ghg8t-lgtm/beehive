@@ -1,5 +1,5 @@
 // The constitution, challenge terms and the legacy page
-const {chromium,GAME,OLD}=require('./play');(async()=>{const b=await chromium.launch(),c=await b.newContext({viewport:{width:1366,height:768},acceptDownloads:true}),p=await c.newPage(),errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>m.type()=='error'&&errs.push(m.text()));await p.goto(GAME);const ev=(f,a)=>p.evaluate(f,a),J=JSON.stringify;let bad=0;const T=(n,c,x)=>{if(!c)bad++;console.log((c?'pass ':'FAIL ')+n,x===undefined?'':J(x))};
+const {chromium,GAME,OLD,finale}=require('./play');(async()=>{const b=await chromium.launch(),c=await b.newContext({viewport:{width:1366,height:768},acceptDownloads:true}),p=await c.newPage(),errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>m.type()=='error'&&errs.push(m.text()));await p.goto(GAME);const ev=(f,a)=>p.evaluate(f,a),J=JSON.stringify;let bad=0;const T=(n,c,x)=>{if(!c)bad++;console.log((c?'pass ':'FAIL ')+n,x===undefined?'':J(x))};
 let v;
 await ev(()=>{Object.assign(S,{tut:-1,tips:TIPS.map(t=>t.id),hon:HONOURS.map((_,i)=>i),terms:12,seats:30,best:13,nextDay:1e9,nextMove:1e9,nextBird:1e9});setTab('elect');paint()});
 T('hidden before 61 seats',await ev(()=>$('conBox').hidden&&$('dareBox').hidden));
@@ -25,9 +25,9 @@ await ev(()=>{S.pending=false;$('dlg').close()});await p.waitForTimeout(100);
 // the ending
 await ev(()=>{Object.assign(S,{laws:CLAUSES.slice(0,4).map(c=>c.id),seats:410,ch:null,done:false,birds:61,kept:9,weathered:4,all:3.4e18,clicks:7200,briefs:140,aces:6});paint();runConvention()});await p.waitForTimeout(150);await p.locator('dialog [data-x]').first().click();await p.waitForTimeout(200);
 T('fifth clause ends the game',await ev(()=>S.done&&$('dlg').textContent.includes('The constitution is finished')));await p.screenshot({path:'e_end.png'});
-await p.click('[data-x=leg]');await p.waitForTimeout(600);await p.screenshot({path:'e_leg.png'});
+T('nothing closes it early',await(async()=>{await p.keyboard.press('Escape');await p.waitForTimeout(100);return ev(()=>$('dlg').open&&!S.p1)})());await finale(p,{},5);await p.screenshot({path:'e_leg.png'});
 const [d]=await Promise.all([p.waitForEvent('download'),p.click('a.save')]);await d.saveAs('legacy.png');T('picture saves',d.suggestedFilename()==='beehive-legacy.png');
-await p.locator('dialog button[data-x=x]').click();
+await p.click('dialog button[data-x=x]');await p.click('[data-x=stamp]');await p.click('[data-x=stay]');T('and you can keep governing',await ev(()=>S.p1===1&&!$('dlg').open));
 v=await ev(()=>{const o=clean(JSON.parse(JSON.stringify(S)));const x=clean({v:1,laws:['zz','team','team',null],picks:99,ch:'no',nextCh:4,chDone:'a',seats:0});return [J(o.laws)===J(S.laws),o.done,x.laws,x.picks,x.ch,x.nextCh,x.chDone];function J(q){return JSON.stringify(q)}});T('save round trip and junk',v[0]&&v[1]&&J(v[2])==='["team"]'&&v[4]===null&&v[5]===null&&J(v[6])==='[]',v);
 await ev(()=>{S.laws=CLAUSES.map(c=>c.id);S.seats=900;setTab('elect');paint()});T('all clauses written',await ev(()=>lawsDue()===0&&$('conB').hidden));
 await ev(()=>{S.laws=S.laws.slice(0,8);S.seats=75;S.ch='lean';S.nextCh='quo';S.chDone=['rise'];toasts.length=0;setTab('elect');paint();document.querySelector('#dareBox').scrollIntoView()});await p.waitForTimeout(200);await p.screenshot({path:'e_dare.png'});

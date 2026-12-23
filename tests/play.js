@@ -10,4 +10,7 @@ const chromium={async launch(){
     c.on("page",p=>{for(const f of ["tap","click"]){const go=p[f].bind(p);p[f]=async(s,...a)=>{await p.locator(s).first().scrollIntoViewIfNeeded();await p.evaluate(async s=>{const e=document.querySelector(s);let was,same=0;for(let i=0;e&&same<3&&i<200;i++){const b=e.getBoundingClientRect(),now=b.top+","+b.left;same=now===was?same+1:0;was=now;await new Promise(requestAnimationFrame)}},s);return go(s,...a)}}});return c};
   return b;
 }};
-module.exports={chromium,GAME,OLD:require("./old-saves.json")};
+// Walks through the last scene and out the other side. upTo: stop with that heading on screen
+const SCREENS=[[/^The constitution is finished/,"go"],[/^It's already stamped/,"go"],[/^Paper 1/,"no"],[/says Archie Vist/,"go"],[/^It has been law/,"go"],[/^Your legacy/,"x"],[/^There's a new paper/,"stamp"],[/^Filed\.|You stamp it\.$/,"stay"]];
+const finale=async(p,picks={},upTo=99)=>{for(const [i,[h,x]] of SCREENS.entries()){await p.waitForFunction(s=>$("dlg").open&&new RegExp(s).test($("dlg").querySelector("h2")?.textContent||""),h.source);if(i===upTo)return;await p.click(`dialog button[data-x=${picks[i]||x}]`)}};
+module.exports={chromium,GAME,finale,SCREENS,OLD:require("./old-saves.json")};
