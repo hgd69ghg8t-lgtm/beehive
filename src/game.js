@@ -296,7 +296,7 @@ function fmt(x,short){
   let e=Math.min(UNITS.length-1,Math.floor(Math.log10(x)/3)-2),v=x/10**(6+3*e);
   if(v>=999.995&&e<UNITS.length-1){e++;v/=1000}
   const u=UNITS[e];
-  return (v>=1e6?v.toExponential(2):short?v.toFixed(2).replace(".00",""):v.toFixed(2))+" "+(short?({million:"mil",billion:"bil",trillion:"tril"}[u]||u):u);
+  return (v>=1e6?v.toExponential(2):short?v.toFixed(2).replace(".00",""):v.toFixed(2))+" "+(short?({million:"mil",billion:"bil",trillion:"tril",quadrillion:"quad",quintillion:"quint",sextillion:"sextil",septillion:"septil",octillion:"octil"}[u]||u):u);
 }
 const wait=t=>t<90?`${Math.ceil(t)} seconds`:t<5400?`${Math.ceil(t/60)} minutes`:`${Math.round(t/3600)} hours`;
 const r1=x=>+x.toFixed(1);
@@ -814,21 +814,34 @@ const step200=x=>`scaleX(${Math.round(x*200)/200})`; // steps too small to see, 
 const ANN_BAR=$("announce").querySelector("i"),URG_BAR=$("urgency").querySelector("i");
 const html=(n,t)=>{if(n._h!==t){n._h=t;n.innerHTML=t}};
 // Rows get shorter until nine fill the screen. After that they keep their size and the list scrolls
-let dense=false,narrow=false,fitSig="",rowsWere=0,showT,lastHire=0;
+let rowText=null,dense=false,narrow=false,mini=false,fitSig="",rowsWere=0,showT,lastHire=0;
 const NINE=9,calm=matchMedia("(prefers-reduced-motion:reduce)");
+function rowSays(i,n){ // what you have, and what the button would add
+  const el=deptEls[i];
+  const each=deptEach(i),mine=each*S.own[i],slim=narrow;el.n=S.own[i];el.k=n;el.gain=`+${rateFmt(each*n,true)} a second`;
+  html(el.rt,el.got?`<b class="note">+${GROUPED.format(el.got)} hired, now ${GROUPED.format(S.own[i])}</b>`:S.own[i]?`<b>${mini?"Have":"You have"} ${GROUPED.format(S.own[i])}</b>${slim?`, ${rateFmt(mine,true).replace(" ","\u00a0")}/s`:`, making ${rateFmt(mine,dense)} a second`}`:`<b>You have none yet</b>${helped(i)?`, Treasury pays ${Math.round(helped(i)*100)}%`:""}`);
+}
+rowText=()=>DEPTS.forEach((_,i)=>{if(!deptEls[i].b.hidden&&isOpen(i))rowSays(i,buyN(i))});
 function fit(n){
   const sig=[n,innerWidth,innerHeight,S.big,$("nx").hidden,$("bulk").hidden,$("t-hire").parentNode.className].join();
   if(sig!==fitSig){
     fitSig=sig;const box=$("depts"),pane=$("p-hire"),phone=innerWidth<=900,z=[1,1.12,1.26][S.big],at=box.scrollTop,bar=$("nx").hidden?0:$("nx").offsetHeight;
-    cls(box,"dense",false);cls(box,"long",false);cls(pane,"tight",false);css(box,"--max","none");
+    narrow=box.offsetWidth<530;cls(pane,"slim",narrow);mini=box.offsetWidth<300;cls(pane,"mini",mini); // by the width of the panel, so large text counts too
+    deptEls.forEach(e=>e.n=null);if(rowText)rowText();
+    cls(box,"dense",false);cls(box,"long",false);cls(box,"tiny",false);cls(pane,"tight",false);css(box,"--max","none");
     const space=()=>phone?innerHeight-$("top").offsetHeight-(box.getBoundingClientRect().top-pane.getBoundingClientRect().top)-bar:pane.getBoundingClientRect().bottom-box.getBoundingClientRect().top-pane.scrollTop;
     dense=box.getBoundingClientRect().height>space()-10;
     if(dense){
       cls(box,"dense",true);cls(pane,"tight",true);const room=space()-6,all=room/n/z,long=n>NINE&&all<56;
       css(box,"--rh",Math.max(38,Math.min(60,Math.floor((long?(room-34*z)/NINE/z:all)*10)/10))+"px");
+      // names that take two lines get their room from the rows that don't
+      const nine=shownRows().slice(0,NINE),aim=long?room-34*z:room;
+      const trim=()=>{for(let k=0;k<6;k++){const over=nine.at(-1).b.getBoundingClientRect().bottom-nine[0].b.getBoundingClientRect().top-aim,at=parseFloat(box.style.getPropertyValue("--rh"));if(over<=0||at<=34)return over<=0;css(box,"--rh",Math.max(34,at-Math.max(.5,over/n/z*(n>NINE?n/NINE:1)))+"px")}return false};
+      if(!trim()){cls(box,"tiny",true);trim()}
       cls(box,"long",long);css(box,"--foot",(phone?bar:0)+"px");if(long&&!phone){css(box,"--max",Math.floor(room/z)+"px");box.scrollTop=at}
     }
-    narrow=deptEls[0].nm.parentNode.clientWidth<285;deptEls.forEach(e=>e.n=null);below();
+    css($("bulk"),"--gut",(phone||!box.classList.contains("long")?0:box.offsetWidth-box.clientWidth+8)+"px"); // keep Hire all in line with the buttons when the list has a scrollbar
+    below();
   }
   if(rowsWere&&n>rowsWere&&n>NINE){clearTimeout(showT);showT=setTimeout(showNew,900)} // a new floor has turned up off the screen
   rowsWere=n;
@@ -894,13 +907,10 @@ function paint(){
     const n=buyN(i),c=costOf(i,n),ok=S.forms>=c;
     // left: what you have. Button: what you would get, and what it costs
     const nt=nextTier(i);html(el.nm,D.n+(nt&&!dense&&innerWidth>600&&S.own[i]?` <span>reform at ${nt}</span>`:""));txt(el.ds,D.d);
-    if(el.n!==S.own[i]||el.k!==n||(frame+i)%10===0){
-      const each=deptEach(i),mine=each*S.own[i],slim=dense&&narrow;el.n=S.own[i];el.k=n;el.gain=`+${rateFmt(each*n,true)} a second`;
-      html(el.rt,el.got?`<b class="note">+${GROUPED.format(el.got)} hired, now ${GROUPED.format(S.own[i])}</b>`:S.own[i]?`<b>You have ${GROUPED.format(S.own[i])}</b>${slim?`, ${rateFmt(mine,true)}/s`:`, making ${rateFmt(mine,dense)} a second`}`:`<b>You have none yet</b>${helped(i)?`, Treasury pays ${Math.round(helped(i)*100)}%`:""}`);
-    }
-    if(el.pr._h!=="row"){el.pr.innerHTML="<span></span><small></small><small></small>";el.pr._h="row";el.p=[...el.pr.children]}
-    txt(el.p[0],dense?`Hire ${n} for ${fmt(c,true)}`:`Hire ${n}`);txt(el.p[1],el.gain);txt(el.p[2],dense?"":`Costs ${fmt(c,true)} forms`);
-dis(el.b,!ok);cls(el.b,"can",ok);
+    if(el.n!==S.own[i]||el.k!==n||(frame+i)%10===0)rowSays(i,n);
+    if(el.pr._h!=="row"){el.pr.innerHTML="<span></span><small></small>";el.pr._h="row";el.p=[...el.pr.children]}
+    txt(el.p[0],`Hire ${GROUPED.format(n)} for ${fmt(c,true)}`);txt(el.p[1],el.gain);
+    dis(el.b,!ok);cls(el.b,"can",ok);
   });
   if(rows){
     if(!$("bulk").hidden&&Date.now()>=allAt){allAt=Date.now()+500;allPlan=planAll()}

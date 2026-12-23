@@ -53,6 +53,7 @@ try:
     T('save file round trip',J('S.pm==="H\u0113mi"&&S.seats===33'))
     T('kereru catch',J('(releaseBird(),document.querySelector(".bird").click(),S.birds)')==1)
     J('(S.own=S.own.map(()=>40),lights(),paint(),0)');time.sleep(.4);d.save_screenshot(k+'_full.png')
+    T('hire buttons in one column',J('(()=>{const a=$("hireAll").getBoundingClientRect();return deptEls.filter(e=>!e.b.hidden).every(e=>{const r=e.pr.getBoundingClientRect();return Math.abs(r.left-a.left)<=1&&Math.abs(r.right-a.right)<=1&&e.pr.scrollWidth<=e.pr.clientWidth+1})})()') if J('tab')=='hire' else (J('(setTab("hire"),paint(),paint(),0)'),J('(()=>{const a=$("hireAll").getBoundingClientRect();return deptEls.filter(e=>!e.b.hidden).every(e=>Math.abs(e.pr.getBoundingClientRect().left-a.left)<=1)})()'))[1])
     T('basements drawn on the lawn',J('Math.abs(document.querySelector(".lawn").getBoundingClientRect().top-$("base").getBoundingClientRect().bottom+28)<3 && $("b3").getBoundingClientRect().height>5'))
     for w in (1100,): d.set_window_size(w,760);time.sleep(.3);T('no sideways scroll',J('document.documentElement.scrollWidth<=innerWidth'))
     T('no script errors '+str(J('ERR')),J('ERR.length')==0)

@@ -18,6 +18,10 @@ It's free, it works offline, and it saves as you go.
 
 ## Hot off the photocopier
 
+**Version 25: The Floors, Tidied**
+
+- The floors have been tidied up. Every button is the same size and in a straight line, which took a working group.
+
 **Version 24: Hung Parliament**
 
 - Fall short in a close election and nobody can govern. Haggle with four small parties, or hold out while the biscuits last.
