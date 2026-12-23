@@ -18,11 +18,11 @@ Simulated players show how it paces. These are estimates from a bot, not real pe
 |---|---|---|
 | First election | 25 to 30 min | 50 to 60 min |
 | Level 10 | about 1 h 30 min | about 3 h to 3 h 40 min |
-| First clause | about 1 h 40 min | 3 h 30 min to 3 h 45 min |
-| Constitution finished | 3 h 30 min to 4 h 15 min | about 13 h 30 min |
-| Elections on the way | 16 to 21 | about 55 |
+| First clause | about 1 h 35 min | about 3 h 50 min |
+| Constitution finished | about 3 h 40 min (3 h 30 min to 3 h 55 min) | about 9 h 15 min (8 h 55 min to 9 h 45 min) |
+| Elections on the way | about 24 | about 38 |
 
-A simulated beginner who only follows the Next bar reaches a first election in about 18 to 43 minutes, depending on how much they click. The low end of the finish is someone who waits to write two clauses at a time. The casual column comes from a few simulated runs, so treat it as rough. It is an hour or two longer than before the Caretaker Update.
+A simulated beginner who only follows the Next bar reaches a first election in about 18 to 43 minutes, depending on how much they click. Each figure comes from 30 simulated games picking Budgets at random, and the ranges leave out the fastest and slowest tenth. Version 28 took active players just as long, and casual players about 13 h 45 min.
 
 The biggest gap now: **the later game hasn't been reported on by a real player.** The numbers say it works. They can't say whether it's fun in hour four.
 
@@ -70,15 +70,15 @@ Once a term, Treasury offers one Budget for speed, one for approval and one for 
 - **Never one that can't help.** Each has a `can` rule, and a gap is filled from another kind. A new challenge that switches something off may need one too.
 - **Saves use ids,** so don't change them. Saves from before version 30 can hold a five-way split, which keeps its bonuses until the election (`OLD_BUDGET`).
 
-**Pacing.** Simulated full games, in hours of play, at least 20 of each. A single Budget here is taken every term, which the real rules don't allow.
+**Pacing.** Simulated full games, in hours of play, 20 to 30 of each. A single Budget here is taken every term, which the real rules don't allow.
 
-| Player | Before | Random pick | No Budget | Fastest | Slowest |
+| Player | Version 28 | Random pick | No Budget | Fastest | Slowest |
 |---|---|---|---|---|---|
-| **Active** | 3.7 | 3.6 | 4.0 | DIY, 3.2 | Rainy Day, 4.3 |
-| **Casual** | 13.7 | 14.8 | 15.9 | Top-Heavy, 13.1 | Rainy Day, 16.4 |
-| **Casual, away every night** | 8.7 | 9.0 | 9.8 | Top-Heavy, 8.1 | Rainy Day, 10.0 |
+| **Active** | 3.7 | 3.7 | 3.8 | DIY or Top-Heavy, 3.5 | Rainy Day, 4.0 |
+| **Casual** | 13.7 | 9.3 | 9.7 | Top-Heavy, 8.5 | Rainy Day, 10.1 |
+| **Casual, away every night** | 8.8 | 6.7 | 6.9 | Top-Heavy, 6.2 | DIY, 7.0 |
 
-Two to watch. Top-Heavy is first or second for everyone, and Level 6 and up at 40% faster would bring it back to the pack. The Rainy Day Budget brings in 1.8 to 3.6 times the papers from a night away, but doesn't make a whole game shorter.
+Most of the casual saving is the shorter constitution. Top-Heavy is first or second for everyone, so watch it. The Rainy Day Budget brings in far more from a night away, but doesn't make a whole game shorter.
 
 ## Settings and Record (built, version 28)
 
