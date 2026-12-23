@@ -212,7 +212,7 @@ const NEWS=[
  [s=>s.pm,["{PM} opens new door. Door had been open for some time.","Most voters can now spell {PM}, poll finds.","{PM} declines to rule out Tuesday.","Official portrait of {PM} hung slightly crooked. Inquiry to follow.","{PM} seen carrying own lunch. Analysts divided on the sandwich."]],
  [s=>s.works.some(n=>n>0),["Regional project opened with large scissors. Scissors now a project.","Mayor describes new facility as “actually quite good”."]],
  [s=>regOn()&&s.moods.some(m=>m<REG.grumpy),["Region writes strongly worded letter. Font described as furious."]],
- [s=>s.trip,["Minister spotted in the regions, asking where the regions are."]],
+ [s=>s.trip.length,["Minister spotted in the regions, asking where the regions are."]],
  [s=>s.pm&&oppOn(),["The Other Lot promise to do everything {PM} did, but later."]],
  [s=>s.pm&&s.done,["School named after {PM}. Pupils ask who that is."]],
  [s=>s.own[1]>9,["Policy analysts now outnumber policies.","Lambton Quay café introduces a fast lane for people with lanyards."]],
@@ -518,8 +518,9 @@ const TIPS=[
 /* ============ state ============ */
 // What's new, newest first. Give each release the next number: everyone sees the screen once per number
 const CHANGES=[
+ {v:20,add:["Send every minister on a visit at once, each to a different region. The map marks where they are."],better:["News now runs along the top.","The question time clock also waits while you replay the walkthrough."]},
  {v:19,n:"The Caretaker Update",add:["A calmer Beehive: fewer tabs, fewer interruptions, one thing at a time.","Cabinet, Budget and Regions are now under Government. Goals and Honours are under Progress. Settings is the cog.","Question time is at 2:00pm. Pick your moment to go in within 45 seconds, or walk in unprepared and lose approval."],
-  better:["Briefings and incidents are rarer, and each one counts for more. So do good answers in question time.","New players meet one new feature per term. If you're already playing, you keep everything.","Hiring is simpler: 1, 10, Max or Hire all. News now runs along the top.","One-minute day events have retired, and challenging costings is now part of a swipe at your rivals."]},
+  better:["Briefings and incidents are rarer, and each one counts for more. So do good answers in question time.","New players meet one new feature per term. If you're already playing, you keep everything.","Hiring is simpler: 1, 10, Max or Hire all.","One-minute day events have retired, and challenging costings is now part of a swipe at your rivals."]},
  {v:18,add:["Budget day. Once a term, split ten billion between five areas for bonuses that last until the next election. It's in the Cabinet tab.","Two new honours for people who enjoy a Budget."],
   better:["The Regions tab now shows before it opens, and says how many seats you need.","The old one-minute Budget day event has made way for the real thing."]},
  {v:17,add:["Choose what to announce: good news, a new strategy, a review, or a swipe at your rivals. Each one shows what you'd get first.","Announcements now save up. One is still ready every minute, and up to five can wait for a big day.","Every announcement makes the news."],

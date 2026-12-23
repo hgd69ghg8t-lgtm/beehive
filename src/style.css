@@ -263,6 +263,7 @@ dialog :focus-visible{outline-color:var(--copper)}
 .hex::before{content:"";position:absolute;inset:2px;background:var(--mint);clip-path:inherit}
 .hex>*{position:relative}.hex b{font-weight:800;font-size:13px}.hex span{font-weight:900;font-size:18px}
 .hex em{display:flex;gap:2px}.hex em i{width:6px;height:6px;border:1.5px solid var(--ink);border-radius:1px}.hex em i.on{background:var(--ink)}
+.hex.visit b{background:var(--ink);color:var(--paper);border-radius:3px;padding:2px 5px 0}
 .hex.happy::before{background:var(--kowhai)}.hex.grumpy::before{background:#EE9A78}
 .hex.sel{background:var(--paper)}.hex.sel::before{inset:4px}.hex:hover::before{filter:brightness(1.06)}
 .hex:focus-visible{outline:0;background:var(--ink)}.hex:focus-visible::before{inset:5px}

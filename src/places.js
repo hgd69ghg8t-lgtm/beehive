@@ -72,8 +72,10 @@ function regionsTick(dt){
   if(!regOn())return;
   const k=1-Math.exp(-REG.speed*dt);
   for(let i=0;i<REGIONS.length;i++)S.moods[i]+=(REG.rest+REG.perWork*S.works[i]+(S.apv-55)*REG.pull-S.moods[i])*k;
-  if(S.trip&&(S.trip.t-=dt)<=0){
-    const {m,i}=S.trip;S.trip=null;S.trips++;cheer(i,REG.visit);
+  S.trip.forEach(v=>v.t-=dt);const back=S.trip.filter(v=>v.t<=0);
+  if(back.length)S.trip=S.trip.filter(v=>v.t>0);
+  for(const {m,i} of back){
+    S.trips++;cheer(i,REG.visit);
     toast(`Your ${wt(m)} is back from ${REGIONS[i].n} ${POSTCARDS[Math.floor(Math.random()*POSTCARDS.length)]}.`);
   }
   regSum();
@@ -84,9 +86,10 @@ function fund(i){
   REGIONS.forEach((_,k)=>cheer(k,k===i?REG.thanks:-REG.envy));
   sound("ribbon");flash("ribbon",REGIONS[i].n);toast(`Ribbon cut in ${REGIONS[i].n}: ${REGIONS[i].w[n].toLowerCase()}.`);save();paint();
 }
+const visitor=i=>S.trip.find(v=>v.i===i); // one minister to a region is plenty
 function sendTo(m,i){
-  if(S.trip||!S.cab.includes(m)||!regOn())return;
-  S.trip={m,i,t:REG.trip};sound("trip");toast(`Your ${wt(m)} is off to ${REGIONS[i].n} for ${REG.trip/60} minutes.`);save();paint();
+  if(!here(m)||visitor(i)||!S.cab.includes(m)||!regOn())return;
+  S.trip=[...S.trip,{m,i,t:REG.trip}];sound("trip");toast(`Your ${wt(m)} is off to ${REGIONS[i].n} for ${REG.trip/60} minutes.`);save();paint();
 }
 function localBrief(){ // pick a region, then either its own briefing or a general one
   const i=Math.floor(Math.random()*REGIONS.length),k=Math.random()<.5?i:REGIONS.length+Math.floor(Math.random()*(LOCAL.length-REGIONS.length));
@@ -105,15 +108,18 @@ function paintRegions(){
   const av=avgMood(),lift=regFx().lift;
   txt($("regText"),`Average mood ${Math.round(av)}. ${lift?`Your approval settles ${Math.abs(lift)} ${Math.abs(lift)===1?"point":"points"} ${lift>0?"higher":"lower"} because of it.`:"Cheer the regions up and your approval settles higher."} ${built()} of ${REGIONS.length*3} projects built.`);
   hexes.forEach((h,i)=>{
-    const m=Math.round(S.moods[i]),w=moodWord(m),c=`hex ${w}${i===regSel?" sel":""}`;if(h.b.className!==c)h.b.className=c;
+    const m=Math.round(S.moods[i]),w=moodWord(m),c=`hex ${w}${i===regSel?" sel":""}${visitor(i)?" visit":""}`;if(h.b.className!==c)h.b.className=c;
     txt(h.n,String(m));h.p.forEach((p,k)=>p.classList.toggle("on",k<S.works[i]));
-    const l=`${REGIONS[i].n}, mood ${m}, ${w}, ${S.works[i]} of 3 projects`;if(h.b.title!==l){h.b.title=l;h.b.setAttribute("aria-label",l)}{const on=String(i===regSel);if(h.b._on!==on){h.b._on=on;h.b.setAttribute("aria-pressed",on)}}
+    const l=`${REGIONS[i].n}, mood ${m}, ${w}, ${S.works[i]} of 3 projects${visitor(i)?`, ${wt(visitor(i).m)} visiting`:""}`;if(h.b.title!==l){h.b.title=l;h.b.setAttribute("aria-label",l)}{const on=String(i===regSel);if(h.b._on!==on){h.b._on=on;h.b.setAttribute("aria-pressed",on)}}
   });
   const R=REGIONS[regSel],n=S.works[regSel],m=S.moods[regSel],c=workCost(regSel);
   txt($("regName"),R.n);txt($("regMood"),`Mood ${Math.round(m)}, ${moodWord(m)}`);css($("regBar"),"transform",`scaleX(${(m/100).toFixed(2)})`);
   txt($("regWhat"),`Each project here means ${R.d}.${n&&m<REG.grumpy?" The projects are closed while the region is grumpy. Get its mood to 40 to reopen them.":""}`);
   html($("regList"),R.w.map((w,k)=>`<li class="${k<n?"got":""}"><span>${w}</span><b>${k<n?"Built":k===n?"Next":"Later"}</b></li>`).join(""));
   $("regFund").hidden=n>=3;$("regFund").disabled=S.forms<c;txt($("regFund"),`Fund ${n<3?R.w[n].replace(/^(A|An|The|Seats|Insulation|Night|Joining) /,x=>x.toLowerCase()):""}: ${fmt(c,true)} forms`);txt($("regGives"),n<3?`${projectGives(regSel)||"Built"}, and this region's mood up ${REG.thanks}`:"");
-  txt($("regTrip"),S.trip?`Your ${wt(S.trip.m)} is in ${REGIONS[S.trip.i].n} for another ${wait(Math.max(1,S.trip.t))}.`:S.cab.length?`Send a minister for ${REG.trip/60} minutes to lift the mood by ${REG.visit}. You go without their help until they're back.`:"Appoint a minister and you can send them to visit.");
-  html($("regSend"),S.trip?"":S.cab.map(id=>`<button class="btn" data-s="${id}">${wt(id)}</button>`).join(""));
+  const v=visitor(regSel),free=S.cab.filter(here),left=v=>wait(Math.max(1,v.t));
+  txt($("regTrip"),v?`Your ${wt(v.m)} is here for another ${left(v)}.`:free.length?`Send a minister for ${REG.trip/60} minutes to lift the mood by ${REG.visit}. You can have one in each region, but you go without their help until they're back.`:S.cab.length?"All your ministers are away.":"Appoint a minister and you can send them to visit.");
+  html($("regSend"),v?"":free.map(id=>`<button class="btn" data-s="${id}">${wt(id)}</button>`).join(""));
+  const others=S.trip.filter(x=>x!==v);hid($("regAway"),!others.length);
+  html($("regAway"),others.length?`<b>${v?"Also away":"Away now"}</b>${others.map(x=>`<br>${wt(x.m)}, ${REGIONS[x.i].n}, back in ${left(x)}`).join("")}`:"");
 }

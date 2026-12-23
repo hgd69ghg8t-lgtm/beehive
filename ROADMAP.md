@@ -89,7 +89,7 @@ The ending is a real finish, and you can carry on afterwards.
 | **Regions map** | 16 regions on a honeycomb shaped like the country, open from 10 seats (and term 5 for new players). Each has a mood that drifts with your approval. The average mood moves where your approval settles |
 | **Local projects** | Three for each region, 48 in all, with bonuses that last through elections and conventions. Funding one cheers up its region and slightly annoys the rest. A region under 40 mood closes its projects until it cheers up |
 | **Regional briefings** | One for each region and six that can happen anywhere. They change the mood of that region |
-| **Ministerial travel** | Send a minister away for 4 minutes to lift a region's mood by 20, and go without their help |
+| **Ministerial travel** | Send ministers away for 4 minutes to lift a region's mood by 20, and go without their help. Every minister can be away at once, one to a region |
 
 ## 5. Clear at a glance (built, play test to do)
 
