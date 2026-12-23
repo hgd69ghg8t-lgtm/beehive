@@ -1,5 +1,7 @@
 # The bunker
 
+**No longer a release of its own.** Its six events become briefings that come back later. This file stays until they're built, because they use its table.
+
 Not part of version 30. It goes in the release after, once version 30 is live and settled.
 Check it against the phone layout first: it must fit the in-tray there too.
 
