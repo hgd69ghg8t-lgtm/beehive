@@ -69,13 +69,13 @@ Casual players still wait nearly an hour and a half for some of the deepest floo
 
 **Walkthrough, rebuilt after feedback that it wasn't clear.** Five hands-on steps teach one loop: stamp, hire, get faster. In a first term, tabs and buttons turn up only when they matter, each with a short explanation. A Next bar shows one clear thing to do until the end of the second term.
 
-**Goals keep coming.** Finish three and you get three harder ones, for as long as the term lasts. They sit under Progress, which leaves room for nine floors on the screen. After that the list scrolls, and moves down by itself when a new floor turns up. Each floor says what you have, and its button says what a hire adds and costs. The first set earns the extra seat. Later sets pay forms and 5 approval.
+**Goals keep coming.** Finish three and you get three harder ones, for as long as the term lasts. They sit under Progress, which leaves room for nine floors on the screen. After that the list scrolls, and moves down by itself when a new floor turns up. Each floor says what you have, and its button says what a hire adds and costs. The first set earns the extra seat. Later sets pay papers and 5 approval.
 
 **The building** is drawn from a photo of the real one: nine glazed floors, and level 10 in the copper roof.
 
-**Hire all** spends your forms on the best-value hires across every floor, and says what you'd get first.
+**Hire all** spends your papers on the best-value hires across every floor, and says what you'd get first.
 
-**Briefings** lock any choice you can't afford and say how many more forms you need. At least one choice is always free, so nobody gets stuck. Keep to that when adding new ones: a test checks it.
+**Briefings** lock any choice you can't afford and say how many more papers you need. At least one choice is always free, so nobody gets stuck. Keep to that when adding new ones: a test checks it.
 
 **What's new** opens once after each update, for new and returning players. For each release, add an entry with the next number to the top of `CHANGES` in `src/content.js`.
 
@@ -120,7 +120,7 @@ Nearly all the feedback had been about the same thing: people couldn't tell what
 
 | Feature | How it works |
 |---|---|
-| **Where do my forms come from?** | Press Why? beside "per second". It names the best next step, then multiplies out staff, reforms, approval, seats and the rest, and shows which floors do the most |
+| **Where do my papers come from?** | Press Why? beside "per second". It names the best next step, then multiplies out staff, reforms, approval, seats and the rest, and shows which floors do the most |
 | **Why is approval moving?** | Press Why? beside the approval bar. It shows where approval is heading, how fast, everything pulling on it, and what a point is worth |
 | **Say it before you press it** | Reforms, ministers, projects, urgency and elections show their result first. They use the same sums as the game, and a test checks each one against what then happens |
 | **A shorter middle** | After half an hour without a new floor, the Treasury pays part of the next one, up to 99%. It also helps reopen the three floors on the way |
