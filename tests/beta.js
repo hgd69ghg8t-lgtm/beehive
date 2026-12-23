@@ -12,7 +12,7 @@ const c=await world(),live=await go(c,LIVE);await play(live,'Live',44);const nam
 T('the live game keeps the names it has always used',names.join()==='beehive-save-v1,beehive-save-v1-tab,beehive-seen',names);
 // A game saves as it closes, and other tabs can be slow to see that. So take before and after in one tab, moving from page to page
 let p=live;await p.goto(BETA);const before=pick(await stored(p),false);
-r=await p.evaluate(()=>[S.seats,S.pm,S.all,$('dlg').open]);T('beta starts fresh beside a live save',r[0]===0&&r[1]===''&&r[2]===0&&r[3],r);
+r=await p.evaluate(()=>[S.seats,S.pm,S.all,$('dlg').open]);T('beta starts fresh beside a live save, at the welcome',r[0]===0&&r[1]===''&&r[2]===0&&!r[3]&&await p.waitForSelector('#coName',{timeout:3000}).then(()=>true,()=>false),r);
 // everything that stores something: play, save, reload, start over, a broken save, what's new
 const asked=new Set(),note=async()=>(await p.evaluate(()=>asked)).forEach(k=>asked.add(k));
 await play(p,'Beta',7);await note();await p.reload();r=await p.evaluate(()=>[S.pm,S.seats]);T('beta keeps its own save',r.join()==='Beta,7',r);

@@ -66,11 +66,13 @@ h1,h2,h3,p{margin:0}
 #conL .hon{padding-right:8px}#conL .hon::after{content:none}
 .legacy{display:block;width:100%;border-radius:4px;margin:4px 0 2px}
 a.opt,a.btn{color:inherit;text-decoration:none}a.btn{display:inline-block}
-dialog{max-height:calc(100dvh - 28px);overflow:auto}
+dialog{max-height:calc(100dvh - 28px);overflow:auto}dialog,.coach{overscroll-behavior:contain}
+.held{overflow:hidden}/* the page behind an open box, see keepStill() */
+@media (max-width:900px){.held{scrollbar-gutter:stable}}
 .up:disabled .price{opacity:1}
 dialog h2,dialog p,.coach h2,.toast{overflow-wrap:anywhere}
 .named label{display:block;font-weight:700;font-size:16px;margin:10px 0 4px}
-.named input{width:100%;font:600 17px/1.3 inherit;font-family:inherit;padding:9px 11px;border:2px solid var(--leather);border-radius:3px;background:#fff;color:var(--ink)}
+.named input{width:100%;font:600 17px/1.3 var(--font);/* under 16px, iPhones zoom in and stay there */padding:9px 11px;border:2px solid var(--leather);border-radius:3px;background:#fff;color:var(--ink)}
 .named input::placeholder{color:#5F7774;font-weight:500}.pane .named{margin-bottom:12px}
 .kick{font-weight:700;font-size:15px;margin-bottom:4px}
 .clock{height:8px;background:var(--mint);border-radius:2px;overflow:hidden;margin:4px 0 12px}
@@ -182,7 +184,7 @@ ul.plain{margin:8px 0 0;padding-left:20px}ul.plain li{margin:4px 0}
 
 .ring{position:fixed;z-index:14;pointer-events:none;border-radius:6px;box-shadow:0 0 0 3px var(--kowhai);transition:left .3s,top .3s,width .3s,height .3s}
 .ring.dim{box-shadow:0 0 0 3px var(--kowhai),0 0 0 200vmax rgba(9,32,30,.6)}
-.coach{position:fixed;z-index:15;width:360px;max-width:calc(100% - 24px);background:var(--paper);color:var(--ink);border-top:8px solid var(--copper);border-radius:5px;padding:16px 18px 14px;box-shadow:0 10px 34px rgba(0,0,0,.4);transition:left .3s,top .3s}
+.coach{position:fixed;z-index:15;width:360px;max-width:calc(100% - 24px);max-height:calc(100dvh - 24px);overflow:auto;background:var(--paper);color:var(--ink);border-top:8px solid var(--copper);border-radius:5px;padding:16px 18px 14px;box-shadow:0 10px 34px rgba(0,0,0,.4);transition:left .3s,top .3s}
 .coach h2{font-size:22px;font-weight:900;line-height:1.15;letter-spacing:-.01em;margin-bottom:5px}
 .cofoot{display:flex;align-items:center;gap:8px;margin-top:12px;min-height:42px}
 .cofoot span{margin-right:auto;font-size:14.5px;padding-top:3px}
@@ -1119,6 +1121,7 @@ const SHOW_VER=false;
 const FORM={url:"https://docs.google.com/forms/d/e/1FAIpQLSf7CXhbALP9frjocFkzS1TwrVk9SF79pSDSEVCwradYfENaTg/viewform?usp=pp_url",device:"entry.1901406207",version:"entry.1381161421",
   vote:"One election down. Any feedback? “Tell the Beehive” is in Settings.",end:"If you have thoughts on how it went, “Tell the Beehive” is in Settings. We read it all."};
 const CHANGES=[
+ {v:29,ver:"0.28.1",fix:["The screen no longer zooms in when you type your name on an iPhone.","The page stays still behind open boxes."]},
  {v:28,ver:"0.28.0",n:"A Tidier Office",add:["One press on the speaker turns the sound off, and another brings it back.","Settings shows when your game was last saved, and warns you if your browser isn't keeping it."],
   better:["Settings is shorter. Text size, contrast, weather and the rest are under More options.","Your statistics and your legacy have moved to Record, under Progress.","“Save to a file” is now “Save a copy”. It does the same thing."]},
  {v:27,ver:"0.27.0",n:"Tell the Beehive",add:["There's a new “Tell the Beehive” button in Settings. Found a bug, got stuck or thought of a better joke? We read it all."]},
@@ -2005,9 +2008,27 @@ let must=false;
 function show(html,cb,forced=false){
   const d=$("dlg");must=forced;d.innerHTML=html;d.onclick=e=>{const b=e.target.closest("[data-x]");if(b)cb(b.dataset.x)};
   if(!d.open){d.showModal();d.scrollTop=0}
+  keepStill();
 }
+// While a box or the welcome is open, the page behind it stays put, and is where you left it afterwards.
+// iPhones scroll a page even when it's told not to, so swipes only count on something inside the box that can move that way. Two fingers can always zoom
+let pinned=null,swipeY=0;
+function keepStill(){
+  const on=$("dlg").open||S.tut===0&&!$("coach").hidden;if(on===(pinned!==null))return;
+  if(on)pinned=scrollY;
+  document.documentElement.classList.toggle("held",on);
+  if(!on){const y=pinned;pinned=null;if(scrollY!==y)scrollTo({top:y,behavior:"instant"})}
+}
+{const d=$("dlg"),shut=d.close.bind(d);d.close=()=>{shut();keepStill()}} // at once, so whatever comes next can move the page
+document.addEventListener("touchstart",e=>{swipeY=e.touches[0].clientY},{passive:true});
+document.addEventListener("touchmove",e=>{
+  if(pinned===null||e.touches.length>1||(window.visualViewport?.scale||1)>1.01||!e.cancelable)return;
+  const up=e.touches[0].clientY<swipeY,box=$("dlg").open?$("dlg"):$("coach");
+  for(let el=e.target;el&&box.contains(el);el=el.parentElement){const room=el.scrollHeight-el.clientHeight;if(room>1&&/auto|scroll/.test(getComputedStyle(el).overflowY)&&(up?el.scrollTop<room-1:el.scrollTop>0))return}
+  e.preventDefault();
+},{passive:false});
 $("dlg").addEventListener("cancel",e=>{if(must)e.preventDefault()});
-$("dlg").addEventListener("close",()=>{if(round){clearTimeout(round.timer);round=null}if(S.picks)pickLaw();else if(S.pending)coalition(0);else if(S.askP)makePromise()});
+$("dlg").addEventListener("close",()=>{keepStill();if(round){clearTimeout(round.timer);round=null}if(S.picks)pickLaw();else if(S.pending)coalition(0);else if(S.askP)makePromise()});
 const toasts=[];let toasting=false;
 function toast(t){if(S.tut>0&&!/saves/.test(t))return; // the tour card has the floor
   if(!toasts.includes(t))toasts.push(t);if(!toasting)nextToast()} // messages queue instead of replacing each other
@@ -2436,7 +2457,7 @@ function startTour(){S.guide=S.guide||2;S.tut=1;tourAt=null;tip=null;replay=true
 let replay=false;
 let seekAt=0;
 function tour(){
-  const card=$("coach"),ring=$("ring");
+  const card=$("coach"),ring=$("ring");keepStill();
   if($("dlg").open||paused){hid(card,true);hid(ring,true);return}
   let c=null;
   if(S.tut>=0){
@@ -2470,7 +2491,7 @@ function tour(){
   $("coHow").hidden=!on||S.tut!==0;
   const bar=on&&c.bar&&!ready?c.bar():null;$("coBar").hidden=!bar;
   if(bar){const v=Math.min(bar[1],Math.floor(bar[0]));css($("coFill"),"transform",`scaleX(${(v/bar[1]).toFixed(3)})`);txt($("coBarT"),`${v} of ${bar[1]} ${bar[2]}`)}
-  placeCoach(c.at&&c.at(),on);
+  placeCoach(c.at&&c.at(),on);keepStill();
 }
 function placeCoach(el,dim){
   const card=$("coach"),ring=$("ring"),W=innerWidth,H=innerHeight,w=card.offsetWidth,h=card.offsetHeight,g=16,m=12;
@@ -2569,7 +2590,7 @@ const verOf=c=>c.ver||`0.${c.v}.0`,isFix=c=>!verOf(c).endsWith(".0"),shownVer=c=
 function whatsNew(seen=0){
   const part=(h,a)=>a?`<h3>${h}</h3><ul>${a.map(t=>`<li>${t}</li>`).join("")}</ul>`:"",body=c=>part("New",c.add)+part("Better",c.better)+part("Fixed",c.fix);
   const since=seen||CHANGES.find(c=>!isFix(c)).v-1,fresh1=CHANGES.filter((c,i)=>!i||c.v>since),old=CHANGES.filter(c=>!fresh1.includes(c)),ver=c=>`<p class="ver">Version ${shownVer(c)}${c.n?`: ${c.n}`:""}</p>`;
-  show(`<div class="log"><h2>What's new in Beehive</h2>${S.tut===0?"<p>First time here? Close this and a short walkthrough will show you how to play.</p>":""}${fresh1.map(c=>ver(c)+body(c)).join("")}${old.length?`<details><summary>Earlier updates</summary>${old.map(c=>ver(c)+body(c)).join("")}</details>`:""}</div><button class="opt" data-x="ok" autofocus style="margin-top:18px"><b>${S.tut===0?"Start playing":"Back to the game"}</b></button>`,()=>$("dlg").close());
+  show(`<div class="log"><h2>What's new in Beehive</h2>${fresh1.map(c=>ver(c)+body(c)).join("")}${old.length?`<details><summary>Earlier updates</summary>${old.map(c=>ver(c)+body(c)).join("")}</details>`:""}</div><button class="opt" data-x="ok" autofocus style="margin-top:18px"><b>Back to the game</b></button>`,()=>$("dlg").close());
 }
 function newsOnce(){ // waits its turn behind any other box
   let seen=0;try{seen=+localStorage.getItem(SEEN)||0}catch{}
@@ -2740,7 +2761,7 @@ pickOne("bigB",i=>{S.big=i;looks()});pickOne("numB",i=>S.num=i?"sci":"words");fl
 flip("relB",()=>{S.relaxed=!S.relaxed;if(S.brief==="ask")tray()});
 $("conB").onclick=convene;$("legB").onclick=legacy;$("dares").onclick=e=>{const b=e.target.closest("[data-c]");if(b){S.nextCh=S.nextCh===b.dataset.c?null:b.dataset.c;save();paint()}};$("dareQ").onclick=()=>{S.ch=null;toast("Challenge dropped. No harm done.");save();paint()};$("keyB").onclick=help;$("tourB").onclick=startTour;
 const rename=e=>{S.pm=tidyName(e.target.value);save()};
-$("pmNew").oninput=$("pmSet").oninput=rename;
+$("pmNew").oninput=$("pmSet").oninput=rename;$("pmNew").onblur=()=>{if(pinned!==null)scrollTo(0,pinned)}; // the keyboard may have pushed the page up
 $("pmNew").onkeydown=e=>{if(e.key==="Enter"&&!e.isComposing){e.preventDefault();e.target.blur();nextStep()}};
 $("pmSet").onkeydown=e=>{if(e.key==="Enter"&&!e.isComposing)e.target.blur()};
 $("pmSet").onchange=()=>toast(S.pm?`The letterhead now says ${S.pm}.`:"The letterhead now just says Prime Minister.");
@@ -2775,15 +2796,16 @@ addEventListener("pagehide",save);document.addEventListener("visibilitychange",(
 
 try{localStorage.setItem(TAB,ME)}catch{}
 drawHive();drawChamber();buildLists();drawMap();drawWeather();
-let gone=0;
-try{const raw=localStorage.getItem(KEY);if(raw){S=clean(JSON.parse(raw));gone=(Date.now()-S.t)/1000}}catch{
+let gone=0,newcomer=true;
+try{const raw=localStorage.getItem(KEY);if(raw){newcomer=false;S=clean(JSON.parse(raw));gone=(Date.now()-S.t)/1000}}catch{
   S=fresh();try{const bad=localStorage.getItem(KEY);if(bad)localStorage.setItem(KEY+"-unreadable",bad)}catch{} // keep a copy rather than overwrite it
 }
 looks();weather();setInterval(()=>{season=seasonOn(new Date())},600000);
 lights();tray();setBulk(1);setTab("hire");news();
 if(gone>60)away(gone);
 if(S.picks)pickLaw();else if(S.pending)coalition(0);else if(S.askP)makePromise();
-$("verS").textContent=`Version ${VERSION}${BETA?" Beta":""}`;newsOnce();$("newB").onclick=()=>whatsNew();
+$("verS").textContent=`Version ${VERSION}${BETA?" Beta":""}`;if(newcomer){try{localStorage.setItem(SEEN,CHANGES[0].v)}catch{}}else newsOnce(); // nothing is news to a new player
+$("newB").onclick=()=>whatsNew();
 setInterval(loop,100);setInterval(save,10000);setInterval(news,11000);
 </script>
 </body>

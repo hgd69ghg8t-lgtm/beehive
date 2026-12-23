@@ -676,9 +676,27 @@ let must=false;
 function show(html,cb,forced=false){
   const d=$("dlg");must=forced;d.innerHTML=html;d.onclick=e=>{const b=e.target.closest("[data-x]");if(b)cb(b.dataset.x)};
   if(!d.open){d.showModal();d.scrollTop=0}
+  keepStill();
 }
+// While a box or the welcome is open, the page behind it stays put, and is where you left it afterwards.
+// iPhones scroll a page even when it's told not to, so swipes only count on something inside the box that can move that way. Two fingers can always zoom
+let pinned=null,swipeY=0;
+function keepStill(){
+  const on=$("dlg").open||S.tut===0&&!$("coach").hidden;if(on===(pinned!==null))return;
+  if(on)pinned=scrollY;
+  document.documentElement.classList.toggle("held",on);
+  if(!on){const y=pinned;pinned=null;if(scrollY!==y)scrollTo({top:y,behavior:"instant"})}
+}
+{const d=$("dlg"),shut=d.close.bind(d);d.close=()=>{shut();keepStill()}} // at once, so whatever comes next can move the page
+document.addEventListener("touchstart",e=>{swipeY=e.touches[0].clientY},{passive:true});
+document.addEventListener("touchmove",e=>{
+  if(pinned===null||e.touches.length>1||(window.visualViewport?.scale||1)>1.01||!e.cancelable)return;
+  const up=e.touches[0].clientY<swipeY,box=$("dlg").open?$("dlg"):$("coach");
+  for(let el=e.target;el&&box.contains(el);el=el.parentElement){const room=el.scrollHeight-el.clientHeight;if(room>1&&/auto|scroll/.test(getComputedStyle(el).overflowY)&&(up?el.scrollTop<room-1:el.scrollTop>0))return}
+  e.preventDefault();
+},{passive:false});
 $("dlg").addEventListener("cancel",e=>{if(must)e.preventDefault()});
-$("dlg").addEventListener("close",()=>{if(round){clearTimeout(round.timer);round=null}if(S.picks)pickLaw();else if(S.pending)coalition(0);else if(S.askP)makePromise()});
+$("dlg").addEventListener("close",()=>{keepStill();if(round){clearTimeout(round.timer);round=null}if(S.picks)pickLaw();else if(S.pending)coalition(0);else if(S.askP)makePromise()});
 const toasts=[];let toasting=false;
 function toast(t){if(S.tut>0&&!/saves/.test(t))return; // the tour card has the floor
   if(!toasts.includes(t))toasts.push(t);if(!toasting)nextToast()} // messages queue instead of replacing each other
@@ -1107,7 +1125,7 @@ function startTour(){S.guide=S.guide||2;S.tut=1;tourAt=null;tip=null;replay=true
 let replay=false;
 let seekAt=0;
 function tour(){
-  const card=$("coach"),ring=$("ring");
+  const card=$("coach"),ring=$("ring");keepStill();
   if($("dlg").open||paused){hid(card,true);hid(ring,true);return}
   let c=null;
   if(S.tut>=0){
@@ -1141,7 +1159,7 @@ function tour(){
   $("coHow").hidden=!on||S.tut!==0;
   const bar=on&&c.bar&&!ready?c.bar():null;$("coBar").hidden=!bar;
   if(bar){const v=Math.min(bar[1],Math.floor(bar[0]));css($("coFill"),"transform",`scaleX(${(v/bar[1]).toFixed(3)})`);txt($("coBarT"),`${v} of ${bar[1]} ${bar[2]}`)}
-  placeCoach(c.at&&c.at(),on);
+  placeCoach(c.at&&c.at(),on);keepStill();
 }
 function placeCoach(el,dim){
   const card=$("coach"),ring=$("ring"),W=innerWidth,H=innerHeight,w=card.offsetWidth,h=card.offsetHeight,g=16,m=12;
@@ -1240,7 +1258,7 @@ const verOf=c=>c.ver||`0.${c.v}.0`,isFix=c=>!verOf(c).endsWith(".0"),shownVer=c=
 function whatsNew(seen=0){
   const part=(h,a)=>a?`<h3>${h}</h3><ul>${a.map(t=>`<li>${t}</li>`).join("")}</ul>`:"",body=c=>part("New",c.add)+part("Better",c.better)+part("Fixed",c.fix);
   const since=seen||CHANGES.find(c=>!isFix(c)).v-1,fresh1=CHANGES.filter((c,i)=>!i||c.v>since),old=CHANGES.filter(c=>!fresh1.includes(c)),ver=c=>`<p class="ver">Version ${shownVer(c)}${c.n?`: ${c.n}`:""}</p>`;
-  show(`<div class="log"><h2>What's new in Beehive</h2>${S.tut===0?"<p>First time here? Close this and a short walkthrough will show you how to play.</p>":""}${fresh1.map(c=>ver(c)+body(c)).join("")}${old.length?`<details><summary>Earlier updates</summary>${old.map(c=>ver(c)+body(c)).join("")}</details>`:""}</div><button class="opt" data-x="ok" autofocus style="margin-top:18px"><b>${S.tut===0?"Start playing":"Back to the game"}</b></button>`,()=>$("dlg").close());
+  show(`<div class="log"><h2>What's new in Beehive</h2>${fresh1.map(c=>ver(c)+body(c)).join("")}${old.length?`<details><summary>Earlier updates</summary>${old.map(c=>ver(c)+body(c)).join("")}</details>`:""}</div><button class="opt" data-x="ok" autofocus style="margin-top:18px"><b>Back to the game</b></button>`,()=>$("dlg").close());
 }
 function newsOnce(){ // waits its turn behind any other box
   let seen=0;try{seen=+localStorage.getItem(SEEN)||0}catch{}
@@ -1411,7 +1429,7 @@ pickOne("bigB",i=>{S.big=i;looks()});pickOne("numB",i=>S.num=i?"sci":"words");fl
 flip("relB",()=>{S.relaxed=!S.relaxed;if(S.brief==="ask")tray()});
 $("conB").onclick=convene;$("legB").onclick=legacy;$("dares").onclick=e=>{const b=e.target.closest("[data-c]");if(b){S.nextCh=S.nextCh===b.dataset.c?null:b.dataset.c;save();paint()}};$("dareQ").onclick=()=>{S.ch=null;toast("Challenge dropped. No harm done.");save();paint()};$("keyB").onclick=help;$("tourB").onclick=startTour;
 const rename=e=>{S.pm=tidyName(e.target.value);save()};
-$("pmNew").oninput=$("pmSet").oninput=rename;
+$("pmNew").oninput=$("pmSet").oninput=rename;$("pmNew").onblur=()=>{if(pinned!==null)scrollTo(0,pinned)}; // the keyboard may have pushed the page up
 $("pmNew").onkeydown=e=>{if(e.key==="Enter"&&!e.isComposing){e.preventDefault();e.target.blur();nextStep()}};
 $("pmSet").onkeydown=e=>{if(e.key==="Enter"&&!e.isComposing)e.target.blur()};
 $("pmSet").onchange=()=>toast(S.pm?`The letterhead now says ${S.pm}.`:"The letterhead now just says Prime Minister.");
@@ -1446,13 +1464,14 @@ addEventListener("pagehide",save);document.addEventListener("visibilitychange",(
 
 try{localStorage.setItem(TAB,ME)}catch{}
 drawHive();drawChamber();buildLists();drawMap();drawWeather();
-let gone=0;
-try{const raw=localStorage.getItem(KEY);if(raw){S=clean(JSON.parse(raw));gone=(Date.now()-S.t)/1000}}catch{
+let gone=0,newcomer=true;
+try{const raw=localStorage.getItem(KEY);if(raw){newcomer=false;S=clean(JSON.parse(raw));gone=(Date.now()-S.t)/1000}}catch{
   S=fresh();try{const bad=localStorage.getItem(KEY);if(bad)localStorage.setItem(KEY+"-unreadable",bad)}catch{} // keep a copy rather than overwrite it
 }
 looks();weather();setInterval(()=>{season=seasonOn(new Date())},600000);
 lights();tray();setBulk(1);setTab("hire");news();
 if(gone>60)away(gone);
 if(S.picks)pickLaw();else if(S.pending)coalition(0);else if(S.askP)makePromise();
-$("verS").textContent=`Version ${VERSION}${BETA?" Beta":""}`;newsOnce();$("newB").onclick=()=>whatsNew();
+$("verS").textContent=`Version ${VERSION}${BETA?" Beta":""}`;if(newcomer){try{localStorage.setItem(SEEN,CHANGES[0].v)}catch{}}else newsOnce(); // nothing is news to a new player
+$("newB").onclick=()=>whatsNew();
 setInterval(loop,100);setInterval(save,10000);setInterval(news,11000);
