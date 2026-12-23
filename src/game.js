@@ -10,7 +10,7 @@ const fresh=()=>({v:1,forms:0,term:0,all:0,clicks:0,own:DEPTS.map(()=>0),ups:[],
   works:REGIONS.map(()=>0),moods:REGIONS.map(()=>REG.rest),trip:[],trips:0,place:null,debated:false,debates:0,grudges:[],incidents:0,nextNews:200,vol:.7,loud:.7,big:0,contrast:false,sky:true,
   budget:null,lastBudget:null,offer:null,budgets:0,
   best:-1,wait:0,goals:[],gsets:0,gdone:0,sweeps:0,hs:0,hr:0,tc:0,ta:0,
-  gentle:false,told:[],tut:0,guide:1,bar:true,gift:false,tips:[]}); // tut: tour step, or -1 when finished. guide: 1 shows things as they matter in term 1, 2 and 0 show everything, and 0 is for people who already know the game. bar: the Next bar
+  quick:false,gentle:false,told:[],tut:0,guide:1,bar:true,gift:false,tips:[]}); // tut: tour step, or -1 when finished. guide: 1 shows things as they matter in term 1, 2 and 0 show everything, and 0 is for people who already know the game. bar: the Next bar
 let S=fresh(),bulk=1,tab="hire";
 
 function clean(o){ // only accept well-formed values, so a mangled save can't break the game
@@ -57,7 +57,7 @@ function clean(o){ // only accept well-formed values, so a mangled save can't br
   f.pending=!!o.pending;f.told=["vote","end"].filter(k=>Array.isArray(o.told)&&o.told.includes(k)); // where feedback has been mentioned
   f.vol=typeof o.vol==="number"?Math.min(1,f.vol):o.snd===false?0:.7; // older saves only had sound on or off
   f.loud=Math.min(1,num(o.loud,0))||f.vol||.7; // the volume to go back to after muting
-  f.big=Math.min(2,Math.floor(f.big));f.contrast=!!o.contrast;f.sky=o.sky!==false;f.debated=!!o.debated;
+  f.big=Math.min(2,Math.floor(f.big));f.contrast=!!o.contrast;f.quick=o.quick===true;f.sky=o.sky!==false;f.debated=!!o.debated;
   f.works=f.works.map((_,i)=>Math.floor(num(o.works?.[i],0,0,3)));f.moods=f.moods.map((_,i)=>num(o.moods?.[i],REG.rest,0,100));
   f.grudges=Array.isArray(o.grudges)?o.grudges.filter(g=>typeof g==="string"&&Object.hasOwn(GRUDGES,g)).slice(-3):[];
   // ministers away: one trip each, one visitor a region. Before version 20 this was a single trip, not a list
@@ -651,7 +651,7 @@ function pickLaw(){
 // Five clauses finish the game, and it ends once. Saves from when it took eight get their ending the next time they open
 function finish(){if(S.p1||S.picks||!S.done&&S.laws.length<FINISHED)return false;S.done=true;save();paint();ending();return true}
 // Whatever has to happen before play goes on: after opening a save, and after closing a box
-function carryOn(){if(paused)return;if(S.picks)pickLaw();else if(S.pending)coalition(0);else if(!finish())fall()}
+function carryOn(){if(paused)return;if(S.picks)pickLaw();else if(S.pending)coalition();else if(!finish())fall()}
 /* ---- legacy page ---- */
 const headlines=()=>LEGACY.filter(l=>l[0](S)).slice(0,5).map(l=>l[1](S));
 function drawLegacy(){
@@ -701,7 +701,7 @@ function fall(){
 }
 function runElection(snap=false){
   if(snap&&!fallDue())return;
-  const g=snap?snapGain():seatGain(),before=S.seats;if(g<1&&!snap)return;
+  const g=snap?snapGain():seatGain(),before=S.seats;if(g<1&&!snap)return;const why=madeBy(snap),lost=snap?Math.floor(seatGain(true)*CONF.half)-g:0;
   if(!snap&&promise()?.kept(S))S.kept++;
   const hung=willHang(g),how=snap?"fell":hung?"hung":!oppOn()?"election":lead()>=60?"landslide":lead()<0?"behind":"election";if(!snap&&oppOn()){if(lead()>=60)S.slides++;if(lead()<0)S.upsets++}
   const exp={...S.exp};S.cab.forEach(id=>exp[id]=Math.min(5,(exp[id]||0)+1));
@@ -711,7 +711,7 @@ function runElection(snap=false){
   S.cab=S.cab.slice(0,slots()); // some ministers have lost their seats too
   if(hung){S.talks={t:0};S.brief="talks"}
   setGoals();
-  sound("vote");lights();tray();save();paint();if(hung)hangs(g);else coalition(g,before);flash(how);
+  lights();tray();save();paint();night(g,before,()=>{if(hung)hangs(g);else coalition(before);flash(how)},lost,why);
 }
 const outcome=g=>!g?"You won no new seats":g<0?`You lost ${seatsOf(-g)}`:`You won ${moreSeats(g)}`;
 function hangs(g){
@@ -721,10 +721,10 @@ function hangs(g){
     if(x==="talk")openTalks();else{$("dlg").close();setTab("hire")}
   });
 }
-function coalition(g,before=S.seats){
+function coalition(before=S.seats){ // only asks who with. The result has had its own screen
   const maj=S.seats>=61,first=maj&&before<61;
   const opts=(maj?[ALONE]:[]).concat(PARTNERS);
-  show(`<h2>${(first?"You can govern alone":g?outcome(g):"Form a government")+esc(withComma())}</h2>
+  show(`<h2>Form a government${esc(withComma())}</h2>
    <p>${maj?`You hold ${fmt(S.seats)} seats, an outright majority. ${first?"Under this voting system that was not supposed to happen. ":""}Partners are now optional.`:`You hold ${fmt(S.seats)} of 120 seats. You need 61 to govern alone, so choose a partner for this term.`}</p>
    ${opts.map(p=>`<button class="opt" data-x="${p.id}"><b>${p.n}</b>${p.d}</button>`).join("")}`,id=>{
     S.partner=id;S.pending=false;save();$("dlg").close();setTab("hire");paint();
@@ -732,7 +732,7 @@ function coalition(g,before=S.seats){
 }
 let must=false;
 function show(html,cb,forced=false){
-  const d=$("dlg");must=forced;d.innerHTML=html;cls(d,"wide3",!!d.querySelector(".buds"));d.onclick=e=>{const b=e.target.closest("[data-x]");if(b)cb(b.dataset.x)};
+  const d=$("dlg");hush();must=forced;d.innerHTML=html;cls(d,"wide3",!!d.querySelector(".buds"));cls(d,"house",!!d.querySelector(".eve"));d.onclick=e=>{const b=e.target.closest("[data-x]");if(b)cb(b.dataset.x)};
   if(!d.open){d.showModal();d.scrollTop=0}
   keepStill();
 }
@@ -755,12 +755,13 @@ document.addEventListener("touchmove",e=>{
   e.preventDefault();
 },{passive:false});
 $("dlg").addEventListener("cancel",e=>{if(must)e.preventDefault()});
-$("dlg").addEventListener("close",()=>{keepStill();if(round){clearTimeout(round.timer);round=null}carryOn()});
+$("dlg").addEventListener("close",()=>{if(!$("dlg").open)hush();keepStill();if(round){clearTimeout(round.timer);round=null}carryOn()});
 const toasts=[];let toasting=false;
 function toast(t){if(S.tut>0&&!/saves/.test(t))return; // the tour card has the floor
   if(!toasts.includes(t))toasts.push(t);if(!toasting)nextToast()} // messages queue instead of replacing each other
 const underNews=()=>css($("toast"),"top",Math.round(Math.max(5,...["mh","newsbar"].map($).filter(e=>e.getClientRects().length).map(e=>e.getBoundingClientRect().bottom+6)))+"px"); // whichever is lower and on screen. The bar grows with a long headline, so paint() checks again
 function nextToast(){
+  if(eve){setTimeout(nextToast,500);return} // nobody would see them behind election night
   const n=$("toast"),t=toasts.shift();toasting=!!t;
   if(!t){n.classList.remove("show");return}
   n.textContent=t;underNews();n.classList.add("show"); // just under the headlines, or a phone's top bar on the other tabs
@@ -848,13 +849,15 @@ function ground(){ // show dug-out basements, then line the lawn and hills up wi
   const sc=$("scene").getBoundingClientRect();if(!sc.height)return;const y=sc.bottom-$("base").getBoundingClientRect().bottom;
   document.querySelector(".lawn").style.height=y+28+"px";document.querySelector(".hills").style.bottom=y+10+"px";
 }
-function drawChamber(){
+function houseSvg(count,under){ // 120 seats, with a number in the middle and a few words below it
   const rows=[16,20,24,28,32],pts=[];
   rows.forEach((n,r)=>{for(let k=0;k<n;k++){const a=Math.PI*(1-k/(n-1)),R=88+r*28;pts.push([a,215+R*Math.cos(a),218-R*Math.sin(a)])}});
   pts.sort((a,b)=>b[0]-a[0]);
-  $("chamber").innerHTML=pts.map((p,i)=>`<circle class="seat" data-i="${i}" cx="${p[1].toFixed(1)}" cy="${p[2].toFixed(1)}" r="6"/>`).join("")+
-   `<text x="215" y="192" text-anchor="middle" fill="#FBFCF9" font-size="38" font-weight="900" id="chN"></text><text x="215" y="214" text-anchor="middle" fill="#CFE3D8" font-size="15" font-weight="600">61 to govern alone</text>`;
-  seatEls=[...document.querySelectorAll(".seat")];
+  return pts.map((p,i)=>`<circle class="seat" data-i="${i}" cx="${p[1].toFixed(1)}" cy="${p[2].toFixed(1)}" r="6"/>`).join("")+
+   `<text x="215" y="192" text-anchor="middle" fill="#FBFCF9" font-size="38" font-weight="900" id="${count}"></text><text x="215" y="214" text-anchor="middle" fill="#CFE3D8" font-size="15" font-weight="600" id="${under}">61 to govern alone</text>`;
+}
+function drawChamber(){
+  $("chamber").innerHTML=houseSvg("chN","chM");seatEls=[...$("chamber").querySelectorAll(".seat")];
 }
 const deptEls=[];
 function buildLists(){
@@ -1075,7 +1078,8 @@ const attr=(n,k,v)=>{v=String(v);if(n.getAttribute(k)!==v)n.setAttribute(k,v)};
 const SWITCHES={ // what each one says when it's on and off
   hcB:[()=>S.contrast,"Bolder colours","Usual colours"],relB:[()=>!S.relaxed,"Answers are timed","Take your time"],
   skyB:[()=>S.sky,"Rain, wind and dark","Always fine"],papB:[()=>S.paper,"Paper everywhere","A tidy office"],
-  barB:[()=>S.bar,"Says what to do next","You know what to do"]};
+  barB:[()=>S.bar,"Says what to do next","You know what to do"],
+  nitB:[()=>!S.quick,"Every region, one by one","Straight to the result"]};
 function savedText(){ // how long ago the browser last kept the game
   if(!canSave)return "This browser is blocking it. Save a copy to keep your game.";
   const s=Math.max(0,Math.round((Date.now()-savedAt)/1000)),m=Math.floor(s/60);
@@ -1434,7 +1438,8 @@ function panel(body,buttons,act){
   show(`<div class="why-in"></div>${buttons}<button class="opt" data-x="ok"><b>Back to the game</b></button>`,x=>{if(x==="ok")$("dlg").close();else act(x)});
   why=body;paintWhy();$("dlg").scrollTop=0;$("dlg").querySelector("[data-x=ok]").focus({preventScroll:true});
 }
-function paintWhy(){if(why&&$("dlg").open){html($("dlg").querySelector(".why-in"),why());const b=$("dlg").querySelector("[data-x=ann] span");if(b)txt(b,annReady())}}
+function paintWhy(){const n=why&&$("dlg").open&&$("dlg").querySelector(".why-in");if(n){html(n,why()); // another box may have just taken its place
+  const b=$("dlg").querySelector("[data-x=ann] span");if(b)txt(b,annReady())}}
 $("dlg").addEventListener("close",()=>{why=null;annOpen=false});
 function formSteps(){ // from staff alone to the full rate, one thing at a time, so the steps always multiply out exactly
   const none={ups:[],apv:50,laws:[],seats:0,hon:[],chDone:[],partner:null,cab:[],works:S.works.map(()=>0),budget:null},sn=season,o=[];
@@ -1502,7 +1507,7 @@ let last=Date.now();
 function loop(){
   if(paused)return;
   const now=Date.now(),dt=Math.max(0,(now-last)/1000);last=now;
-  if(dt>120)away(dt);else if(dt>0)step(dt);
+  if(dt>120)away(dt);else if(dt>0&&(!eve||eve.done))step(dt); // the new term starts once every region is in
   if(!document.hidden){fall();weather(dt);paint();tour();mentionForm()}
 }
 
@@ -1546,7 +1551,7 @@ $("bulk").onclick=e=>{const b=e.target.closest("[data-n]");if(b)setBulk(+b.datas
   b.onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){let j=i;do j=(j+d+set.length)%set.length;while(!ok(set[j]));setTab(id(set[j]));set[j].focus({preventScroll:true})}}}));
 $("passAll").onclick=()=>passAll();$("cabs").onclick=e=>{const b=e.target.closest("[data-m]");if(b)appoint(b.dataset.m)};
 const pickOne=(id,f)=>$(id).onclick=e=>{const b=e.target.closest("button");if(b){f([...$(id).children].indexOf(b));save();paint()}},flip=(id,f)=>$(id).onclick=()=>{f();save();paint()};
-pickOne("bigB",i=>{S.big=i;looks()});pickOne("numB",i=>S.num=i?"sci":"words");flip("hcB",()=>{S.contrast=!S.contrast;looks()});flip("skyB",()=>{S.sky=!S.sky;weather()});flip("papB",()=>S.paper=!S.paper);flip("barB",()=>S.bar=!S.bar);
+pickOne("bigB",i=>{S.big=i;looks()});pickOne("numB",i=>S.num=i?"sci":"words");flip("hcB",()=>{S.contrast=!S.contrast;looks()});flip("skyB",()=>{S.sky=!S.sky;weather()});flip("papB",()=>S.paper=!S.paper);flip("barB",()=>S.bar=!S.bar);flip("nitB",()=>S.quick=!S.quick);
 flip("relB",()=>{S.relaxed=!S.relaxed;if(S.brief==="ask")tray()});
 $("conB").onclick=convene;$("legB").onclick=legacy;$("dares").onclick=e=>{const b=e.target.closest("[data-c]");if(b){S.nextCh=S.nextCh===b.dataset.c?null:b.dataset.c;save();paint()}};$("dareQ").onclick=()=>{S.ch=null;toast("Challenge dropped. No harm done.");save();paint()};$("keyB").onclick=help;$("tourB").onclick=startTour;
 const rename=e=>{S.pm=tidyName(e.target.value);save()};
@@ -1596,7 +1601,7 @@ $("file").onchange=async e=>{
    <button class="opt" data-x="y"><b>Open the copy</b></button><button class="opt" data-x="n"><b>Keep playing this one</b></button>`,x=>{$("dlg").close();if(x==="y")useSave(game)});
 };
 $("wipe").onclick=()=>show(`<h2>Start over?</h2><p>This erases your seats, honours and papers in this browser. It can't be undone.</p><button class="opt" data-x="y"><b>Erase and start over</b></button><button class="opt" data-x="n"><b>Keep my game</b></button>`,x=>{
-  $("dlg").close();if(x==="y"){const {vol,loud,big,contrast,sky,relaxed,paper,num,told}=S;S=Object.assign(fresh(),{vol,loud,big,contrast,sky,relaxed,paper,num,told});toasts.length=0;tourAt=tip=null;replay=naming=false;lights();tray();setTab(phone?"home":"hire");save();toast("New government sworn in.")}});
+  $("dlg").close();if(x==="y"){const {vol,loud,big,contrast,sky,relaxed,paper,num,told,quick}=S;S=Object.assign(fresh(),{vol,loud,big,contrast,sky,relaxed,paper,num,told,quick});toasts.length=0;tourAt=tip=null;replay=naming=false;lights();tray();setTab(phone?"home":"hire");save();toast("New government sworn in.")}});
 addEventListener("pagehide",save);document.addEventListener("visibilitychange",()=>{if(document.hidden)save();else mine()});
 
 try{localStorage.setItem(TAB,ME)}catch{}

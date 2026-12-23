@@ -50,6 +50,7 @@ New things arrive a term at a time for new players: Cabinet in term 2, the Budge
 - **Hung Parliament.** Under 61 seats, with a lead below 25 points, nobody wins outright. So does the first result that can. You're a caretaker until you sign a deal: floors work at 75%, with no reforms, urgency or Budget. Holding out drops up to two demands, for 3 approval each.
 - **Confidence of the House.** You have three. From term 4, a scandal that blows up costs one, a story that blows up costs one or two, and each election you win gives one back. It shows beside approval once you lose some or hold 61 seats, and a clause needs all three.
 - **Snap elections.** At no confidence your government falls: you lose seats, voters judge the term, and you start again on one. It never happens while you're away, or again for two terms.
+- **Election night.** The result is saved, then shown region by region over the 120 seats, in 20 seconds at most. A fallen government sees its losses first. The last few slow down when it ends within 8 seats of 61. The final screen lists what made the result, in seats, and always adds up. **Skip to the result** is there from the start, and a switch in Settings, or asking your device for less motion, goes straight to it. The new term's clock waits until every region is in. It's in `src/night.js`.
 - **What voters remember.** Good and bad marks from this term, on the Election tab. Each moves your next result by 15%, then they're cleared. Together they can't take off more than 75% or add more than 100%.
 - **Stories.** Some briefings come back. One new one starts each term from term 2, in place of an ordinary briefing, and up to three can wait. The straight way costs approval now and comes good later. The shortcut wins approval and seats now, and two times in three it's noticed later. Then you own up, or dig in and risk it blowing up, which costs seats and confidence. Warnings from the regions are a small certain cost or a coin toss, and staff on level B1 make the certain cost smaller. Each ends one of four ways, kept under Record.
 - **Budget day.** Once a term, pick one of three: one for speed, one for approval, one for style of play. Each has a cost and lasts until the next election.
@@ -103,7 +104,7 @@ To run them again: `node tests/pacing.js`, or `node tests/habits.js` for four st
 **Saves.** They hold these by position, so only ever add to the end of the list:
 
 - floors and their six reforms each, briefings (national, regional and campaign stops), honours, question time questions and scandals
-- regions, and each region's three projects
+- regions, and each region's three projects (the lines regions say on election night, `DECLARES`, are in the same order)
 - what each partner `wants`
 - the walkthrough's steps
 

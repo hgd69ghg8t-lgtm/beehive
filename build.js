@@ -4,7 +4,7 @@
 const fs=require("fs"),path=require("path"),at=f=>fs.readFileSync(path.join(__dirname,"src",f),"utf8");
 const put=(t,mark,v)=>{if(t.split(mark).length!==2)throw Error("Expected one "+mark);return t.replace(mark,()=>v)};
 function page(beta=false){
-  const css=put(at("style.css"),"/*FONT*/\n",at("font.css"));let js=["content.js","places.js","tales.js","scenery.js","game.js"].map(at).join(""),html=at("page.html");
+  const css=put(at("style.css"),"/*FONT*/\n",at("font.css"));let js=["content.js","places.js","tales.js","scenery.js","night.js","game.js"].map(at).join(""),html=at("page.html");
   if(beta){
     js=put(js,"const BETA=false,","const BETA=true,");
     html=put(put(html,"<title>",'<meta name="robots" content="noindex">\n<title>Beta: '),'<div class="tally">','<div class="tally"><b class="beta">Beta</b>');
