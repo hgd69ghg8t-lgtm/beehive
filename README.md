@@ -4,7 +4,7 @@
 
 Stamp papers. Hire people to stamp papers. Hire consultants to review the papers. Win an election, somehow. Be in the House by 2:00pm.
 
-![The Beehive at night, with question time about to start and nine floors of staff to hire](docs/screenshot.png)
+![The Beehive with its lights on, a ferry briefing waiting, two of five clauses written and a list of floors to hire for](docs/screenshot.png)
 
 ## Play
 
