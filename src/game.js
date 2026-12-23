@@ -699,6 +699,7 @@ function keepStill(){
 document.addEventListener("touchstart",e=>{swipeY=e.touches[0].clientY},{passive:true});
 document.addEventListener("touchmove",e=>{
   if(pinned===null||e.touches.length>1||(window.visualViewport?.scale||1)>1.01||!e.cancelable)return;
+  if(Math.abs(e.touches[0].clientY-swipeY)<6||e.target.matches?.("[type=range]"))return; // a finger that wobbles is still a tap
   const up=e.touches[0].clientY<swipeY,box=$("dlg").open?$("dlg"):$("coach");
   for(let el=e.target;el&&box.contains(el);el=el.parentElement){const room=el.scrollHeight-el.clientHeight;if(room>1&&/auto|scroll/.test(getComputedStyle(el).overflowY)&&(up?el.scrollTop<room-1:el.scrollTop>0))return}
   e.preventDefault();
