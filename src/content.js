@@ -518,6 +518,7 @@ const TIPS=[
 /* ============ state ============ */
 // What's new, newest first. Give each release the next number: everyone sees the screen once per number
 const CHANGES=[
+ {v:21,better:["The news banner looks like a news banner again: bright, with a red tag, and red all over when it's breaking."],fix:["On small phones, the walkthrough could leave the next button half off the screen."]},
  {v:20,add:["Send every minister on a visit at once, each to a different region. The map marks where they are."],better:["News now runs along the top.","The question time clock also waits while you replay the walkthrough."]},
  {v:19,n:"The Caretaker Update",add:["A calmer Beehive: fewer tabs, fewer interruptions, one thing at a time.","Cabinet, Budget and Regions are now under Government. Goals and Honours are under Progress. Settings is the cog.","Question time is at 2:00pm. Pick your moment to go in within 45 seconds, or walk in unprepared and lose approval."],
   better:["Briefings and incidents are rarer, and each one counts for more. So do good answers in question time.","New players meet one new feature per term. If you're already playing, you keep everything.","Hiring is simpler: 1, 10, Max or Hire all.","One-minute day events have retired, and challenging costings is now part of a swipe at your rivals."]},

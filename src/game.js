@@ -891,10 +891,10 @@ function breaking(){ // an incident nobody planned, with a small effect
 function flash(k,R=""){const l=FLASH[k];strip(l[Math.floor(Math.random()*l.length)].replace("{R}",R)+".")} // news of something you did
 function strip(t){
   if(S.tut>=0||document.hidden)return;
-  flashT=Date.now()+13000;$("newsbar").classList.add("breaking");const n=$("news");n.textContent=t;n.style.opacity=1;$("sr").textContent="Breaking news: "+t;
+  flashT=Date.now()+13000;$("newsbar").classList.add("breaking");txt($("newsTag"),"Breaking");const n=$("news");n.textContent=t;n.style.opacity=1;$("sr").textContent="Breaking news: "+t;
 }
 function news(){
-  if(Date.now()<flashT)return;$("newsbar").classList.remove("breaking");
+  if(Date.now()<flashT)return;$("newsbar").classList.remove("breaking");txt($("newsTag"),"News");
   const pool=(Math.random()<.5?QUOTES:NEWS).filter(n=>n[0](S)).flatMap((n,i)=>n[1]).filter(x=>x!==lastNews),early=S.all<100?NEWS[0][1].filter(x=>x!==lastNews):pool;
   lastNews=early[Math.floor(Math.random()*early.length)];const n=$("news");n.style.opacity=0;setTimeout(()=>{if(Date.now()<flashT)return;n.textContent=lastNews.replace("{PM}",()=>pmOr("Prime Minister"));n.style.opacity=1},350);
 }
@@ -960,6 +960,7 @@ function nextStep(){if(S.tut<0)return;if(!S.tut)S.gentle=true;if(++S.tut>=TOUR.l
 function closeTip(){if(tip){S.tips.push(tip.id);tip=null;tipGap=Date.now()+8000;save();tour()}}
 function startTour(){S.guide=S.guide||2;S.tut=1;tourAt=null;tip=null;replay=true;scrollTo(0,0);tour()}
 let replay=false;
+let seekAt=0;
 function tour(){
   const card=$("coach"),ring=$("ring");
   if($("dlg").open||paused){hid(card,true);hid(ring,true);return}
@@ -973,7 +974,12 @@ function tour(){
       tourEl=null;
       $("sr").textContent=(typeof c.t==="function"?c.t():c.t)+". "+(typeof c.p==="function"?c.p():c.p);
     }else if(c.done&&!ready&&c.done(S)){nextStep();return}
-    const el=c.at&&c.at();if(el&&el!==tourEl&&innerWidth<=900&&el!==$("nx")){if(el.closest("#hiveSvg"))scrollTo({top:0,behavior:smooth()});else el.scrollIntoView({block:"center",behavior:smooth()})} // follow the target on phones
+    // follow the target on phones. A tap can stop a scroll short, so look again shortly after
+    const el=c.at&&c.at(),again=el&&el===tourEl&&seekAt&&Date.now()>seekAt;
+    if(el&&innerWidth<=900&&el!==$("nx")&&(el!==tourEl||again)){
+      const r=el.getBoundingClientRect(),mid=(r.top+r.bottom)/2,out=mid<40||mid>innerHeight-40;seekAt=again?0:Date.now()+600;
+      if(!again||out){if(el.closest("#hiveSvg"))scrollTo({top:0,behavior:smooth()});else el.scrollIntoView({block:"center",behavior:smooth()})}
+    }
     tourEl=el;
   }else{
     replay=false;

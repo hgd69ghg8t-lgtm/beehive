@@ -16,6 +16,14 @@ It's free, it works offline, and it saves as you go.
 
 **Got an older version?** Replace your old `index.html` with the new one, using the same name and folder. Your government will carry on as if nothing happened, as governments do.
 
+## Hot off the photocopier
+
+**Version 21**
+
+- The news banner looks like a news banner: bright, along the top, and red all over when it's breaking.
+- Every minister can visit a region at once. Nobody has asked who's running the building.
+- Question time is at 2:00pm. Miss it and you walk in unprepared.
+
 ## Feedback
 
 Submissions are open. Found a bug, got stuck, or thought of a better joke? [Tell me about it](https://github.com/hgd69ghg8t-lgtm/beehive/issues/new).

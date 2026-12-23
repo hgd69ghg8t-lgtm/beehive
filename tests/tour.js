@@ -3,7 +3,8 @@ const {chromium,GAME,OLD}=require('./play');(async()=>{const b=await chromium.la
 const run=async(n,o,big=0)=>{const T=(t,c,x)=>{if(!c)bad++;all.push((c?'pass ':'FAIL ')+n+' '+t+(x===undefined?'':' '+JSON.stringify(x)))},errs=[];
 const p=await(await b.newContext(o)).newPage();p.on('pageerror',e=>errs.push(e.message));await p.goto(GAME);const ev=(f,a)=>p.evaluate(f,a),tap=s=>o.hasTouch?p.tap(s):p.click(s);
 if(big)await ev(k=>{S.big=k;looks()},big);let k=0;
-const look=async(name,sel)=>{await p.waitForTimeout(700);await p.screenshot({path:`t_${n}${k++}.png`});const r=await ev(sel=>{
+const look=async(name,sel)=>{await p.waitForTimeout(700);await ev(async()=>{for(let y=-1,same=0,i=0;same<6&&i<50;i++){same=scrollY===y?same+1:0;y=scrollY;await new Promise(r=>setTimeout(r,60))}}); // let a smooth scroll arrive
+  await p.screenshot({path:`t_${n}${k++}.png`});const r=await ev(sel=>{
   const c=$('coach').getBoundingClientRect(),on=$('coach').hidden||c.left>=0&&c.right<=innerWidth&&c.top>=0&&c.bottom<=innerHeight;if(!sel)return [on,true];
   const e=document.querySelector(sel),r=e.getBoundingClientRect(),h=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return [on,!!h&&(e===h||e.contains(h))]},sel);T(name+': card on screen, target pressable',r[0]&&r[1],r)};
 const tabs=()=>ev(()=>[...document.querySelectorAll('.tabs button:not([hidden])')].map(b=>b.dataset.tab).join());
@@ -11,7 +12,7 @@ await look('welcome','#coGo');T('starts simple',await ev(()=>['bulk','t-goals','
 await tap('#coGo');await look('stamp','#hive');T('form count in view while stamping',await ev(()=>{const r=$('count').getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight}));
 for(let i=0;i<5;i++)await tap('#hive');await p.waitForTimeout(150);T('progress shown',await p.textContent('#coBarT')==='5 of 15 forms');await p.reload();await p.waitForTimeout(300);T('reload keeps place',await ev(()=>S.tut===1&&Math.floor(S.forms)===5),await ev(()=>[S.tut,S.forms]));
 for(let i=0;i<10;i++)await tap('#hive');await look('hire','.dept');await tap('.dept');await look('reforms tab','#t-ups');T('reforms tab has appeared',await tabs()==='hire,ups,set');await tap('#t-ups');await look('reform','#ups .up');await tap('#ups .up');
-await look('stamp again','#hive');for(let i=0;i<9;i++)await tap('#hive');await look('hire again','.dept');await tap('.dept');for(let i=0;i<13&&await ev(()=>S.forms<costOf(0,1));i++){await p.waitForTimeout(60);await tap('#hive')}await look('third hire','.dept');await tap('.dept');
+await look('stamp again','#hive');for(let i=0;i<9;i++)await tap('#hive');await look('hire again','.dept');await tap('.dept');for(let i=0;i<13&&await ev(()=>S.forms<costOf(0,1));i++){await p.waitForTimeout(60);await tap('#hive')}await look('third hire','.dept');if(n==='small-phone'){await ev(()=>new Promise(r=>{tourEl=null;tour();setTimeout(()=>{scrollTo({top:0,behavior:'instant'});r()},150)}));await look('scroll cut short','.dept')}await tap('.dept');
 await look('over to you','#coGo');T('next bar is there',await p.isVisible('#nx')&&await p.textContent('#nxT')==='Open level 2');T('no messages during the tour',await ev(()=>!toasts.length));await tap('#coGo');await p.waitForTimeout(200);
 T('tour done',await ev(()=>S.tut===-1&&$('coach').hidden));await look('next bar','#nx');T('next target marked',await ev(()=>deptEls[1].b.classList.contains('aim')));await tap('#nx');await look('next bar brings it into view','.dept:nth-child(2)');
 // lessons turn up when they matter
@@ -22,7 +23,7 @@ await ev(()=>{S.nextBrief=.01;step(.1)});T('first briefing is the easy one',awai
 await ev(()=>{S.own[0]=12});await tip('next','#coGo',()=>tap('#coGo'));T('bulk hiring is out',await p.isVisible('#bulk'));
 await ev(()=>{S.own[2]=3;S.apv=60});await tip('goal','#t-prog',()=>tap('#t-prog'));T('goals tab lists three',await ev(()=>tab==='goals'&&document.querySelectorAll('#goals .goal').length===3));await tap('#t-hire');await tip('urg','#coGo',()=>tap('#coGo'));T('urgency and goals are out',await ev(()=>!$('urgency').hidden&&!$('t-prog').hidden));
 await ev(()=>{S.own[3]=1});await tip('house','#t-elect',()=>tap('#t-elect'));T('election tab opens',await ev(()=>tab==='elect'&&$('coach').hidden));
-await ev(()=>{S.term=3e6;S.forms=0;setTab('hire')});await tip('elect','#coGo',()=>tap('#coGo'));await p.waitForTimeout(150);T('next bar points to the election',/^Call an election/.test(await p.textContent('#nxT')));await tap('#nx');await p.waitForTimeout(150);T('and takes you there',await ev(()=>tab)==='elect');
+await ev(()=>{S.term=3e6;S.forms=0;setTab('hire')});await tip('elect','#coGo',()=>tap('#coGo'));await p.waitForTimeout(150);T('next bar points to the election',await ev(()=>{S.forms=0;paint();return /^Call an election/.test($('nxT').textContent)}));await ev(()=>{S.forms=0;paint();$('nx').click()});await p.waitForFunction(()=>tab==='elect',null,{timeout:3000}).catch(()=>{});T('and takes you there',await ev(()=>tab)==='elect',await ev(()=>[tab,nxNow&&nxNow.t,tip&&tip.id,$('dlg').open].join()));
 await ev(()=>{S.seats=2;S.terms=2;S.tips.push('opp')});await tip('cab','#coGo',()=>tap('#coGo'));T('everything is out from term 2',await ev(()=>['bulk','t-goals','announce','urgency','tray','t-hon'].every(i=>!$(i).hidden)));
 await ev(()=>{S.terms=3;paint()});T('next bar retires in term 3',await ev(()=>$('nx').hidden&&!document.body.classList.contains('guided')));
 // replay and skip
