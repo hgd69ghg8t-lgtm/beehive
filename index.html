@@ -296,18 +296,17 @@ dialog :focus-visible{outline-color:var(--copper)}
 .region ol{list-style:none;margin:10px 0 0;padding:0}.region li{display:flex;justify-content:space-between;gap:12px;padding:7px 0 5px;border-top:1px solid #34705D}
 .region li b{color:var(--mint)}.region li.got b{color:var(--kowhai)}
 .region .btn{background:var(--leather-lit)}.region .btn:hover{background:#37836D}.region .big:disabled{background:#0E2F27}
-.vol{display:grid;grid-template-columns:auto 1fr 46px;gap:12px;align-items:center;max-width:420px;margin-top:8px;font-weight:700}
-.vol input{accent-color:var(--kowhai);width:100%;height:28px}
 
 /* ---- text size and contrast ---- */
 .big1 :is(.pane,.tray,.act,.news,.coach,dialog,.approval)>*{zoom:1.12}.big2 :is(.pane,.tray,.act,.news,.coach,dialog,.approval)>*{zoom:1.26}
 .big1 .tabs button{font-size:17px}.big2 .tabs button{font-size:18px}
 .big1 .traybox{height:172px}.big2 .traybox{height:204px}
 .hc{--leather:#0A211B;--leather-deep:#000;--leather-lit:#174A3B;--mint:#fff;--kowhai:#FFD23F;--ink:#000;--paper:#fff;--copper:#7A2F17}
+.hc :is(.pn,.seg,.spk,.xtra summary,.kb button,.front){box-shadow:inset 0 0 0 1.5px #9FC2B4}.hc .pn .w{box-shadow:inset 0 0 0 3px #fff}.hc .pn[aria-checked=false] .w svg{stroke:#fff}
 .hc :is(.dept .ds,.up span,.hon.no,.act:disabled,.act.off,.btn:disabled){color:#fff}
 .hc :is(.act,.btn,.price,.bulk button,.goals,.region,.big,.opt,.choices button){box-shadow:inset 0 0 0 1.5px #9FC2B4}
 .hc :is(.opt,.choices button){background:#fff;box-shadow:inset 0 0 0 2px #000}
-.hc :is(.dept,.up,.hon,.region li,.goals .dare){border-color:#9FC2B4}
+.hc :is(.dept,.up,.hon,.rec dt,.rec dd,.region li,.goals .dare){border-color:#9FC2B4}
 .hc .act:disabled,.hc .act.off,.hc .tray.empty{background:#0A211B}.hc .wx,.hc .hills{opacity:.35}
 
 @media (min-width:901px){.toast{left:28%}}
@@ -340,6 +339,53 @@ dialog :focus-visible{outline-color:var(--copper)}
 .tray h2:has(.bell){display:flex;justify-content:space-between;align-items:baseline}.bell{font-style:normal;font-size:15px;font-weight:700}.bell.soon{color:#A8321A}
 /* ---- the beta build says so ---- */
 .tally{position:relative}.beta{position:absolute;left:14px;top:100%;margin-top:6px;padding:4px 10px 1px;border-radius:3px;background:var(--kowhai);color:var(--ink);font-weight:900;font-size:15px;line-height:1.3;pointer-events:none}
+/* ---- settings ---- */
+.plate{background:var(--paper);color:var(--ink);border-top:6px solid var(--copper);border-radius:4px;padding:11px 16px 9px;margin-top:2px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;align-items:center}
+.plate:focus-within{outline:3px solid var(--kowhai);outline-offset:2px}
+.plate label{font-size:14px;font-weight:700;color:var(--leather);cursor:pointer}
+.plate input{grid-column:1;width:100%;border:0;border-bottom:2px solid transparent;border-radius:0;background:none;font:900 27px/1.2 var(--font);letter-spacing:-.015em;color:var(--ink);padding:0 0 1px;text-overflow:ellipsis}
+.plate input::placeholder{color:#5F7774;opacity:1}.plate input:hover{border-bottom-color:var(--concrete)}.plate input:focus{outline:0;border-bottom-color:var(--leather)}
+.plate .pen{width:12px;height:12px;margin-left:3px;vertical-align:-1px}.plate>svg{grid-column:2;grid-row:1/3;width:54px;height:46px}
+.snd{display:grid;grid-template-columns:52px minmax(0,1fr);gap:14px;align-items:center;margin-top:12px}
+.spk{width:52px;height:48px;border-radius:4px;background:var(--leather-deep);display:grid;place-items:center;color:var(--mint)}.spk:hover{background:#0E2F27}
+.spk svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.spk .f{fill:currentColor}
+.spk[aria-checked=true]{color:var(--kowhai)}.spk[aria-checked=true] .x,.spk[aria-checked=false] .o{display:none}
+.snd input{-webkit-appearance:none;appearance:none;width:100%;height:48px;margin:0;background:none;cursor:pointer;border-radius:4px;--v:70%}
+.snd input::-webkit-slider-runnable-track{height:14px;border-radius:4px;background:linear-gradient(90deg,var(--kowhai) var(--v),var(--leather-deep) var(--v))}
+.snd input::-moz-range-track{height:14px;border-radius:4px;background:linear-gradient(90deg,var(--kowhai) var(--v),var(--leather-deep) var(--v))}
+.snd input::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:34px;margin-top:-10px;border-radius:4px;background:var(--paper);box-shadow:0 0 0 3px var(--leather)}
+.snd input::-moz-range-thumb{width:26px;height:34px;border:0;border-radius:4px;background:var(--paper);box-shadow:0 0 0 3px var(--leather)}
+.hc .snd input::-webkit-slider-runnable-track{box-shadow:0 0 0 1.5px #9FC2B4}.hc .snd input::-moz-range-track{box-shadow:0 0 0 1.5px #9FC2B4}
+.keep{background:var(--mint);color:var(--ink);border-radius:4px;padding:14px 16px;margin-top:12px;display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px 14px;align-items:center;line-height:1.3}
+.keep>svg,.tell svg{width:44px;height:44px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.keep b{display:block;font-size:21px;font-weight:900;letter-spacing:-.01em;line-height:1.15;padding-top:2px}.keep small{font-size:14.5px;font-weight:600}
+.keep.bad{background:var(--kowhai)}
+.kb{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px}.kb button{background:var(--leather);color:var(--paper);border-radius:4px;padding:13px 6px 10px;font-weight:800;font-size:17px;line-height:1.2}.kb button:hover{background:var(--leather-deep)}
+.kb button:focus-visible{outline-color:var(--copper)}
+.tell{position:relative;display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;align-items:center;text-decoration:none;color:var(--ink);background:var(--kowhai);border-radius:4px;padding:9px 16px 7px;margin-top:8px;line-height:1.3}
+.tell:hover{background:#FFD04A}.tell b{display:block;font-weight:900;font-size:18px}.tell small{font-size:14px;font-weight:600}.tell svg{width:36px;height:36px;margin-left:4px}
+.xtra{margin-top:12px}.xtra summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;background:var(--leather-deep);border-radius:4px;padding:13px 14px 10px;font-weight:800}
+.xtra summary::-webkit-details-marker{display:none}.xtra summary:hover{background:#0E2F27}
+.xtra summary small{display:block;font-size:14px;font-weight:500;color:var(--mint);line-height:1.25}.xtra summary i{flex:none;width:10px;height:10px;border:solid var(--mint);border-width:0 3px 3px 0;transform:rotate(45deg);margin:-6px 4px 0 12px}.xtra[open] summary i{transform:rotate(-135deg);margin-top:4px}
+.pick{display:grid;grid-template-columns:92px minmax(0,1fr);gap:12px;align-items:center;margin-top:10px;font-weight:800}.pick>span{padding-top:3px}
+.seg{display:flex;background:var(--leather-deep);border-radius:4px;overflow:hidden}
+.seg button{flex:1;padding:10px 6px 7px;font-weight:700;white-space:nowrap}.seg button:hover{background:#0E2F27}.seg button[aria-pressed=true]{background:var(--paper);color:var(--ink)}
+.seg button:focus-visible{outline-offset:-3px}.seg button[aria-pressed=true]:focus-visible{outline-color:var(--copper)}
+.panes{display:grid;grid-template-columns:repeat(auto-fit,minmax(max(156px,40%),1fr));gap:8px;margin-top:10px}
+.pn{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;align-items:center;text-align:left;background:var(--leather-deep);border-radius:4px;padding:9px 12px;min-height:58px}.pn:hover{background:#0E2F27}
+.pn .w{width:40px;height:40px;border-radius:2px;background:#2C4A55;display:grid;place-items:center;box-shadow:inset 0 0 0 3px var(--concrete);transition:background .15s}
+.pn .w svg{width:24px;height:24px;fill:none;stroke:#8FA9A6;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.pn[aria-checked=true] .w{background:var(--kowhai)}.pn[aria-checked=true] .w svg{stroke:var(--ink)}
+.pn b{display:block;font-weight:800;line-height:1.2;padding-top:3px}.pn small{display:block;font-size:14px;color:var(--mint);line-height:1.25}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.trio .btn{padding:12px 6px 9px;text-align:center;line-height:1.2}
+.btn.risk{width:100%;margin-top:8px;padding:12px 6px 9px;background:none;box-shadow:inset 0 0 0 2px #C98468}.btn.risk:hover{background:var(--copper)}
+/* ---- record ---- */
+.front{display:block;width:100%;text-align:left;background:var(--paper);color:var(--ink);border-top:6px solid var(--copper);border-radius:4px;padding:12px 16px 10px;margin-top:10px;line-height:1.3}.front b{display:block;font-size:20px;font-weight:900}
+.rec{display:grid;grid-template-columns:1fr auto;margin:4px 0 0}.rec dt,.rec dd{margin:0;padding:8px 2px 5px;border-bottom:1px solid #34705D}.rec dd{font-weight:800;text-align:right}
+@media (max-width:900px),(hover:none) and (max-height:500px){#keyB{display:none}.trio{grid-template-columns:1fr 1fr}}
+@media (max-width:900px){.pn{padding:9px 10px;gap:10px}}
+@media (max-width:420px){.pick{grid-template-columns:76px minmax(0,1fr);gap:10px}.pn b{font-size:15px}.pn small{font-size:13.5px}
+  .big2 .pick{grid-template-columns:1fr;gap:2px}.big2 .term b{font-size:11px!important;letter-spacing:-.02em}}
 </style>
 </head>
 <body>
@@ -404,6 +450,7 @@ dialog :focus-visible{outline-color:var(--copper)}
       <button role="tab" id="t-reg" data-sub="reg" aria-controls="p-reg">Regions<em class="lock" id="regK"><svg viewBox="0 0 10 12" width="10" height="12" role="img" aria-label="Locked"><path d="M2 5V3.5a3 3 0 0 1 6 0V5h1v7H1V5Zm1.5 0h3V3.500a1.500 1.500 0 0 0-3 0Z" fill="currentColor"/></svg></em></button>
       <button role="tab" id="t-goals" data-sub="goals" aria-controls="p-goals">Goals <span id="goalN"></span></button>
       <button role="tab" id="t-hon" data-sub="hon" aria-controls="p-hon">Honours</button>
+      <button role="tab" id="t-rec" data-sub="rec" aria-controls="p-rec">Record</button>
     </div>
     <div class="pane" id="p-hire" role="tabpanel" aria-labelledby="t-hire">
       <div class="bulk" id="bulk"><span>Hire</span><div class="sw" role="group" aria-label="How many to hire at once"><button data-n="1">1</button><button data-n="10">10</button><button data-n="max">Max</button></div><button class="all" id="hireAll" title="Spend your papers on the best hires across every floor"></button></div>
@@ -444,22 +491,45 @@ dialog :focus-visible{outline-color:var(--copper)}
     <div class="pane" id="p-hon" role="tabpanel" aria-labelledby="t-hon" hidden>
       <h2 id="honTitle"></h2><p>Each honour adds 1% to everything you process.</p><div id="hons" style="margin-top:10px"></div>
     </div>
+    <div class="pane" id="p-rec" role="tabpanel" aria-labelledby="t-rec" hidden>
+      <h2>Your record</h2>
+      <button class="front" id="legB"><b>See your legacy</b><span id="legT"></span></button>
+      <h3>Paperwork</h3><dl class="rec" id="recA"></dl>
+      <h3>In office</h3><dl class="rec" id="recB"></dl>
+      <h3>Bonuses</h3><dl class="rec" id="recC"></dl>
+    </div>
     <div class="pane" id="p-set" role="tabpanel" aria-labelledby="t-set" hidden>
-      <h2>Settings</h2>
-      <div class="named"><label for="pmSet">Prime minister's name</label><input id="pmSet" maxlength="24" autocomplete="off" spellcheck="false" enterkeyhint="done" placeholder="Prime Minister"></div>
-      <dl class="keys" id="stats"></dl>
-      <h3>Look and sound</h3>
-      <div class="vol"><label for="vol">Sound volume</label><input type="range" id="vol" min="0" max="100" step="5"><b id="volN"></b></div>
-      <div class="row"><button class="btn" id="bigB"></button><button class="btn" id="hcB"></button><button class="btn" id="skyB"></button><button class="btn" id="numB"></button><button class="btn" id="papB"></button><button class="btn" id="relB"></button><button class="btn" id="keyB">Keyboard shortcuts</button><button class="btn" id="newB">What's new</button><button class="btn" id="tourB">Replay the tour</button><button class="btn" id="legB">See your legacy</button></div>
-      <h3>Feedback</h3>
-      <p id="formT">This opens a Google form in a new tab, so you'll need the internet. It fills in the game's version, your term and your type of device for you. Nothing else from your game is sent.</p>
-      <div class="row"><a class="btn" id="formB" target="_blank" rel="noopener noreferrer">Tell the Beehive</a></div>
-      <h3>Saved game</h3>
-      <p>Your game saves itself in this browser, so there's nothing you need to do. To keep a backup or carry on somewhere else, save it to a file and open that file there.</p>
-      <div class="row"><button class="btn" id="exp">Save to a file</button><button class="btn" id="imp">Open a saved file</button><button class="btn" id="wipe">Start over</button></div>
-      <input type="file" id="file" accept=".json,.txt,application/json,text/plain" aria-label="Saved game file" hidden>
-      <p class="fine" id="verS"></p>
-      <p class="fine">A work of satire. The parties, projects, headlines and briefings are invented, and nothing here is connected to the New Zealand Government. The kererū is real and does behave like that.</p>
+      <h2 class="sr">Settings</h2>
+      <div class="plate">
+        <label for="pmSet">Prime Minister <svg class="pen" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 14l1-4 8-8 3 3-8 8z" fill="currentColor"/></svg></label>
+        <input id="pmSet" aria-label="Prime Minister's name" maxlength="24" autocomplete="off" spellcheck="false" enterkeyhint="done" placeholder="Your name">
+        <svg viewBox="0 0 54 46" aria-hidden="true"><path d="M26 1v6" stroke="#10292B" stroke-width="1.5"/><path d="M18 7h18l5 9H13z" fill="#8C4A33"/><path d="M13 18h28l1.5 5h-31zM11 25h32l1.5 5h-35zM9 32h36l1 4H8z" fill="#C9C3B4"/><path d="M5 38h44v7H5z" fill="#1E5A49"/><path d="M9 40h5v5H9zM20 40h5v5h-5zM36 40h5v5h-5z" fill="#F5BE1E"/></svg>
+      </div>
+      <div class="snd">
+        <button class="spk" id="spk" role="switch" aria-label="Sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="f" d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="o" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="x" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
+        <input type="range" id="vol" min="0" max="100" step="5" aria-label="Sound volume">
+      </div>
+      <div class="keep" id="keep">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h13l3 3v13H4z"/><path d="M8 4v5h7V4M7 20v-7h10v7"/></svg>
+        <div><b id="keepT"></b><small id="keepS"></small></div>
+        <div class="kb"><button id="exp">Save a copy</button><button id="imp">Open a copy</button></div>
+      </div>
+      <input type="file" id="file" accept=".json,.txt,application/json,text/plain" aria-label="Saved copy" hidden>
+      <a class="tell" id="formB" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v12H11l-5 4v-4H3z"/><path d="M8 9.5h8M8 13h5"/></svg><span><b>Tell the Beehive</b><small id="formT">Bugs, ideas, feedback or a better joke. We read it all.</small><span class="sr">Opens in a new tab.</span></span></a>
+      <details class="xtra" id="opts">
+        <summary><span>More options<small>Text size, contrast, weather and more</small></span><i></i></summary>
+        <div class="pick"><span id="bigL">Text size</span><div class="seg" id="bigB" role="group" aria-labelledby="bigL"><button>Normal</button><button>Large</button><button>Largest</button></div></div>
+        <div class="pick"><span id="numL">Numbers</span><div class="seg" id="numB" role="group" aria-labelledby="numL"><button>1.23 billion</button><button>1.23e9</button></div></div>
+        <div class="panes">
+          <button class="pn" role="switch" id="hcB" aria-labelledby="hcBN" aria-describedby="hcBD"><span class="w"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M15 5v14M18 8v8"/></svg></span><span><b id="hcBN">High contrast</b><small><span></span><span id="hcBD"></span></small></span></button>
+          <button class="pn" role="switch" id="relB" aria-labelledby="relBN" aria-describedby="relBD"><span class="w"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5h4"/></svg></span><span><b id="relBN">Question clock</b><small><span></span><span id="relBD"></span></small></span></button>
+          <button class="pn" role="switch" id="skyB" aria-labelledby="skyBN" aria-describedby="skyBD"><span class="w"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 15a4 4 0 0 1 .5-8 5.5 5.5 0 0 1 10.3 1.6A3.3 3.3 0 0 1 17.5 15z"/><path d="M8 19l-1 2M13 19l-1 2M18 19l-1 2"/></svg></span><span><b id="skyBN">Weather</b><small><span></span><span id="skyBD"></span></small></span></button>
+          <button class="pn" role="switch" id="papB" aria-labelledby="papBN" aria-describedby="papBD"><span class="w"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M9 11h6M9 15h6"/></svg></span><span><b id="papBN">Flying paper</b><small><span></span><span id="papBD"></span></small></span></button>
+        </div>
+        <div class="trio"><button class="btn" id="newB">What's new</button><button class="btn" id="tourB">Replay the tour</button><button class="btn" id="keyB">Shortcuts</button></div>
+        <button class="btn risk" id="wipe">Start over</button>
+        <p class="fine"><span id="verS"></span>. A work of satire. The parties, projects, headlines and briefings are invented, and nothing here is connected to the New Zealand Government. The kererū is real and does behave like that.</p>
+      </details>
     </div>
   </section>
 </main>
@@ -1047,9 +1117,11 @@ const TIPS=[
 const SHOW_VER=false;
 // The feedback form. The numbers are the form's own names for two of its questions
 const FORM={url:"https://docs.google.com/forms/d/e/1FAIpQLSf7CXhbALP9frjocFkzS1TwrVk9SF79pSDSEVCwradYfENaTg/viewform?usp=pp_url",device:"entry.1901406207",version:"entry.1381161421",
-  vote:"One election down. Any feedback? “Tell the Beehive” is in Settings.",end:"If you have thoughts on how it went, “Tell the Beehive” is in Settings. It's the one form here that gets read."};
+  vote:"One election down. Any feedback? “Tell the Beehive” is in Settings.",end:"If you have thoughts on how it went, “Tell the Beehive” is in Settings. We read it all."};
 const CHANGES=[
- {v:27,ver:"0.27.0",n:"Tell the Beehive",add:["There's a new “Tell the Beehive” button in Settings. Found a bug, got stuck or thought of a better joke? It opens a short form, and a real person reads the answers."]},
+ {v:28,ver:"0.28.0",n:"A Tidier Office",add:["One press on the speaker turns the sound off, and another brings it back.","Settings shows when your game was last saved, and warns you if your browser isn't keeping it."],
+  better:["Settings is shorter. Text size, contrast, weather and the rest are under More options.","Your statistics and your legacy have moved to Record, under Progress.","“Save to a file” is now “Save a copy”. It does the same thing."]},
+ {v:27,ver:"0.27.0",n:"Tell the Beehive",add:["There's a new “Tell the Beehive” button in Settings. Found a bug, got stuck or thought of a better joke? We read it all."]},
  {v:26,ver:"0.26.0",n:"Papers, Please Note",better:["Forms are now papers, which is what government calls them. You have exactly as many as before."]},
  {v:25,n:"The Floors, Tidied",better:["Hire all and every floor's button are now the same size, in one straight line, with the price first and what you get underneath.","1, 10 and Max are one switch, and Hire all sits beside it on phones too.","Floors that aren't open yet are just an outline."],fixed:["Long floor names and big numbers are no longer cut off."]},
  {v:24,n:"Hung Parliament",add:["Win a close election but end up with fewer than 61 seats, and nobody can govern alone. Your first one comes early. Partners offer better deals than usual, and want three things in return. You can agree to disagree on one.","Until you sign, you're in caretaker mode: floors work at 75%, with no reforms, urgency or Budget. Hold out, and partners drop a demand each minute, but you lose approval.","A new honour, and headlines from outside the talks."],
@@ -1264,7 +1336,7 @@ const fresh=()=>({v:1,forms:0,term:0,all:0,clicks:0,own:DEPTS.map(()=>0),ups:[],
   pm:"",cab:[],promise:null,askP:false,kept:0,tb:0,tk:0,tu:0,tlow:100,gwins:0,seen:[],follow:null,briefAge:0,num:"words",paper:true,
   laws:[],picks:0,done:false,ch:null,nextCh:null,chDone:[],
   opp:OPP.start,termT:0,age:0,camp:null,trail:null,talks:null,deal:null,hungs:0,nextMove:240,nextAsk:200,askT:0,scandal:null,nextGaffe:420,gaffe:null,exp:{},asked:[],aces:0,weathered:0,slides:0,upsets:0,relaxed:false,
-  works:REGIONS.map(()=>0),moods:REGIONS.map(()=>REG.rest),trip:[],trips:0,place:null,debated:false,debates:0,grudges:[],incidents:0,nextNews:200,vol:.7,big:0,contrast:false,sky:true,
+  works:REGIONS.map(()=>0),moods:REGIONS.map(()=>REG.rest),trip:[],trips:0,place:null,debated:false,debates:0,grudges:[],incidents:0,nextNews:200,vol:.7,loud:.7,big:0,contrast:false,sky:true,
   budget:null,lastBudget:null,budgets:0,
   best:-1,wait:0,goals:[],gsets:0,gdone:0,sweeps:0,hs:0,hr:0,tc:0,ta:0,
   gentle:false,told:[],tut:0,guide:1,gift:false,tips:[]}); // tut: tour step, or -1 when finished. guide: 1 shows things as they matter, 2 only says what is next, 0 is off
@@ -1311,6 +1383,7 @@ function clean(o){ // only accept well-formed values, so a mangled save can't br
   f.tips=Array.isArray(o.tips)?TIPS.map(t=>t.id).filter(id=>o.tips.includes(id)):TIPS.map(t=>t.id);
   f.pending=!!o.pending;f.told=["vote","end"].filter(k=>Array.isArray(o.told)&&o.told.includes(k)); // where feedback has been mentioned
   f.vol=typeof o.vol==="number"?Math.min(1,f.vol):o.snd===false?0:.7; // older saves only had sound on or off
+  f.loud=Math.min(1,num(o.loud,0))||f.vol||.7; // the volume to go back to after muting
   f.big=Math.min(2,Math.floor(f.big));f.contrast=!!o.contrast;f.sky=o.sky!==false;f.debated=!!o.debated;
   f.works=f.works.map((_,i)=>Math.floor(num(o.works?.[i],0,0,3)));f.moods=f.moods.map((_,i)=>num(o.moods?.[i],REG.rest,0,100));
   f.grudges=Array.isArray(o.grudges)?o.grudges.filter(g=>typeof g==="string"&&Object.hasOwn(GRUDGES,g)).slice(-3):[];
@@ -2225,10 +2298,36 @@ function paint(){
   }
   if(tab==="reg")paintRegions();
   if(tab==="hon"){txt($("honTitle"),`${S.hon.length} of ${HONOURS.length} honours`);[...$("hons").children].forEach((d,i)=>d.classList.toggle("no",!S.hon.includes(i)))}
-  if(tab==="set"){const u=formUrl();if($("formB")._u!==u)$("formB").href=$("formB")._u=u;if(document.activeElement!==$("pmSet")&&$("pmSet").value!==S.pm)$("pmSet").value=S.pm;html($("stats"),[["Papers, all time",fmt(S.all)],["Papers, this term",fmt(S.term)],["Stamped by hand",fmt(S.clicks)],["Staff",fmt(S.own.reduce((a,b)=>a+b,0))],["Seats bonus","+"+Math.round((seatX(S.seats)-1)*100)+"%"],["Honours bonus","+"+S.hon.length+"%"],["Hiring cost",Math.round(F.cost*100)+"%"],["Speed while away",Math.round(F.away*100)+"%, up to "+F.cap+" hours"],["Briefings answered",S.briefs],["Kererū caught",S.birds],["Promises kept",S.kept],["Term goals met",S.gdone],["Perfect question times",S.aces],["Clauses written",S.laws.length],["Challenges complete",S.chDone.length],["Regional projects",built()],["Ministerial visits",S.trips],["Breaking news incidents",S.incidents]].map(x=>`<dt>${x[0]}</dt><dd>${x[1]}</dd>`).join(""));txt($("numB"),S.num==="sci"?"Show large numbers as words":"Show large numbers as 1.23e9");txt($("relB"),S.relaxed?"Put question time back on the clock":"Take the clock off question time");txt($("papB"),S.paper?"Turn flying paper off":"Turn flying paper on");txt($("skyB"),S.sky?"Turn weather off":"Turn weather on");txt($("bigB"),["Text size: normal","Text size: large","Text size: largest"][S.big]);txt($("hcB"),S.contrast?"Turn high contrast off":"Turn high contrast on");if(document.activeElement!==$("vol"))$("vol").value=Math.round(S.vol*100);txt($("volN"),S.vol?Math.round(S.vol*100)+"%":"Off")}
+  if(tab==="rec")paintRecord(F);
+  if(tab==="set")paintSettings();
+}
+/* ---- settings and record ---- */
+function paintRecord(F){
+  const put=(id,rows)=>html($(id),rows.map(x=>`<dt>${x[0]}</dt><dd>${x[1]}</dd>`).join("")),pc=x=>Math.round(x*100)+"%";
+  txt($("legT"),`The front page${S.done?"":" so far"}, ready to save as a picture.`);
+  put("recA",[["Papers, all time",fmt(S.all)],["Papers, this term",fmt(S.term)],["Stamped by hand",fmt(S.clicks)],["Staff",fmt(S.own.reduce((a,b)=>a+b,0))]]);
+  put("recB",[["Briefings answered",S.briefs],["Promises kept",S.kept],["Term goals met",S.gdone],["Perfect question times",S.aces],["Challenges complete",S.chDone.length],["Clauses written",S.laws.length],["Regional projects",built()],["Ministerial visits",S.trips],["Breaking news incidents",S.incidents],["Kererū caught",S.birds]]);
+  put("recC",[["From seats","+"+pc(seatX(S.seats)-1)],["From honours","+"+S.hon.length+"%"],["Hiring cost",pc(F.cost)],["Speed while away",`${pc(F.away)}, up to ${F.cap} hours`]]);
+}
+const attr=(n,k,v)=>{v=String(v);if(n.getAttribute(k)!==v)n.setAttribute(k,v)};
+const SWITCHES={ // what each one says when it's on and off
+  hcB:[()=>S.contrast,"Bolder colours","Usual colours"],relB:[()=>!S.relaxed,"Answers are timed","Take your time"],
+  skyB:[()=>S.sky,"Rain, wind and dark","Always fine"],papB:[()=>S.paper,"Paper everywhere","A tidy office"]};
+function savedText(){ // how long ago the browser last kept the game
+  if(!canSave)return "This browser is blocking it. Save a copy to keep your game.";
+  const s=Math.max(0,Math.round((Date.now()-savedAt)/1000)),m=Math.floor(s/60);
+  return `Saved ${s<5?"just now":m?`${m} ${m===1?"minute":"minutes"} ago`:`${s} seconds ago`}, in this browser.`;
+}
+function paintSettings(){
+  const u=formUrl(),v=Math.round(S.vol*100);attr($("formB"),"href",u);
+  if(document.activeElement!==$("pmSet")&&$("pmSet").value!==S.pm)$("pmSet").value=S.pm;
+  if(+$("vol").value!==v)$("vol").value=v;css($("vol"),"--v",v+"%");attr($("vol"),"aria-valuetext",v?v+"%":"Off");attr($("spk"),"aria-checked",v>0);
+  cls($("keep"),"bad",!canSave);txt($("keepT"),canSave?"Your game is saved":"Your game isn't being saved");txt($("keepS"),savedText());
+  [...$("bigB").children].forEach((b,i)=>attr(b,"aria-pressed",S.big===i));[...$("numB").children].forEach((b,i)=>attr(b,"aria-pressed",(S.num==="sci")===!!i));
+  for(const id in SWITCHES){const [on,yes,no]=SWITCHES[id],o=on();attr($(id),"aria-checked",o);txt($(id).querySelector("small span"),o?"On. ":"Off. ");txt($(id+"D"),o?yes:no)}
 }
 // Two of the tabs hold several sections. `tab` is always the section on screen
-const GROUPS={gov:["cab","bud","reg"],prog:["goals","hon"]},PANES=["hire","ups","cab","bud","reg","elect","goals","hon","set"],lastSub={};
+const GROUPS={gov:["cab","bud","reg"],prog:["goals","hon","rec"]},PANES=["hire","ups","cab","bud","reg","elect","goals","hon","rec","set"],lastSub={};
 const mainOf=t=>Object.keys(GROUPS).find(g=>GROUPS[g].includes(t))||t;
 const way=t=>{const g=mainOf(t);return g===t||mainOf(tab)===g?$("t-"+t):$("t-"+g)}; // the button to press next to get there
 const subsOf=g=>GROUPS[g].filter(t=>!$("t-"+t).hidden);
@@ -2237,7 +2336,7 @@ function setTab(t){
   tab=t;const g=mainOf(t);if(g!==t)lastSub[g]=t;
   tabs.forEach(b=>{const on=b.dataset.tab===g;b.setAttribute("aria-selected",on);b.tabIndex=on?0:-1});
   subs.forEach(b=>{const on=b.dataset.sub===t;b.classList.toggle("away",mainOf(b.dataset.sub)!==g);b.setAttribute("aria-selected",on);b.tabIndex=on?0:-1});
-  $("subs").hidden=g===t;PANES.forEach(k=>$("p-"+k).hidden=k!==t);paint();
+  $("subs").hidden=g===t;PANES.forEach(k=>$("p-"+k).hidden=k!==t);if(t==="set")save();paint(); // so what Settings says about saving is true
 }
 function setBulk(n){bulk=n;document.querySelectorAll("#bulk [data-n]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.n===String(n)));paint()}
 function paintTerm(){ // where you are in the term
@@ -2284,7 +2383,7 @@ let booted=false;
 const reveal=(el,k)=>unveil(el,shown(k));
 function unveil(el,on){if(el.hidden===on){el.hidden=!on;el.classList.toggle("new",on&&booted)}}
 function reveals(){
-  reveal($("t-ups"),"ups");reveal($("t-cab"),"cab");reveal($("t-elect"),"elect");reveal($("t-hon"),"hon");
+  reveal($("t-ups"),"ups");reveal($("t-cab"),"cab");reveal($("t-elect"),"elect");reveal($("t-hon"),"hon");reveal($("t-rec"),"hon");
   reveal($("bulk"),"bulk");reveal($("t-goals"),"goals");reveal($("announce"),"desk");reveal($("tray"),"desk");reveal($("urgency"),"urg");
   reveal($("t-reg"),"elect");unveil($("t-bud"),S.tut<0&&S.terms>=budgetFrom());unveil($("t-gov"),subsOf("gov").length>0);unveil($("t-prog"),subsOf("prog").length>0);
   cls($("top"),"pre",!shown("apv"));booted=true;
@@ -2577,7 +2676,7 @@ function apvPanel(){
    <h3>What you can do</h3><p>Announcements, popular briefing choices and good answers in question time lift it. Going into urgency costs ${r1(F.urgA)}.</p>`;
 }
 function whyApv(){if(!shown("apv")||$("dlg").open)return;panel(apvPanel,`<button class="opt" data-x="ann"><b>Announce something</b><span></span></button>`,()=>annMenu())}
-let canSave=true,paused=false;
+let canSave=true,savedAt=Date.now(),warned=false,paused=false;
 // Only one tab may play at a time, otherwise two tabs would overwrite each other's save.
 const ME=Math.random().toString(36).slice(2),TAB=KEY+"-tab";
 function mine(){
@@ -2587,7 +2686,7 @@ function mine(){
 }
 function save(){
   if(!mine())return;S.t=Date.now();
-  try{localStorage.setItem(KEY,JSON.stringify(S))}catch{if(canSave){canSave=false;toast("This browser is blocking saves. Save to a file from Settings.")}}
+  try{localStorage.setItem(KEY,JSON.stringify(S));canSave=true;savedAt=S.t}catch{canSave=false;if(!warned){warned=true;toast("This browser is blocking saves. Save a copy from Settings.")}}
 }
 let last=Date.now();
 function loop(){
@@ -2607,14 +2706,14 @@ for(const ev of ["pointerup","pointercancel","blur"])addEventListener(ev,()=>{cl
 hold($("hive"),stamp,180);
 $("hive").addEventListener("click",e=>{if(!held||!e.detail)stamp(e)});
 // after a mouse click, let go of the button so Space goes back to stamping
-document.addEventListener("click",e=>{if(e.detail&&!$("dlg").open)e.target.closest("button")?.blur()});
+document.addEventListener("click",e=>{if(e.detail&&!$("dlg").open)e.target.closest("button,summary,a")?.blur()});
 const KEYS=[["Space","Stamp a paper (or hold the mouse down)"],["1 to 9, 0","Hire on levels 1 to 10"],["Shift + 1 to 4","Hire in basements B1 to B4"],["M","Change how many you hire at once"],["H","Hire all: the best hires you can afford"],["R","Pass every reform you can afford"],["F","See where your papers come from"],["W","See why approval is moving"],["A","Choose something to announce, then 1 to 4"],["N","Announce good news straight away"],["B","Write the Budget, once a term"],["U","Go into urgency"],["Z and X","Answer a briefing, left or right"],["K","Catch the kererū"],["T","Take question time, when it's in the in-tray"],["G","Go to the regions"],["Q and E","Previous and next tab"],["?","Show this list"]];
 const keyList=()=>`<dl class="keys">${KEYS.map(k=>`<dt>${k[0]}</dt><dd>${k[1]}</dd>`).join("")}</dl>`;
 const help=()=>show(`<h2>Keyboard shortcuts</h2>${keyList()}<button class="opt" data-x="ok"><b>Close</b></button>`,()=>$("dlg").close());
 document.addEventListener("keydown",e=>{
   if(annOpen&&$("dlg").open&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&/^[1-4]$/.test(e.key)){$("dlg").querySelectorAll(".topic")[e.key-1]?.click();return}
   if(e.ctrlKey||e.metaKey||e.altKey||$("dlg").open||e.target.matches("textarea,input"))return;
-  if(e.key===" "){if(e.target.closest("button"))return;e.preventDefault();if(!e.repeat)stamp(e);return}
+  if(e.key===" "){if(e.target.closest("button,summary"))return;e.preventDefault();if(!e.repeat)stamp(e);return}
   const d=/^Digit(\d)$/.exec(e.code);
   if(d){const n=+d[1];if(e.shiftKey){if(n>=1&&n<=4)hire(9+n)}else hire(n?n-1:9);return}
   if(e.repeat)return;
@@ -2636,7 +2735,10 @@ $("bulk").onclick=e=>{const b=e.target.closest("[data-n]");if(b)setBulk(+b.datas
   b.onclick=()=>{setTab(id(b));const y=document.querySelector(".lobby").offsetTop;if(innerWidth<=900&&scrollY>y)scrollTo(0,y)}; // on phones, start each tab from its top
   b.onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){let j=i;do j=(j+d+set.length)%set.length;while(!ok(set[j]));setTab(id(set[j]));set[j].focus()}}}));
 $("passAll").onclick=()=>passAll();$("cabs").onclick=e=>{const b=e.target.closest("[data-m]");if(b)appoint(b.dataset.m)};
-$("numB").onclick=()=>{S.num=S.num==="sci"?"words":"sci";paint()};$("conB").onclick=convene;$("legB").onclick=legacy;$("dares").onclick=e=>{const b=e.target.closest("[data-c]");if(b){S.nextCh=S.nextCh===b.dataset.c?null:b.dataset.c;save();paint()}};$("dareQ").onclick=()=>{S.ch=null;toast("Challenge dropped. No harm done.");save();paint()};$("relB").onclick=()=>{S.relaxed=!S.relaxed;paint()};$("papB").onclick=()=>{S.paper=!S.paper;paint()};$("keyB").onclick=help;$("tourB").onclick=startTour;
+const pickOne=(id,f)=>$(id).onclick=e=>{const b=e.target.closest("button");if(b){f([...$(id).children].indexOf(b));save();paint()}},flip=(id,f)=>$(id).onclick=()=>{f();save();paint()};
+pickOne("bigB",i=>{S.big=i;looks()});pickOne("numB",i=>S.num=i?"sci":"words");flip("hcB",()=>{S.contrast=!S.contrast;looks()});flip("skyB",()=>{S.sky=!S.sky;weather()});flip("papB",()=>S.paper=!S.paper);
+flip("relB",()=>{S.relaxed=!S.relaxed;if(S.brief==="ask")tray()});
+$("conB").onclick=convene;$("legB").onclick=legacy;$("dares").onclick=e=>{const b=e.target.closest("[data-c]");if(b){S.nextCh=S.nextCh===b.dataset.c?null:b.dataset.c;save();paint()}};$("dareQ").onclick=()=>{S.ch=null;toast("Challenge dropped. No harm done.");save();paint()};$("keyB").onclick=help;$("tourB").onclick=startTour;
 const rename=e=>{S.pm=tidyName(e.target.value);save()};
 $("pmNew").oninput=$("pmSet").oninput=rename;
 $("pmNew").onkeydown=e=>{if(e.key==="Enter"&&!e.isComposing){e.preventDefault();e.target.blur();nextStep()}};
@@ -2645,31 +2747,30 @@ $("pmSet").onchange=()=>toast(S.pm?`The letterhead now says ${S.pm}.`:"The lette
 $("nx").onclick=goNext;$("coGo").onclick=()=>S.tut>=0?nextStep():closeTip();$("coSkip").onclick=()=>endTour(true);
 for(const ev of ["resize","scroll"])addEventListener(ev,()=>{if(!$("coach").hidden)tour()},{passive:true});
 const groundWatch=new ResizeObserver(ground);groundWatch.observe($("scene"));groundWatch.observe($("hive")); // the buttons below can change height too
-$("vol").oninput=e=>{S.vol=e.target.value/100;paint()};$("vol").onchange=()=>{sound("ribbon");save()};
-$("skyB").onclick=()=>{S.sky=!S.sky;weather();paint()};
+$("vol").oninput=e=>{S.vol=e.target.value/100;paint()};$("vol").onchange=()=>{if(S.vol)S.loud=S.vol;sound("ribbon");save()};
+flip("spk",()=>{S.vol=S.vol?0:S.loud;sound("ribbon")});
 function looks(){const c=document.documentElement.classList;c.toggle("big1",S.big===1);c.toggle("big2",S.big===2);c.toggle("hc",S.contrast)}
-$("bigB").onclick=()=>{S.big=(S.big+1)%3;looks();save();paint()};$("hcB").onclick=()=>{S.contrast=!S.contrast;looks();save();paint()};
 $("exp").onclick=()=>{
   save();const u=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:"application/json"})),a=document.createElement("a"),d=new Date(),two=n=>String(n).padStart(2,"0");
-  a.href=u;a.download=`beehive-save-${d.getFullYear()}-${two(d.getMonth()+1)}-${two(d.getDate())}.json`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);toast("Saved to a file. Check your downloads.");
+  a.href=u;a.download=`beehive-save-${d.getFullYear()}-${two(d.getMonth()+1)}-${two(d.getDate())}.json`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);toast("Copy saved. Check your downloads.");
 };
 const readSave=t=>{t=t.replace(/^\uFEFF/,"").trim();return clean(JSON.parse(t[0]==="{"?t:atob(t)))}; // older versions gave out codes; one pasted into a text file still opens
 function useSave(game){
-  S=game;booted=false;looks();tourAt=tip=null;replay=false;last=Date.now();toasts.length=0;lights();tray();save();paint();toast("Saved game opened.");
+  S=game;booted=false;looks();tourAt=tip=null;replay=false;last=Date.now();toasts.length=0;lights();tray();save();paint();toast("Copy opened.");
   if(S.picks)pickLaw();else if(S.pending)coalition(0);else if(S.askP)makePromise();
 }
 $("imp").onclick=()=>$("file").click();
 $("file").onchange=async e=>{
   const f=e.target.files[0];if(!f)return;let game;
-  try{if(f.size>1e6)throw Error("too big");game=readSave(await f.text())}catch{toast("That file isn't a Beehive save. Your game hasn't changed.");return}finally{e.target.value=""}
+  try{if(f.size>1e6)throw Error("too big");game=readSave(await f.text())}catch{toast("That isn't a copy of a Beehive game. Your game hasn't changed.");return}finally{e.target.value=""}
   if($("dlg").open||paused)return;
   if(!S.all&&S.terms===1){useSave(game);return} // nothing to lose
   const sum=g=>`term ${fmt(g.terms)}, ${fmt(g.seats)} ${g.seats===1?"seat":"seats"}, ${fmt(g.all)} papers processed`;
-  show(`<h2>Open this saved game?</h2><p>It replaces the game in this browser.</p><p style="margin-top:8px"><b>In the file:</b> ${game.pm?esc(game.pm)+", ":""}${sum(game)}<br><b>In this browser:</b> ${S.pm?esc(S.pm)+", ":""}${sum(S)}</p>
-   <button class="opt" data-x="y"><b>Open the saved game</b></button><button class="opt" data-x="n"><b>Keep playing this one</b></button>`,x=>{$("dlg").close();if(x==="y")useSave(game)});
+  show(`<h2>Open this copy?</h2><p>It replaces the game in this browser.</p><p style="margin-top:8px"><b>In the copy:</b> ${game.pm?esc(game.pm)+", ":""}${sum(game)}<br><b>In this browser:</b> ${S.pm?esc(S.pm)+", ":""}${sum(S)}</p>
+   <button class="opt" data-x="y"><b>Open the copy</b></button><button class="opt" data-x="n"><b>Keep playing this one</b></button>`,x=>{$("dlg").close();if(x==="y")useSave(game)});
 };
 $("wipe").onclick=()=>show(`<h2>Start over?</h2><p>This erases your seats, honours and papers in this browser. It can't be undone.</p><button class="opt" data-x="y"><b>Erase and start over</b></button><button class="opt" data-x="n"><b>Keep my game</b></button>`,x=>{
-  $("dlg").close();if(x==="y"){const {vol,big,contrast,sky,relaxed,paper,num,told}=S;S=Object.assign(fresh(),{vol,big,contrast,sky,relaxed,paper,num,told});toasts.length=0;tourAt=tip=null;replay=false;lights();tray();setTab("hire");save();toast("New government sworn in.")}});
+  $("dlg").close();if(x==="y"){const {vol,loud,big,contrast,sky,relaxed,paper,num,told}=S;S=Object.assign(fresh(),{vol,loud,big,contrast,sky,relaxed,paper,num,told});toasts.length=0;tourAt=tip=null;replay=false;lights();tray();setTab("hire");save();toast("New government sworn in.")}});
 addEventListener("pagehide",save);document.addEventListener("visibilitychange",()=>{if(document.hidden)save();else mine()});
 
 try{localStorage.setItem(TAB,ME)}catch{}

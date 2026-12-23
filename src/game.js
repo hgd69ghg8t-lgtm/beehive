@@ -7,7 +7,7 @@ const fresh=()=>({v:1,forms:0,term:0,all:0,clicks:0,own:DEPTS.map(()=>0),ups:[],
   pm:"",cab:[],promise:null,askP:false,kept:0,tb:0,tk:0,tu:0,tlow:100,gwins:0,seen:[],follow:null,briefAge:0,num:"words",paper:true,
   laws:[],picks:0,done:false,ch:null,nextCh:null,chDone:[],
   opp:OPP.start,termT:0,age:0,camp:null,trail:null,talks:null,deal:null,hungs:0,nextMove:240,nextAsk:200,askT:0,scandal:null,nextGaffe:420,gaffe:null,exp:{},asked:[],aces:0,weathered:0,slides:0,upsets:0,relaxed:false,
-  works:REGIONS.map(()=>0),moods:REGIONS.map(()=>REG.rest),trip:[],trips:0,place:null,debated:false,debates:0,grudges:[],incidents:0,nextNews:200,vol:.7,big:0,contrast:false,sky:true,
+  works:REGIONS.map(()=>0),moods:REGIONS.map(()=>REG.rest),trip:[],trips:0,place:null,debated:false,debates:0,grudges:[],incidents:0,nextNews:200,vol:.7,loud:.7,big:0,contrast:false,sky:true,
   budget:null,lastBudget:null,budgets:0,
   best:-1,wait:0,goals:[],gsets:0,gdone:0,sweeps:0,hs:0,hr:0,tc:0,ta:0,
   gentle:false,told:[],tut:0,guide:1,gift:false,tips:[]}); // tut: tour step, or -1 when finished. guide: 1 shows things as they matter, 2 only says what is next, 0 is off
@@ -54,6 +54,7 @@ function clean(o){ // only accept well-formed values, so a mangled save can't br
   f.tips=Array.isArray(o.tips)?TIPS.map(t=>t.id).filter(id=>o.tips.includes(id)):TIPS.map(t=>t.id);
   f.pending=!!o.pending;f.told=["vote","end"].filter(k=>Array.isArray(o.told)&&o.told.includes(k)); // where feedback has been mentioned
   f.vol=typeof o.vol==="number"?Math.min(1,f.vol):o.snd===false?0:.7; // older saves only had sound on or off
+  f.loud=Math.min(1,num(o.loud,0))||f.vol||.7; // the volume to go back to after muting
   f.big=Math.min(2,Math.floor(f.big));f.contrast=!!o.contrast;f.sky=o.sky!==false;f.debated=!!o.debated;
   f.works=f.works.map((_,i)=>Math.floor(num(o.works?.[i],0,0,3)));f.moods=f.moods.map((_,i)=>num(o.moods?.[i],REG.rest,0,100));
   f.grudges=Array.isArray(o.grudges)?o.grudges.filter(g=>typeof g==="string"&&Object.hasOwn(GRUDGES,g)).slice(-3):[];
@@ -968,10 +969,36 @@ function paint(){
   }
   if(tab==="reg")paintRegions();
   if(tab==="hon"){txt($("honTitle"),`${S.hon.length} of ${HONOURS.length} honours`);[...$("hons").children].forEach((d,i)=>d.classList.toggle("no",!S.hon.includes(i)))}
-  if(tab==="set"){const u=formUrl();if($("formB")._u!==u)$("formB").href=$("formB")._u=u;if(document.activeElement!==$("pmSet")&&$("pmSet").value!==S.pm)$("pmSet").value=S.pm;html($("stats"),[["Papers, all time",fmt(S.all)],["Papers, this term",fmt(S.term)],["Stamped by hand",fmt(S.clicks)],["Staff",fmt(S.own.reduce((a,b)=>a+b,0))],["Seats bonus","+"+Math.round((seatX(S.seats)-1)*100)+"%"],["Honours bonus","+"+S.hon.length+"%"],["Hiring cost",Math.round(F.cost*100)+"%"],["Speed while away",Math.round(F.away*100)+"%, up to "+F.cap+" hours"],["Briefings answered",S.briefs],["Kererū caught",S.birds],["Promises kept",S.kept],["Term goals met",S.gdone],["Perfect question times",S.aces],["Clauses written",S.laws.length],["Challenges complete",S.chDone.length],["Regional projects",built()],["Ministerial visits",S.trips],["Breaking news incidents",S.incidents]].map(x=>`<dt>${x[0]}</dt><dd>${x[1]}</dd>`).join(""));txt($("numB"),S.num==="sci"?"Show large numbers as words":"Show large numbers as 1.23e9");txt($("relB"),S.relaxed?"Put question time back on the clock":"Take the clock off question time");txt($("papB"),S.paper?"Turn flying paper off":"Turn flying paper on");txt($("skyB"),S.sky?"Turn weather off":"Turn weather on");txt($("bigB"),["Text size: normal","Text size: large","Text size: largest"][S.big]);txt($("hcB"),S.contrast?"Turn high contrast off":"Turn high contrast on");if(document.activeElement!==$("vol"))$("vol").value=Math.round(S.vol*100);txt($("volN"),S.vol?Math.round(S.vol*100)+"%":"Off")}
+  if(tab==="rec")paintRecord(F);
+  if(tab==="set")paintSettings();
+}
+/* ---- settings and record ---- */
+function paintRecord(F){
+  const put=(id,rows)=>html($(id),rows.map(x=>`<dt>${x[0]}</dt><dd>${x[1]}</dd>`).join("")),pc=x=>Math.round(x*100)+"%";
+  txt($("legT"),`The front page${S.done?"":" so far"}, ready to save as a picture.`);
+  put("recA",[["Papers, all time",fmt(S.all)],["Papers, this term",fmt(S.term)],["Stamped by hand",fmt(S.clicks)],["Staff",fmt(S.own.reduce((a,b)=>a+b,0))]]);
+  put("recB",[["Briefings answered",S.briefs],["Promises kept",S.kept],["Term goals met",S.gdone],["Perfect question times",S.aces],["Challenges complete",S.chDone.length],["Clauses written",S.laws.length],["Regional projects",built()],["Ministerial visits",S.trips],["Breaking news incidents",S.incidents],["Kererū caught",S.birds]]);
+  put("recC",[["From seats","+"+pc(seatX(S.seats)-1)],["From honours","+"+S.hon.length+"%"],["Hiring cost",pc(F.cost)],["Speed while away",`${pc(F.away)}, up to ${F.cap} hours`]]);
+}
+const attr=(n,k,v)=>{v=String(v);if(n.getAttribute(k)!==v)n.setAttribute(k,v)};
+const SWITCHES={ // what each one says when it's on and off
+  hcB:[()=>S.contrast,"Bolder colours","Usual colours"],relB:[()=>!S.relaxed,"Answers are timed","Take your time"],
+  skyB:[()=>S.sky,"Rain, wind and dark","Always fine"],papB:[()=>S.paper,"Paper everywhere","A tidy office"]};
+function savedText(){ // how long ago the browser last kept the game
+  if(!canSave)return "This browser is blocking it. Save a copy to keep your game.";
+  const s=Math.max(0,Math.round((Date.now()-savedAt)/1000)),m=Math.floor(s/60);
+  return `Saved ${s<5?"just now":m?`${m} ${m===1?"minute":"minutes"} ago`:`${s} seconds ago`}, in this browser.`;
+}
+function paintSettings(){
+  const u=formUrl(),v=Math.round(S.vol*100);attr($("formB"),"href",u);
+  if(document.activeElement!==$("pmSet")&&$("pmSet").value!==S.pm)$("pmSet").value=S.pm;
+  if(+$("vol").value!==v)$("vol").value=v;css($("vol"),"--v",v+"%");attr($("vol"),"aria-valuetext",v?v+"%":"Off");attr($("spk"),"aria-checked",v>0);
+  cls($("keep"),"bad",!canSave);txt($("keepT"),canSave?"Your game is saved":"Your game isn't being saved");txt($("keepS"),savedText());
+  [...$("bigB").children].forEach((b,i)=>attr(b,"aria-pressed",S.big===i));[...$("numB").children].forEach((b,i)=>attr(b,"aria-pressed",(S.num==="sci")===!!i));
+  for(const id in SWITCHES){const [on,yes,no]=SWITCHES[id],o=on();attr($(id),"aria-checked",o);txt($(id).querySelector("small span"),o?"On. ":"Off. ");txt($(id+"D"),o?yes:no)}
 }
 // Two of the tabs hold several sections. `tab` is always the section on screen
-const GROUPS={gov:["cab","bud","reg"],prog:["goals","hon"]},PANES=["hire","ups","cab","bud","reg","elect","goals","hon","set"],lastSub={};
+const GROUPS={gov:["cab","bud","reg"],prog:["goals","hon","rec"]},PANES=["hire","ups","cab","bud","reg","elect","goals","hon","rec","set"],lastSub={};
 const mainOf=t=>Object.keys(GROUPS).find(g=>GROUPS[g].includes(t))||t;
 const way=t=>{const g=mainOf(t);return g===t||mainOf(tab)===g?$("t-"+t):$("t-"+g)}; // the button to press next to get there
 const subsOf=g=>GROUPS[g].filter(t=>!$("t-"+t).hidden);
@@ -980,7 +1007,7 @@ function setTab(t){
   tab=t;const g=mainOf(t);if(g!==t)lastSub[g]=t;
   tabs.forEach(b=>{const on=b.dataset.tab===g;b.setAttribute("aria-selected",on);b.tabIndex=on?0:-1});
   subs.forEach(b=>{const on=b.dataset.sub===t;b.classList.toggle("away",mainOf(b.dataset.sub)!==g);b.setAttribute("aria-selected",on);b.tabIndex=on?0:-1});
-  $("subs").hidden=g===t;PANES.forEach(k=>$("p-"+k).hidden=k!==t);paint();
+  $("subs").hidden=g===t;PANES.forEach(k=>$("p-"+k).hidden=k!==t);if(t==="set")save();paint(); // so what Settings says about saving is true
 }
 function setBulk(n){bulk=n;document.querySelectorAll("#bulk [data-n]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.n===String(n)));paint()}
 function paintTerm(){ // where you are in the term
@@ -1027,7 +1054,7 @@ let booted=false;
 const reveal=(el,k)=>unveil(el,shown(k));
 function unveil(el,on){if(el.hidden===on){el.hidden=!on;el.classList.toggle("new",on&&booted)}}
 function reveals(){
-  reveal($("t-ups"),"ups");reveal($("t-cab"),"cab");reveal($("t-elect"),"elect");reveal($("t-hon"),"hon");
+  reveal($("t-ups"),"ups");reveal($("t-cab"),"cab");reveal($("t-elect"),"elect");reveal($("t-hon"),"hon");reveal($("t-rec"),"hon");
   reveal($("bulk"),"bulk");reveal($("t-goals"),"goals");reveal($("announce"),"desk");reveal($("tray"),"desk");reveal($("urgency"),"urg");
   reveal($("t-reg"),"elect");unveil($("t-bud"),S.tut<0&&S.terms>=budgetFrom());unveil($("t-gov"),subsOf("gov").length>0);unveil($("t-prog"),subsOf("prog").length>0);
   cls($("top"),"pre",!shown("apv"));booted=true;
@@ -1320,7 +1347,7 @@ function apvPanel(){
    <h3>What you can do</h3><p>Announcements, popular briefing choices and good answers in question time lift it. Going into urgency costs ${r1(F.urgA)}.</p>`;
 }
 function whyApv(){if(!shown("apv")||$("dlg").open)return;panel(apvPanel,`<button class="opt" data-x="ann"><b>Announce something</b><span></span></button>`,()=>annMenu())}
-let canSave=true,paused=false;
+let canSave=true,savedAt=Date.now(),warned=false,paused=false;
 // Only one tab may play at a time, otherwise two tabs would overwrite each other's save.
 const ME=Math.random().toString(36).slice(2),TAB=KEY+"-tab";
 function mine(){
@@ -1330,7 +1357,7 @@ function mine(){
 }
 function save(){
   if(!mine())return;S.t=Date.now();
-  try{localStorage.setItem(KEY,JSON.stringify(S))}catch{if(canSave){canSave=false;toast("This browser is blocking saves. Save to a file from Settings.")}}
+  try{localStorage.setItem(KEY,JSON.stringify(S));canSave=true;savedAt=S.t}catch{canSave=false;if(!warned){warned=true;toast("This browser is blocking saves. Save a copy from Settings.")}}
 }
 let last=Date.now();
 function loop(){
@@ -1350,14 +1377,14 @@ for(const ev of ["pointerup","pointercancel","blur"])addEventListener(ev,()=>{cl
 hold($("hive"),stamp,180);
 $("hive").addEventListener("click",e=>{if(!held||!e.detail)stamp(e)});
 // after a mouse click, let go of the button so Space goes back to stamping
-document.addEventListener("click",e=>{if(e.detail&&!$("dlg").open)e.target.closest("button")?.blur()});
+document.addEventListener("click",e=>{if(e.detail&&!$("dlg").open)e.target.closest("button,summary,a")?.blur()});
 const KEYS=[["Space","Stamp a paper (or hold the mouse down)"],["1 to 9, 0","Hire on levels 1 to 10"],["Shift + 1 to 4","Hire in basements B1 to B4"],["M","Change how many you hire at once"],["H","Hire all: the best hires you can afford"],["R","Pass every reform you can afford"],["F","See where your papers come from"],["W","See why approval is moving"],["A","Choose something to announce, then 1 to 4"],["N","Announce good news straight away"],["B","Write the Budget, once a term"],["U","Go into urgency"],["Z and X","Answer a briefing, left or right"],["K","Catch the kererū"],["T","Take question time, when it's in the in-tray"],["G","Go to the regions"],["Q and E","Previous and next tab"],["?","Show this list"]];
 const keyList=()=>`<dl class="keys">${KEYS.map(k=>`<dt>${k[0]}</dt><dd>${k[1]}</dd>`).join("")}</dl>`;
 const help=()=>show(`<h2>Keyboard shortcuts</h2>${keyList()}<button class="opt" data-x="ok"><b>Close</b></button>`,()=>$("dlg").close());
 document.addEventListener("keydown",e=>{
   if(annOpen&&$("dlg").open&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&/^[1-4]$/.test(e.key)){$("dlg").querySelectorAll(".topic")[e.key-1]?.click();return}
   if(e.ctrlKey||e.metaKey||e.altKey||$("dlg").open||e.target.matches("textarea,input"))return;
-  if(e.key===" "){if(e.target.closest("button"))return;e.preventDefault();if(!e.repeat)stamp(e);return}
+  if(e.key===" "){if(e.target.closest("button,summary"))return;e.preventDefault();if(!e.repeat)stamp(e);return}
   const d=/^Digit(\d)$/.exec(e.code);
   if(d){const n=+d[1];if(e.shiftKey){if(n>=1&&n<=4)hire(9+n)}else hire(n?n-1:9);return}
   if(e.repeat)return;
@@ -1379,7 +1406,10 @@ $("bulk").onclick=e=>{const b=e.target.closest("[data-n]");if(b)setBulk(+b.datas
   b.onclick=()=>{setTab(id(b));const y=document.querySelector(".lobby").offsetTop;if(innerWidth<=900&&scrollY>y)scrollTo(0,y)}; // on phones, start each tab from its top
   b.onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){let j=i;do j=(j+d+set.length)%set.length;while(!ok(set[j]));setTab(id(set[j]));set[j].focus()}}}));
 $("passAll").onclick=()=>passAll();$("cabs").onclick=e=>{const b=e.target.closest("[data-m]");if(b)appoint(b.dataset.m)};
-$("numB").onclick=()=>{S.num=S.num==="sci"?"words":"sci";paint()};$("conB").onclick=convene;$("legB").onclick=legacy;$("dares").onclick=e=>{const b=e.target.closest("[data-c]");if(b){S.nextCh=S.nextCh===b.dataset.c?null:b.dataset.c;save();paint()}};$("dareQ").onclick=()=>{S.ch=null;toast("Challenge dropped. No harm done.");save();paint()};$("relB").onclick=()=>{S.relaxed=!S.relaxed;paint()};$("papB").onclick=()=>{S.paper=!S.paper;paint()};$("keyB").onclick=help;$("tourB").onclick=startTour;
+const pickOne=(id,f)=>$(id).onclick=e=>{const b=e.target.closest("button");if(b){f([...$(id).children].indexOf(b));save();paint()}},flip=(id,f)=>$(id).onclick=()=>{f();save();paint()};
+pickOne("bigB",i=>{S.big=i;looks()});pickOne("numB",i=>S.num=i?"sci":"words");flip("hcB",()=>{S.contrast=!S.contrast;looks()});flip("skyB",()=>{S.sky=!S.sky;weather()});flip("papB",()=>S.paper=!S.paper);
+flip("relB",()=>{S.relaxed=!S.relaxed;if(S.brief==="ask")tray()});
+$("conB").onclick=convene;$("legB").onclick=legacy;$("dares").onclick=e=>{const b=e.target.closest("[data-c]");if(b){S.nextCh=S.nextCh===b.dataset.c?null:b.dataset.c;save();paint()}};$("dareQ").onclick=()=>{S.ch=null;toast("Challenge dropped. No harm done.");save();paint()};$("keyB").onclick=help;$("tourB").onclick=startTour;
 const rename=e=>{S.pm=tidyName(e.target.value);save()};
 $("pmNew").oninput=$("pmSet").oninput=rename;
 $("pmNew").onkeydown=e=>{if(e.key==="Enter"&&!e.isComposing){e.preventDefault();e.target.blur();nextStep()}};
@@ -1388,31 +1418,30 @@ $("pmSet").onchange=()=>toast(S.pm?`The letterhead now says ${S.pm}.`:"The lette
 $("nx").onclick=goNext;$("coGo").onclick=()=>S.tut>=0?nextStep():closeTip();$("coSkip").onclick=()=>endTour(true);
 for(const ev of ["resize","scroll"])addEventListener(ev,()=>{if(!$("coach").hidden)tour()},{passive:true});
 const groundWatch=new ResizeObserver(ground);groundWatch.observe($("scene"));groundWatch.observe($("hive")); // the buttons below can change height too
-$("vol").oninput=e=>{S.vol=e.target.value/100;paint()};$("vol").onchange=()=>{sound("ribbon");save()};
-$("skyB").onclick=()=>{S.sky=!S.sky;weather();paint()};
+$("vol").oninput=e=>{S.vol=e.target.value/100;paint()};$("vol").onchange=()=>{if(S.vol)S.loud=S.vol;sound("ribbon");save()};
+flip("spk",()=>{S.vol=S.vol?0:S.loud;sound("ribbon")});
 function looks(){const c=document.documentElement.classList;c.toggle("big1",S.big===1);c.toggle("big2",S.big===2);c.toggle("hc",S.contrast)}
-$("bigB").onclick=()=>{S.big=(S.big+1)%3;looks();save();paint()};$("hcB").onclick=()=>{S.contrast=!S.contrast;looks();save();paint()};
 $("exp").onclick=()=>{
   save();const u=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:"application/json"})),a=document.createElement("a"),d=new Date(),two=n=>String(n).padStart(2,"0");
-  a.href=u;a.download=`beehive-save-${d.getFullYear()}-${two(d.getMonth()+1)}-${two(d.getDate())}.json`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);toast("Saved to a file. Check your downloads.");
+  a.href=u;a.download=`beehive-save-${d.getFullYear()}-${two(d.getMonth()+1)}-${two(d.getDate())}.json`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);toast("Copy saved. Check your downloads.");
 };
 const readSave=t=>{t=t.replace(/^\uFEFF/,"").trim();return clean(JSON.parse(t[0]==="{"?t:atob(t)))}; // older versions gave out codes; one pasted into a text file still opens
 function useSave(game){
-  S=game;booted=false;looks();tourAt=tip=null;replay=false;last=Date.now();toasts.length=0;lights();tray();save();paint();toast("Saved game opened.");
+  S=game;booted=false;looks();tourAt=tip=null;replay=false;last=Date.now();toasts.length=0;lights();tray();save();paint();toast("Copy opened.");
   if(S.picks)pickLaw();else if(S.pending)coalition(0);else if(S.askP)makePromise();
 }
 $("imp").onclick=()=>$("file").click();
 $("file").onchange=async e=>{
   const f=e.target.files[0];if(!f)return;let game;
-  try{if(f.size>1e6)throw Error("too big");game=readSave(await f.text())}catch{toast("That file isn't a Beehive save. Your game hasn't changed.");return}finally{e.target.value=""}
+  try{if(f.size>1e6)throw Error("too big");game=readSave(await f.text())}catch{toast("That isn't a copy of a Beehive game. Your game hasn't changed.");return}finally{e.target.value=""}
   if($("dlg").open||paused)return;
   if(!S.all&&S.terms===1){useSave(game);return} // nothing to lose
   const sum=g=>`term ${fmt(g.terms)}, ${fmt(g.seats)} ${g.seats===1?"seat":"seats"}, ${fmt(g.all)} papers processed`;
-  show(`<h2>Open this saved game?</h2><p>It replaces the game in this browser.</p><p style="margin-top:8px"><b>In the file:</b> ${game.pm?esc(game.pm)+", ":""}${sum(game)}<br><b>In this browser:</b> ${S.pm?esc(S.pm)+", ":""}${sum(S)}</p>
-   <button class="opt" data-x="y"><b>Open the saved game</b></button><button class="opt" data-x="n"><b>Keep playing this one</b></button>`,x=>{$("dlg").close();if(x==="y")useSave(game)});
+  show(`<h2>Open this copy?</h2><p>It replaces the game in this browser.</p><p style="margin-top:8px"><b>In the copy:</b> ${game.pm?esc(game.pm)+", ":""}${sum(game)}<br><b>In this browser:</b> ${S.pm?esc(S.pm)+", ":""}${sum(S)}</p>
+   <button class="opt" data-x="y"><b>Open the copy</b></button><button class="opt" data-x="n"><b>Keep playing this one</b></button>`,x=>{$("dlg").close();if(x==="y")useSave(game)});
 };
 $("wipe").onclick=()=>show(`<h2>Start over?</h2><p>This erases your seats, honours and papers in this browser. It can't be undone.</p><button class="opt" data-x="y"><b>Erase and start over</b></button><button class="opt" data-x="n"><b>Keep my game</b></button>`,x=>{
-  $("dlg").close();if(x==="y"){const {vol,big,contrast,sky,relaxed,paper,num,told}=S;S=Object.assign(fresh(),{vol,big,contrast,sky,relaxed,paper,num,told});toasts.length=0;tourAt=tip=null;replay=false;lights();tray();setTab("hire");save();toast("New government sworn in.")}});
+  $("dlg").close();if(x==="y"){const {vol,loud,big,contrast,sky,relaxed,paper,num,told}=S;S=Object.assign(fresh(),{vol,loud,big,contrast,sky,relaxed,paper,num,told});toasts.length=0;tourAt=tip=null;replay=false;lights();tray();setTab("hire");save();toast("New government sworn in.")}});
 addEventListener("pagehide",save);document.addEventListener("visibilitychange",()=>{if(document.hidden)save();else mine()});
 
 try{localStorage.setItem(TAB,ME)}catch{}
