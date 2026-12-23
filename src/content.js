@@ -573,7 +573,7 @@ const TIPS=[
 /* ============ state ============ */
 // What's new, newest first. Give each release the next number: everyone sees the screen once per number
 const CHANGES=[
- {v:26,n:"Papers, Please Note",better:["Forms are now papers, which is what government calls them. You have exactly as many as before."]},
+ {v:26,ver:"0.26.0",n:"Papers, Please Note",better:["Forms are now papers, which is what government calls them. You have exactly as many as before."]},
  {v:25,n:"The Floors, Tidied",better:["Hire all and every floor's button are now the same size, in one straight line, with the price first and what you get underneath.","1, 10 and Max are one switch, and Hire all sits beside it on phones too.","Floors that aren't open yet are just an outline."],fixed:["Long floor names and big numbers are no longer cut off."]},
  {v:24,n:"Hung Parliament",add:["Win a close election but end up with fewer than 61 seats, and nobody can govern alone. Your first one comes early. Partners offer better deals than usual, and want three things in return. You can agree to disagree on one.","Until you sign, you're in caretaker mode: floors work at 75%, with no reforms, urgency or Budget. Hold out, and partners drop a demand each minute, but you lose approval.","A new honour, and headlines from outside the talks."],
   better:["The election box warns you when a hung Parliament is likely."]},

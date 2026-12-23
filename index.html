@@ -338,6 +338,8 @@ dialog :focus-visible{outline-color:var(--copper)}
 @media (max-width:389px){.tabs{padding:0 5px}.tabs button{padding:13px 3px 10px;font-size:13.5px}.tabs .gear{padding:10px 3px 6px}}
 
 .tray h2:has(.bell){display:flex;justify-content:space-between;align-items:baseline}.bell{font-style:normal;font-size:15px;font-weight:700}.bell.soon{color:#A8321A}
+/* ---- the beta build says so ---- */
+.tally{position:relative}.beta{position:absolute;left:14px;top:100%;margin-top:6px;padding:4px 10px 1px;border-radius:3px;background:var(--kowhai);color:var(--ink);font-weight:900;font-size:15px;line-height:1.3;pointer-events:none}
 </style>
 </head>
 <body>
@@ -453,6 +455,7 @@ dialog :focus-visible{outline-color:var(--copper)}
       <p>Your game saves itself in this browser, so there's nothing you need to do. To keep a backup or carry on somewhere else, save it to a file and open that file there.</p>
       <div class="row"><button class="btn" id="exp">Save to a file</button><button class="btn" id="imp">Open a saved file</button><button class="btn" id="wipe">Start over</button></div>
       <input type="file" id="file" accept=".json,.txt,application/json,text/plain" aria-label="Saved game file" hidden>
+      <p class="fine" id="verS"></p>
       <p class="fine">A work of satire. The parties, projects, headlines and briefings are invented, and nothing here is connected to the New Zealand Government. The kererū is real and does behave like that.</p>
     </div>
   </section>
@@ -1037,7 +1040,7 @@ const TIPS=[
 /* ============ state ============ */
 // What's new, newest first. Give each release the next number: everyone sees the screen once per number
 const CHANGES=[
- {v:26,n:"Papers, Please Note",better:["Forms are now papers, which is what government calls them. You have exactly as many as before."]},
+ {v:26,ver:"0.26.0",n:"Papers, Please Note",better:["Forms are now papers, which is what government calls them. You have exactly as many as before."]},
  {v:25,n:"The Floors, Tidied",better:["Hire all and every floor's button are now the same size, in one straight line, with the price first and what you get underneath.","1, 10 and Max are one switch, and Hire all sits beside it on phones too.","Floors that aren't open yet are just an outline."],fixed:["Long floor names and big numbers are no longer cut off."]},
  {v:24,n:"Hung Parliament",add:["Win a close election but end up with fewer than 61 seats, and nobody can govern alone. Your first one comes early. Partners offer better deals than usual, and want three things in return. You can agree to disagree on one.","Until you sign, you're in caretaker mode: floors work at 75%, with no reforms, urgency or Budget. Hold out, and partners drop a demand each minute, but you lose approval.","A new honour, and headlines from outside the talks."],
   better:["The election box warns you when a hung Parliament is likely."]},
@@ -1242,7 +1245,9 @@ function sound(kind){
     }
   }catch{}
 }
-const KEY="beehive-save-v1",els={},$=id=>els[id]||(els[id]=document.getElementById(id));
+// Beta shares a web address with the live game, so everything it stores goes under its own names. build.js switches this on
+const BETA=false,STORE=BETA?"beehive-beta-":"beehive-";
+const KEY=STORE+"save-v1",els={},$=id=>els[id]||(els[id]=document.getElementById(id));
 const SEAT_CURVE=.25,HOUSE_SEATS=120,FIRST_SEAT=1e6;
 const fresh=()=>({v:1,forms:0,term:0,all:0,clicks:0,own:DEPTS.map(()=>0),ups:[],apv:55,seats:0,terms:1,partner:null,pending:false,
   hon:[],briefs:0,birds:0,brief:null,lastBrief:-1,nextBrief:45,nextBird:75,urg:0,urgCd:0,annCd:ANN.every,annN:1,heard:{},plan:0,fever:0,t:Date.now(),
@@ -2428,15 +2433,17 @@ function away(sec){ // reduced speed and limited hours, both improvable
   show(`<h2>Back from the bach</h2><p>While you were away the public service kept going at ${Math.round(F.away*100)}% speed and processed <b>${fmt(g)}</b> papers.</p><button class="opt" data-x="ok"><b>Back to work</b></button>`,()=>$("dlg").close());
 }
 // What's new: once per release, to everyone. Kept outside the save, so starting over doesn't bring it back
-const SEEN="beehive-seen";
+const SEEN=STORE+"seen";
+// Players see a version like 2.1.0. The plain build count, v, only decides who sees this box. Older entries had no version, so they count as 0.x
+const verOf=c=>c.ver||`0.${c.v}.0`,isFix=c=>!verOf(c).endsWith(".0"),VERSION=verOf(CHANGES[0]);
 function whatsNew(seen=0){
   const part=(h,a)=>a?`<h3>${h}</h3><ul>${a.map(t=>`<li>${t}</li>`).join("")}</ul>`:"",body=c=>part("New",c.add)+part("Better",c.better)+part("Fixed",c.fix);
-  const fresh1=CHANGES.filter((c,i)=>!i||(seen&&c.v>seen)),old=CHANGES.filter(c=>!fresh1.includes(c)),ver=c=>`<p class="ver">Version ${c.v}${c.n?`: ${c.n}`:""}</p>`;
+  const since=seen||CHANGES.find(c=>!isFix(c)).v-1,fresh1=CHANGES.filter((c,i)=>!i||c.v>since),old=CHANGES.filter(c=>!fresh1.includes(c)),ver=c=>`<p class="ver">Version ${verOf(c)}${c.n?`: ${c.n}`:""}</p>`;
   show(`<div class="log"><h2>What's new in Beehive</h2>${S.tut===0?"<p>First time here? Close this and a short walkthrough will show you how to play.</p>":""}${fresh1.map(c=>ver(c)+body(c)).join("")}${old.length?`<details><summary>Earlier updates</summary>${old.map(c=>ver(c)+body(c)).join("")}</details>`:""}</div><button class="opt" data-x="ok" autofocus style="margin-top:18px"><b>${S.tut===0?"Start playing":"Back to the game"}</b></button>`,()=>$("dlg").close());
 }
 function newsOnce(){ // waits its turn behind any other box
   let seen=0;try{seen=+localStorage.getItem(SEEN)||0}catch{}
-  if(seen>=CHANGES[0].v)return;
+  if(!CHANGES.some(c=>c.v>seen&&!isFix(c)))return; // fixes wait, and are listed with the next release that isn't one
   if($("dlg").open){$("dlg").addEventListener("close",()=>newsOnce(),{once:true});return}
   try{localStorage.setItem(SEEN,CHANGES[0].v)}catch{}
   whatsNew(seen);
@@ -2644,7 +2651,7 @@ looks();weather();setInterval(()=>{season=seasonOn(new Date())},600000);
 lights();tray();setBulk(1);setTab("hire");news();
 if(gone>60)away(gone);
 if(S.picks)pickLaw();else if(S.pending)coalition(0);else if(S.askP)makePromise();
-newsOnce();$("newB").onclick=()=>whatsNew();
+$("verS").textContent=`Version ${VERSION}${BETA?" Beta":""}`;newsOnce();$("newB").onclick=()=>whatsNew();
 setInterval(loop,100);setInterval(save,10000);setInterval(news,11000);
 </script>
 </body>

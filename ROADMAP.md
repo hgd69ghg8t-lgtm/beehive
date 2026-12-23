@@ -178,8 +178,8 @@ New things to do in the long middle, where a term currently feels much like the 
 
 ## Under the bonnet
 
-- **The tests are with the game.** `node tests/run.js` runs all thirteen, and `python3 tests/browsers.py firefox` plays it in another browser. They need Playwright and Selenium.
-- **The source is split** into `src/`. Edit there, then run `node build.js` to make `index.html`. Players only need `index.html`.
+- **The tests are with the game.** `node tests/run.js` runs them all, as does GitHub on every pull request, and `python3 tests/browsers.py firefox` plays it in another browser. They need Playwright and Selenium.
+- **The source is split** into `src/`. Edit there, then run `node build.js` to make `index.html`. `node build.js beta` makes a beta that keeps its own saves. Players only need `index.html`.
 - **Never break a save.** Add new floors, briefings and honours to the end of their lists, because saves refer to them by position.
 
 ## Decisions for you
