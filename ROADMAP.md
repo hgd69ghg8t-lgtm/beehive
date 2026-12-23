@@ -84,8 +84,8 @@ To run them again: `node tests/pacing.js`.
 |---|---|
 | Chromium | Every test, on every pull request |
 | Firefox and WebKit | 47 checks each, on version 30. WebKit is the engine inside Safari, but it isn't Safari |
-| A real iPhone | Version 29, by the owner. Version 30 isn't recorded yet |
-| A real Android phone | Not recorded yet |
+| A real iPhone | Versions 29 and 30, by the owner |
+| A real Android phone | Version 30, by the owner |
 | A real Mac | Not recorded yet |
 | New players | Three are still needed. See [What's next](#whats-next) |
 
