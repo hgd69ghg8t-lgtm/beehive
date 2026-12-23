@@ -2,6 +2,11 @@
 
 Every release from version 22, newest first. "What's new" in the game has more detail, and goes back further.
 
+## Version 31
+
+- On phones, messages no longer cover the news. Version 30 said this was fixed. The news disagreed.
+- Your first briefing is now a real choice. Honesty is free, for a limited time.
+
 ## Version 30: The Short Version
 
 - A layout made for phones, with tabs by your thumb. You can now run the country one-handed, as is tradition.
