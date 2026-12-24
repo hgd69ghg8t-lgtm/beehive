@@ -1318,8 +1318,7 @@ const FORM={url:"https://docs.google.com/forms/d/e/1FAIpQLSf7CXhbALP9frjocFkzS1T
 // ver is major.minor.fix, which players do see. A release whose ver doesn't end in .0 is a fix, and doesn't open the screen by itself.
 // A new major or minor release replaces everything in this list. A fix goes on top. CHANGELOG.md keeps the older ones
 const CHANGES=[
- {v:35,ver:"1.1.0",n:"Change of Address",add:["On an iPhone or iPad, Beehive can live on your Home Screen, with an icon of its own.","Safari can delete a game that's been left alone for a week. The game now warns you, and helps you move out."],
-  better:["The small Beehives, in Settings and on the tabs, now look like the Beehive. Nobody was consulted."]}
+ {v:36,ver:"1.2.0",n:"Building Consent",better:["The Beehive has been redrawn from a photo of the real one, with square ledges, fins and a proper roof. It's still round.","The balcony has gone. Nobody can say who approved it."]}
 ];
 
 /* ============ the regions ============ */
@@ -2680,7 +2679,7 @@ function drawLegacy(){
     const a=k=>e.getAttribute(k),f=+e.dataset.f,w=+e.dataset.w;if(f>9||a("clip-path")||/^b\d$/.test(e.parentNode.id))return;
     const p=new Path2D(a("d")||undefined);if(!a("d"))p.arc(+a("cx"),+a("cy"),+a("r"),0,7);
     const fill=e.matches(".win")?f<=S.best&&(w*7+f*3)%16<13?"#F5BE1E":"#2C4A55":e.matches(".lamp")?"#FFF3C9":a("fill")||(a("stroke")?"none":"#000");
-    if(fill!=="none"){g.fillStyle=/^url/.test(fill)?shade:fill;g.fill(p)}
+    if(fill!=="none"){g.fillStyle=/^url/.test(fill)?shade:fill;g.globalAlpha=+a("opacity")||1;g.fill(p);g.globalAlpha=1}
     if(a("stroke")){g.strokeStyle=a("stroke");g.lineWidth=+a("stroke-width")||1;g.stroke(p)}
   });
   g.restore();
@@ -2795,57 +2794,62 @@ function nextToast(){
 }
 
 /* ============ drawing ============ */
-// The building, seen from the forecourt. Each floor is a ring: y = its height at the front, a = half its width, s = how far it curves down at the sides
+// The building, measured from a photo taken on the forecourt. Each floor is a ring: y = its height at the front, a = half its width, s = how far it curves down at the sides.
+// A ring stops END degrees either side of the front instead of running round the back, so every ledge finishes in a square corner
 function drawHive(){
-  const cx=200,ink="#10292B",stone="#C9C3B4",pale="#E2DDD0",rad=Math.PI/180,f1=n=>n.toFixed(1);
-  const at=(r,t)=>[cx+r.a*Math.sin(t*rad),r.y+r.s*(1-Math.cos(t*rad))],P=p=>f1(p[0])+" "+f1(p[1]);
-  const mix=(p,q,k)=>({y:p.y+(q.y-p.y)*k,a:p.a+(q.a-p.a)*k,s:p.s+(q.s-p.s)*k});
-  const quad=(lo,hi,t0,t1)=>`M${P(at(lo,t0))}L${P(at(hi,t0))}L${P(at(hi,t1))}L${P(at(lo,t1))}Z`;
-  const band=(lo,hi)=>`M${P(at(lo,-90))}L${P(at(hi,-90))}A${hi.a} ${f1(hi.s)} 0 0 1 ${P(at(hi,90))}L${P(at(lo,90))}A${lo.a} ${f1(lo.s)} 0 0 0 ${P(at(lo,-90))}Z`;
-  const wins=(f,lo,hi,from=-84,step=10.5,wide=9)=>{let o="";for(let w=0;w<16;w++)o+=`<path class="win" data-f="${f}" data-w="${w}" d="${quad(lo,hi,from+w*step,from+w*step+wide)}"/>`;return o};
-  const posts=(lo,hi,n,w,fill,lim=88)=>{let d="";for(let i=0;i<=n;i++){const t=-lim+i*2*lim/n,p=at(lo,t),q=at(hi,t);d+=`M${f1(p[0]-w/2)} ${f1(p[1])}L${f1(q[0]-w/2)} ${f1(q[1])}h${w}L${f1(p[0]+w/2)} ${f1(p[1])}Z`}return `<path d="${d}" fill="${fill}"/>`};
+  const cx=200,ink="#10292B",stone="#C9C3B4",pale="#E2DDD0",shade="#7D7669",rad=Math.PI/180,END=66,wide=Math.sin(END*rad),dip=1-Math.cos(END*rad),f1=n=>+n.toFixed(1);
+  const at=(r,t)=>[cx+r.a*Math.sin(t*rad)/wide,r.y+r.s*(1-Math.cos(t*rad))/dip],P=p=>f1(p[0])+" "+f1(p[1]);
+  const mix=(p,q,k)=>({y:p.y+(q.y-p.y)*k,a:p.a+(q.a-p.a)*k,s:p.s+(q.s-p.s)*k}),shift=(r,down,out=0)=>({y:r.y+down,a:r.a+out,s:r.s});
+  const arc=(r,t,over)=>`A${f1(r.a/wide)} ${f1(r.s/dip)} 0 0 ${over} ${P(at(r,t))}`;
+  const band=(lo,hi,t0=-END,t1=END)=>`M${P(at(lo,t0))}L${P(at(hi,t0))}${arc(hi,t1,1)}L${P(at(lo,t1))}${arc(lo,t0,0)}Z`;
+  const path=(d,fill,more="")=>`<path d="${d}" fill="${fill}"${more}/>`;
+  const lines=(lo,hi,n,w,col,lim=END-1)=>{let d="";for(let i=0;i<=n;i++){const t=-lim+i*2*lim/n;d+=`M${P(at(lo,t))}L${P(at(hi,t))}`}return `<path d="${d}" fill="none" stroke="${col}" stroke-width="${w}"/>`};
+  const wins=(f,lo,hi,gap,t0=.6-END,t1=END-.6,n=16,from=0)=>{let o="";const step=(t1-t0)/n;for(let w=0;w<n;w++)o+=`<path class="win" data-f="${f}" data-w="${from+w}" d="${band(lo,hi,t0+w*step+gap/2,t0+(w+1)*step-gap/2)}"/>`;return o};
+  // square posts standing out from a wall: each one's face, over the side of it you can see, which is the one nearer the middle. out: how far they stand
+  const posts=(lo,hi,n,w,out,face,side,t0=.8-END,t1=END-.8)=>{let front="",flank="";for(let i=0;i<=n;i++){
+    const t=t0+i*(t1-t0)/n,p=at(lo,t),q=at(hi,t),h=w/2*(.45+.55*Math.cos(t*rad*1.15)),d=-Math.sin(t*rad*1.2)*out,e=d>0?h:-h;
+    front+=`M${f1(p[0]-h)} ${f1(p[1])}L${f1(q[0]-h)} ${f1(q[1])}h${f1(2*h)}L${f1(p[0]+h)} ${f1(p[1])}Z`;
+    if(Math.abs(d)>.3)flank+=`M${f1(p[0]+e)} ${f1(p[1])}L${f1(q[0]+e)} ${f1(q[1])}h${f1(d)}L${f1(p[0]+e+d)} ${f1(p[1])}Z`}
+    return path(flank,side)+path(front,face)};
   let s=`<defs><linearGradient id="round"><stop offset="0" stop-color="${ink}" stop-opacity=".5"/><stop offset=".3" stop-color="#fff" stop-opacity=".1"/><stop offset=".62" stop-color="${ink}" stop-opacity="0"/><stop offset="1" stop-color="${ink}" stop-opacity=".55"/></linearGradient></defs><g class="bld">`;
+  const lit=[]; // everything the light falls across
   // flag, which droops with your approval
-  s+=`<path d="M200 50V3" stroke="${pale}" stroke-width="2.4"/><g id="sock"><path d="M201 5h42v22h-42Z" fill="#1B2A6B"/><path d="M201 5h20v11h-20Z" fill="#24367F"/><path d="M201 5l20 11M221 5l-20 11" stroke="#fff" stroke-width="2.4"/><path d="M211 5v11M201 10.500h20" stroke="#fff" stroke-width="4"/><path d="M211 5v11M201 10.500h20" stroke="#C5283D" stroke-width="2"/>${[[232,9.5],[227.5,15],[237,14],[232,22.500]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.9" fill="#C5283D" stroke="#fff" stroke-width=".8"/>`).join("")}</g>`;
-  // copper roof with its louvres, which is level 10
-  const eave={y:94,a:139,s:32},top={y:44,a:106,s:16},roof=(k,out=0)=>{const r=mix(eave,top,k);r.a+=out;return r};
-  s+=`<path d="${band(eave,top)}" fill="#6B4336"/><path d="${band(top,{y:41,a:104,s:14})}" fill="#8C5A48"/>`;
-  s+=posts(eave,top,44,.7,"#55332A",86);
-  const boxes=[[-88,3,7],[-41,7,7],[34,6,7.5]];let w=0;
-  for(const [from,n,step] of boxes){
-    const lo=roof(.2,5),hi=roof(1.02,5);hi.y-=5;
-    s+=`<path d="${quad(lo,hi,from-1,from+n*step+1)}" fill="#1D1A1C"/>`;
-    const l1=roof(.36,5),h1=roof(.78,5);
-    for(let i=0;i<n;i++)s+=`<path class="win" data-f="9" data-w="${w++}" d="${quad(l1,h1,from+i*step+1,from+(i+1)*step-1)}"/>`;
-    let d="";for(let i=0;i<=n*2;i++){const t=from+i*step/2,p=at(lo,t),q=at(hi,t);d+=`M${P(p)}L${f1(q[0]+(t<0?-1.5:1.5))} ${f1(q[1]-3)}`}
-    s+=`<path d="${d}" stroke="#4A3A38" stroke-width="1.5"/>`;
-  }
-  // underside of the roof, then level 9 set back beneath it
-  const nLo={y:123,a:127,s:29},nHi={y:104,a:122,s:31};
-  s+=`<path d="${band(nLo,{y:100,a:124,s:31})}" fill="#1B2F31"/>${wins(8,mix(nLo,nHi,.12),mix(nLo,nHi,.86))}${posts(nLo,nHi,16,3.4,stone,84)}`;
-  s+=`<path d="${band({y:105,a:123,s:31.500},{...eave,y:96})}" fill="#A79F90"/>`;
-  {let d="";for(let t=-80;t<=80;t+=16)d+=`M${P(at({y:105,a:123,s:31.500},t))}L${P(at({...eave,y:96},t))}`;s+=`<path d="${d}" stroke="#7D7669" stroke-width="1.2"/>`}
-  s+=`<path d="${band({...eave,y:97},{...eave,y:92,a:138})}" fill="#4B2F27"/>`;
-  // levels 4 to 8: bands of concrete with fins between them
-  const ys=[250,223,197,171.500,147,123],as=[187,167,153,142.500,134.500,128.500],ss=[17,20,22.500,25,27,29],ring=i=>({y:ys[i],a:as[i],s:ss[i]});
-  s+=`<path d="${band({y:262,a:190,s:16},ring(0))}" fill="#A79F90"/>`;
+  s+=`<path d="M200 46V3" stroke="${pale}" stroke-width="2.4"/><g id="sock"><path d="M201 5h42v22h-42Z" fill="#1B2A6B"/><path d="M201 5h20v11h-20Z" fill="#24367F"/><path d="M201 5l20 11M221 5l-20 11" stroke="#fff" stroke-width="2.4"/><path d="M211 5v11M201 10.500h20" stroke="#fff" stroke-width="4"/><path d="M211 5v11M201 10.500h20" stroke="#C5283D" stroke-width="2"/>${[[232,9.5],[227.5,15],[237,14],[232,22.500]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.9" fill="#C5283D" stroke="#fff" stroke-width=".8"/>`).join("")}</g>`;
+  // copper roof, which is level 10: a lid, then a drum with three boxes of louvres standing out from it
+  const eave={y:97,a:135,s:25},top={y:59,a:112,s:18},lidLo={y:62,a:72,s:9},lidHi={y:42,a:66,s:8},rib="#55332A",rim="#8C5A48";
+  s+=path(band(lidLo,lidHi),"#7A4C3C")+lines(lidLo,lidHi,44,.9,rib)+path(band(shift(lidHi,1.2),shift(lidHi,-1.8,-2)),rim);
+  s+=path(band(eave,top),"#6B4336")+lines(eave,top,64,.8,rib)+path(band(shift(top,1),shift(top,-2,-1.5)),rim);
+  const boxLo={...mix(eave,top,.12),a:138},boxHi={...shift(top,-3),a:136.5};let w=0;
+  for(const [t0,t1,n] of [[-65,-34,5],[-14,13,6],[34,65,5]]){
+    s+=path(band(boxLo,boxHi,t0,t1),"#241A1A")+wins(9,mix(boxLo,boxHi,.14),mix(boxLo,boxHi,.84),.5,t0,t1,n,w)+posts(shift(boxLo,1),shift(boxHi,-1.5),n*2,1.7,3,"#5A3A31","#3A2623",t0,t1);w+=n;lit.push(band(boxLo,boxHi,t0,t1))}
+  lit.push(band(eave,top));
+  // level 9, set back beneath the underside of the roof
+  const nLo={y:121,a:118,s:25},nHi={y:103,a:122,s:25},under=shift(eave,1);
+  s+=path(band(nLo,nHi),"#1B2F31")+wins(8,mix(nLo,nHi,.1),mix(nLo,nHi,.94),.5)+posts(nLo,nHi,16,3.8,1.5,pale,"#A79F90",.6-END,END-.6);
+  s+=path(band(nHi,under),"#8D8577")+lines(nHi,under,16,1,"#6E675B",END-2)+path(band(shift(eave,2.6),shift(eave,-1.5)),"#4B2F27");
+  // levels 4 to 8: each steps in from the one below, behind a square-edged ledge, with fins standing out from the glass
+  const LIP=5,ys=[270,240,211,182,153,125],as=[190,173,162,152,141,125],ss=[15,20,23,25,26,26],ring=(i,up=0,out=0)=>({y:ys[i]-up,a:as[i]+out,s:ss[i]}),deep=i=>i<5?8:6; // the top ledge is slimmer, to clear level 9's windows
+  const ledge=i=>{const lo=ring(i,0,LIP),hi=ring(i,deep(i),LIP);lit.push(band(lo,hi));return path(band(lo,hi),stone)+path(band(ring(i,deep(i)-2,LIP),hi),pale)};
+  s+=ledge(0);
   for(let i=0;i<5;i++){
-    const lo=ring(i),hi=ring(i+1),sill=mix(lo,hi,.3),head=mix(lo,hi,.95);
-    s+=`<path d="${band(lo,hi)}" fill="#24393A"/>${wins(3+i,sill,head)}${posts(sill,head,48,1.900,"#B9B2A2",88)}<path d="${band(lo,sill)}" fill="${stone}"/><path d="${band(sill,mix(lo,hi,.37))}" fill="${pale}"/>`;
+    const lo=ring(i,deep(i),-4),hi=ring(i+1,-3,-3),next=ring(i+1,0,LIP);
+    s+=path(band(lo,hi),"#1D3436")+wins(3+i,mix(lo,hi,.03),mix(lo,hi,.97),.8)+posts(ring(i,deep(i)),ring(i+1,-3,1),48,2,3,stone,shade)+path(band(ring(i+1,-3),next),"#5F5C53"); // the last is the underside of the next ledge, in shade
+    lit.push(band(ring(i,deep(i)),ring(i+1,-3,1)),band(ring(i+1,-3),next));s+=ledge(i+1);
   }
-  s+=`<path d="${band(ring(5),{...ring(5),y:120.500})}" fill="${pale}"/>`;
-  {let o=`M${P(at(ring(0),-90))}`;for(let i=1;i<6;i++)o+=`L${P(at(ring(i),-90))}`;o+=`L${P(at(top,-90))}L${P(at(top,90))}`;for(let i=5;i>=0;i--)o+=`L${P(at(ring(i),90))}`;s+=`<path d="${o}A187 17 0 0 0 ${P(at(ring(0),-90))}Z" fill="url(#round)"/>`}
-  // levels 1 to 3: the tall glass hall behind its columns
-  const gLo={y:370,a:182,s:3},gHi={y:262,a:182,s:16},deck={y:262,a:208,s:16};
-  s+=`<path d="${band(gLo,gHi)}" fill="#16292D"/>`;
-  for(let i=0;i<3;i++)s+=wins(i,mix(gLo,gHi,i/3+.02),mix(gLo,gHi,(i+1)/3-.02),-84,10.5,9.700);
-  s+=posts(gLo,gHi,16,1.600,"#3C5355",84);
-  s+=`<path d="${band({y:268,a:186,s:16},{y:258,a:206,s:16})}" fill="#7F796C"/>`;
-  s+=posts({y:371,a:203,s:3},{y:262,a:203,s:16},13,9,"#D6D0C2",83);
-  {let d="";for(let i=0;i<=13;i++){const t=-83+i*166/13,p=at({y:371,a:203,s:3},t),q=at({y:262,a:203,s:16},t);d+=`M${f1(p[0]+2.500)} ${f1(p[1])}L${f1(q[0]+2.500)} ${f1(q[1])}h2L${f1(p[0]+4.500)} ${f1(p[1])}Z`}s+=`<path d="${d}" fill="#A8A192"/>`}
-  s+=`<path d="${band(deck,{...deck,y:253})}" fill="${pale}"/><path d="${band(deck,{...deck,y:259})}" fill="#ABA596"/>`;
-  s+=posts({...deck,y:253},{...deck,y:246},52,.8,"#4C5C5C",89)+`<path d="M${P(at({...deck,y:246},-89))}A208 16 0 0 1 ${P(at({...deck,y:246},89))}" fill="none" stroke="#4C5C5C" stroke-width="1.3"/>`;
-  s+=`<path d="M-8 262H408V374H-8Z" fill="url(#round)" opacity=".55" clip-path="path('M-8 278Q200 246 408 278V374H-8Z')"/>`;
+  s+=path(lit.join(""),"url(#round)");
+  // levels 1 to 3: the tall glass hall, with the ends of the floor beams showing above it
+  const gLo={y:371,a:176,s:3},gHi={y:276,a:176,s:15};
+  s+=path(band(gLo,gHi),"#16292D");
+  for(let i=0;i<3;i++)s+=wins(i,mix(gLo,gHi,i/3+.015),mix(gLo,gHi,(i+1)/3-.015),.6);
+  s+=path(band(mix(gLo,gHi,.655),mix(gLo,gHi,.69)),"#7A2F2A")+posts(gLo,gHi,32,1.2,0,"#3C5355","")+path(band(ring(0,-6,-2),ring(0,0,LIP)),"#6B6558");
+  {let d="";for(let i=0;i<=34;i++){const t=(i/17-1)*(END-1),p=at(ring(0,-.5,2),t),h=.8+1.3*Math.cos(t*rad*1.15);d+=`M${f1(p[0]-h)} ${f1(p[1])}h${f1(2*h)}v7.5h${f1(-2*h)}Z`}s+=path(d,stone)}
+  // the columns are blades set end on, so the ones at the sides show their length, and the gap cut through them
+  {let front="",flank="",gaps="";for(let i=0;i<=12;i++){const t=(i/6-1)*58.7,p=at({y:372,a:190,s:3},t),q=at(ring(0,-1),t),h=1.9+1.1*Math.cos(t*rad*1.2),d=-17*Math.sin(t*rad*1.27),x=q[0]+(d>0?h:-h),y=k=>f1(q[1]+(p[1]-q[1])*k);
+    front+=`M${f1(p[0]-h)} ${f1(p[1])}L${f1(q[0]-h)} ${f1(q[1])}h${f1(2*h)}L${f1(p[0]+h)} ${f1(p[1])}Z`;
+    if(Math.abs(d)>.6)flank+=`M${f1(x)} ${y(1)}V${y(0)}h${f1(d)}V${y(1)}Z`;
+    if(Math.abs(d)>5)for(const [k0,k1] of [[.08,.26],[.32,.97]])gaps+=`M${f1(x+d*.1)} ${y(k0)}h${f1(d*.52)}V${y(k1)}h${f1(-d*.52)}Z`}
+    s+=path(flank,"#A8A192")+path(gaps,"#22383B")+path(front,"#E6E1D5")}
+  s+=path(band(gLo,{...ring(0,-1),a:gHi.a}),"url(#round)",' opacity=".6"');
   // terrace, wall and forecourt
   s+=`<path d="M-18 371Q200 366 418 371L404 380Q200 384 -4 380Z" fill="#8E8B80"/><path d="M-18 371Q200 366 418 371V374Q200 369 -18 374Z" fill="${pale}"/><path d="M-20 379H420V389H-20Z" fill="#B7B9B4"/><path d="M-20 379H420V381H-20Z" fill="#D8D9D3"/>`;
   s+=`<path d="M62 388V318M104 388V318M174 388V318M226 388V318M296 388V318M338 388V318" stroke="#F1EFE7" stroke-width="1.500"/>`;
