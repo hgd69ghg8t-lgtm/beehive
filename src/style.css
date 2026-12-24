@@ -155,7 +155,6 @@ ul.plain{margin:8px 0 0;padding-left:20px}ul.plain li{margin:4px 0}
 .price small{display:block;font-size:13px;font-weight:600}
 .can .price{background:var(--kowhai);color:var(--ink)}
 .dept .rt b{font-weight:800;color:var(--paper)}.dept .nm span{font-size:14px;margin-left:4px}
-.dept .rt .note{padding:1px 8px 0;border-radius:3px;background:var(--paper);color:var(--ink)}
 .can:hover{background:var(--leather-lit)}
 .dept.locked{cursor:default}.dept.locked .price{padding:10px 4px 7px;background:none;box-shadow:inset 0 0 0 1.5px #4E8A76}
 .dept.locked .nm,.dept.locked .ds{color:var(--mint)}
