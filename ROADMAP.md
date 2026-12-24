@@ -190,7 +190,8 @@ The browser holds four more things beside the save, each named after it: `-last`
 ## What's next
 
 1. **Feedback on version 1.0.0.** Fix anything broken as it turns up. After two weeks, read all of it and choose what to change.
-2. **Ideas not yet agreed,** below.
+2. **A campaign you run,** below. There's a mockup, not yet signed off, and nothing is built.
+3. **Ideas not yet agreed,** below.
 
 For later play tests, [PLAYTEST.pdf](PLAYTEST.pdf) is the guide. It passes if a new player can say what to do next, and why, without help.
 
@@ -201,6 +202,24 @@ For later play tests, [PLAYTEST.pdf](PLAYTEST.pdf) is the guide. It passes if a 
 - Do they stop to think about the three Budgets, or take the first?
 - Does each of the five parts feel different, or do bills, partners and the Other Leader blur together?
 - Is it still fun in hour four? Nobody has told us yet.
+
+## A campaign you run
+
+A campaign is three minutes of random stops, and there are only eight. A simulated active game shows about 63 stops, so each one comes up about eight times. This makes the campaign something you play:
+
+- **The regions map takes the Beehive's place** until election night. On a computer, the Beehive moves to the corner.
+- **You send a bus to five regions.** Each region is yours, undecided or theirs, depending on its mood. At a stop, pay to be sure of it, or take a free 50/50.
+- **Regions win seats.** Each one that's yours adds to the result, with its own line on election night. For now, a region's mood decides who declares for you, not how many seats you win.
+- **It replaces the random stops** once the regions are open. New players keep those until then.
+
+**To settle first:**
+
+- **A bus for The Other Lot?** It would show its next stop and take regions off you, so you choose between winning a region and defending one. Suggested, not decided.
+- **The balance.** The mockup adds 4% more seats for each region, which is a guess. Run the pacing simulations before and after.
+- **Your own stories.** They're half the stops in the last part, and need a place on the map.
+- **Small phones.** On an iPhone SE in Safari, the map is too small to press, so it needs a simpler layout.
+- **The words.** Each of the 16 regions needs a stop of its own.
+- **The version.** The game would play differently, so it's probably a major release, with a beta.
 
 ## Ideas not yet agreed
 
