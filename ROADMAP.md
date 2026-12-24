@@ -112,7 +112,7 @@ To run them again: `node tests/pacing.js`, or `node tests/habits.js` for five st
 | Where | What |
 |---|---|
 | Chromium | Every test, on every pull request |
-| Firefox and WebKit | 47 checks each, on version 30. WebKit is the engine inside Safari, but it isn't Safari |
+| Firefox and WebKit | 56 checks each, on the next release. WebKit is the engine inside Safari, but it isn't Safari |
 | A real iPhone | Versions 29 and 30, by the owner |
 | A real Android phone | Version 30, by the owner |
 | A real Mac | Not recorded yet |
@@ -165,7 +165,7 @@ They hold these by id, so never rename or reuse one: reforms, ministers, partner
 
 ## What's next
 
-1. **The play test.** Three new players for five minutes each, and one person for a full evening. [PLAYTEST.pdf](PLAYTEST.pdf) is the guide. It passes if a new player can say what to do next, and why, without help.
+1. **The play test.** Three new players for five minutes each, one or two people for an evening, and at least one for the whole game. [PLAYTEST.pdf](PLAYTEST.pdf) is the guide. It passes if a new player can say what to do next, and why, without help.
 2. **The next big release.** Choices that matter: governments that can fall, briefings that come back later, results region by region, and a second half with its own ideas. It's built in stages on the branch `next`, tried in beta, and released once. The owner keeps the plan, because it gives away surprises, so ask for it before starting a stage.
 3. **Ideas not yet agreed,** below.
 
