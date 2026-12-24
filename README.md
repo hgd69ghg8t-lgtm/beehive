@@ -24,6 +24,7 @@ Nothing to download, and it saves as you go. Click the Beehive. You're the Prime
 
 - On an iPhone's Home Screen, turning the phone or popping out of the game could leave only the Beehive working. Everyone else is back at their desks.
 - Each cabinet seat now changes hands once a term. One government had reshuffled its way down to 5% approval.
+- Cabinet's buttons no longer crowd the tabs above them. Personal space has been restored.
 
 **Version 1.4.0: Consultation Draft**
 

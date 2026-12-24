@@ -451,7 +451,7 @@ html:not(.ph) .toast{left:28%}
 .ph .traybox{height:200px}.ph.big1 .traybox{height:238px}.ph.big2 .traybox{height:272px}.ph .tray{padding:11px 12px 10px}.ph .choices button{min-height:44px}
 .ph #p-home>*{zoom:1}
 /* the other tabs */
-.ph .pane{overflow:auto;overscroll-behavior:contain;padding:12px 14px 20px}.ph .subs{margin:10px 14px 0;flex:none}.ph .subs button{min-height:44px;padding:9px 4px 6px}.ph .subs:not([hidden])~.pane{padding-top:10px}
+.ph .pane{overflow:auto;overscroll-behavior:contain;padding:12px 14px 20px}.ph .subs{margin:10px 14px;flex:none}.ph .subs button{min-height:44px;padding:9px 4px 6px}.ph .subs:not([hidden])~.pane{padding-top:12px;border-top:1px solid #34705D}
 .ph .long{max-height:none;overflow:visible;padding-right:0}.ph .bulk span{display:none}.ph .sw button{padding:12px 16px 9px;min-width:46px}.ph .bulk .all{min-height:44px;padding:7px 4px 4px}
 .ph :is(.dept,.up){scroll-margin:12px 0}.ph .dense .price{padding:7px 4px 4px}
 #elTerm:empty{display:none}.ph #elTerm{margin-bottom:12px}.ph #elTerm .day{margin-top:8px!important;min-height:0}.ph #elTerm .day:empty{display:none}.ph .term{margin-top:0}.ph .term span{height:26px}.ph .term b{line-height:28px}
