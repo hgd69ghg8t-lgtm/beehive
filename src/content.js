@@ -313,6 +313,9 @@ const TOPICAL=[
  [s=>s.seats>120,["Party wins more seats than it won. Explainer runs to nine pages.","Parliament runs out of chairs. Newest members bring own stools."]]
 ];
 
+// This week's headlines, from headlines.json. long: the most letters in one. max: the most that run at once. days: how long one lasts if nobody takes it out
+const PRESS={file:"headlines.json",long:82,max:12,days:35};
+
 // The Opposition. Points are poll points out of 100
 const RIVAL="The Other Lot";
 const OPP={start:35,rest:24,pull:.35, // where they settle: rest, plus pull for each point your approval is under 55
@@ -631,7 +634,5 @@ const VISITS={key:"A-EU-6433739578",site:"hgd69ghg8t-lgtm.github.io"};
 // ver is major.minor.fix, which players do see. A release whose ver doesn't end in .0 is a fix, and doesn't open the screen by itself.
 // A new major or minor release replaces everything in this list. A fix goes on top. CHANGELOG.md keeps the older ones
 const CHANGES=[
- {v:42,ver:"1.4.2",fix:["“Take me to the best next step” no longer stops the game during coalition talks. The best next step was the talks.","New games start by hiring one person at a time. Some had been asking for ten, with 15 papers.","Papers a second now counts the Minister for Automatic Doors, who had noticed.","The Diary Secretary takes the more popular choice on the campaign trail too, and a double click no longer answers the next question for you.","Max is back in the hire switch on small phones with bigger text. Windows' high contrast mode shows the approval bar, the edges of buttons and the tab you're on.","An empty Reforms tab says what brings the next one. Several sentences have learnt to count to one."]},
- {v:41,ver:"1.4.1",fix:["On an iPhone's Home Screen, turning the phone or popping out of the game could leave only the Beehive working. Everyone else is back at their desks.","Each cabinet seat now changes hands once a term. One government had reshuffled its way down to 5% approval.","Cabinet's buttons no longer crowd the tabs above them. Personal space has been restored."]},
- {v:40,ver:"1.4.0",n:"Consultation Draft",add:["At 40 seats, halfway to your first clause, you can put one on trial. Pick one of three. Submissions have closed."]}
+ {v:43,ver:"1.5.0",n:"Unnamed Sources",add:["Fresh headlines every week, inspired by the real news. Names are withheld, mostly out of kindness."]}
 ];

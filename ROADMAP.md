@@ -4,7 +4,7 @@ How the game works now, why it works that way, and what's next. What changed in 
 
 ## How it works now
 
-One HTML file, played online on GitHub Pages. There's no version to download. The only other file players get is `apple-touch-icon.png`, the Home Screen icon, and the game works without it.
+One HTML file, played online on GitHub Pages. There's no version to download. Players get two other files: `apple-touch-icon.png`, the Home Screen icon, and `headlines.json`, this week's headlines. The game works without either.
 
 | What's in it | How many |
 |---|---|
@@ -124,7 +124,7 @@ To run them again: `node tests/pacing.js`, or `node tests/habits.js` for five st
 | Where | What |
 |---|---|
 | Chromium | Every test, on every pull request |
-| Firefox and WebKit | 58 checks each, on version 1.4.1. WebKit is the engine inside Safari, but it isn't Safari |
+| Firefox and WebKit | 58 checks each, on version 1.5.0. WebKit is the engine inside Safari, but it isn't Safari |
 | A real iPhone | Versions 29 and 30, and the 1.0.0 beta on an iPhone 17 Pro, by the owner |
 | A real Android phone | Version 30, by the owner, and the 1.0.0 beta |
 | A real Mac | The 1.0.0 beta |
@@ -156,6 +156,13 @@ The browser holds four more things beside the save, each named after it: `-last`
 **The building.** `drawHive()` in `src/game.js` draws it, measured from a photo taken on the forecourt. Every level keeps 16 windows, because the lights count them. The legacy picture copies the same shapes, so use only plain fills, lines and the `round` shading. `tests/building.js` checks both.
 
 **Topical headlines,** in `TOPICAL` in `src/content.js`. A situation can be familiar, but change every name, number and object. Balance the government with The Other Lot. Leave out anything where people were hurt, lost work or were singled out for who they are.
+
+**This week's headlines,** in `headlines.json`. They follow the same rules as the topical ones, and change every week without a release. [RELEASING.md](RELEASING.md#this-weeks-headlines) has the steps. `readWeek()` in `src/game.js` reads the file when the game opens and every hour, and `thisWeek()` picks the ones to show.
+
+- `on` is what's running. Each starts on the Monday in `since`. If a week's approval is missed they carry on, but none runs for more than five weeks.
+- `rested` is what has been taken out. Nothing is deleted, and one can come back with a new `since`.
+- They join the topical headlines, so new players don't see them until they've learned to play. Nothing about them is saved.
+- `tests/headlines.js` checks every change: length, dates, repeats, and that each one fits on the smallest phone.
 
 **The feedback form** accepts only `Computer`, `Tablet` or `Mobile`, spelt exactly like that. `device()` sends nothing when it isn't sure. The game doesn't say where the form is kept, which is the owner's choice.
 
@@ -195,7 +202,8 @@ The browser holds four more things beside the save, each named after it: `-last`
 - **Every part changes a rule.** The second half used to be the first half again. Each clause now brings something new to decide, and it replaces something instead of adding to the pile.
 - **Three steps on phones.** The owner found the longer walkthrough too long. Nothing slides or scrolls by itself.
 - **Settings holds only what people come for.** Statistics are in Record, under Progress.
-- **Invented politics.** Avoiding real people and parties ages better and doesn't take sides. The people are titles because the joke is the job.
+- **Invented politics.** Avoiding real people and parties ages better and doesn't take sides. The people are titles because the joke is the job. This week's headlines start from real news, but keep to the same rule.
+- **Headlines once a week, and never by themselves.** The owner chose a weekly approval on 24 December 2026. A joke that went live unread could be wrong, or land on a bad day.
 - **“What's new” shows one release.** Nobody needs to catch up on old ones. `CHANGELOG.md` keeps them.
 
 ## What's next
