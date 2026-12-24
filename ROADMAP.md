@@ -112,8 +112,7 @@ To run them again: `node tests/pacing.js`, or `node tests/habits.js` for five st
 | Where | What |
 |---|---|
 | Chromium | Every test, on every pull request |
-| WebKit | 56 checks, on the next release. It's the engine inside Safari, but it isn't Safari |
-| Firefox | 47 checks, on version 30. Not yet run on the next release |
+| Firefox and WebKit | 56 checks each, on the next release. WebKit is the engine inside Safari, but it isn't Safari |
 | A real iPhone | Versions 29 and 30, by the owner |
 | A real Android phone | Version 30, by the owner |
 | A real Mac | Not recorded yet |
