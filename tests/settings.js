@@ -6,7 +6,7 @@ const p=await open(),ev=(f,a)=>p.evaluate(f,a);let r;
 // order
 r=await ev(()=>{const n=[...document.querySelectorAll('[id]')].map(e=>e.id);return n.filter((x,i)=>n.indexOf(x)!==i)});T('no two parts share an id',!r.length,r);
 r=await ev(()=>[...$('p-set').querySelectorAll('#pmSet,#spk,#vol,#keep,#exp,#imp,#formB,#opts')].map(e=>e.id).join());T('the main screen, top to bottom',r==='pmSet,spk,vol,keep,exp,imp,formB,opts',r);
-r=await ev(()=>[...$('opts').querySelectorAll('[id]:not([id$=L]):not([id$=N]):not([id$=D])')].map(e=>e.id).join());T('inside More options, in order',r==='bigB,numB,hcB,relB,skyB,papB,barB,nitB,newB,tourB,keyB,wipe,verS',r);
+r=await ev(()=>[...$('opts').querySelectorAll('[id]:not([id$=L]):not([id$=N]):not([id$=D])')].map(e=>e.id).join());T('inside More options, in order',r==='bigB,numB,hcB,relB,skyB,papB,barB,nitB,newB,tourB,keyB,wipe,cntP,verS',r);
 // name
 await p.click('.plate label');T('pressing the nameplate edits the name',await ev(()=>document.activeElement===$('pmSet')));await p.fill('#pmSet','Aroha');await p.keyboard.press('Enter');T('and Enter keeps it',await ev(()=>S.pm==='Aroha'&&document.activeElement!==$('pmSet')&&JSON.parse(localStorage.getItem(KEY)).pm==='Aroha'));
 // sound
