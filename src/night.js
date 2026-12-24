@@ -88,7 +88,7 @@ function declare(e){
 function settle(e){ // the final screen, however you got here
   clearTimeout(e.timer);e.done=performance.now();sound("vote");
   seatsTo(e,e.end,false);tallyEve(e);const maj=e.end>=61;
-  E("eveT").textContent=outcome(e.change);E("eveS").textContent=`You hold ${fmt(e.end)} of 120.`;
+  E("eveT").textContent=outcome(e.change);E("eveS").textContent=e.end>HOUSE_SEATS?`You hold ${fmt(e.end)} seats, in a House of ${HOUSE_SEATS}.`:`You hold ${fmt(e.end)} of ${HOUSE_SEATS}.`;
   E("eveB").innerHTML=`<h3>What made it</h3><ul class="made">${e.why.map(([t,d,n])=>`<li${n<0?' class="out"':""}><span><b>${t}</b><small>${d}</small></span><strong>${signed(n)}</strong></li>`).join("")}</ul>`;
   E("eveG").classList.add("sign");E("eveG").innerHTML=`<b>${maj?"Form a government":S.talks?"Nobody has 61 seats":"Choose a partner"}</b>`;
   const h=E("eveT");h.tabIndex=-1;h.focus({preventScroll:true});

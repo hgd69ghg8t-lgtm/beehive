@@ -167,6 +167,10 @@ The browser holds four more things beside the save, each named after it: `-last`
 
 **Phones.** Give anything you press 44px, and run `tests/phone-sizes.js`. It looks for anything cut off, covered or too small.
 
+**Windows' high contrast mode** takes away background colours and shadows. Anything new that's drawn with one, such as a bar or a dot, needs a line in the `forced-colors` part of `src/style.css`.
+
+**Papers a second.** `baseFps()` is the floors alone, and prices and rewards are worked out from it. `speed()` adds the Minister for Automatic Doors, and is only for showing.
+
 **Switches in Settings** need an entry in `SWITCHES` in `src/game.js` and a button in `src/page.html`.
 
 **Source.** Edit `src/`, run `node build.js`, then `node tests/run.js`. For other browsers, `python3 tests/browsers.py firefox` or `webkit`. The tests need Playwright and Selenium.
