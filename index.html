@@ -2772,12 +2772,13 @@ const toasts=[],TOAST_MAX=6;let toasting=false;
 function toast(t){if(S.tut>0&&!/saves/.test(t))return; // the tour card has the floor
   if(!toasts.includes(t)){toasts.push(t);if(toasts.length>TOAST_MAX)toasts.shift()} // messages queue instead of replacing each other. Only a few wait, newest kept, so what's on screen is never long out of date
   if(!toasting)nextToast()}
-const underNews=()=>css($("toast"),"top",Math.round(Math.max(5,...["mh","newsbar"].map($).filter(e=>e.getClientRects().length).map(e=>e.getBoundingClientRect().bottom+6)))+"px"); // whichever is lower and on screen. The bar grows with a long headline, so paint() checks again
+// Where a message sits. On a phone: under the headlines or the top bar, whichever is lower and on screen. On a computer: under the paper counter and any boosts, so it covers neither those nor the news. The bar grows with a long headline, so paint() checks again
+const underNews=()=>css($("toast"),"top",Math.round(Math.max(5,...(phone?["mh","newsbar"].map($):[$("count").closest(".tally"),$("boost")]).filter(e=>e.getClientRects().length).map(e=>e.getBoundingClientRect().bottom+6)))+"px");
 function nextToast(){
   if(eve){setTimeout(nextToast,500);return} // nobody would see them behind election night
   const n=$("toast"),t=toasts.shift();toasting=!!t;
   if(!t){n.classList.remove("show");return}
-  n.textContent=t;underNews();n.classList.add("show"); // just under the headlines, or a phone's top bar on the other tabs
+  n.textContent=t;underNews();n.classList.add("show");
   setTimeout(nextToast,t===FORM.vote?6000:toasts.length?1500:2800);
 }
 

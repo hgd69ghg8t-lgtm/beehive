@@ -78,6 +78,14 @@ jobs.push(async()=>{const p=await open(),ev=f=>p.evaluate(f);await ev(()=>{Objec
  T('holding a floor keeps hiring, and letting go hires no more',during[0]>=2&&during[1]&&during[2]&&after[1]&&after[2]-was===after[0],[was,during,after]);
  await b.focus();await p.keyboard.press('Enter');let n=await own();T('Enter on a floor straight afterwards hires one',n===after[2]+1,[after[2],n]);
  await p.waitForTimeout(350);T('and the hold is over',await ev(()=>held)===false);await p.context().close()});
+/* 9a: on a computer a message covers neither the news nor the paper counter and what's written under it */
+jobs.push(async()=>{const bad=[];for(const [w,h] of [[1280,800],[1366,768],[1024,700]]){const p=await open({},{viewport:{width:w,height:h}});
+  for(const big of [0,1,2]){await p.evaluate(big=>{Object.assign(S,{big,fever:20,urg:30,plan:60,nextBird:1e9,nextMove:1e9});looks();paint();toasts.length=0;toasting=false;toast('Goal met: Open level 5, the working group. 22.66 billion papers.')},big);await p.waitForTimeout(350);
+   const r=await p.evaluate(()=>{const t=$('toast').getBoundingClientRect(),o=[];if(!$('toast').matches('.show')||t.left<0||t.right>$('scene').getBoundingClientRect().right)o.push('not in its column');
+     for(const e of [$('newsbar'),document.querySelector('.count'),document.querySelector('.rate'),$('aim'),$('boost')]){const r=e.getBoundingClientRect(),over=Math.min(t.bottom,r.bottom)-Math.max(t.top,r.top);if(e.getClientRects().length&&over>0&&Math.min(t.right,r.right)>Math.max(t.left,r.left))o.push(`${Math.round(over)} over ${e.id||e.className}`)}
+     return o});
+   r.forEach(t=>bad.push(`${w} by ${h}, text ${big}: ${t}`))}await p.context().close()}
+ T('on a computer a message covers neither the news nor the paper counter',!bad.length,bad.slice(0,6))});
 /* 9c: with three boosts at once the banner needs two lines in a narrow window. All of it can be read: nothing of the building lies over it */
 jobs.push(async()=>{const p=await open(),bad=[];for(const w of [901,960,1040,1080,1280])for(const big of [0,1,2]){await p.setViewportSize({width:w,height:800});
   const r=await p.evaluate(big=>{Object.assign(S,{big,fever:20,urg:30,plan:299,nextBird:1e9});looks();paint();const b=$('boost'),r=b.getBoundingClientRect(),o=[];
