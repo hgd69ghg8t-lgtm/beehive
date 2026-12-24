@@ -123,7 +123,7 @@ To run them again: `node tests/pacing.js`, or `node tests/habits.js` for five st
 | Where | What |
 |---|---|
 | Chromium | Every test, on every pull request |
-| Firefox and WebKit | 56 checks each, on version 1.2.0. WebKit is the engine inside Safari, but it isn't Safari |
+| Firefox and WebKit | 56 checks each, on version 1.3.0. WebKit is the engine inside Safari, but it isn't Safari |
 | A real iPhone | Versions 29 and 30, and the 1.0.0 beta on an iPhone 17 Pro, by the owner |
 | A real Android phone | Version 30, by the owner, and the 1.0.0 beta |
 | A real Mac | The 1.0.0 beta |
@@ -190,8 +190,7 @@ The browser holds four more things beside the save, each named after it: `-last`
 ## What's next
 
 1. **Feedback on version 1.0.0.** Fix anything broken as it turns up. After two weeks, read all of it and choose what to change.
-2. **A campaign you run,** below. There's a mockup, not yet signed off, and nothing is built.
-3. **Ideas not yet agreed,** below.
+2. **Choose what to build next** from the [options](#options) below. None is agreed, and nothing is built.
 
 For later play tests, [PLAYTEST.pdf](PLAYTEST.pdf) is the guide. It passes if a new player can say what to do next, and why, without help.
 
@@ -203,7 +202,25 @@ For later play tests, [PLAYTEST.pdf](PLAYTEST.pdf) is the guide. It passes if a 
 - Does each of the five parts feel different, or do bills, partners and the Other Leader blur together?
 - Is it still fun in hour four? Nobody has told us yet.
 
-## A campaign you run
+## Options
+
+None of these is agreed. The owner picks. Each should replace something, not add to the pile.
+
+| Option | What it is | Size |
+|---|---|---|
+| **A campaign you run** | Send a bus to five regions, in place of random stops. There's a mockup, not yet signed off. [More below](#a-campaign-you-run) | Large |
+| **A stronger first clause** | It's the longest wait, so it may need to give more. One way: at 40 seats, a draft clause on trial | Small |
+| **Livelier announcements** | Ones that come back later (“on track”), topics that suit the moment, and the Friday afternoon release. Perhaps fewer of them, and bigger | Small |
+| **A reason to keep governing** | In simulated games, active players finish soonest by calling every election the moment they can. Staying past 11 minutes should sometimes pay | Not sized |
+| **A choice when you catch a kererū** | Now it's a sack of papers or a productive mood, by luck. You'd pick | Not sized |
+| **Dress the Beehive** | Flags, lights and seasonal decorations, earned through honours | Medium |
+| **Today's order paper** | One small challenge a day, picked from the date, so it works offline. Missing a day costs nothing | Small |
+| **The scrapbook** | Headlines, quotes and incidents you've seen, with gaps for the ones you haven't | Small |
+| **Personal bests** | Fastest first election, biggest win, longest government, kept on the device | Small |
+| **An app store version, or leaderboards** | It can already go on a Home Screen. Leaderboards would need a server | Not sized |
+| **Te reo Māori version** | It needs a fluent speaker to translate it, not a machine | Not sized |
+
+### A campaign you run
 
 A campaign is three minutes of random stops, and there are only eight. A simulated active game shows about 63 stops, so each one comes up about eight times. This makes the campaign something you play:
 
@@ -220,21 +237,6 @@ A campaign is three minutes of random stops, and there are only eight. A simulat
 - **Small phones.** On an iPhone SE in Safari, the map is too small to press, so it needs a simpler layout.
 - **The words.** Each of the 16 regions needs a stop of its own.
 - **The version.** The game would play differently, so it's probably a major release, with a beta.
-
-## Ideas not yet agreed
-
-Each should replace something, not add to the pile.
-
-| Idea | What it is | Size |
-|---|---|---|
-| **Dress the Beehive** | Flags, lights and seasonal decorations, earned through honours | Medium |
-| **Today's order paper** | One small challenge a day, picked from the date, so it works offline. Missing a day costs nothing | Small |
-| **The scrapbook** | Headlines, quotes and incidents you've seen, with gaps for the ones you haven't | Small |
-| **Personal bests** | Fastest first election, biggest win, longest government, kept on the device | Small |
-| **Livelier announcements** | Ones that come back later (“on track”), topics that suit the moment, and the Friday afternoon release | Small |
-| **A stronger first clause** | It's the longest wait, so it may need to give more | Small |
-| **An app store version, or leaderboards** | It can already go on a Home Screen. Leaderboards would need a server | Not sized |
-| **Te reo Māori version** | It needs a fluent speaker to translate it, not a machine | Not sized |
 
 ## Not planned
 

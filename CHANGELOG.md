@@ -4,6 +4,14 @@ Every release from version 22, newest first. "What's new" in the game shows only
 
 **We've changed how we number releases.** They used to be counted, up to version 31. The release after that is 1.0.0. The first number goes up when the game plays differently, the second when there's something new, and the third for fixes.
 
+## Version 1.3.0: Kept on File
+
+- Start over, or open a copy, and the game you were playing is put away. Settings can bring it back. Prime Ministers rarely get this.
+- A tab left out of sight for two minutes now counts as time away. The public service had noticed you'd gone.
+- The Minister for Automatic Doors' stamps count up to five times over. The doors had been running the country.
+- If a saved game can't be opened, the game says so and keeps the damaged copy.
+- Sound comes back after a phone call or a locked screen.
+
 ## Version 1.2.1
 
 - On phones, the welcome shows all of its last picture, and the box for your name has its bottom edge back. Both had been cut to find savings.

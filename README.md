@@ -25,15 +25,13 @@ It's free, and it saves as you go here too. The two versions keep separate saves
 
 ## Hot off the photocopier
 
-**Version 1.2.1**
+**Version 1.3.0: Kept on File**
 
-- On phones, the welcome shows all of its last picture, and the box for your name has its bottom edge back. Both had been cut to find savings.
-- Everyday news now has a green label. Red is kept for news that's breaking, or says it is.
-
-**Version 1.2.0: Building Consent**
-
-- The Beehive has been redrawn from a photo of the real one, with square ledges, fins and a proper roof. It's still round.
-- The balcony has gone. Nobody can say who approved it.
+- Start over, or open a copy, and the game you were playing is put away. Settings can bring it back. Prime Ministers rarely get this.
+- A tab left out of sight for two minutes now counts as time away. The public service had noticed you'd gone.
+- The Minister for Automatic Doors' stamps count up to five times over. The doors had been running the country.
+- If a saved game can't be opened, the game says so and keeps the damaged copy.
+- Sound comes back after a phone call or a locked screen.
 
 Earlier releases are in the [change log](CHANGELOG.md).
 
