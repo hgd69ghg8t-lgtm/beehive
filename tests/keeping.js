@@ -6,8 +6,8 @@ const SAVE='beehive-save-v1',LAST=SAVE+'-last';
 const open=async(x={},o={},more=[])=>{const c=await b.newContext({viewport:{width:1280,height:800},...o}),p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));await p.goto(GAME);
  await p.evaluate(([k,s,more])=>{const set=Storage.prototype.setItem;for(const [a,b] of [[k,JSON.stringify({...s,t:Date.now()})],...more])set.call(localStorage,a,b);Storage.prototype.setItem=()=>{}},[SAVE,{...OLD['v28-promise'],card:5,pm:'Aroha',...x},more]);
  await p.reload();await p.waitForTimeout(200);await p.evaluate(()=>{toasts.length=0;setTab('set');$('wipe').closest('details').open=true});return p};
-const jobs=[];let r;
-jobs.push(async()=>{const p=await open(),ev=f=>p.evaluate(f);
+const jobs=[];
+jobs.push(async()=>{let r;const p=await open(),ev=f=>p.evaluate(f);
  const game=()=>ev(()=>[S.pm,S.terms,S.seats,S.own.join(),S.ups.length,S.hon.length].join('|')),set=()=>ev(()=>{setTab('set');$('wipe').closest('details').open=true}),box=()=>ev(()=>$('dlg').open?[...$('dlg').children].map(e=>e.innerHTML.replace(/<br>/g,' ').replace(/<[^>]+>/g,'').trim()).join(' '):''),last=()=>ev(()=>{setTab('set');paint();return $('lastB').hidden?'':$('lastB').textContent}),said=()=>ev(()=>toasts.concat($('toast').textContent).join('|'));
  const stored=()=>ev(()=>{try{const o=JSON.parse(localStorage.getItem('beehive-save-v1-last'));return o.s.pm+'|'+o.why}catch{return ''}});
  const aroha=await game(),[,terms,seats]=aroha.split('|');T('nothing is kept to begin with',await last()===''&&await stored()==='');
@@ -44,7 +44,7 @@ jobs.push(async()=>{const p=await open(),ev=f=>p.evaluate(f);
  await p.click('dialog [data-x=y]');T('so it does not push out the one already kept',await stored()==='Mere|over'&&/^Bring back my last gameMere, /.test(await last()),await stored());
  await p.context().close()});
 /* a browser that won't save */
-jobs.push(async()=>{const p=await open(),ev=f=>p.evaluate(f),box=()=>ev(()=>$('dlg').open?[...$('dlg').children].map(e=>e.innerHTML.replace(/<br>/g,' ').replace(/<[^>]+>/g,'').trim()).join(' '):'');
+jobs.push(async()=>{let r;const p=await open(),ev=f=>p.evaluate(f),box=()=>ev(()=>$('dlg').open?[...$('dlg').children].map(e=>e.innerHTML.replace(/<br>/g,' ').replace(/<[^>]+>/g,'').trim()).join(' '):'');
  await p.click('#wipe');await p.click('dialog [data-x=y]');await ev(()=>{Object.assign(S,{pm:'Wiremu',all:500,forms:500,tut:-1});save();toasts.length=0;Storage.prototype.setItem=()=>{throw Error('full')};setTab('set');$('wipe').closest('details').open=true});
  await p.click('#lastB');await p.click('dialog [data-x=y]');r=await ev(()=>[S.pm,toasts.concat($('toast').textContent).join('|'),JSON.parse(localStorage.getItem('beehive-save-v1-last')).s.pm]);
  T('if the browser will not keep the game in play, the swap is called off and says so',r[0]==='Wiremu'&&/wouldn't keep the game you're playing, so nothing has changed/.test(r[1])&&r[2]==='Aroha',r);
@@ -55,7 +55,7 @@ jobs.push(async()=>{const p=await open({},{},[[LAST,'{"at":1,"why":"over","s":{"
  T('a last game that cannot be read is not offered, and the game opens as usual',r[0]&&r[1]==='Aroha',r);await p.context().close()});
 /* a save that can't be opened */
 const RAW='{"v":1,"forms":310,"seats":12,"pm":"Aro';
-jobs.push(async()=>{const c=await b.newContext({viewport:{width:1280,height:800},acceptDownloads:true}),p=await c.newPage(),ev=f=>p.evaluate(f);p.on('pageerror',e=>errs.push(e.message));await p.goto(GAME);
+jobs.push(async()=>{let r;const c=await b.newContext({viewport:{width:1280,height:800},acceptDownloads:true}),p=await c.newPage(),ev=f=>p.evaluate(f);p.on('pageerror',e=>errs.push(e.message));await p.goto(GAME);
  await p.evaluate(([k,raw])=>{Storage.prototype.setItem.call(localStorage,k,raw);Storage.prototype.setItem=()=>{}},[SAVE,RAW]);await p.reload();await p.waitForTimeout(250);
  const box=()=>ev(()=>$('dlg').open?[...$('dlg').children].map(e=>e.innerHTML.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim()).join(' | '):'');r=await box();
  T('a save that cannot be opened is no longer set aside without a word',r==="Your saved game couldn't be opened | Something damaged it, and it isn't your fault. The damaged copy has been kept, and a new game has started. | If you saved a copy earlier, Settings can open it. Please tell us this happened, with Tell the Beehive in Settings, so we can stop it. | Save the damaged copy as a file In case it can be mended later. | Start the new game",r);
@@ -63,12 +63,25 @@ jobs.push(async()=>{const c=await b.newContext({viewport:{width:1280,height:800}
  const [d]=await Promise.all([p.waitForEvent('download'),p.click('dialog [data-x=file]')]);await d.saveAs('damaged.txt');r=[d.suggestedFilename(),require('fs').readFileSync('damaged.txt','utf8')];
  T('"Save the damaged copy as a file" gives it to you exactly as it was found',/^beehive-save-damaged-\d{4}-\d\d-\d\d\.txt$/.test(r[0])&&r[1]===RAW&&await box()==='',r);
  r=await ev(()=>{stamp({});save();return [S.all>0,canSave]});await p.reload();await p.waitForTimeout(250);T('the new game plays and saves, and the box does not come back next time',r[0]&&r[1]&&await box()===''&&await ev(()=>S.all>0),[r,await box()]);await c.close()});
-for(const [raw,why] of [['{"v":2,"seats":4}','from a version this game does not know'],['null','empty'],['[1,2','cut short']])jobs.push(async()=>{const p=await open({},{},[[SAVE,raw],[LAST,JSON.stringify({at:Date.now()-864e5,why:'over',s:{...OLD.v26,pm:'Mere'}})]]);
+for(const [raw,why] of [['{"v":2,"seats":4}','from a version this game does not know'],['null','empty'],['[1,2','cut short']])jobs.push(async()=>{let r;const p=await open({},{},[[SAVE,raw],[LAST,JSON.stringify({at:Date.now()-864e5,why:'over',s:{...OLD.v26,pm:'Mere'}})]]);
  r=await p.evaluate(()=>[$('dlg').open&&$('dlg').querySelector('h2').textContent,/Settings can open it\. Your last game is there too\. Please/.test($('dlg').textContent),document.activeElement.tagName]);
  await p.keyboard.press('Escape');r.push(await p.evaluate(()=>{setTab('set');paint();return [$('dlg').open,$('lastB').hidden,$('lastS').textContent.slice(0,14)]}));
  T(`a save that is ${why} gets the same box, which says the last game is in Settings too, and Escape leaves it`,r[0]==="Your saved game couldn't be opened"&&r[1]&&!r[3][0]&&!r[3][1]&&r[3][2]==='Mere, term 9, ',r);await p.context().close()});
+/* asking the browser to keep what the game has stored */
+const browser=()=>{globalThis.ASK={looked:0,asked:0,kept:false};Object.defineProperty(navigator,'storage',{configurable:true,value:{persisted:()=>{ASK.looked++;return Promise.resolve(ASK.kept)},persist:()=>{ASK.asked++;return Promise.resolve(false)}}})};
+const vote=p=>p.evaluate(async()=>{S.term=Math.max(S.term,1e40);S.camp=0;runElection();dawn();$('dlg').open&&$('dlg').close();Object.assign(S,{pending:false,talks:null,brief:null});await new Promise(r=>setTimeout(r,50));return [ASK.looked,ASK.asked,localStorage.getItem('beehive-save-v1-kept'),S.terms]});
+jobs.push(async()=>{let r;const c=await b.newContext({viewport:{width:1280,height:800}});await c.addInitScript(browser);const p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));await p.goto(GAME);
+ await p.evaluate(([k,s])=>{Storage.prototype.setItem.call(localStorage,k,JSON.stringify({...s,t:Date.now()}));Storage.prototype.setItem=()=>{}},[SAVE,{...OLD['v28-promise'],card:5}]);await p.reload();await p.waitForTimeout(300);
+ r=await p.evaluate(()=>{for(let i=0;i<50;i++)step(.1);save();return [ASK.looked,ASK.asked,S.terms]});T('the browser is not asked to keep the game when the page opens, or while you play',r[0]===0&&r[1]===0,r);const t=r[2];
+ r=await vote(p);T('after an election it is asked, once',r.join()===`1,1,1,${t+1}`,r);
+ r=await vote(p);T('and not again that visit',r.join()===`1,1,1,${t+2}`,r);
+ await p.reload();await p.waitForTimeout(300);r=await vote(p);T('next visit it is asked once more',r.join()===`1,1,2,${t+3}`,r);
+ await p.reload();await p.waitForTimeout(300);await vote(p);await p.reload();await p.waitForTimeout(300);r=await vote(p);T('and after three tries it stops asking',r.join()===`0,0,3,${t+5}`,r);await c.close()});
+jobs.push(async()=>{let r;const c=await b.newContext({viewport:{width:1280,height:800}});await c.addInitScript(browser);await c.addInitScript(()=>{ASK.kept=true});const p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));await p.goto(GAME);
+ await p.evaluate(([k,s])=>{Storage.prototype.setItem.call(localStorage,k,JSON.stringify({...s,t:Date.now()}));Storage.prototype.setItem=()=>{}},[SAVE,{...OLD['v28-promise'],card:5}]);await p.reload();await p.waitForTimeout(300);
+ r=await vote(p);T('a browser that already keeps it is not asked at all',r[0]===1&&r[1]===0&&r[2]===null,r);await c.close()});
 /* on a phone */
-for(const [w,h] of [[320,568],[390,844],[568,320]])jobs.push(async()=>{const p=await open({},{viewport:{width:w,height:h},isMobile:true,hasTouch:true});await p.tap('#wipe');await p.tap('dialog [data-x=y]');
+for(const [w,h] of [[320,568],[390,844],[568,320]])jobs.push(async()=>{let r;const p=await open({},{viewport:{width:w,height:h},isMobile:true,hasTouch:true});await p.tap('#wipe');await p.tap('dialog [data-x=y]');
  r=await p.evaluate(()=>[0,1,2].map(big=>{S.big=big;looks();setTab('set');paint();const e=$('lastB'),c=e.getBoundingClientRect(),k=e.closest('.keep').getBoundingClientRect(),s=$('lastS').getBoundingClientRect();
   return [big,Math.round(c.height),c.left>=k.left&&c.right<=k.right+.5&&c.right<=innerWidth,e.scrollWidth<=e.clientWidth+1,s.bottom<=c.bottom+.5&&s.width>0]}).filter(x=>x[1]<44||!x[2]||!x[3]||!x[4]));
  T(`${w} by ${h}: the button is big enough to press and nothing is cut off, at every text size`,!r.length,r);await p.context().close()});

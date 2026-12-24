@@ -724,6 +724,14 @@ function fall(){
    ${line(`The House can't do this again before term ${S.terms+1+CONF.spare}.`)}
    <button class="opt" data-x="go"><b>Go to the polls</b>Smile. There are cameras.</button>`,()=>runElection(true),true,{sure:true}); // it arrives by itself, perhaps while Enter is held on a floor
 }
+// A browser that runs short of room may clear what a site has stored, saved games included. Once there's an election's worth to lose, ask it not to.
+// Firefox puts the question to the player, which is why this waits for an election, asks once a visit and stops after three. The others decide by themselves
+const ASKED=KEY+"-kept";let askedNow=false;
+function keepStorage(){
+  if(askedNow||!navigator.storage?.persist)return;askedNow=true;
+  let n=0;try{n=+localStorage.getItem(ASKED)||0}catch{}if(n>=3)return;
+  navigator.storage.persisted().then(ok=>{if(ok)return;try{localStorage.setItem(ASKED,n+1)}catch{}return navigator.storage.persist()}).catch(()=>{});
+}
 function runElection(snap=false){
   if(snap&&!fallDue())return;
   const g=snap?snapGain():seatGain(),before=S.seats;if(g<1&&!snap)return;const why=madeBy(snap),lost=snap?Math.floor(seatGain(true)*CONF.half)-g:0;
@@ -736,7 +744,7 @@ function runElection(snap=false){
   S.cab=S.cab.slice(0,slots()); // some ministers have lost their seats too
   if(hung){S.talks={t:0};S.brief="talks"}
   setGoals();
-  lights();tray();save();paint();night(g,before,()=>{if(hung)hangs(g);else coalition(before);flash(how)},lost,why);
+  lights();tray();save();keepStorage();paint();night(g,before,()=>{if(hung)hangs(g);else coalition(before);flash(how)},lost,why);
 }
 const outcome=g=>!g?"You won no new seats":g<0?`You lost ${seatsOf(-g)}`:`You won ${moreSeats(g)}`;
 function hangs(g){
