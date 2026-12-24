@@ -255,7 +255,7 @@ const HONOURS=[
  ["Nothing up your sleeve","See six stories come good",s=>ended(s,"good")>=6],
  ["Got away with it","Have three shortcuts go unnoticed",s=>ended(s,"quiet")>=3],
  ["Read the small print","Read a new paper before you stamp it",s=>s.p1&P1.read],
- ["Signed, unseen","Tell the archivist you read it",s=>s.p1&P1.claim]
+ ["Signed, unseen","Tell the Archivist you read it",s=>s.p1&P1.claim]
 ];
 const FIRST_NEWS="First paper of new government signed. Contents to be confirmed."; // once, straight after the walkthrough
 const NEWS=[
