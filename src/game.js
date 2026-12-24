@@ -1693,13 +1693,17 @@ addEventListener("pagehide",save);document.addEventListener("visibilitychange",(
 
 try{localStorage.setItem(TAB,ME)}catch{}
 drawHive();drawChamber();buildLists();drawMap();drawWeather();
-let gone=0,newcomer=true;
+let gone=0,newcomer=true,damaged=null; // damaged: a save that couldn't be opened, just as it was found
 try{const raw=localStorage.getItem(KEY);if(raw){newcomer=false;S=clean(JSON.parse(raw));gone=(Date.now()-S.t)/1000}}catch{
-  S=fresh();try{const bad=localStorage.getItem(KEY);if(bad)localStorage.setItem(KEY+"-unreadable",bad)}catch{} // keep a copy rather than overwrite it
+  S=fresh();try{damaged=localStorage.getItem(KEY);if(damaged)localStorage.setItem(KEY+"-unreadable",damaged)}catch{} // keep a copy rather than overwrite it
 }
+// It used to be set aside without a word, and a new game started as if nothing had happened
+const tellDamaged=()=>show(`<h2>Your saved game couldn't be opened</h2><p>Something damaged it, and it isn't your fault. The damaged copy has been kept, and a new game has started.</p><p style="margin-top:8px">If you saved a copy earlier, Settings can open it.${lastGame?" Your last game is there too.":""} Please tell us this happened, with Tell the Beehive in Settings, so we can stop it.</p>
+ <button class="opt" data-x="file"><b>Save the damaged copy as a file</b>In case it can be mended later.</button><button class="opt" data-x="ok"><b>Start the new game</b></button>`,x=>{$("dlg").close();if(x==="file")download(damaged,"beehive-save-damaged","text/plain")});
 readLast();looks();shape();weather();setInterval(()=>{season=seasonOn(new Date())},600000);
 lights();tray();setBulk(1);setTab(phone?"home":"hire");news();
 if(gone>60)away(gone);
+if(damaged)tellDamaged();
 if(!$("dlg").open)carryOn(); // if it is, closing it does this
 $("verS").textContent=`Version ${VERSION}${BETA?" Beta":""}`;if(newcomer){try{localStorage.setItem(SEEN,CHANGES[0].v)}catch{}}else newsOnce(); // nothing is news to a new player
 $("newB").onclick=()=>whatsNew();

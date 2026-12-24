@@ -53,6 +53,20 @@ jobs.push(async()=>{const p=await open(),ev=f=>p.evaluate(f),box=()=>ev(()=>$('d
 /* a last game the browser has mangled */
 jobs.push(async()=>{const p=await open({},{},[[LAST,'{"at":1,"why":"over","s":{"v":1,"seats":']]),r=await p.evaluate(()=>[$('lastB').hidden,S.pm]);
  T('a last game that cannot be read is not offered, and the game opens as usual',r[0]&&r[1]==='Aroha',r);await p.context().close()});
+/* a save that can't be opened */
+const RAW='{"v":1,"forms":310,"seats":12,"pm":"Aro';
+jobs.push(async()=>{const c=await b.newContext({viewport:{width:1280,height:800},acceptDownloads:true}),p=await c.newPage(),ev=f=>p.evaluate(f);p.on('pageerror',e=>errs.push(e.message));await p.goto(GAME);
+ await p.evaluate(([k,raw])=>{Storage.prototype.setItem.call(localStorage,k,raw);Storage.prototype.setItem=()=>{}},[SAVE,RAW]);await p.reload();await p.waitForTimeout(250);
+ const box=()=>ev(()=>$('dlg').open?[...$('dlg').children].map(e=>e.innerHTML.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim()).join(' | '):'');r=await box();
+ T('a save that cannot be opened is no longer set aside without a word',r==="Your saved game couldn't be opened | Something damaged it, and it isn't your fault. The damaged copy has been kept, and a new game has started. | If you saved a copy earlier, Settings can open it. Please tell us this happened, with Tell the Beehive in Settings, so we can stop it. | Save the damaged copy as a file In case it can be mended later. | Start the new game",r);
+ r=await ev(()=>[S.all,S.seats,localStorage.getItem('beehive-save-v1-unreadable'),$('coach').hidden]);T('the damaged copy is kept in the browser and a new game has started behind the box',r[0]===0&&r[1]===0&&r[2]===RAW,r);
+ const [d]=await Promise.all([p.waitForEvent('download'),p.click('dialog [data-x=file]')]);await d.saveAs('damaged.txt');r=[d.suggestedFilename(),require('fs').readFileSync('damaged.txt','utf8')];
+ T('"Save the damaged copy as a file" gives it to you exactly as it was found',/^beehive-save-damaged-\d{4}-\d\d-\d\d\.txt$/.test(r[0])&&r[1]===RAW&&await box()==='',r);
+ r=await ev(()=>{stamp({});save();return [S.all>0,canSave]});await p.reload();await p.waitForTimeout(250);T('the new game plays and saves, and the box does not come back next time',r[0]&&r[1]&&await box()===''&&await ev(()=>S.all>0),[r,await box()]);await c.close()});
+for(const [raw,why] of [['{"v":2,"seats":4}','from a version this game does not know'],['null','empty'],['[1,2','cut short']])jobs.push(async()=>{const p=await open({},{},[[SAVE,raw],[LAST,JSON.stringify({at:Date.now()-864e5,why:'over',s:{...OLD.v26,pm:'Mere'}})]]);
+ r=await p.evaluate(()=>[$('dlg').open&&$('dlg').querySelector('h2').textContent,/Settings can open it\. Your last game is there too\. Please/.test($('dlg').textContent),document.activeElement.tagName]);
+ await p.keyboard.press('Escape');r.push(await p.evaluate(()=>{setTab('set');paint();return [$('dlg').open,$('lastB').hidden,$('lastS').textContent.slice(0,14)]}));
+ T(`a save that is ${why} gets the same box, which says the last game is in Settings too, and Escape leaves it`,r[0]==="Your saved game couldn't be opened"&&r[1]&&!r[3][0]&&!r[3][1]&&r[3][2]==='Mere, term 9, ',r);await p.context().close()});
 /* on a phone */
 for(const [w,h] of [[320,568],[390,844],[568,320]])jobs.push(async()=>{const p=await open({},{viewport:{width:w,height:h},isMobile:true,hasTouch:true});await p.tap('#wipe');await p.tap('dialog [data-x=y]');
  r=await p.evaluate(()=>[0,1,2].map(big=>{S.big=big;looks();setTab('set');paint();const e=$('lastB'),c=e.getBoundingClientRect(),k=e.closest('.keep').getBoundingClientRect(),s=$('lastS').getBoundingClientRect();
