@@ -1036,6 +1036,9 @@ const TOPICAL=[
  [s=>s.seats>120,["Party wins more seats than it won. Explainer runs to nine pages.","Parliament runs out of chairs. Newest members bring own stools."]]
 ];
 
+// This week's headlines, from headlines.json. long: the most letters in one. max: the most that run at once. days: how long one lasts if nobody takes it out
+const PRESS={file:"headlines.json",long:82,max:12,days:35};
+
 // The Opposition. Points are poll points out of 100
 const RIVAL="The Other Lot";
 const OPP={start:35,rest:24,pull:.35, // where they settle: rest, plus pull for each point your approval is under 55
@@ -3312,10 +3315,19 @@ function strip(t){
   flashT=Date.now()+13000;$("newsbar").classList.add("breaking");txt($("newsTag"),"Breaking");const n=$("news");n.textContent=t;n.style.opacity=1;$("sr").textContent="Breaking news: "+t;
 }
 let firstNews=false;
+// This week's headlines, inspired by the real news. They're in a file beside the game, so they can change without a release. Without it, players get the usual news.
+// Each one starts on the Monday in `since`, and stops after PRESS.days if nobody has taken it out by then. The file's `rested` list is never read here
+let week=[];
+const thisWeek=()=>week.filter(w=>{const age=Date.now()-new Date(w.since+"T00:00");return age>=0&&age<PRESS.days*864e5}).map(w=>w.t);
+async function readWeek(){
+  if(document.hidden||!location.protocol.startsWith("http"))return; // a copy opened from a folder has no file to read
+  try{const r=await fetch((BETA?"../":"")+PRESS.file,{cache:"no-cache",credentials:"omit"});if(!r.ok)return;const {on}=await r.json();
+    week=on.filter(w=>typeof w?.t==="string"&&w.t.length<=PRESS.long&&typeof w.since==="string").slice(0,PRESS.max)}catch{}
+}
 function news(){
   if(Date.now()<flashT)return;$("newsbar").classList.remove("breaking");txt($("newsTag"),"News");
   const pool=(Math.random()<.5?QUOTES:NEWS).filter(n=>n[0](S)).flatMap((n,i)=>n[1]).filter(x=>x!==lastNews),early=S.all<100?NEWS[0][1].filter(x=>x!==lastNews):pool;
-  const now=S.all<100||S.tut>=0||Math.random()<.5?[]:TOPICAL.filter(n=>n[0](S)).flatMap(n=>n[1]).filter(x=>!printed.includes(x)),list=now.length?now:early;
+  const now=S.all<100||S.tut>=0||Math.random()<.5?[]:[...thisWeek(),...TOPICAL.filter(n=>n[0](S)).flatMap(n=>n[1])].filter(x=>!printed.includes(x)),list=now.length?now:early;
   lastNews=list[Math.floor(Math.random()*list.length)];if(now.length){printed.push(lastNews);if(printed.length>12)printed.shift()}
   if(firstNews&&S.tut<0){firstNews=false;lastNews=FIRST_NEWS}
   const n=$("news");n.style.opacity=0;setTimeout(()=>{if(Date.now()<flashT)return;n.textContent=lastNews.replace("{PM}",()=>pmOr("Prime Minister"));n.style.opacity=1},350);
@@ -3585,7 +3597,7 @@ function reportMiles(){for(const s of MILES)if(!S.miles.includes(s.id)&&s.at(S))
 function reportOpen(){let from="";try{from=new URL(document.referrer).hostname}catch{}report("opened",{who:newcomer?"new":"back",...from&&from!==VISITS.site?{from}:{}})}
 function about(){ // behind the version, in Settings
   show(`<div class="log"><h2>About Beehive</h2><p class="ver">Version ${VERSION}${BETA?" Beta":""}</p>${COUNTING?`<h3>What we count</h3><p>So we know what to fix, we can see:</p><ul><li>when the game is opened, whether you're new, and which site you came from</li><li>your country and region, and your kind of device and browser</li><li>how far you've got</li></ul><p>Never your name, and no cookies. Aptabase adds it up for us.</p>`:""}
-   <h3>The small print</h3><p>A work of satire. The parties, projects, headlines and briefings are invented, and nothing here is connected to the New Zealand Government. The kererū is real and does behave like that.</p></div><button class="opt" data-x="ok" autofocus><b>Back to the game</b></button>`,()=>$("dlg").close());
+   <h3>The small print</h3><p>A work of satire. The parties, projects and briefings are invented. So are the headlines, though some are inspired by real news. Nothing here is connected to the New Zealand Government. The kererū is real and does behave like that.</p></div><button class="opt" data-x="ok" autofocus><b>Back to the game</b></button>`,()=>$("dlg").close());
 }
 /* ---- iPhones and iPads ---- */
 // Safari can delete a game that hasn't been opened for a week, but not one that's opened from the Home Screen. That one starts empty, so a copy has to come along.
@@ -3912,7 +3924,7 @@ if(!$("dlg").open)carryOn(); // if it is, closing it does this
 $("verS").textContent=`Version ${VERSION}${BETA?" Beta":""}`;if(newcomer){try{localStorage.setItem(SEEN,CHANGES[0].v)}catch{}}else newsOnce(); // nothing is news to a new player
 reportOpen();
 $("newB").onclick=()=>whatsNew();$("infoB").onclick=()=>about();
-setInterval(loop,100);setInterval(save,10000);setInterval(news,11000);
+setInterval(loop,100);setInterval(save,10000);setInterval(news,11000);readWeek();setInterval(readWeek,3600000);
 </script>
 </body>
 </html>

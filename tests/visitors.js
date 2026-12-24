@@ -5,6 +5,7 @@ const LIVE='https://hgd69ghg8t-lgtm.github.io/beehive/',KEYED=/const VISITS=\{ke
 const open=async(url=LIVE,o={})=>{const {answer,init,key,robot,go,...opts}=o,c=await b.newContext({viewport:{width:1366,height:768},...opts}),sent=[],asked=[];
  if(!robot)await c.addInitScript(()=>Object.defineProperty(Navigator.prototype,'webdriver',{get:()=>false}));if(init)await c.addInitScript(init);
  await c.route(/^https?:/,q=>{const R=q.request(),u=R.url();if(/\.html$|\/beehive\/(beta\/)?$/.test(new URL(u).pathname))return q.fulfill({contentType:'text/html; charset=utf-8',body:html(u.includes('/beta/'),key)});
+  if(R.method()==='GET'&&u===new URL(u).origin+'/beehive/headlines.json')return q.fulfill({contentType:'application/json',body:'{}'}); // this week's headlines, from the game's own site. Exactly this address, so it can't carry anything about a player
   asked.push(u);if(R.method()==='POST')sent.push({url:u,head:R.headers(),body:R.postDataJSON()});if(answer==='blocked')return q.abort('blockedbyclient');return q.fulfill({status:answer||200,headers:{'access-control-allow-origin':'*'},body:'{}'})});
  const p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));p.sent=sent;p.asked=asked;p.names=()=>sent.map(x=>x.body.eventName).join();await p.goto(url,go);await p.waitForTimeout(400);return p};
 // a quiet game, so nothing but the test moves it on

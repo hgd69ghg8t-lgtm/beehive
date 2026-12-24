@@ -9,6 +9,10 @@ Every release from version 22, newest first. "What's new" in the game shows only
 - Coalition partners may now want a minister of their own in your cabinet. You can say no. They've already brought the chair.
 - On most phones held upright, the Beehive sits lower, closer to your thumb, and the in-tray pops up over it. The thumb was consulted.
 
+## Version 1.5.0: Unnamed Sources
+
+- Fresh headlines every week, inspired by the real news. Names are withheld, mostly out of kindness.
+
 ## Version 1.4.2
 
 - “Take me to the best next step” no longer stops the game during coalition talks. The best next step was the talks.

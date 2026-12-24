@@ -314,6 +314,9 @@ const TOPICAL=[
  [s=>s.seats>120,["Party wins more seats than it won. Explainer runs to nine pages.","Parliament runs out of chairs. Newest members bring own stools."]]
 ];
 
+// This week's headlines, from headlines.json. long: the most letters in one. max: the most that run at once. days: how long one lasts if nobody takes it out
+const PRESS={file:"headlines.json",long:82,max:12,days:35};
+
 // The Opposition. Points are poll points out of 100
 const RIVAL="The Other Lot";
 const OPP={start:35,rest:24,pull:.35, // where they settle: rest, plus pull for each point your approval is under 55

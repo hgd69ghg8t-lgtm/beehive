@@ -54,6 +54,18 @@ Versions are **major.minor.fix**. When a release fits two rows, use the higher o
 
 That's the whole release. GitHub Pages publishes `main`, so there are no tags or GitHub releases. Players only get the online game: there's no download to offer or keep up to date.
 
+## This week's headlines
+
+`headlines.json` changes once a week. It isn't a release: no version number, no What's new, no change log, and no build.
+
+1. **During the week,** a daily brief gathers the real political news.
+2. **On Sunday,** Claude picks from the week, writes about six headlines in the game's style, and opens a pull request that changes only `headlines.json`.
+3. **In the same pull request,** the oldest and the ones that no longer fit move from `on` to `rested`. No more than 12 run at once. Never delete one.
+4. **The owner reads them and merges.** That's the approval. Nothing goes live without it.
+5. **The new ones start on Monday,** and the rested ones stop once it's merged.
+
+The rules for writing them are in [ROADMAP.md](ROADMAP.md#rules-that-are-easy-to-break). Only use a story that at least two outlets have reported, and poke fun at both sides. Don't put the real stories in the pull request, because it's public: tell the owner in the chat which story each one came from. If a merged headline turns out to be wrong or unkind, move it to `rested` the same day.
+
 ## Beta
 
 For major releases, and minor ones that feel risky.
