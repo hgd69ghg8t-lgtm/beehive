@@ -284,6 +284,7 @@ const NEWS=[
  [s=>oppOn()&&lead()<0,["The Other Lot measure the curtains. Curtains decline to comment.","Poll shows voters willing to try anything once."]],
  [s=>oppOn()&&lead()>=0,["The Other Lot launch policy. It is the same policy, in a different font.","The Other Lot call for an inquiry into the lack of inquiries."]],
  [s=>s.scandal,["Reporters camped outside the forecourt request a power point."]],
+ [s=>onTrial(s),["Clause goes on trial. It's expected to be a short sentence.","Government tries out part of a constitution. It has kept the receipt."]],
  [s=>s.laws.length>0,["Constitutional lawyers spotted smiling. Public advised to remain calm.","Convention runs long after disagreement over the word “shall”."]],
  [s=>s.done,["Constitution complete. Nation already asking about version two."]],
  [s=>s.ch,["Government tries something difficult on purpose. Analysts request a chair."]],
@@ -402,6 +403,8 @@ const GAFFES={stat:"called email “a passing fad”",auto:"got stuck in a revol
 const CLAUSE_STEP=40; // each clause written makes the next one cost this many more seats
 const FINISHED=5; // clauses needed to finish it
 const CLAUSE_SEATS=80; // two thirds of the House, for every clause up to the one that finishes it
+// Halfway to the first clause, the House lets you put one of three on trial. t is the draft, which is weaker than the clause: q is the joke, d what it does, f what the whole clause does, h the headline
+const TRIAL_SEATS=40;
 // The confidence of the House. Lose all of it and the government falls. from: first term it can be lost in. need: what a convention asks for.
 // after: what you have left after a fall. hit: share of your seats a fall costs. half: share of the usual gain you still win. spare: terms before you can fall again
 const CONF={max:3,from:4,need:3,after:1,hit:.35,half:.5,spare:2};
@@ -409,20 +412,24 @@ const CONF={max:3,from:4,need:3,after:1,hit:.35,half:.5,spare:2};
 const MARK={each:.15,lo:.25,hi:2,vow:1};
 const MEMOS={blown:"The scandal that blew up",passed:"The bill you passed",pulled:"The bill you pulled",failed:"The bill that failed",gave:"The favour you agreed to",bluff:"The bluff you called",walked:"The bluff that wasn't one"}; // what can leave a mark, or cost you confidence, as well as any story. Saves refer to these by id
 const CLAUSES=[
- {id:"pencil",n:"Papers may be signed in pencil",d:"All floors process twice as much.",fx:{all:2}},
+ {id:"pencil",n:"Papers may be signed in pencil",d:"All floors process twice as much.",fx:{all:2},
+  t:{q:"It can be rubbed out if anyone minds.",d:"Floors 50% faster",f:"twice as fast",fx:{all:1.5},h:"Papers now signed in pencil. Government reserves right to rub it out"}},
  {id:"team",n:"The transition team never goes home",d:"Head starts are doubled, and never smaller than a 10 seat one."},
  {id:"kettle",n:"Every floor is entitled to a kettle",d:"Hiring costs 15% less.",fx:{cost:.85}},
  {id:"bolt",n:"Seats shall be bolted down",d:"Each of your first 120 seats adds 7%, not 5%."},
  {id:"car",n:"There shall be a second ministerial car",d:"One extra cabinet seat, open from the start."},
- {id:"bird",n:"Kererū are citizens",d:"Kererū visit twice as often and their fever lasts 15 seconds longer.",fx:{bird:.5,fever:15}},
+ {id:"bird",n:"Kererū are citizens",d:"Kererū visit twice as often and their fever lasts 15 seconds longer.",fx:{bird:.5,fever:15},
+  t:{q:"Passport photos must be side on.",d:"75% more kererū",f:"twice as many, with a longer fever",fx:{bird:1/1.75},h:"Kererū made citizens, on trial. Several ask where to vote"}},
  {id:"stamp",n:"The stamp has standing",d:"Stamping by hand counts five times over.",fx:{click:5}},
- {id:"round",n:"Approval shall be rounded up",d:"Approval settles 12 points higher and slips more slowly.",fx:{base:12,decay:.7}},
+ {id:"round",n:"Approval shall be rounded up",d:"Approval settles 12 points higher and slips more slowly.",fx:{base:12,decay:.7},
+  t:{q:"To the nearest 50.",d:"Approval settles 8 higher",f:"12 higher, and it slips more slowly",fx:{base:8},h:"Approval to be rounded up. Pollsters rounded up too"}},
  {id:"mind",n:"Urgency is a state of mind",d:"Urgency lasts 30 seconds longer and is ready 90 seconds sooner.",fx:{urgLen:30,urgCd:-90}},
  {id:"calm",n:"No surprises",d:"Scandals can never grow past their first step."},
  {id:"wit",n:"Wit is admissible",d:"Good replies at question time hurt your rivals twice as much."},
  {id:"view",n:"A basement counts as a view",d:"Basement floors process three times as much.",fx:{bm:3}},
  {id:"nap",n:"The right to put your feet up",d:"Work carries on at full speed for 16 more hours while you're away.",fx:{away:.5,cap:16}}
 ];
+const DRAFTS=["pencil","round","bird"].map(id=>CLAUSES.find(c=>c.id===id)); // the ones that can go on trial: speed, approval and luck, like the Budgets
 // Challenge terms: a restriction for one term. Each one completed adds 10% for good
 const CHALLENGES=[
  {id:"lean",n:"No consultants",d:"Level 6 stays empty all term."},
@@ -603,6 +610,7 @@ const TIPS=[
  {id:"scan",t:"A scandal has started",at:()=>$("tray"),when:()=>S.brief==="scandal",over:()=>!S.scandal,p:"It drains approval until you deal with it. Fronting up ends it now. Riding it out might work, or it might grow."},
  {id:"tale",t:"Look who's back",at:()=>$("tray"),when:()=>S.brief==="tale"&&S.beat.b!=="start",over:()=>S.brief!=="tale",p:"You've met this one before. Some briefings remember what you did."},
  {id:"reg",t:"The regions would like a word",at:()=>way("reg"),when:()=>regOn()&&tab!=="reg",over:()=>tab==="reg"||!regOn(),p:"Under Government, there are now sixteen regions, each with a mood. Fund their projects for bonuses that last through elections and conventions, and send ministers to visit. Happy regions lift your approval."},
+ {id:"trial",dup:true,t:"Halfway to a constitution",at:()=>$("t-elect"),when:()=>trialDue()&&tab!=="elect",over:()=>tab==="elect"||!trialDue(),p:()=>`You hold ${TRIAL_SEATS} seats, so the House will let you try out a clause. Pick one of three in the Election tab. It's a draft, and it lasts until you write your first.`},
  {id:"con",dup:true,t:"Time to write a constitution",at:()=>$("t-elect"),when:()=>lawsDue()>0&&tab!=="elect",over:()=>tab==="elect"||!lawsDue(),p:()=>`You hold enough seats, and the House has confidence in you. In the Election tab you can trade them all for a clause that changes the rules for good. Write ${FINISHED}, one at a time, to finish the constitution, and the game.`},
  {id:"dare",t:"Challenge terms",at:()=>$("t-elect"),when:()=>daresOn()&&tab!=="elect"&&!lawsDue(),over:()=>tab==="elect"||!daresOn(),p:"You can now take on a restriction for a term, such as no consultants. Each one you complete makes everything 10% faster for good. They're at the bottom of the Election tab."},
  {id:"cab",dup:true,t:"Appoint a minister",at:()=>way("cab"),when:()=>slots()>S.cab.length,over:()=>tab==="cab",p:"You've earned a cabinet seat. Each minister bends one rule in your favour, and they stay on through elections."},
@@ -623,8 +631,5 @@ const VISITS={key:"A-EU-6433739578",site:"hgd69ghg8t-lgtm.github.io"};
 // ver is major.minor.fix, which players do see. A release whose ver doesn't end in .0 is a fix, and doesn't open the screen by itself.
 // A new major or minor release replaces everything in this list. A fix goes on top. CHANGELOG.md keeps the older ones
 const CHANGES=[
- {v:39,ver:"1.3.1",add:["Settings has an info button, with the version and what we count."]},
- {v:38,ver:"1.3.0",n:"Kept on File",add:["Start over, or open a copy, and the game you were playing is put away. Settings can bring it back. Prime Ministers rarely get this."],
-  better:["A tab left out of sight for two minutes now counts as time away. The public service had noticed you'd gone.","The Minister for Automatic Doors' stamps count up to five times over. The doors had been running the country.","If a saved game can't be opened, the game says so and keeps the damaged copy."],
-  fix:["Sound comes back after a phone call or a locked screen."]}
+ {v:40,ver:"1.4.0",n:"Consultation Draft",add:["At 40 seats, halfway to your first clause, you can put one on trial. Pick one of three. Submissions have closed."]}
 ];

@@ -46,6 +46,8 @@ try:
         k2=J('QUESTIONS[round.pick[round.n]].k');q('[data-x=%s]'%k2).click();time.sleep(.1);q('[data-x=next]').click();time.sleep(.2)
     T('question time',J('S.aces')==1 and J('S.opp')<30)
     J('(S.scandal={i:0,at:0},S.brief="scandal",tray(),0)');q('.choices button').click();time.sleep(.1);T('scandal ended',J('S.scandal')is None)
+    J('(globalThis.TRIED=JSON.stringify(S),Object.assign(S,{laws:[],trial:null,seats:44,talks:null,pending:false,picks:0,done:false}),setTab("elect"),paint(),0)');f0=J('baseFps()');q('#conB').click();time.sleep(.5);T('three clauses to put on trial',len(d.find_elements(By.CSS_SELECTOR,'.bud'))==3);d.save_screenshot(k+'_trial.png');q('dialog [data-x=pencil]').click();time.sleep(.3);T('and one goes on trial, and works',J('S.trial')=='pencil' and abs(J('baseFps()')/f0-1.5)<.01 and 'On trial' in J('getComputedStyle(document.querySelector("#conL .try"),"::after").content'))
+    J('(S=clean(JSON.parse(TRIED)),setTab("elect"),lights(),tray(),paint(),0)')
     J('(globalThis.KEEP=JSON.stringify(S),S.laws=CLAUSES.slice(0,4).map(c=>c.id),S.seats=420,S.conf=CONF.max,S.clue=6,S.ch=null,setTab("elect"),paint(),0)');q('#conB').click();time.sleep(.2);q('[data-x=go]').click();time.sleep(.3)
     q('dialog [data-x]').click();time.sleep(.3);T('fifth clause ends it',J('S.done')is True)
     H=lambda:J('$("dlg").open&&$("dlg").querySelector("h2")?.textContent||""') # the last scene, one screen at a time

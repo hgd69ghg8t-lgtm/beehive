@@ -29,6 +29,7 @@ One HTML file, played online on GitHub Pages. There's no version to download. Th
 - **Stamp, hire, get faster.** Papers buy staff and reforms. Approval sets how fast everyone works, and slips if you do nothing.
 - **Elections trade progress for seats.** The building resets, and seats make the next term faster.
 - **The constitution is the finish.** At 80 seats, with the full confidence of the House, trade them all, your cabinet and the building for one clause that changes the rules for good. After five you see the ending, and you can carry on. The sixth needs 320 seats, and each one after that 40 more.
+- **A clause on trial.** From 40 seats, halfway to the first clause, you pick one of three to try: one for speed, one for approval, one for kererū. It's a draft, so it's weaker than the clause it becomes. It lasts until you write your first, through elections and falls, and there's no second go.
 - **The last scene is played, not read.** It takes six short screens, uses how your stories ended, and starts again if the game closes partway. Six small clues come before it, in order: two early on and one after each of the first four clauses. They never change the balance. The words are in `CLUES` and `ending()` in `src/tales.js`. That file gives the ending away, so keep it out of pull request titles, the change log, the readme and “What's new”.
 - **Players who finished before the last scene existed** get an invitation in the in-tray, once a term, until they accept.
 - **Challenge terms open after the ending.** Take on a restriction for a term, and everything gets 10% faster for good.
@@ -123,7 +124,7 @@ To run them again: `node tests/pacing.js`, or `node tests/habits.js` for five st
 | Where | What |
 |---|---|
 | Chromium | Every test, on every pull request |
-| Firefox and WebKit | 56 checks each, on version 1.3.1. WebKit is the engine inside Safari, but it isn't Safari |
+| Firefox and WebKit | 58 checks each, on version 1.4.0. WebKit is the engine inside Safari, but it isn't Safari |
 | A real iPhone | Versions 29 and 30, and the 1.0.0 beta on an iPhone 17 Pro, by the owner |
 | A real Android phone | Version 30, by the owner, and the 1.0.0 beta |
 | A real Mac | The 1.0.0 beta |
@@ -160,6 +161,8 @@ The browser holds four more things beside the save, each named after it: `-last`
 
 **The visitor count.** `VISITS` in `src/content.js` holds the key, and `report()` in `src/game.js` sends it. It sends `opened`, then each of `MILES` the first time a player gets there. Don't send anything else without changing what `about()` and `PRIVACY.md` tell players. Aptabase's free plan stops counting at 20,000 a month, so count steps, not presses. Only the live address counts: never the beta, a downloaded copy or a test.
 
+**A clause on trial.** The three are in `DRAFTS` in `src/content.js`, and each draft is the `t` of its clause. It must stay weaker than the clause, or writing the first one feels like a loss. `S.trial` is saved by id and never cleared: `onTrial()` ignores it once a clause is written.
+
 **Budgets.** One that can't help is never offered, using its `can` rule. A new challenge that switches something off may need one too. The three on offer are saved, so reloading doesn't change them.
 
 **Phones.** Give anything you press 44px, and run `tests/phone-sizes.js`. It looks for anything cut off, covered or too small.
@@ -181,6 +184,7 @@ The browser holds four more things beside the save, each named after it: `-last`
 - **One minister can't replace the building.** The Minister for Automatic Doors' stamps count up to five times over. Five is what the Minister of Stationery gives, so the pair still works. With no limit, everything that multiplies stamping stacked to 225 times.
 - **Replacing a game keeps it.** Starting over and opening a copy both said they couldn't be undone, and they couldn't. The game being replaced is now put away, and Settings brings it back by swapping the two.
 - **A game that goes wrong stops.** Three failures in a row and it stops running and saving, and says so. A game that quietly freezes keeps saving whatever it has.
+- **A draft before the first clause.** It's the longest wait in the game, and nothing new arrived after term 6. A casual player reaches 40 seats at about term 7. It takes the place of a locked box that said “Needs 80 seats”. It's there for something to choose, not to hurry anyone: the whole game takes as long as it did.
 - **Five clauses, not thirteen.** Casual games took nearly 14 hours. The other eight are there to carry on with.
 - **Pick one Budget of three.** It began as five sliders, and every split we simulated finished in about the same time.
 - **Treasury help stays gentle.** Stronger help hardly shortened casual waits, and let active players finish about an hour sooner.
@@ -212,7 +216,6 @@ None of these is agreed. The owner picks. Each should replace something, not add
 | Option | What it is | Size |
 |---|---|---|
 | **A campaign you run** | Send a bus to five regions, in place of random stops. There's a mockup, not yet signed off. [More below](#a-campaign-you-run) | Large |
-| **A stronger first clause** | It's the longest wait, so it may need to give more. One way: at 40 seats, a draft clause on trial | Small |
 | **Livelier announcements** | Ones that come back later (“on track”), topics that suit the moment, and the Friday afternoon release. Perhaps fewer of them, and bigger | Small |
 | **A reason to keep governing** | In simulated games, active players finish soonest by calling every election the moment they can. Staying past 11 minutes should sometimes pay | Not sized |
 | **A choice when you catch a kererū** | Now it's a sack of papers or a productive mood, by luck. You'd pick | Not sized |
