@@ -313,6 +313,9 @@ const TOPICAL=[
  [s=>s.seats>120,["Party wins more seats than it won. Explainer runs to nine pages.","Parliament runs out of chairs. Newest members bring own stools."]]
 ];
 
+// This week's headlines, from headlines.json. long: the most letters in one. max: the most that run at once. days: how long one lasts if nobody takes it out
+const PRESS={file:"headlines.json",long:82,max:12,days:35};
+
 // The Opposition. Points are poll points out of 100
 const RIVAL="The Other Lot";
 const OPP={start:35,rest:24,pull:.35, // where they settle: rest, plus pull for each point your approval is under 55
@@ -631,5 +634,5 @@ const VISITS={key:"A-EU-6433739578",site:"hgd69ghg8t-lgtm.github.io"};
 // ver is major.minor.fix, which players do see. A release whose ver doesn't end in .0 is a fix, and doesn't open the screen by itself.
 // A new major or minor release replaces everything in this list. A fix goes on top. CHANGELOG.md keeps the older ones
 const CHANGES=[
- {v:40,ver:"1.4.0",n:"Consultation Draft",add:["At 40 seats, halfway to your first clause, you can put one on trial. Pick one of three. Submissions have closed."]}
+ {v:42,ver:"1.5.0",n:"Unnamed Sources",add:["Fresh headlines every week, inspired by the real news. Names are withheld, mostly out of kindness."]}
 ];

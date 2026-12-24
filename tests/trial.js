@@ -30,8 +30,9 @@ r=await ev(()=>{setTab('elect');paint();return [S.laws.join(),onTrial(),sources(
 r=await ev(()=>{load({seats:90});const plain=(convene(),/on trial/.test($('dlg').textContent));$('dlg').close();runConvention();const marks=/had the draft/.test($('dlg').textContent);return [plain,marks]});T('someone who never had one sees none of that',!r.some(Boolean),r);await ev(()=>{S.picks=0;$('dlg').close()});
 
 /* ---- saves ---- */
-r=await ev(old=>Object.keys(old).flatMap(v=>{const g=S=clean(old[v]);step(1);S.pending=false;S.picks=0;paint();return g.trial===null&&g.seats===old[v].seats&&!onTrial()?[]:[v]}),OLD);T('older saves open, with nothing on trial',!r.length,r);
+r=await ev(old=>Object.keys(old).filter(v=>v!=='v40').flatMap(v=>{const g=S=clean(old[v]);step(1);S.pending=false;S.picks=0;paint();return g.trial===null&&g.seats===old[v].seats&&!onTrial()?[]:[v]}),OLD);T('older saves open, with nothing on trial',!r.length,r);
 r=await ev(old=>['v38','v39'].map(v=>{S=clean(old[v]);S.brief=null;return [S.seats,trialDue()].join()}),OLD);T('and a game between 40 and 80 seats is offered one',r.join()==='53,true,72,true',r);
+r=await ev(old=>{S=clean(old.v40);return [S.trial,!!onTrial(S),trialDue()].join()},OLD);T('a save from 1.4.0 keeps its draft on trial',r==='round,true,false',r);
 r=await ev(()=>['stamp','nope',7,{},['pencil'],'bird'].map(trial=>clean({...JSON.parse(JSON.stringify(fresh())),trial}).trial));T('only a real draft is kept from a save',r.slice(0,5).every(x=>x===null)&&r[5]==='bird',r);
 
 /* ---- by hand, on each kind of screen ---- */

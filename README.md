@@ -20,9 +20,9 @@ Nothing to download, and it saves as you go. Click the Beehive. You're the Prime
 
 ## Hot off the photocopier
 
-**Version 1.4.0: Consultation Draft**
+**Version 1.5.0: Unnamed Sources**
 
-- At 40 seats, halfway to your first clause, you can put one on trial. Pick one of three. Submissions have closed.
+- Fresh headlines every week, inspired by the real news. Names are withheld, mostly out of kindness.
 
 Earlier releases are in the [change log](CHANGELOG.md).
 
