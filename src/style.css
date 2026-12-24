@@ -87,7 +87,7 @@ dialog h2,dialog p,.coach h2,.toast{overflow-wrap:anywhere}
 .tray.empty{height:auto;padding:12px 14px 9px;background:#205244;color:var(--mint);justify-content:center;text-align:center}
 .choices{margin-top:auto;display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .choices button{background:var(--mint);border-radius:3px;padding:7px 10px 4px;text-align:left;font-weight:700;font-size:15px;line-height:1.2}
-.choices .wide{grid-column:1/-1}dialog .want.no b{text-decoration:line-through}dialog .want.no{background:#EEF2F0}dialog .opt.sign{background:var(--kowhai)}dialog .opt.sign:hover{background:#FFD04A}
+.choices .wide{grid-column:1/-1}dialog .how+.opt{margin-top:14px}dialog .want.no b{text-decoration:line-through}dialog .want.no{background:#EEF2F0}dialog .opt.sign{background:var(--kowhai)}dialog .opt.sign:hover{background:#FFD04A}
 .choices button:hover{background:#B4D3C4}
 .choices span{display:block;font-weight:500;font-size:14px}
 .news{flex:none;background:var(--paper);color:var(--ink);font-weight:600;padding:9px 20px 6px;font-size:15px;min-height:52px;display:flex;align-items:center}
@@ -190,14 +190,14 @@ ul.plain{margin:8px 0 0;padding-left:20px}ul.plain li{margin:4px 0}
 dialog{border:0;border-radius:5px;padding:26px 28px 24px;max-width:520px;width:calc(100% - 28px);background:var(--paper);color:var(--ink);border-top:10px solid var(--copper)}
 dialog::backdrop{background:rgba(9,32,30,.72)}
 dialog h2{text-wrap:balance;font-size:28px;font-weight:900;line-height:1.1;letter-spacing:-.02em;margin-bottom:8px}
-dialog .opt{display:block;width:100%;text-align:left;background:var(--mint);border-radius:4px;padding:11px 14px 8px;margin-top:8px;line-height:1.3}
-dialog .opt:hover{background:#B4D3C4}
+:is(dialog .opt,.bring){display:block;width:100%;text-align:left;background:var(--mint);border-radius:4px;padding:11px 14px 8px;margin-top:8px;line-height:1.3}
+:is(dialog .opt,.bring):hover{background:#B4D3C4}
 /* The way out of a box, which show() marks, stays at the foot while the rest scrolls behind it. Sticking is measured from inside the box's padding, so 0 leaves that padding (--foot) under the button, and the two strips hide what passes above and below it. They sit behind the button's own outline, and --edge and --ring hide the outline of anything passing behind */
 dialog{--foot:24px;--edge:-6px 0 var(--paper),6px 0 var(--paper);--ring:0 0 0 6px var(--paper)}
 dialog .wayout{position:sticky;bottom:0;z-index:1;box-shadow:var(--ring)}
 dialog .wayout::before,dialog .wayout::after{content:"";position:absolute;z-index:-1;left:0;right:0;background:var(--paper);box-shadow:var(--edge);pointer-events:none}
 dialog .wayout::before{bottom:100%;height:8px}dialog .wayout::after{top:100%;height:calc(var(--foot)/var(--zoom,1))}
-dialog .opt b{display:block;font-weight:800;font-size:17px}
+:is(dialog .opt,.bring) b{display:block;font-weight:800;font-size:17px}
 dialog :focus-visible{outline-color:var(--copper)}
 .toast{position:fixed;left:50%;top:5px;transform:translate(-50%,-20px);opacity:0;background:var(--ink);color:var(--paper);padding:12px 18px 9px;border-radius:4px;font-weight:700;pointer-events:none;transition:.25s;z-index:20;width:max-content;max-width:calc(100% - 28px);box-shadow:0 6px 24px rgba(0,0,0,.35)}
 .toast.show{opacity:1;transform:translate(-50%,0)}
@@ -348,7 +348,7 @@ dialog .eve .go{grid-area:go;margin:0;padding:14px 16px 10px;text-align:center;c
 .hc :is(.pn,.seg,.spk,.xtra summary,.kb button,.front){box-shadow:inset 0 0 0 1.5px #9FC2B4}.hc .pn .w{box-shadow:inset 0 0 0 3px #fff}.hc .pn[aria-checked=false] .w svg{stroke:#fff}
 .hc :is(.dept .ds,.up span,.hon.no,.act:disabled,.act.off,.btn:disabled){color:#fff}
 .hc :is(.act,.btn,.price,.bulk button,.goals,.region,.big,.opt,.choices button){box-shadow:inset 0 0 0 1.5px #9FC2B4}
-.hc :is(.opt,.choices button){background:#fff;box-shadow:inset 0 0 0 2px #000}
+.hc :is(.opt,.bring,.choices button){background:#fff;box-shadow:inset 0 0 0 2px #000}
 .hc :is(.dept,.up,.hon,.rec dt,.rec dd,.region li,.goals .dare){border-color:#9FC2B4}
 .hc .act:disabled,.hc .act.off,.hc .tray.empty{background:#0A211B}.hc .wx,.hc .hills{opacity:.35}
 
@@ -388,7 +388,7 @@ html:not(.ph) .toast{left:28%}
 .keep.bad{background:var(--kowhai)}
 .kb{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px}.kb button{background:var(--leather);color:var(--paper);border-radius:4px;padding:13px 6px 10px;font-weight:800;font-size:17px;line-height:1.2}.kb button:hover{background:var(--leather-deep)}
 .kb .last{grid-column:1/-1}.kb .last small{display:block;font-weight:600;font-size:14px;line-height:1.35;margin-top:2px;opacity:.9}
-.kb button:focus-visible{outline-color:var(--copper)}
+.kb button:focus-visible{outline-color:var(--copper)}#homeB{grid-column:1/-1}
 .tell{position:relative;display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;align-items:center;text-decoration:none;color:var(--ink);background:var(--kowhai);border-radius:4px;padding:9px 16px 7px;margin-top:8px;line-height:1.3}
 .tell:hover{background:#FFD04A}.tell b{display:block;font-weight:900;font-size:18px}.tell small{font-size:14px;font-weight:600}.tell svg{width:36px;height:36px;margin-left:4px}
 .xtra{margin-top:12px}.xtra summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;background:var(--leather-deep);border-radius:4px;padding:13px 14px 10px;font-weight:800}
@@ -464,6 +464,13 @@ html:not(.ph) .toast{left:28%}
 .ph .coach :is(#coGo,#coSkip){min-height:44px}.ph .cofoot{margin-top:8px}.ph .coach .cobar{margin-top:10px}
 .ph .coach.first:not([hidden]){inset:0;width:auto;max-width:none;max-height:none;border-radius:0;z-index:30;display:flex;flex-direction:column;padding:calc(24px + env(safe-area-inset-top)) calc(22px + env(safe-area-inset-right)) calc(18px + env(safe-area-inset-bottom)) calc(22px + env(safe-area-inset-left))}
 .ph .first h2{font-size:29px}.ph .first p{font-size:18px;line-height:1.4}.ph .first .how{margin-top:22px;gap:16px;font-size:18px}.ph .first .cofoot{margin-top:auto;padding-top:16px;flex:none}.ph .first #coGo{padding:15px 30px 12px;font-size:18px}
+/* opened from the Home Screen, there's one more button to fit. With large text or little room, it's just the title */
+.ph .bringing .how{margin-top:16px;gap:11px}.ph .bringing .bring{margin:16px 0 8px}.ph .welcome .first.bringing .cofoot{padding-top:4px}.ph:is(.big1,.big2) .bringing .bring{margin:4px 0 6px;padding:9px 12px 6px}.ph:is(.big1,.big2) .bringing .bring b{font-size:14.5px}.ph:is(.big1,.big2) .bringing .bring span{display:none}
+.side .bringing .how{margin-top:8px;gap:6px}.side .bringing .bring{margin-top:10px}
+@media (max-height:600px){
+.ph .bringing .bring{padding:9px 12px 6px;margin-top:10px}.ph .welcome .first.bringing .cofoot{padding-top:0}.ph:not(.side) .bringing h2{font-size:24px}.ph:not(.side) .bringing :is(p,.how){font-size:16px;line-height:1.3}.ph:not(.side) .bringing .how{margin-top:10px;gap:7px}.ph:not(.side) .bringing .how svg{width:32px;height:32px;padding:5px}}
+@media (max-width:345px){.ph.big2 .bringing .bring b{font-size:13px}}
+@media (max-height:340px){.side .bringing .bring span{display:none}.side .bringing h2{font-size:20px}.side .welcome .bringing :is(p,.how){font-size:14px;line-height:1.25}.side .welcome .bringing .how{margin-top:6px;gap:4px}.side .welcome .bringing .how svg{width:24px;height:24px;padding:4px}.side .bringing .bring{margin-top:6px}.side .bringing .bring b{font-size:14.5px}.side .bringing #coGo{padding:9px 18px 6px;font-size:15px}}
 .ph .name .named{margin-top:12px}.ph .name .named label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.ph .name .named input{font-size:20px;padding:13px}.ph .name .cofoot{margin-top:0}
 .ph .welcome .scene{position:fixed;inset:0 0 var(--sheet,50%);z-index:29;padding:calc(14px + env(safe-area-inset-top)) 0 0}.ph .welcome .news{display:none}.ph .welcome .tally{position:absolute;inset:0 0 auto;height:0}.ph .welcome .beta{margin-top:calc(12px + env(safe-area-inset-top))}.ph .welcome .lobby>*{visibility:visible}
 .ph .welcome .coach.first:not([hidden]){top:auto;max-height:calc(100% - 128px);padding-top:18px}
