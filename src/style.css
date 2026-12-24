@@ -58,7 +58,7 @@ h1,h2,h3,p{margin:0}
 .poll b{text-align:right}
 .tray.hot{border-top:6px solid #D9482B;padding-top:8px}.tray.empty{border-top:0}
 .goals .dare{border-top:1px solid #34705D;padding-top:5px}
-:is(#conL,#taleL) .hon{padding-right:8px}:is(#conL,#taleL) .hon::after{content:none}
+:is(#conL,#taleL) .hon{padding-right:8px}:is(#conL,#taleL) .hon::after{content:none}#conL .try b{padding-right:80px}#conL .try::after{content:"On trial";top:12px;transform:none}
 .legacy{display:block;width:100%;border-radius:4px;margin:4px 0 2px}
 a.opt,a.btn{color:inherit;text-decoration:none}a.btn{display:inline-block}
 dialog{max-height:calc(100dvh - 28px);overflow:auto}dialog,.coach{overscroll-behavior:contain}
@@ -210,7 +210,7 @@ dialog.wide3{max-width:860px}.buds{display:grid;grid-template-columns:repeat(3,m
 dialog .bud{margin:0;padding:16px 16px 14px;display:flex;flex-direction:column}dialog .bud b{font-size:20px;font-weight:900;line-height:1.12;text-wrap:balance}
 .joke{display:block;margin:4px 0 12px;line-height:1.3}.bud .joke{flex:1;color:#3D544F}
 .gain,.loss{position:relative;display:grid;grid-template-columns:12px minmax(0,1fr);gap:8px;align-items:baseline;line-height:1.25;padding:7px 0 3px;font-weight:700}.gain svg,.loss svg{width:12px;height:12px;fill:currentColor}
-.bud .gain{border-top:1px solid #9FC2B4}.bud .gain svg{color:#1E5A49}.bud .loss{color:#8C3A22}
+.bud .full{padding:3px 0 4px 20px;min-height:calc(2.6em + 7px);font-size:16px;line-height:1.3;color:#3D544F}.bud .gain{border-top:1px solid #9FC2B4}.bud .gain svg{color:#1E5A49}.bud .loss{color:#8C3A22}
 dialog .hugh{margin-top:12px;padding:10px 14px 8px;border-left:5px solid var(--copper);background:#EEF2F0}dialog .topic.best{background:var(--kowhai)}dialog .topic.best:hover{background:#FFD04A}dialog .gone{font-size:15px;color:#3D544F;margin-top:12px}dialog .later{background:var(--paper);box-shadow:inset 0 0 0 1.5px #9FC2B4,var(--ring);text-align:center}
 .budnow{background:var(--leather-deep);border-radius:4px;padding:14px 16px 10px;margin:8px 0 12px}.budnow>b{font-size:20px;font-weight:900}.budnow .gain{color:var(--kowhai)}.budnow .loss{color:var(--mint)}
 /* the last scene */
@@ -222,7 +222,7 @@ dialog .hugh{margin-top:12px;padding:10px 14px 8px;border-left:5px solid var(--c
 .ink.land{animation:land .22s cubic-bezier(.5,0,.9,.5) backwards}.ink.under{color:#7A4A3A}.ink.fades{right:34px;top:-7px;opacity:.28;transform:rotate(4deg)}
 @keyframes land{from{transform:rotate(-7deg) scale(2.1);opacity:0}}
 dialog h3{font-size:18px;font-weight:800;margin-top:14px}
-.hc .budnow{box-shadow:inset 0 0 0 1.5px #9FC2B4}.hc :is(.bud .joke,dialog .gone){color:#000}.hc .bud .loss{color:#7A2F17}
+.hc .budnow{box-shadow:inset 0 0 0 1.5px #9FC2B4}.hc :is(.bud :is(.joke,.full),dialog .gone){color:#000}.hc .bud .loss{color:#7A2F17}
 #p-reg.shut>:not(h2,#regShut),#p-reg:not(.shut)>#regShut{display:none}#regShut p+p{margin-top:8px}.lock svg{vertical-align:-1px}
 /* ---- why panels and results ---- */
 .why{position:relative;flex:none;padding:3px 9px 1px;border-radius:3px;background:var(--leather-lit);color:var(--paper);font-size:14px;font-weight:700;line-height:1.3}.why::after{content:"";position:absolute;inset:-9px -6px}
@@ -504,7 +504,7 @@ html:not(.ph) .toast{left:28%}
 @media (min-width:346px) and (max-width:380px){.ph.big2:not(.side) .traybox{height:320px}}
 @media (max-width:600px){.side .game{grid-template-columns:minmax(0,38%) minmax(0,1fr) auto}.side .tabs{grid-template-columns:66px}.side .tabs button{font-size:11px;letter-spacing:-.02em}.side .nxl{display:none}.side:is(.big1,.big2) .nxm b{font-size:15.5px}.side:is(.big1,.big2) .nxm span{font-size:13.5px}.side.big2 .aim-line{font-size:14.5px}}
 .ph .touring .scene{padding-bottom:var(--card,0)}.ph .touring .desk{display:none}.side .touring .scene{padding-bottom:0}
-.ph .buds{grid-template-columns:1fr;gap:8px}.side .tabs .dot.secs{left:auto;right:3px;top:2px}
+.ph .buds{grid-template-columns:1fr;gap:8px}.ph .bud .full{min-height:0}.side .tabs .dot.secs{left:auto;right:3px;top:2px}
 /* short phones: what's speeding you up sits over the sky, so the building keeps its room */
 @media (max-height:680px){.ph:not(.side) .boostrow{height:0;overflow:visible;position:relative;z-index:2}.ph:not(.side) .aim-line{margin-top:5px}.ph:not(.side) .tray{padding:8px 11px}.ph:not(.side) .desk{gap:6px;padding-bottom:4px}}
 .ph:is(.big1,.big2):not(.side) .boostrow{height:0;overflow:visible;position:relative;z-index:2}.ph:is(.big1,.big2) .desk{gap:6px;padding-bottom:4px}

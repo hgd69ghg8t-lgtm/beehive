@@ -18,17 +18,9 @@ Nothing to download, and it saves as you go. Click the Beehive. You're the Prime
 
 ## Hot off the photocopier
 
-**Version 1.3.1**
+**Version 1.4.0: Consultation Draft**
 
-- Settings has an info button, with the version and what we count.
-
-**Version 1.3.0: Kept on File**
-
-- Start over, or open a copy, and the game you were playing is put away. Settings can bring it back. Prime Ministers rarely get this.
-- A tab left out of sight for two minutes now counts as time away. The public service had noticed you'd gone.
-- The Minister for Automatic Doors' stamps count up to five times over. The doors had been running the country.
-- If a saved game can't be opened, the game says so and keeps the damaged copy.
-- Sound comes back after a phone call or a locked screen.
+- At 40 seats, halfway to your first clause, you can put one on trial. Pick one of three. Submissions have closed.
 
 Earlier releases are in the [change log](CHANGELOG.md).
 
