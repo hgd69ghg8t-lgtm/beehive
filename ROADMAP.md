@@ -168,13 +168,9 @@ They hold these by id, so never rename or reuse one: reforms, ministers, partner
 
 ## What's next
 
-1. **Version 1.0.0, “Matters Arising”.** Governments that can fall, briefings that come back, results region by region, and a second half with its own ideas. It's finished on the branch `next` and in beta. Before it goes to `main`:
-   - The beta runs for seven days with only fixes, until about 2 pm on 31 December 2026.
-   - Testing is done: an iPhone, an Android phone, a Mac and three new players, with no problems.
-   - The owner plays it, merges it, tags it `v1.0.0` and publishes the GitHub release.
-2. **Two weeks after that,** read the feedback and choose what to fix.
-3. **A squarer Beehive.** Redraw the building with the ridged, square edges of the real one, in the same style and colours. There's a draft, not yet approved. It gets its own release.
-4. **Ideas not yet agreed,** below.
+1. **Feedback on version 1.0.0.** Fix anything broken as it turns up. After two weeks, read all of it and choose what to change.
+2. **A squarer Beehive.** Redraw the building with the ridged, square edges of the real one, in the same style and colours. There's a draft, not yet approved. It gets its own release.
+3. **Ideas not yet agreed,** below.
 
 For later play tests, [PLAYTEST.pdf](PLAYTEST.pdf) is the guide. It passes if a new player can say what to do next, and why, without help.
 
