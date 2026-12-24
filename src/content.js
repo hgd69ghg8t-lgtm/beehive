@@ -552,7 +552,8 @@ const FLASH={
   urgency:["House sits late. Pizza order now needs its own bill"],
   ribbon:["Ribbon cut in {R}. Ribbon industry reports strong quarter","{R} opens new facility. Mayor cries, blames the wind"],
   grumpy:["{R} is not angry, just disappointed. It is also angry"],
-  bird:["Kererū seen leaving scene, wobbling"]
+  bird:["Kererū seen leaving scene, wobbling"],
+  table:["Coalition partner “fine with it”, says so for 40 minutes on breakfast radio"]
 };
 // Things overheard around the building. Shown like headlines
 const QUOTES=[
@@ -653,5 +654,5 @@ const VISITS={key:"A-EU-6433739578",site:"hgd69ghg8t-lgtm.github.io"};
 // ver is major.minor.fix, which players do see. A release whose ver doesn't end in .0 is a fix, and doesn't open the screen by itself.
 // A new major or minor release replaces everything in this list. A fix goes on top. CHANGELOG.md keeps the older ones
 const CHANGES=[
- {v:44,ver:"1.6.0",n:"Bring Your Own Chair",add:["Coalition partners may now want a minister of their own in your cabinet. You can say no. They've already brought the chair."],better:["On most phones held upright, the in-tray pops up over the foot of the Beehive, closer to your thumb. The thumb was consulted."]}
+ {v:44,ver:"1.6.0",n:"Bring Your Own Chair",add:["Coalition partners may now want a minister of their own in your cabinet. You can say no. They've already brought the chair."],better:["On most phones held upright, the Beehive sits lower, closer to your thumb, and the in-tray pops up over it. The thumb was consulted."]}
 ];
