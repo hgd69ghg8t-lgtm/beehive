@@ -616,11 +616,14 @@ const TIPS=[
 // The feedback form. The numbers are the form's own names for two of its questions
 const FORM={url:"https://docs.google.com/forms/d/e/1FAIpQLSf7CXhbALP9frjocFkzS1TwrVk9SF79pSDSEVCwradYfENaTg/viewform?usp=pp_url",device:"entry.1901406207",version:"entry.1381161421",
   vote:"One election down. Any feedback? “Tell the Beehive” is in Settings.",end:"If you have thoughts on how it went, “Tell the Beehive” is in Settings. We read it all."};
+// The visitor count, kept by Aptabase. The key is public: it can add to the count, but not read it. With no key, nobody is counted
+const VISITS={key:"A-EU-6433739578",site:"hgd69ghg8t-lgtm.github.io"};
 // What's new. The screen shows only the latest release, and any fixes since.
 // v is the build count, up by one each release. Players never see it, but it decides who gets the screen.
 // ver is major.minor.fix, which players do see. A release whose ver doesn't end in .0 is a fix, and doesn't open the screen by itself.
 // A new major or minor release replaces everything in this list. A fix goes on top. CHANGELOG.md keeps the older ones
 const CHANGES=[
+ {v:39,ver:"1.3.1",add:["Settings has an info button, with the version and what we count."]},
  {v:38,ver:"1.3.0",n:"Kept on File",add:["Start over, or open a copy, and the game you were playing is put away. Settings can bring it back. Prime Ministers rarely get this."],
   better:["A tab left out of sight for two minutes now counts as time away. The public service had noticed you'd gone.","The Minister for Automatic Doors' stamps count up to five times over. The doors had been running the country.","If a saved game can't be opened, the game says so and keeps the damaged copy."],
   fix:["Sound comes back after a phone call or a locked screen."]}

@@ -18,6 +18,10 @@ Nothing to download, and it saves as you go. Click the Beehive. You're the Prime
 
 ## Hot off the photocopier
 
+**Version 1.3.1**
+
+- Settings has an info button, with the version and what we count.
+
 **Version 1.3.0: Kept on File**
 
 - Start over, or open a copy, and the game you were playing is put away. Settings can bring it back. Prime Ministers rarely get this.
@@ -41,6 +45,18 @@ Most useful to know:
 - What made you laugh?
 
 All feedback will be read, and none of it will be referred to a working group.
+
+## Privacy
+
+The online game counts visits, so we know how many people play and where they give up. It tells us:
+
+- when the game is opened, by someone new or someone coming back, and which site they came from
+- the first time a player gets past the tour, their first election, their fifth term, their first and third clauses, and the end
+- the country and region, the kind of device and browser, and the version of the game
+
+It never sends your name or your saved game, and it uses no cookies. [Aptabase](https://aptabase.com/legal/privacy) keeps the count, and says it never stores IP addresses.
+
+It's always on, so there's no switch for it in the game.
 
 ## Credits
 

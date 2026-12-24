@@ -123,7 +123,7 @@ To run them again: `node tests/pacing.js`, or `node tests/habits.js` for five st
 | Where | What |
 |---|---|
 | Chromium | Every test, on every pull request |
-| Firefox and WebKit | 56 checks each, on version 1.3.0. WebKit is the engine inside Safari, but it isn't Safari |
+| Firefox and WebKit | 56 checks each, on version 1.3.1. WebKit is the engine inside Safari, but it isn't Safari |
 | A real iPhone | Versions 29 and 30, and the 1.0.0 beta on an iPhone 17 Pro, by the owner |
 | A real Android phone | Version 30, by the owner, and the 1.0.0 beta |
 | A real Mac | The 1.0.0 beta |
@@ -138,7 +138,7 @@ To run them again: `node tests/pacing.js`, or `node tests/habits.js` for five st
 - what each partner `wants`
 - the walkthrough's steps
 
-They hold these by id, so never rename or reuse one: reforms, ministers, partners, clauses, challenges, promises, Budgets, tips, stories and their parts, bills, the Other Leader's lines, and the kinds of goal. Never change the save name, `beehive-save-v1`.
+They hold these by id, so never rename or reuse one: reforms, ministers, partners, clauses, challenges, promises, Budgets, tips, stories and their parts, bills, the Other Leader's lines, the kinds of goal, and the steps in the visitor count (`MILES`). Never change the save name, `beehive-save-v1`.
 
 The browser holds four more things beside the save, each named after it: `-last` is the game put away when you start over or open a copy, `-unreadable` is a save that couldn't be opened, `-kept` counts how often the browser has been asked to keep the game's storage, and `-tab` says which tab is playing. The beta has its own of each. A game put away is a whole save, so everything above applies to it too.
 
@@ -158,6 +158,8 @@ The browser holds four more things beside the save, each named after it: `-last`
 
 **The feedback form** accepts only `Computer`, `Tablet` or `Mobile`, spelt exactly like that. `device()` sends nothing when it isn't sure. The game doesn't say where the form is kept, which is the owner's choice.
 
+**The visitor count.** `VISITS` in `src/content.js` holds the key, and `report()` in `src/game.js` sends it. It sends `opened`, then each of `MILES` the first time a player gets there. Don't send anything else without changing what `about()` and the README tell players. Aptabase's free plan stops counting at 20,000 a month, so count steps, not presses. Only the live address counts: never the beta, a downloaded copy or a test.
+
 **Budgets.** One that can't help is never offered, using its `can` rule. A new challenge that switches something off may need one too. The three on offer are saved, so reloading doesn't change them.
 
 **Phones.** Give anything you press 44px, and run `tests/phone-sizes.js`. It looks for anything cut off, covered or too small.
@@ -168,7 +170,8 @@ The browser holds four more things beside the save, each named after it: `-last`
 
 ## Why it works this way
 
-- **One file, no server.** Anyone can keep a copy, and nothing about a player leaves their device unless they send it.
+- **One file, no server.** Anyone can keep a copy. The live game counts visits and how far players get. Nothing else about a player leaves their device unless they send it.
+- **The visitor count says how far, not who.** The owner chose [Aptabase](https://aptabase.com) on 24 December 2026, to see how many people play and where they stop. It never gets the prime minister's name or the save. It's always on, which was also the owner's choice, and the info button in Settings says what it counts.
 - **One thing at a time.** Players said it was overcrowded. So there are five tabs, briefings and incidents take turns, and new things arrive a term at a time.
 - **Say it before you press it.** Most early feedback was that people couldn't tell what something did. Buttons show their result first, and “Why?” explains papers and approval.
 - **An election can be called after 11 minutes,** so a term is at least 14 with the campaign. Terms had once shrunk to about 3 minutes, too short for a Budget, a promise or a debate to matter. Fewer, longer terms make each one count, and clauses at 80 seats keep the whole game about as long.
