@@ -123,7 +123,7 @@ const ALONE={id:"alone",n:"Govern alone",d:"You have the numbers. Everything pro
 const SLOTS=[1,10,25,45,61,90];
 const MINISTERS=[
  {id:"stat",n:"Minister of Stationery",d:"Stamping by hand counts five times over.",fx:{click:5}},
- {id:"auto",n:"Minister for Automatic Doors",d:"Stamps five papers a second on your behalf."},
+ {id:"auto",n:"Minister for Automatic Doors",d:"Stamps five papers a second on your behalf. Each counts up to five times over."},
  {id:"freeze",n:"Minister for Hiring Freezes",d:"Hiring costs 10% less. The freeze has exceptions.",fx:{cost:.9}},
  {id:"news",n:"Minister of Good News",d:"Announcements lift approval by 3 more points.",fx:{ann:3}},
  {id:"pop",n:"Minister for Kissing Babies",d:"Approval settles 10 points higher when left alone.",fx:{base:10}},
