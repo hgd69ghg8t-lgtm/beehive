@@ -441,7 +441,7 @@ function offerSeat(){
   const m=guest(),p=partner();
   show(`<h2>One more thing</h2><p>${p.n} would like a seat at the cabinet table. They've brought their own minister, and their own chair.</p>
    <p style="margin-top:8px"><b>${m.n}.</b> Responsible for ${m.d}.</p><p style="margin-top:8px">If they do something silly, it will cost you approval.</p>
-   <button class="opt" data-x="y"><b>Make room at the table</b>${m.does}, until the election or until you let them go.</button><button class="opt" data-x="n"><b>Keep the table as it is</b>They'll understand. They'll say so on breakfast radio.</button>`,x=>{
+   <button class="opt" data-x="y"><b>Make room at the table</b>${m.does}, until the election, or until they go.</button><button class="opt" data-x="n"><b>Keep the table as it is</b>They'll understand. They'll say so on breakfast radio.</button>`,x=>{
     S.met=[...S.met.filter(id=>id!==m.id),m.id];S.guest=x==="y"?{m:m.id,at:"in",w:Math.random()<GUEST.good?1e9:spell(GUEST.first)}:null;
     save();$("dlg").close();if(x==="y"){sound("buy");toast(`Welcome to cabinet, ${m.n}.`)}paint();
   },true,{sure:true});

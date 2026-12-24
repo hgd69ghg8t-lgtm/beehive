@@ -464,7 +464,7 @@ html:not(.ph) .toast{left:28%}
 /* a phone with room, held upright: the two buttons sit by your thumb, and whatever lands in the in-tray stands on them, over the foot of the Beehive. ground() sets .pop */
 .pop .desk{flex:none!important;overflow:visible!important}
 .pop .traybox{position:absolute;z-index:3;left:12px;right:12px;bottom:calc(100% + 8px);display:flex;align-items:flex-end;pointer-events:none}
-.pop .tray{flex:1;min-width:0;height:auto;max-height:100%;pointer-events:auto;box-shadow:0 2px 0 rgba(0,0,0,.25),0 10px 28px rgba(0,0,0,.45)}.pop .tray .choices{margin-top:4px}.pop .tray.empty:not(.note){display:none}
+.pop .tray{flex:1;min-width:0;height:auto;pointer-events:auto;box-shadow:0 2px 0 rgba(0,0,0,.25),0 10px 28px rgba(0,0,0,.45)}.pop .tray .choices{margin-top:0}.pop .tray.empty:not(.note){display:none}
 /* the other tabs */
 .ph .pane{overflow:auto;overscroll-behavior:contain;padding:12px 14px 20px}.ph .subs{margin:10px 14px;flex:none}.ph .subs button{min-height:44px;padding:9px 4px 6px}.ph .subs:not([hidden])~.pane{padding-top:12px;border-top:1px solid #34705D}
 .ph .long{max-height:none;overflow:visible;padding-right:0}.ph .bulk span{display:none}.ph .sw button{padding:12px 16px 9px;min-width:46px}.ph .bulk .all{min-height:44px;padding:7px 4px 4px}
@@ -1121,24 +1121,24 @@ const SCANDALS=[
 // What each minister might say on breakfast radio
 const LATE=["Prime Minister answers all three questions with “I'll have to come back to you on that”","Prime Minister arrives at question time holding someone else's lunch order","Officials found outside the House, still waving the briefing notes","Prime Minister reads out the parking receipt, asks for it to be tabled"];
 // A partner sometimes wants a minister of their own at the table. d: what they look after. fx works as it does for reforms, and does says it in words.
-// oops: the silly thing, after "The minister ". h: the headline for it. bye: the headline when they go
+// oops: the silly thing, after "They ". h: the headline for it. bye: the headline when they go
 const GUEST={odds:.5,good:.25,first:[120,420],again:[180,480],back:-5,go:-2,out:-3}; // how often they ask, how often one behaves all term, seconds until something silly, and the approval it costs
 const GUESTS={
  farm:[
-  {id:"gates",n:"Minister for Gates",d:"every gate, and whether it was open or closed when we found it",fx:{urgCd:-30},does:"Urgency is ready 30 seconds sooner",oops:"left every gate open. There are sheep in the lobby, and they've been given lanyards",h:"Sheep in Beehive lobby. Minister for Gates says gate was like that",bye:"Minister for Gates let go, leaves it open on the way out"},
-  {id:"mud",n:"Minister for Mud",d:"the nation's mud, its quality and its whereabouts",fx:{lo:1.1},does:"Levels 1 to 5 process 10% more",oops:"drove a tractor to question time, and then into question time",h:"Tractor parked in debating chamber. Speaker rules it out of order, and out of diesel",bye:"Minister for Mud let go. Carpet to follow"},
+  {id:"gates",n:"Minister for Gates",d:"every gate, and whether it was open or closed when we found it",fx:{urgCd:-30},does:"Urgency is ready 30 seconds sooner",oops:"left every gate open. There are sheep in the lobby, and they've been given lanyards",h:"Sheep in Beehive lobby. Minister for Gates says gate was like that",bye:"Minister for Gates let go, leaves gate open on way out"},
+  {id:"mud",n:"Minister for Mud",d:"the nation's mud, its quality and its whereabouts",fx:{lo:1.1},does:"Levels 1 to 5 process 10% more",oops:"drove a tractor up the steps of Parliament. It can't find reverse",h:"Tractor driven up Parliament's steps. Police ask it to back down",bye:"Minister for Mud let go. Steps to be hosed down"},
   {id:"dogs",n:"Minister for Working Dogs",d:"dogs with jobs, and jobs for the other dogs",fx:{click:1.25},does:"Stamping by hand counts 25% more",oops:"let a sheepdog count the votes. It has rounded up 14 members and won't give them back",h:"Sheepdog rounds up 14 members, holds them in corner of chamber",bye:"Minister for Working Dogs told to stay, then told to go"}],
  compost:[
-  {id:"leftovers",n:"Minister for Leftovers",d:"anything with cling film on it",fx:{cost:.95},does:"Hiring costs 5% less",oops:"composted the only copy of the Budget, and says it's doing very well",h:"Only copy of Budget composted. Treasury expects strong growth",bye:"Minister for Leftovers let go, labelled, and put at back of fridge"},
-  {id:"worms",n:"Minister for Worms",d:"40,000 hard-working staff, nearly all of them worms",fx:{decay:.85},does:"Approval slips 15% slower",oops:"gave the worms a conscience vote. The count is taking some time",h:"Worms given conscience vote. Worms split",bye:"Minister for Worms let go. Worms stay on in senior roles"},
-  {id:"buckets",n:"Minister for Buckets",d:"saving the shower water, and telling people about it",fx:{base:3},does:"Approval settles 3 points higher",oops:"turned off the hot water to make a point, and can't remember the point",h:"Beehive showers run cold. Minister for Buckets asks nation to feel refreshed",bye:"Minister for Buckets let go. Dripping sound continues"}],
+  {id:"leftovers",n:"Minister for Leftovers",d:"anything with cling film on it",fx:{cost:.95},does:"Hiring costs 5% less",oops:"composted the only copy of the Budget, and say it's doing very well",h:"Only copy of Budget composted. Treasury expects strong growth",bye:"Minister for Leftovers let go, labelled, and put at back of fridge"},
+  {id:"worms",n:"Minister for Worms",d:"40,000 hard-working staff, nearly all of them worms",fx:{decay:.85},does:"Approval slips 15% more slowly",oops:"gave the worms a conscience vote. The count is taking some time",h:"Worms given conscience vote. Worms split",bye:"Minister for Worms let go. Worms stay on in senior roles"},
+  {id:"buckets",n:"Minister for Buckets",d:"saving the shower water, and telling people about it",fx:{base:3},does:"Approval settles 3 points higher",oops:"cut every shower in the Beehive to a trickle. Cabinet now meets with the windows open",h:"Beehive showers cut to a trickle. Ministers asked to sit further apart",bye:"Minister for Buckets let go. Dripping sound continues"}],
  handshake:[
   {id:"firm",n:"Minister for Firm Handshakes",d:"the first four seconds of every meeting",fx:{all:1.05},does:"Everything processes 5% more",oops:"shook on four deals at once, for the same boat ramp",h:"Boat ramp promised to four mayors. All four have shaken on it",bye:"Minister for Firm Handshakes let go, eventually"},
   {id:"scones",n:"Minister for Morning Tea",d:"scones, and who got one",fx:{ann:1},does:"Announcements lift approval by 1 more point",oops:"spent $11,000 on a scone. In fairness, it came with jam",h:"Scone costs nation $11,000. Minister for Morning Tea points to jam",bye:"Minister for Morning Tea let go. Scone kept as evidence"},
   {id:"both",n:"Minister for Both Sides",d:"agreeing with you, and also with them",fx:{urgA:-2},does:"Urgency costs 2 less approval",oops:"voted for a bill and against it, then asked for a recount",h:"Minister for Both Sides votes both ways, loses",bye:"Minister for Both Sides is going, and also staying, says minister"}],
  tunnel:[
   {id:"holes",n:"Minister for Holes",d:"holes, and whatever is at the bottom of them",fx:{hi:1.1},does:"Level 6 and up process 10% more",oops:"started a tunnel in the wrong place. It has come up in the library",h:"New tunnel comes up in library. Librarian asks it to keep noise down",bye:"Minister for Holes let go, leaves large gap"},
-  {id:"shortcuts",n:"Minister for Shortcuts",d:"getting there first, by going underneath",fx:{urgLen:5},does:"Urgency lasts 5 seconds longer",oops:"took a shortcut on Monday and hasn't come out. The search party took it too",h:"Minister for Shortcuts missing in shortcut. Search party also took shortcut",bye:"Minister for Shortcuts let go, was already in car park"},
+  {id:"shortcuts",n:"Minister for Shortcuts",d:"getting there first, by going underneath",fx:{urgLen:5},does:"Urgency lasts 5 seconds longer",oops:"took a shortcut on Monday and haven't come out. The search party took it too",h:"Minister for Shortcuts missing in shortcut. Search party also took shortcut",bye:"Minister for Shortcuts let go, was already in car park"},
   {id:"daylight",n:"Minister for Daylight",d:"daylight, and keeping it out",fx:{cost:.95},does:"Hiring costs 5% less",oops:"had the Beehive's windows bricked up, to help people focus",h:"Beehive windows bricked up. Minister for Daylight can't see the problem",bye:"Minister for Daylight let go, last seen blinking"}]
 };
 const GAFFES={stat:"called email “a passing fad”",auto:"got stuck in a revolving door, live",freeze:"announced a hiring freeze and three vacancies",news:"described the bad news as “pre-good”",pop:"kissed a baby that turned out to be a pumpkin",bird:"named a favourite bird, and it was a seagull",whip:"read out the wrong list of names",house:"moved that breakfast be adjourned",over:"fell asleep during a question about overtime",base:"gave the exact location of the secret basement",deleg:"asked the host to answer for them",chief:"offered the host a job",diary:"turned up on the wrong day, to the wrong station"};
@@ -1375,7 +1375,7 @@ const VISITS={key:"A-EU-6433739578",site:"hgd69ghg8t-lgtm.github.io"};
 // ver is major.minor.fix, which players do see. A release whose ver doesn't end in .0 is a fix, and doesn't open the screen by itself.
 // A new major or minor release replaces everything in this list. A fix goes on top. CHANGELOG.md keeps the older ones
 const CHANGES=[
- {v:44,ver:"1.6.0",n:"Bring Your Own Chair",add:["Coalition partners may now want a minister of their own in your cabinet. You can say no. They've already brought the chair."],better:["On a phone held upright, the in-tray pops up over the foot of the Beehive, closer to your thumb. The thumb was consulted."]}
+ {v:44,ver:"1.6.0",n:"Bring Your Own Chair",add:["Coalition partners may now want a minister of their own in your cabinet. You can say no. They've already brought the chair."],better:["On most phones held upright, the in-tray pops up over the foot of the Beehive, closer to your thumb. The thumb was consulted."]}
 ];
 
 /* ============ the regions ============ */
@@ -1784,7 +1784,7 @@ function favourBrief(){
     ["Agree",{v:FAVOUR.gave,note:W.b||W.d.replace(/^./,x=>x.toLowerCase()).replace(/\.$/,"")},null,()=>done("gave")],
     [`Call ${own?"her":"their"} bluff`,{note:`50/50: ${effect({v:FAVOUR.bluff})}, or ${own?canLose()?"\u22121 confidence":"nothing":`they walk${canLose()?", \u22121 confidence":""}`}`},null,()=>{
       if(Math.random()<.5){done("bluff");toast(`${own?"She":"They"} folded. ${effect({v:FAVOUR.bluff})}.`);return}
-      done("walked");if(!own)seatOut();const c=trust(-1,"walked");sound("wrong");toast(`${own?"She wasn't bluffing.":`${p.n} have walked out. You lose what they give you until the election.`}${c?" Confidence down 1.":""}`)}]]};
+      done("walked");const took=!own&&S.guest;if(took)seatOut();const c=trust(-1,"walked");sound("wrong");toast(`${own?"She wasn't bluffing.":`${p.n} have walked out${took?", and taken their minister":""}. You lose what they give you until the election.`}${c?" Confidence down 1.":""}`)}]]};
 }
 
 /* ---- the other leader ---- */
@@ -2492,7 +2492,7 @@ function offerSeat(){
   const m=guest(),p=partner();
   show(`<h2>One more thing</h2><p>${p.n} would like a seat at the cabinet table. They've brought their own minister, and their own chair.</p>
    <p style="margin-top:8px"><b>${m.n}.</b> Responsible for ${m.d}.</p><p style="margin-top:8px">If they do something silly, it will cost you approval.</p>
-   <button class="opt" data-x="y"><b>Make room at the table</b>${m.does}, until the election or until you let them go.</button><button class="opt" data-x="n"><b>Keep the table as it is</b>They'll understand. They'll say so on breakfast radio.</button>`,x=>{
+   <button class="opt" data-x="y"><b>Make room at the table</b>${m.does}, until the election, or until they go.</button><button class="opt" data-x="n"><b>Keep the table as it is</b>They'll understand. They'll say so on breakfast radio.</button>`,x=>{
     S.met=[...S.met.filter(id=>id!==m.id),m.id];S.guest=x==="y"?{m:m.id,at:"in",w:Math.random()<GUEST.good?1e9:spell(GUEST.first)}:null;
     save();$("dlg").close();if(x==="y"){sound("buy");toast(`Welcome to cabinet, ${m.n}.`)}paint();
   },true,{sure:true});

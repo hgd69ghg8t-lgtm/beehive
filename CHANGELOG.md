@@ -7,7 +7,7 @@ Every release from version 22, newest first. "What's new" in the game shows only
 ## Version 1.6.0: Bring Your Own Chair
 
 - Coalition partners may now want a minister of their own in your cabinet. You can say no. They've already brought the chair.
-- On a phone held upright, the in-tray pops up over the foot of the Beehive, closer to your thumb. The thumb was consulted.
+- On most phones held upright, the in-tray pops up over the foot of the Beehive, closer to your thumb. The thumb was consulted.
 
 ## Version 1.4.2
 
