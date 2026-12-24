@@ -1,6 +1,14 @@
 # Change log
 
-Every release from version 22, newest first. "What's new" in the game has more detail, and goes back further.
+Every release from version 22, newest first. "What's new" in the game shows only the latest.
+
+**We've changed how we number releases.** They used to be counted, up to version 31. The release after that is 1.0.0. The first number goes up when the game plays differently, the second when there's something new, and the third for fixes.
+
+## Version 1.0.0: Matters Arising
+
+- Some briefings now remember what you did, and come back when you've forgotten. Lose the confidence of the House and there's a snap election.
+- Election results come in region by region. Every clause starts a new part of the game, and there's a new ending.
+- Terms are fewer and longer. Promises now cost votes when you break them, starting with ours that they wouldn't.
 
 ## Version 31
 

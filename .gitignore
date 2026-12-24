@@ -4,3 +4,5 @@ __pycache__/
 # Old source copies. Git keeps the history now
 *.zip
 node_modules/
+# Plans the owner keeps off GitHub
+docs/plans/next/

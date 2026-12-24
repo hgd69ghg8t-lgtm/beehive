@@ -2,7 +2,7 @@
 const {chromium,GAME,OLD}=require('./play');(async()=>{const b=await chromium.launch(),errs=[];let bad=0;const T=(n,ok,x='')=>{if(!ok)bad++;console.log((ok?'pass ':'FAIL ')+n,ok?'':x)};
 const open=async(o={})=>{const p=await(await b.newContext({viewport:{width:1366,height:768},...o})).newPage();p.on('pageerror',e=>errs.push(e.message));await p.goto(GAME);await p.evaluate(()=>{releaseBird=()=>{};
  globalThis.load=x=>{$('dlg').open&&$('dlg').close();S=fresh();Object.assign(S,{tut:-1,guide:0,terms:6,seats:30,hungs:1,partner:'farm',cab:['stat','pop'],budget:[2,2,2,2,2],tips:TIPS.map(t=>t.id),own:DEPTS.map((_,i)=>[60,56,52,48,40,30,20,12,4][i]||0),forms:2e9,term:3e11,hon:HONOURS.map((_,i)=>i),goals:[{k:'bird',n:1e9}],nextBrief:1e9,nextMove:1e9,nextAsk:1e9,apv:55,opp:50,age:600,camp:0},x);paint();tray()};
- globalThis.hang=x=>{load(x);const own=S.own;runElection();S.own=[...own];paint()};globalThis.pick=x=>$('dlg').querySelector(`[data-x="${x}"]`).click()});return p};
+ globalThis.hang=x=>{load(x);const own=S.own;runElection();dawn();S.own=[...own];paint()};globalThis.pick=x=>$('dlg').querySelector(`[data-x="${x}"]`).click()});return p};
 const p=await open(),ev=(f,a)=>p.evaluate(f,a);let r;
 r=await ev(()=>{const o={};const t=(k,x)=>{load(x);o[k]=willHang(3)};t('close',{});t('clear',{apv:90,opp:20});t('first',{apv:90,opp:20,hungs:0});t('majority',{seats:59});t('new',{gentle:true,terms:4});t('fifth',{gentle:true,terms:5});return o});
 T('only a close result short of 61 hangs, and the first one always',r.close&&!r.clear&&r.first&&!r.majority&&!r.new&&r.fifth,JSON.stringify(r));

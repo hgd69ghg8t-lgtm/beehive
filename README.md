@@ -4,7 +4,7 @@
 
 Stamp papers. Hire people to stamp papers. Hire consultants to review the papers. Win an election, somehow. Be in the House by 2:00pm.
 
-![The Beehive with its lights on, a ferry briefing waiting, two of five clauses written and a list of floors to hire for](docs/screenshot.png)
+![The Beehive with its lights on, a ferry story that has come back, two of five clauses written and a list of floors to hire for](docs/screenshot.png)
 
 ## Play
 
@@ -23,10 +23,11 @@ It's free, and it saves as you go here too. The two versions keep separate saves
 
 ## Hot off the photocopier
 
-**Version 31**
+**Version 1.0.0: Matters Arising**
 
-- On phones, messages no longer cover the news. Version 30 said this was fixed. The news disagreed.
-- Your first briefing is now a real choice. Honesty is free, for a limited time.
+- Some briefings now remember what you did, and come back when you've forgotten. Lose the confidence of the House and there's a snap election.
+- Election results come in region by region. Every clause starts a new part of the game, and there's a new ending.
+- Terms are fewer and longer. Promises now cost votes when you break them, starting with ours that they wouldn't.
 
 Earlier releases are in the [change log](CHANGELOG.md).
 

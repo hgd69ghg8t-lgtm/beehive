@@ -1,6 +1,7 @@
 // Runs every test, a few at a time. Run: node tests/run.js
 const {spawn}=require("child_process"),fs=require("fs"),path=require("path");
-const jobs=["rules","controls","tour","layout","opposition","ending","names-and-saves","regions","why","announce","budget","calm","term","hung","version","beta","feedback","settings","phone","phone-sizes","short"],AT_ONCE=4;
+const jobs=["parts","rules","controls","tour","layout","opposition","ending","names-and-saves","regions","why","announce","budget","calm","term","hung","version","beta","feedback","settings","phone","phone-sizes","short","confidence","tales","finale"],AT_ONCE=4;
+const ALONE=["night"]; // it times how long the game takes to draw, so nothing else may be running
 let bad=0;const t0=Date.now();
 const run=n=>new Promise(done=>{
   const p=spawn(process.execPath,[path.join(__dirname,n+".js")]);let out="";const stop=setTimeout(()=>{out+="\nCRASH took over 90 seconds";p.kill()},90000);
@@ -9,5 +10,6 @@ const run=n=>new Promise(done=>{
     const wrong=out.split("\n").filter(l=>/^FAIL |CRASH|\bOFF\b|overlap%[1-9]|errs \[ ?['"]/.test(l)||/worst tray overflow \[ [1-9]/.test(l)),ok=code===0&&!wrong.length;
     if(!ok)bad++;console.log(ok?"ok  ":"BAD ",n,wrong.slice(0,6).join("\n      "));done()});
 });
-(async()=>{const q=[...jobs];await Promise.all(Array.from({length:AT_ONCE},async()=>{while(q.length)await run(q.shift())}));
-  console.log(bad?bad+" of "+jobs.length+" failed. See tests/out":"All "+jobs.length+" passed",Math.round((Date.now()-t0)/1000)+"s");process.exit(bad?1:0)})();
+(async()=>{const q=[...jobs];await Promise.all(Array.from({length:AT_ONCE},async()=>{while(q.length)await run(q.shift())}));for(const n of ALONE)await run(n);
+  const all=jobs.length+ALONE.length;
+  console.log(bad?bad+" of "+all+" failed. See tests/out":"All "+all+" passed",Math.round((Date.now()-t0)/1000)+"s");process.exit(bad?1:0)})();

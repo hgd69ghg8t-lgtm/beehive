@@ -33,20 +33,20 @@ function drawWeather(){
 const SOUNDS={
   stamp:[[150,55,.07,.16,0,"triangle"]],buy:[[330,495,.12,.06]],bird:[[520,880,.25,.08]],bell:[[440,440,.5,.09]],
   ribbon:[[392,392,.14,.06],[523,523,.14,.06,.11],[659,659,.3,.07,.22]],
-  vote:[[262,262,.18,.07],[330,330,.18,.07,.15],[392,392,.18,.07,.3],[523,523,.55,.09,.45]],
+  count:[[262,262,.16,.035]],vote:[[262,262,.18,.07],[330,330,.18,.07,.15],[392,392,.18,.07,.3],[523,523,.55,.09,.45]],
   goal:[[523,523,.12,.05],[784,784,.28,.06,.1]],
   scandal:[[220,208,.3,.07,0,"triangle"],[185,155,.55,.08,.24,"triangle"]],
   wrong:[[196,147,.28,.07,0,"triangle"]],
   trip:[[349,440,.12,.05],[440,587,.2,.05,.12]]
 };
 let ac;
-function sound(kind){
+function sound(kind,k=1){ // k: how much higher to play it
   if(!S.vol)return;
   try{
     ac=ac||new (window.AudioContext||window.webkitAudioContext)();
     for(const [a,b,d,v,wait=0,shape="sine"] of SOUNDS[kind]){
       const t=ac.currentTime+wait,o=ac.createOscillator(),g=ac.createGain();
-      o.type=shape;o.frequency.setValueAtTime(a,t);o.frequency.exponentialRampToValueAtTime(b,t+d);
+      o.type=shape;o.frequency.setValueAtTime(a*k,t);o.frequency.exponentialRampToValueAtTime(b*k,t+d);
       g.gain.setValueAtTime(v*S.vol/.7,t);g.gain.exponentialRampToValueAtTime(.001*S.vol,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d);
     }
   }catch{}

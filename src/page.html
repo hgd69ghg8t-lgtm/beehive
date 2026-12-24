@@ -56,7 +56,7 @@
     <div class="top" id="top">
     <div class="approval">
       <div class="line"><b class="bal" id="bal"></b><b>Approval <span id="apv"></span></b><span id="apvx"></span></div>
-      <div class="mrow" id="mrow"><div class="meter" id="apvM"><i id="apvbar"></i><u id="oppMark" hidden></u></div><button class="why" id="whyA" aria-label="See why approval is moving" hidden>Why?</button></div>
+      <div class="mrow" id="mrow"><div class="apvw" id="apvM"><div class="meter"><i id="apvbar"></i><u id="oppMark" hidden></u></div><span class="conf" id="conf" hidden><span id="confL">Confidence</span><i></i><i></i><i></i><span class="sr" id="confS"></span></span></div><button class="why" id="whyA" aria-label="See why approval is moving" hidden>Why?</button></div>
       <div class="term" id="term" aria-label="Parts of this term" hidden><span><i></i><b></b></span><span><i></i><b></b></span><span><i></i><b></b></span></div>
       <p class="day" id="day"></p>
     </div>
@@ -102,11 +102,10 @@
         <div class="poll"><span>You</span><div><i id="pollA"></i></div><b id="pollAn"></b></div>
         <div class="poll them"><span>The Other Lot</span><div><i id="pollB"></i></div><b id="pollBn"></b></div>
         <p id="pollT" style="margin-top:8px"></p></div>
+      <div id="memoBox"><h3>What voters remember</h3><p id="memoT"></p><ul class="memo" id="memo"></ul></div>
       <div id="conBox" hidden><h3 id="conH"></h3><p id="conT"></p><button class="big" id="conB"></button><div id="conL"></div></div>
       <h3>What an election does</h3>
-      <p>After your first term, you can call one from 7 minutes in, and a 3 minute campaign comes first. Your floors, reforms and papers reset. Your cabinet stays, and the more seats you hold, the more staff and reforms you start the next term with. Seats are kept for good, and each one adds 5% to everything you process. Seats past 120 are overhang and add 2%. Higher approval wins more seats, so go to the polls while people like you.</p>
-      <h3>This term's promise</h3>
-      <p id="elProm"></p>
+      <p><span id="elRule"></span> Your floors, reforms and papers reset. Your cabinet stays, and the more seats you hold, the more staff and reforms you start the next term with. Seats are kept for good, and each one adds 5% to everything you process. Seats past 120 are overhang and add 2%. Higher approval wins more seats, so go to the polls while people like you.</p>
       <h3>This term's coalition</h3>
       <p id="elPartner"></p>
       <div id="dareBox" hidden><h3>Challenge terms</h3><p id="dareT" style="margin-bottom:6px"></p><div id="dares"></div><div class="row"><button class="btn" id="dareQ">Drop this term's challenge</button></div></div>
@@ -128,6 +127,7 @@
       <h3>Paperwork</h3><dl class="rec" id="recA"></dl>
       <h3>In office</h3><dl class="rec" id="recB"></dl>
       <h3>Bonuses</h3><dl class="rec" id="recC"></dl>
+      <div id="taleBox" hidden><h3 id="taleT"></h3><div id="taleL"></div></div>
     </div>
     <div class="pane" id="p-set" role="tabpanel" aria-labelledby="t-set" hidden>
       <h2 class="sr">Settings</h2>
@@ -157,6 +157,7 @@
           <button class="pn" role="switch" id="skyB" aria-labelledby="skyBN" aria-describedby="skyBD"><span class="w"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 15a4 4 0 0 1 .5-8 5.5 5.5 0 0 1 10.3 1.6A3.3 3.3 0 0 1 17.5 15z"/><path d="M8 19l-1 2M13 19l-1 2M18 19l-1 2"/></svg></span><span><b id="skyBN">Weather</b><small><span></span><span id="skyBD"></span></small></span></button>
           <button class="pn" role="switch" id="papB" aria-labelledby="papBN" aria-describedby="papBD"><span class="w"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M9 11h6M9 15h6"/></svg></span><span><b id="papBN">Flying paper</b><small><span></span><span id="papBD"></span></small></span></button>
           <button class="pn" role="switch" id="barB" aria-labelledby="barBN" aria-describedby="barBD"><span class="w"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h14M12 6l6 6-6 6"/></svg></span><span><b id="barBN">Next bar</b><small><span></span><span id="barBD"></span></small></span></button>
+          <button class="pn" role="switch" id="nitB" aria-labelledby="nitBN" aria-describedby="nitBD"><span class="w"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18a8 8 0 0 1 16 0M8.500 18a3.500 3.500 0 0 1 7 0"/></svg></span><span><b id="nitBN">Election night</b><small><span></span><span id="nitBD"></span></small></span></button>
         </div>
         <div class="trio"><button class="btn" id="newB">What's new</button><button class="btn" id="tourB">Replay the tour</button><button class="btn" id="keyB">Shortcuts</button></div>
         <button class="btn risk" id="wipe">Start over</button>

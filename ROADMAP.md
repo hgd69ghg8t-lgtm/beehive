@@ -10,9 +10,11 @@ One HTML file that needs no internet. It's on GitHub Pages, and players can down
 |---|---|
 | Floors | 14 |
 | Reforms | 114 |
-| Briefings | 42 national, 22 regional |
+| Briefings | 38 national, 22 regional |
+| Stories | 16: ten from the capital, six warnings from the regions |
+| Bills | 8 |
 | Regions and projects | 16 regions, 48 projects |
-| Honours | 54 |
+| Honours | 61 |
 | Ministers | 13 |
 | Budgets | 9 |
 | Promises | 6 |
@@ -26,8 +28,27 @@ One HTML file that needs no internet. It's on GitHub Pages, and players can down
 
 - **Stamp, hire, get faster.** Papers buy staff and reforms. Approval sets how fast everyone works, and slips if you do nothing.
 - **Elections trade progress for seats.** The building resets, and seats make the next term faster.
-- **The constitution is the finish.** At 120 seats, trade them all, your cabinet and the building for one clause that changes the rules for good. Each clause needs 40 more seats than the last. After five you see the ending, and you can carry on.
+- **The constitution is the finish.** At 80 seats, with the full confidence of the House, trade them all, your cabinet and the building for one clause that changes the rules for good. After five you see the ending, and you can carry on. The sixth needs 320 seats, and each one after that 40 more.
+- **The last scene is played, not read.** It takes six short screens, uses how your stories ended, and starts again if the game closes partway. Six small clues come before it, in order: two early on and one after each of the first four clauses. They never change the balance. The words are in `CLUES` and `ending()` in `src/tales.js`. That file gives the ending away, so keep it out of pull request titles, the change log, the readme and “What's new”.
+- **Players who finished before the last scene existed** get an invitation in the in-tray, once a term, until they accept.
 - **Challenge terms open after the ending.** Take on a restriction for a term, and everything gets 10% faster for good.
+
+### The five parts
+
+Each clause starts the next part, and a card says what changes. After the ending, the game keeps the last part's rules. The code is in `src/tales.js`, and `part()` works out the part from the clauses you've written.
+
+| Part | Starts after | What's different |
+|---|---|---|
+| **1. Settling in** | The start | The game as it was |
+| **2. The bill** | Clause 1 | “Pass a bill” takes the place of the promise |
+| **3. The partner** | Clause 2 | Your partner asks for one more thing each term |
+| **4. The other leader** | Clause 3 | The Other Lot have a new leader, and one announcement beats what he's up to |
+| **5. The last stretch** | Clause 4 | All three, and voters bring up your own stories |
+
+- **Bills.** Pick one of three. After about 90 seconds, a select committee reports: taking its advice costs 4 approval for an 85% chance, and ignoring it gains 4 for 55%. The vote is about two and a half minutes later, and a lead of 20 points adds 10%. Passed, it's law until the election and wins 30% more seats. Failed, it costs a confidence. Pulled, it loses 15%. Calling an election first loses it at no cost. You can also have none that term and get another goal. “Status quo” has none.
+- **The partner** asks once a term. Agree, and you live with it for 15% more seats. Call their bluff, and half the time they fold, for 30% more. The other half they walk, and you lose a confidence and everything they give you. With no partner, the Backbencher asks, and only the confidence is at risk.
+- **The Other Leader** takes a new line each time his party launches a policy. The announcement that answers it counts double and the others half, and the box says which.
+- **The last stretch.** Half the campaign stops are about stories you've finished, and how they ended decides your choices. That part's own story comes back within 2 to 6 minutes.
 
 ### A term
 
@@ -36,7 +57,7 @@ A first term has no parts. From term 2 it has three:
 | Part | Length | What's different |
 |---|---|---|
 | **First 100 days** | 3 minutes | Reforms cost 25% less, and approval settles 10 points higher |
-| **Governing** | Until you call an election, 7 minutes into the term at the earliest | Briefings, question time and scandals |
+| **Governing** | Until you call an election, 11 minutes into the term at the earliest | Briefings, question time and scandals |
 | **Campaign** | 3 minutes | Campaign stops replace briefings, announcements win 2 points more, and rivals launch policies twice as often. Polling day then waits for you |
 
 New things arrive a term at a time for new players: Cabinet in term 2, the Budget in 3, the rival and question time in 4, regions (with 10 seats) and hung Parliaments in 5, and promises in 6.
@@ -45,9 +66,14 @@ New things arrive a term at a time for new players: Cabinet in term 2, the Budge
 
 - **The Other Lot** rise when your approval drops, the longer you govern, and when you pass 75%. A 20 point lead wins your full seats, and trailing costs up to half. They remember scandals and skipped question times.
 - **Hung Parliament.** Under 61 seats, with a lead below 25 points, nobody wins outright. So does the first result that can. You're a caretaker until you sign a deal: floors work at 75%, with no reforms, urgency or Budget. Holding out drops up to two demands, for 3 approval each.
+- **Confidence of the House.** You have three. From term 4, a scandal that blows up costs one, a story that blows up costs one or two, and each election you win gives one back. It shows beside approval once you lose some or hold 61 seats, and a clause needs all three.
+- **Snap elections.** At no confidence your government falls: you lose seats, voters judge the term, and you start again on one. It never happens while you're away, or again for two terms.
+- **Election night.** The result is saved, then shown region by region over the 120 seats, in 20 seconds at most. A fallen government sees its losses first. The last few slow down when it ends within 8 seats of 61. The final screen lists what made the result, in seats, and always adds up. **Skip to the result** is there from the start, and a switch in Settings, or asking your device for less motion, goes straight to it. The new term's clock waits until every region is in. It's in `src/night.js`.
+- **What voters remember.** Good and bad marks from this term, on the Election tab. Each moves your next result by 15%, then they're cleared. Together they can't take off more than 75% or add more than 100%.
+- **Stories.** Some briefings come back. One new one starts each term from term 2, in place of an ordinary briefing, and up to three can wait. Four of them belong to parts 2 to 5, and each comes first in its part. Once you've had them all, they come round again. The straight way costs approval now and comes good later. The shortcut wins approval and seats now, and two times in three it's noticed later. Then you own up, or dig in and risk it blowing up, which costs seats and confidence. Warnings from the regions are a small certain cost or a coin toss, and staff on level B1 make the certain cost smaller. Each ends one of four ways, kept under Record.
 - **Budget day.** Once a term, pick one of three: one for speed, one for approval, one for style of play. Each has a cost and lasts until the next election.
 - **Regions.** Each has a mood, three projects and its own briefing. The average mood moves where your approval settles. Under 40, a region's projects close until it cheers up.
-- **Goals** come in threes, for as long as the term lasts. The first set earns an extra seat. A promise can be one of them, and breaking it costs nothing.
+- **Goals** come in threes, for as long as the term lasts. The first set earns an extra seat. A promise can be one of them. Keeping it wins 20% more seats. Breaking it, or not finishing it, loses 15%. In a snap election a kept one earns nothing, an unfinished one is let go, and only a broken one counts.
 - **Announcements.** One is ready every minute, and up to five can wait. Repeats within 45 seconds are half strength.
 - **Treasury help.** After half an hour without a new floor, the Treasury pays part of the next one, up to 99%.
 - **Feedback.** “Tell the Beehive” in Settings opens a form with the version, term and type of device filled in, and nothing else from the save.
@@ -58,49 +84,58 @@ Used when the screen is up to 900px wide or 500px tall. `shape()` in `src/game.j
 
 - **The page never moves.** Only lists and boxes scroll, and two fingers can always zoom.
 - **The Beehive is a tab,** called `home`, which computers don't have.
+- **The first screen shows the Beehive at dusk.** It's the building already on the page, with one window lit. Words go below it, or beside it sideways and on a computer.
 - **The walkthrough has three steps, not five.** Tips marked `dup` repeat the Next bar, so phones skip them.
 - **A shorter screen of the same width is the keyboard opening,** not the phone turning.
 
 ### How long it takes
 
-**These are simulated players, not real people.** Each figure is from 30 games of version 30, picking Budgets at random.
+**These are simulated players, not real people.** Each figure is the middle of 30 games of version 1.0.0, picking Budgets at random. Version 30 took about 3 h 40 min and 24 terms of active play, or 9 h 15 min and 38 terms of casual play.
 
 | Milestone | Active play | Casual play |
 |---|---|---|
-| First election | about 30 min | about 55 min |
-| Level 10 | about 1 h 15 min | about 3 h 5 min |
-| First clause | about 1 h 35 min | about 3 h 50 min |
-| Constitution finished | about 3 h 40 min | about 9 h 15 min |
-| Terms played | about 24 | about 38 |
+| First election | about 30 min | about 1 h |
+| Level 10 | about 1 h 20 min | about 2 h 55 min |
+| First clause | about 1 h 30 min | about 3 h 30 min |
+| Constitution finished | about 3 h 30 min | about 7 h 35 min |
+| Terms played | about 14 | about 23 |
 
-- **The first clause is the longest wait.** After it, an active player writes one every 20 to 45 minutes, and a casual one every 1 to 2 hours.
+- **The first clause is the longest wait.** After it, an active player writes one every 15 to 45 minutes, and a casual one every 30 to 90 minutes. More than half the game comes after it.
+- **Shortcuts catch up with you.** Taking every one makes an active game about 24% longer, and the government falls in most of them. Honest and coin-tossing players never fell in 15 games each. The table is for the honest way.
+- **Ignoring bills, partners and the Other Leader costs about 10%.** Active games are 8 to 9% longer and casual ones 9 to 11%, a little under the 10% aimed for. Making elections harder shrank the gap.
 - **Watch the Top-Heavy Budget.** Taken every term, it's the fastest or second fastest for everyone. The rules don't allow that, because last term's Budget isn't offered.
 
-To run them again: `node tests/pacing.js`.
+To run them again: `node tests/pacing.js`, or `node tests/habits.js` for five styles of play.
 
 ### What's been checked
 
 | Where | What |
 |---|---|
 | Chromium | Every test, on every pull request |
-| Firefox and WebKit | 47 checks each, on version 30. WebKit is the engine inside Safari, but it isn't Safari |
-| A real iPhone | Versions 29 and 30, by the owner |
-| A real Android phone | Version 30, by the owner |
-| A real Mac | Not recorded yet |
-| New players | Three are still needed. See [What's next](#whats-next) |
+| Firefox and WebKit | 56 checks each, on version 1.0.0. WebKit is the engine inside Safari, but it isn't Safari |
+| A real iPhone | Versions 29 and 30, and the 1.0.0 beta on an iPhone 17 Pro, by the owner |
+| A real Android phone | Version 30, by the owner, and the 1.0.0 beta |
+| A real Mac | The 1.0.0 beta |
+| New players | Three tried the 1.0.0 beta. No problems, the owner said on 24 December 2026 |
 
 ## Rules that are easy to break
 
 **Saves.** They hold these by position, so only ever add to the end of the list:
 
 - floors and their six reforms each, briefings (national, regional and campaign stops), honours, question time questions and scandals
-- regions, and each region's three projects
+- regions, and each region's three projects (the lines regions say on election night, `DECLARES`, are in the same order)
 - what each partner `wants`
 - the walkthrough's steps
 
-They hold these by id, so never rename or reuse one: reforms, ministers, partners, clauses, challenges, promises, Budgets, tips, and the kinds of goal. Never change the save name, `beehive-save-v1`.
+They hold these by id, so never rename or reuse one: reforms, ministers, partners, clauses, challenges, promises, Budgets, tips, stories and their parts, bills, the Other Leader's lines, and the kinds of goal. Never change the save name, `beehive-save-v1`.
 
 **Briefings.** At least one choice must be free, so nobody gets stuck. A test checks it.
+
+**Stories.** The words are in `TALES` in `src/tales.js`, and the numbers in `PAY` and `TALE`. If the balance is off, change the numbers. Titles fit 40 characters, text 95 and buttons 32. A button says if its story may come back, and the waiting stops while the game is closed or in the background. The Diary Secretary never answers one, because the popular choice is the shortcut.
+
+**People have titles, not names.** Write the Backbencher or the Other Leader, never an invented name. Headlines drop “The”. The ids and names in the code, such as `BUSTER` and `HUGH`, stay as they are.
+
+**Bills, the partner and the Other Leader.** The words are in `BILLS`, `BUSTER` and `LINES` in `src/tales.js`, and the numbers in `BILL`, `FAVOUR` and `HUGH`. They're saved as `S.bill`, `S.give` and `S.line`, and all three are cleared by an election. `S.card` is the last part whose card has been read. The Diary Secretary never answers a bill or a partner.
 
 **Topical headlines,** in `TOPICAL` in `src/content.js`. A situation can be familiar, but change every name, number and object. Balance the government with The Other Lot. Leave out anything where people were hurt, lost work or were singled out for who they are.
 
@@ -119,26 +154,32 @@ They hold these by id, so never rename or reuse one: reforms, ministers, partner
 - **One file, no server.** Anyone can keep a copy, and nothing about a player leaves their device unless they send it.
 - **One thing at a time.** Players said it was overcrowded. So there are five tabs, briefings and incidents take turns, and new things arrive a term at a time.
 - **Say it before you press it.** Most early feedback was that people couldn't tell what something did. Buttons show their result first, and “Why?” explains papers and approval.
-- **Terms are at least 7 minutes.** They had shrunk to about 3, too short for a Budget, a promise or a debate to matter.
+- **An election can be called after 11 minutes,** so a term is at least 14 with the campaign. Terms had once shrunk to about 3 minutes, too short for a Budget, a promise or a debate to matter. Fewer, longer terms make each one count, and clauses at 80 seats keep the whole game about as long.
+- **A government falls in front of you.** The box waits until you're there and nothing else is open, and any choice that can cost confidence says so first.
 - **Question time waits for you.** You get 45 seconds to go in, and the clock stops while a box is open or the game is in the background.
 - **Five clauses, not thirteen.** Casual games took nearly 14 hours. The other eight are there to carry on with.
 - **Pick one Budget of three.** It began as five sliders, and every split we simulated finished in about the same time.
 - **Treasury help stays gentle.** Stronger help hardly shortened casual waits, and let active players finish about an hour sooner.
+- **Every part changes a rule.** The second half used to be the first half again. Each clause now brings something new to decide, and it replaces something instead of adding to the pile.
 - **Three steps on phones.** The owner found the longer walkthrough too long. Nothing slides or scrolls by itself.
 - **Settings holds only what people come for.** Statistics are in Record, under Progress.
-- **Invented politics.** Avoiding real people and parties ages better and doesn't take sides.
+- **Invented politics.** Avoiding real people and parties ages better and doesn't take sides. The people are titles because the joke is the job.
+- **“What's new” shows one release.** Nobody needs to catch up on old ones. `CHANGELOG.md` keeps them.
 
 ## What's next
 
-1. **The play test.** Three new players for five minutes each, and one person for a full evening. [PLAYTEST.pdf](PLAYTEST.pdf) is the guide. It passes if a new player can say what to do next, and why, without help.
-2. **The bunker.** The plan is in [docs/plans/bunker.md](docs/plans/bunker.md).
+1. **Feedback on version 1.0.0.** Fix anything broken as it turns up. After two weeks, read all of it and choose what to change.
+2. **A squarer Beehive.** Redraw the building with the ridged, square edges of the real one, in the same style and colours. There's a draft, not yet approved. It gets its own release.
 3. **Ideas not yet agreed,** below.
+
+For later play tests, [PLAYTEST.pdf](PLAYTEST.pdf) is the guide. It passes if a new player can say what to do next, and why, without help.
 
 **Ask players:**
 
 - Does a campaign feel like an event or a wait? Do they do anything different in the first 100 days?
 - Does it feel calm, and is anything hard to find?
-- Do they stop to think about the three Budgets, or take the first? If they stop, they want more decisions, and bills are worth building.
+- Do they stop to think about the three Budgets, or take the first?
+- Does each of the five parts feel different, or do bills, partners and the Other Leader blur together?
 - Is it still fun in hour four? Nobody has told us yet.
 
 ## Ideas not yet agreed
@@ -147,9 +188,6 @@ Each should replace something, not add to the pile.
 
 | Idea | What it is | Size |
 |---|---|---|
-| **Pass a bill** | Take a bill through first reading, select committee and third reading, with a choice at each step and lobbyists. It becomes law for that term, or dies in committee | Large |
-| **Stories that remember** | Briefings over three or four parts, where an early shortcut comes back later. Start with three | Medium |
-| **Coalition moods** | Keep your partner happy for a bigger bonus, or call their bluff | Medium |
 | **Dress the Beehive** | Flags, lights and seasonal decorations, earned through honours | Medium |
 | **Today's order paper** | One small challenge a day, picked from the date, so it works offline. Missing a day costs nothing | Small |
 | **The scrapbook** | Headlines, quotes and incidents you've seen, with gaps for the ones you haven't | Small |

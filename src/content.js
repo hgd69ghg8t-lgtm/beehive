@@ -65,7 +65,7 @@ const BRIEFS=[
  {t:"Gusts of 130 at the airport",p:"Your flight circled twice and went back to Auckland.",o:[["Drive down and make a day of it",{a:5,f:-35}],["Work from the Koru lounge",{a:-4,f:70}]]},
  {t:"A gumboot goes missing",p:"Taihape reports the loss of a very large corrugated gumboot.",o:[["Send a minister",{a:5,f:-25}],["Send a questionnaire",{a:-3,f:65}]]},
  {t:"Microphone still on",p:"You were heard describing a question as “a bit of a shocker”.",o:[["Apologise at the next stand-up",{a:4,f:-20}],["Say it was taken out of context",{a:-6,f:75}]]},
- {t:"The ferry has stopped",p:"It is between the islands. That is all anyone can confirm.",o:[["Fund the repair",{a:8,f:-70}],["Fund a report on ferries",{a:-7,f:110},"ferry"]]},
+ {old:true,t:"The ferry has stopped",p:"It is between the islands. That is all anyone can confirm.",o:[["Fund the repair",{a:8,f:-70}],["Fund a report on ferries",{a:-7,f:110},"ferry"]]},
  {t:"Pavlova origins summit",p:"Australia has sent a delegation and a dessert.",o:[["Refuse to try it",{a:7,f:-20}],["Sign a joint communiqué",{a:-6,f:95}]]},
  {t:"Printer on level 4",p:"It prints only in Wingdings. Staff say it has improved clarity.",o:[["Replace it",{a:2,f:-15}],["Publish as is",{a:-3,f:70}]]},
  {t:"School kids are visiting",p:"One has asked what you actually do.",o:[["Answer honestly",{a:6,f:-25}],["Give them a paper to read",{a:-4,f:80}]]},
@@ -92,9 +92,9 @@ const BRIEFS=[
  {t:"A seal in the car park",p:"It has taken your space and is asleep.",o:[["Cycle to work",{a:6,f:-20}],["Give the seal a lanyard",{a:2,f:25}]]},
  {t:"The auditor would like a word",p:"The word is “receipts”.",o:[["Hand over everything",{a:5,f:-45}],["Hand over a very large box",{g:[{f:160},{a:-11}]}]]},
  {t:"Fibre reaches the last farm",p:"The farmer has used it to email you about the fibre.",o:[["Visit for a cuppa",{a:6,f:-30}],["Put it in a press release",{a:-1,f:55}]]},
- {t:"New stadium proposal",p:"It has a roof, or a price. Not both.",o:[["Say no, kindly",{a:-3,f:60}],["Commission a scale model",{a:3,f:-40},"stad"]]},
- {t:"Consultants find an efficiency",p:"It is you.",o:[["Laugh along",{a:4,f:-15}],["Hire them to find another",{a:-5,f:110},"eff"]]},
- {t:"Koha for the tea fund",p:"The staffroom tea fund is short by $11.40.",o:[["Cover it and stay for a cuppa",{a:5,f:-10}],["Commission a tea fund review",{a:-5,f:75},"tea"]]},
+ {old:true,t:"New stadium proposal",p:"It has a roof, or a price. Not both.",o:[["Say no, kindly",{a:-3,f:60}],["Commission a scale model",{a:3,f:-40},"stad"]]},
+ {old:true,t:"Consultants find an efficiency",p:"It is you.",o:[["Laugh along",{a:4,f:-15}],["Hire them to find another",{a:-5,f:110},"eff"]]},
+ {old:true,t:"Koha for the tea fund",p:"The staffroom tea fund is short by $11.40.",o:[["Cover it and stay for a cuppa",{a:5,f:-10}],["Commission a tea fund review",{a:-5,f:75},"tea"]]},
  // follow-ups: these only appear after the choice that leads to them
  {id:"stad",t:"The scale model is bigger than expected",p:"It seats 4,000. A band has asked to book it.",o:[["Book the band",{a:9,f:-40}],["Call it the stadium",{f:200,a:-4}]]},
  {id:"eff",t:"They found another efficiency",p:"It is the invoice for the first one.",o:[["Pay both",{a:-2,f:-60}],["End the contract",{a:4}]]},
@@ -110,13 +110,13 @@ const PARTNERS=[
    {n:"A paddock on the forecourt",d:"Levels 1 to 5 process 5% less.",fx:{lo:.95}},{n:"Gumboots in the House",d:"Approval slips 10% faster.",fx:{decay:1.1}},{n:"A paper about having fewer papers",d:"Everything processes 5% less.",fx:{all:.95}}]},
  {id:"compost",n:"The Compost Party",d:"Approval slips at half speed. Hiring costs 10% more.",decay:.5,cost:1.1,
   dd:"Approval slips at a quarter of the speed. Hiring costs 10% more.",deal:{decay:.25},wants:[
-   {n:"Worms on every floor",d:"Hiring costs 5% more.",fx:{cost:1.05}},{n:"The ministerial car becomes a bicycle",d:"Urgency takes 30 seconds longer to be ready.",fx:{urgCd:30}},{n:"Cabinet meets by candlelight",d:"Level 6 and up process 5% less.",fx:{hi:.95}}]},
+   {n:"Worms on every floor",d:"Hiring costs 5% more.",fx:{cost:1.05}},{n:"The ministerial car becomes a bicycle",d:"Urgency takes 30 seconds longer to be ready.",b:"urgency 30s slower",fx:{urgCd:30}},{n:"Cabinet meets by candlelight",d:"Level 6 and up process 5% less.",fx:{hi:.95}}]},
  {id:"handshake",n:"The Handshake Party",d:"Everything processes 25% more. Kererū visit half as often.",all:1.25,bird:2,
   dd:"Everything processes 40% more. Kererū visit half as often.",deal:{all:1.4},wants:[
-   {n:"A morning tea for every decision",d:"Everything processes 5% less.",fx:{all:.95}},{n:"A ministry for handshakes",d:"Hiring costs 5% more.",fx:{cost:1.05}},{n:"A say in every announcement",d:"Announcements lift approval by 1 point less.",fx:{ann:-1}}]},
+   {n:"A morning tea for every decision",d:"Everything processes 5% less.",fx:{all:.95}},{n:"A ministry for handshakes",d:"Hiring costs 5% more.",fx:{cost:1.05}},{n:"A say in every announcement",d:"Announcements lift approval by 1 point less.",b:"−1 on announcements",fx:{ann:-1}}]},
  {id:"tunnel",n:"Tunnels First",d:"Level 6 and up, and the basements, process 40% more. Levels 1 to 5 process 20% less.",hi:1.4,lo:.8,
   dd:"Level 6 and up, and the basements, process 60% more. Levels 1 to 5 process 20% less.",deal:{hi:1.6},wants:[
-   {n:"A tunnel to the café",d:"Hiring costs 5% more.",fx:{cost:1.05}},{n:"Windows replaced with pictures of tunnels",d:"Approval settles 4 points lower.",fx:{base:-4}},{n:"A tunnel mentioned in every announcement",d:"Announcements lift approval by 1 point less.",fx:{ann:-1}}]}
+   {n:"A tunnel to the café",d:"Hiring costs 5% more.",fx:{cost:1.05}},{n:"Windows replaced with pictures of tunnels",d:"Approval settles 4 points lower.",fx:{base:-4}},{n:"A tunnel mentioned in every announcement",d:"Announcements lift approval by 1 point less.",b:"−1 on announcements",fx:{ann:-1}}]}
 ];
 const ALONE={id:"alone",n:"Govern alone",d:"You have the numbers. Everything processes 50% more, and there is nobody else to blame.",all:1.5};
 // Cabinet: one minister per seat threshold. They stay on through elections.
@@ -134,11 +134,11 @@ const MINISTERS=[
  {id:"base",n:"Minister for Basements",d:"Basement floors process 60% more.",fx:{bm:1.6}},
  {id:"deleg",n:"Minister of Delegation",d:"Passes reforms for you as soon as you can afford them."},
  {id:"chief",n:"Chief of Staff",d:"Hires for you whenever someone costs under a tenth of your papers."},
- {id:"diary",n:"Diary Secretary",d:"Answers briefings after 10 seconds, taking the more popular option. Sends a junior minister to question time if you're about to miss it."}
+ {id:"diary",n:"Diary Secretary",d:"Answers briefings after 10 seconds, taking the more popular option. Leaves you any that can come back. Sends a junior minister to question time if you're about to miss it."}
 ];
 // The three parts of a term, in seconds. Starts with term 2: a first term stays simple. An election can be called at `call`,
 // then the campaign runs. fx works as it does for reforms, and `off` is the share taken off the price of a reform
-const TERM={from:2,first:180,call:420,camp:180,stop:35};
+const TERM={from:2,first:180,call:660,camp:180,stop:35};
 const PHASES={care:{n:"Caretaker",s:"Caretaker",fx:{all:.75}},first:{n:"First 100 days",s:"100 days",off:.25,fx:{base:10}},gov:{n:"Governing",s:"Governing"},camp:{n:"Campaign",s:"Campaign",fx:{ann:2}},poll:{n:"Polling day",s:"Polling day"}};
 // Campaign stops take the place of briefings while the House is up. One choice in each must be free. opp = needs a rival
 const TRAIL=[
@@ -248,8 +248,16 @@ const HONOURS=[
  ["Worm wrangler","Win all three rounds of a debate",s=>s.debates>=1],
  ["Fiscal responsibility","Deliver 10 Budgets",s=>s.budgets>=10],
  ["All eggs, one basket","Deliver the Bird Budget",s=>s.budget==="birds"],
- ["Confidence and supply","Sign a deal in a hung Parliament",s=>s.hungs>=1]
+ ["Confidence and supply","Sign a deal in a hung Parliament",s=>s.hungs>=1],
+ ["Vote of no confidence","Have your government fall",s=>s.fell>=1],
+ ["Full support of caucus","Win ten elections without falling",s=>s.terms-(s.fell?s.fellT:1)>=10],
+ ["Long memory","Finish six stories",s=>Object.keys(s.past).length>=6],
+ ["Nothing up your sleeve","See six stories come good",s=>ended(s,"good")>=6],
+ ["Got away with it","Have three shortcuts go unnoticed",s=>ended(s,"quiet")>=3],
+ ["Read the small print","Read a new paper before you stamp it",s=>s.p1&P1.read],
+ ["Signed, unseen","Tell the Archivist you read it",s=>s.p1&P1.claim]
 ];
+const FIRST_NEWS="First paper of new government signed. Contents to be confirmed."; // once, straight after the walkthrough
 const NEWS=[
  [s=>s.all<100,["New government promises to hit the ground running. Ground closed for resealing.","Stamp a paper to begin. The nation waits, but politely."]],
  [s=>true,["Wellington wins windiest capital again. Trophy last seen over Miramar.","Report into delays delayed.","Minister rules nothing in, nothing out, nothing else.","Nation unites briefly over an underarm delivery.","Four seasons recorded in one day, two of them in one bus stop.","Poll finds 60% of voters support it, 60% oppose it, and nobody read it.","Local man says yeah, nah. Analysts divided.","Regional town adds second big fruit. First big fruit declines to comment.","Traffic update: Auckland.","Officials confirm the document exists, but not which document."]],
@@ -356,7 +364,8 @@ const QUESTIONS=[
  {q:"Has the Prime Minister lost the remote again?",k:"j",r:"“It's under review. Or the cushion.” The nation checks its own couch."},
  {q:"Does the Minister always wear odd socks?",k:"j",r:"“They're a coalition.” Order is not restored for some time."},
  {q:"Why did the Minister cross the road?",k:"j",r:"“To announce the other side.” The Speaker needs a minute."},
- {q:"Would the Minister like a biscuit?",k:"j",r:"“Is it a leading question or a gingernut?” The biscuit is tabled."}
+ {q:"Would the Minister like a biscuit?",k:"j",r:"“Is it a leading question or a gingernut?” The biscuit is tabled."},
+ {q:"Did the Prime Minister read Paper 1 before signing it?",k:"d",r:"“I read all papers in the usual way.” Nobody asks what the usual way is.",clue:true} // only asked as a clue. See CLUES
 ];
 // Scandals grow a step each time you ride one out
 // The debate, once a term: f = figures, v = vision, c = charm
@@ -392,6 +401,13 @@ const GAFFES={stat:"called email “a passing fad”",auto:"got stuck in a revol
 // The constitution. Clauses are for good; fx works as it does for reforms, the rest are looked up with law(id)
 const CLAUSE_STEP=40; // each clause written makes the next one cost this many more seats
 const FINISHED=5; // clauses needed to finish it
+const CLAUSE_SEATS=80; // two thirds of the House, for every clause up to the one that finishes it
+// The confidence of the House. Lose all of it and the government falls. from: first term it can be lost in. need: what a convention asks for.
+// after: what you have left after a fall. hit: share of your seats a fall costs. half: share of the usual gain you still win. spare: terms before you can fall again
+const CONF={max:3,from:4,need:3,after:1,hit:.35,half:.5,spare:2};
+// What voters remember about this term. Each mark is worth `each` of the next election's seats, up or down. vow: marks a broken promise costs
+const MARK={each:.15,lo:.25,hi:2,vow:1};
+const MEMOS={blown:"The scandal that blew up",passed:"The bill you passed",pulled:"The bill you pulled",failed:"The bill that failed",gave:"The favour you agreed to",bluff:"The bluff you called",walked:"The bluff that wasn't one"}; // what can leave a mark, or cost you confidence, as well as any story. Saves refer to these by id
 const CLAUSES=[
  {id:"pencil",n:"Papers may be signed in pencil",d:"All floors process twice as much.",fx:{all:2}},
  {id:"team",n:"The transition team never goes home",d:"Head starts are doubled, and never smaller than a 10 seat one."},
@@ -418,7 +434,8 @@ const CHALLENGES=[
 ];
 // Headlines for the legacy page, best match first
 const LEGACY=[
- [s=>s.done,s=>`Constitution finished after ${s.terms} terms. Pencil included.`],
+ [s=>s.p1===P1.invite,s=>`Constitution finished after ${s.terms} terms. Pencil included.`],
+ [s=>s.done&&s.p1!==P1.invite,s=>`Constitution signed ${s.terms} ${s.terms===1?"term":"terms"} ago, by accident`],
  [s=>s.chDone.length>=6,()=>pmOr("Prime Minister")+" completes every challenge, asks for harder ones"],
  [s=>s.works.every(n=>n>=3),()=>"All 48 regional projects built. Ribbon supplier retires"],
  [s=>s.works.reduce((a,b)=>a+b,0)>=10,s=>`${s.works.reduce((a,b)=>a+b,0)} regional projects opened, including one very large fruit or similar`],
@@ -488,6 +505,8 @@ const TOPICS=[
  {id:"swipe",n:"A swipe at The Other Lot",a:0,c:30,h:["The Other Lot can't count, says Minister, holding up four fingers for five","Rival plan “just our plan in a hat”","The Other Lot accused of having a go","Minister brings prop to debate. Prop wins","Rival costings found on back of a pie bag","The Other Lot “reject the premise” of Tuesday"]}
 ];
 const FLASH={
+  shaky:["Government down to its last bit of confidence. It's in a drawer","House nearly out of confidence. More on order"],
+  fell:["Government falls. It had been leaning for some time","House loses confidence. Search of House under way"],
   hung:["Hung Parliament. Everybody gives a victory speech","Nobody wins election. Everybody thanks their volunteers"],
   stall:["Partners drop a demand. Nobody admits it was theirs","Talks enter another day. Only the plain biscuits are left"],
   signed:["Coalition signed. Ownership of pen disputed","Coalition agreement signed. Appendix longer than agreement"],
@@ -537,6 +556,7 @@ const HEAD=8; // staff on level 1 per seat held
 const GOAL_PAY=600; // seconds of production paid out per goal
 const GOALS={
  vow:{t:()=>promise()?promise().d.replace(/\.$/,""):"",now:s=>{const p=promise();return !p?0:p.at?p.at(s):p.kept(s)&&(s.camp!==null||s.goals.every(g=>g.done||g.k==="vow"))?1:0}}, // one that can only be broken pays when the campaign starts, or when it's the last goal left
+ bill:{t:()=>S.bill?.id?`Pass ${billOf().n.replace(/^The/,"the")}`:"Pass a bill",now:s=>s.bill?.at==="law"?1:0},
  open:{t:g=>`Open level ${LV(g.i)}, the ${DEPTS[g.i].n.toLowerCase()}`,now:(s,g)=>Math.min(1,s.own[g.i])},
  staff:{t:g=>`Have ${g.n} on level ${LV(g.i)}`,now:(s,g)=>s.own[g.i]},
  stamp:{t:g=>`Stamp ${g.n} papers by hand`,now:s=>s.tc},
@@ -558,8 +578,8 @@ const withComma=()=>S.pm?", "+S.pm:"";
 const TAP=TOUCH?"Tap":"Click",tempsFor=()=>S.own[0]<3?costOf(0,1):0; // price of the next temp the tour asks for
 // The tour teaches one loop: stamp, hire, get faster. One instruction a card. bar = [so far, needed, what]
 const TOUR=[
- {t:"Kia ora, Prime Minister",p:"Papers win seats, and 61 seats let you govern alone. The game ends when you finish a constitution.",go:"Start",skip:"I know how to play"},
- {t:"Stamp 15 papers",tab:"home",at:()=>document.querySelector("#hiveSvg .bld"),p:()=>phone?"Tap the Beehive. Papers are what you spend.":TAP+" the Beehive. Each "+TAP.toLowerCase()+" stamps one paper, and papers are what you spend.",bar:()=>[S.own[0]?15:S.forms,15,"papers"],done:s=>s.forms>=15||s.own[0]>0},
+ {t:"Kia ora, Prime Minister",p:"There's a paper on your desk. There will be others.",go:"Start",skip:"I know how to play"},
+ {t:"Stamp 15 papers",tab:"home",at:()=>document.querySelector("#hiveSvg .bld"),p:()=>phone?"Tap the Beehive. No need to read them.":TAP+" the Beehive. Each "+TAP.toLowerCase()+" stamps one paper. No need to read them.",bar:()=>[S.own[0]?15:S.forms,15,"papers"],done:s=>s.forms>=15||s.own[0]>0},
  {t:"Hire your first worker",tab:"hire",at:()=>deptEls[0].b,p:()=>phone?"Tap Mailroom temp. They'll stamp for you, even while you're away.":TAP+" Mailroom temp to spend your 15 papers. They'll stamp papers for you, even while you're away.",done:s=>s.own[0]>0},
  {t:()=>tab==="ups"||S.ups.length?"Pass this reform":"Open the Reforms tab",at:()=>tab!=="ups"?$("t-ups"):$("ups").querySelector(".up")||$("passAll"),enter(){if(!S.gift&&!S.ups.length){S.gift=true;earn(100)}},p:()=>tab!=="ups"?(S.gift&&!S.ups.length?"The mailroom has found you 100 papers. ":"")+"Spend papers here to get faster.":"Self-inking stamp makes every "+TAP.toLowerCase()+" worth twice as much.",done:s=>s.ups.includes("s0")},
  {t:()=>S.own[0]<3&&S.forms<tempsFor()?"Stamp for another worker":"Hire another worker",tab:()=>S.own[0]<3&&S.forms<tempsFor()?"home":"hire",at:()=>S.own[0]<3&&S.forms<tempsFor()?document.querySelector("#hiveSvg .bld"):deptEls[0].b,
@@ -572,7 +592,7 @@ const TIPS=[
  {id:"apv",t:"Voters have opinions",at:()=>phone?$("mhA"):document.querySelector(".approval"),when:()=>early()&&(S.own[1]>0||S.own[0]>=8),over:()=>!early(),p:"This is your approval. The higher it is, the faster everyone works. It slowly slips if you do nothing."},
  {id:"ann",t:"Lift your approval",go:"Later",at:()=>$("announce"),when:()=>early()&&S.tips.includes("apv")&&!S.ta&&!annStop(),over:()=>S.ta>0||!early(),p:()=>TAP+" Announce something, then choose what to say. A new one is ready every minute, and up to five can wait."},
  {id:"brief",t:"Your first briefing",go:"Later",at:()=>$("tray"),when:()=>early()&&S.brief!==null&&!S.briefs,over:()=>S.brief===null||!early(),p:"Someone needs a decision. The small print on each button shows what you gain and lose. There's no wrong answer."},
- {id:"house",t:"This is how you win",at:()=>$("t-elect"),when:()=>early()&&shown("elect")&&seatGain()<1&&tab!=="elect",over:()=>tab==="elect"||!early(),p:"Win elections to collect seats. Hold 61 of the 120 and you govern alone. Your first election opens at about a million papers, so keep growing."},
+ {id:"house",t:"This is how you win",at:()=>$("t-elect"),when:()=>early()&&shown("elect")&&seatGain()<1&&tab!=="elect",over:()=>tab==="elect"||!early(),p:()=>`Win elections to collect seats. Hold 61 of the 120 and you govern alone. At ${clauseNeeds()} you can start on the constitution. Your first election opens at about a million papers, so keep growing.`},
  {id:"goal",t:"Three things to aim for",at:()=>way("goals"),when:()=>early()&&shown("goals")&&tab!=="goals",over:()=>tab==="goals"||!early(),p:"Your goals are under Progress. Each one pays papers, and finishing all three wins you an extra seat."},
  {id:"bird",t:"A kererū!",when:()=>document.querySelector(".bird")?.getBoundingClientRect().top>0,over:()=>!document.querySelector(".bird"),p:"Catch it before it flies off. It carries either a sack of papers or a very productive mood."},
  {id:"next",t:"Hire faster",at:()=>$("bulk"),when:()=>S.own[0]>=10&&tab==="hire",over:()=>tab!=="hire"||bulk!==1,p:"You can now hire 10 at a time, or as many as you can afford with Max. “Hire all” spends your papers on the best hires across every floor."},
@@ -581,55 +601,26 @@ const TIPS=[
  {id:"opp",t:"You have a rival",at:()=>phone?$("mhA"):$("day"),when:()=>oppOn(),over:()=>!oppOn(),p:()=>`${RIVAL} rise in the polls when your approval drops, and the longer you govern. Their policy launches lift them for a few minutes, so watch when you call an election. The red marker shows where they are. A close race costs you seats, and falling behind costs more.`},
  {id:"ask",t:"Question time",go:"Later",at:()=>$("tray"),when:()=>S.brief==="ask",over:()=>S.brief!=="ask",p:"It starts at 2:00pm. Go in before then and your officials will have briefed you. Miss it and you walk in unprepared, which costs you. Plain questions want an answer, traps want a dodge, and silly ones want a joke. Do well and your rivals slip."},
  {id:"scan",t:"A scandal has started",at:()=>$("tray"),when:()=>S.brief==="scandal",over:()=>!S.scandal,p:"It drains approval until you deal with it. Fronting up ends it now. Riding it out might work, or it might grow."},
+ {id:"tale",t:"Look who's back",at:()=>$("tray"),when:()=>S.brief==="tale"&&S.beat.b!=="start",over:()=>S.brief!=="tale",p:"You've met this one before. Some briefings remember what you did."},
  {id:"reg",t:"The regions would like a word",at:()=>way("reg"),when:()=>regOn()&&tab!=="reg",over:()=>tab==="reg"||!regOn(),p:"Under Government, there are now sixteen regions, each with a mood. Fund their projects for bonuses that last through elections and conventions, and send ministers to visit. Happy regions lift your approval."},
- {id:"con",dup:true,t:"Time to write a constitution",at:()=>$("t-elect"),when:()=>lawsDue()>0&&tab!=="elect",over:()=>tab==="elect"||!lawsDue(),p:()=>`You hold enough seats. In the Election tab you can trade them all for a clause that changes the rules for good. Write ${FINISHED}, one at a time, to finish the constitution, and the game.`},
+ {id:"con",dup:true,t:"Time to write a constitution",at:()=>$("t-elect"),when:()=>lawsDue()>0&&tab!=="elect",over:()=>tab==="elect"||!lawsDue(),p:()=>`You hold enough seats, and the House has confidence in you. In the Election tab you can trade them all for a clause that changes the rules for good. Write ${FINISHED}, one at a time, to finish the constitution, and the game.`},
  {id:"dare",t:"Challenge terms",at:()=>$("t-elect"),when:()=>daresOn()&&tab!=="elect"&&!lawsDue(),over:()=>tab==="elect"||!daresOn(),p:"You can now take on a restriction for a term, such as no consultants. Each one you complete makes everything 10% faster for good. They're at the bottom of the Election tab."},
  {id:"cab",dup:true,t:"Appoint a minister",at:()=>way("cab"),when:()=>slots()>S.cab.length,over:()=>tab==="cab",p:"You've earned a cabinet seat. Each minister bends one rule in your favour, and they stay on through elections."},
- {id:"term",t:"A term now has three parts",at:()=>$("term"),when:()=>S.terms>=TERM.from&&!$("term").hidden,over:()=>S.camp!==null,p:()=>"In your first 100 days, reforms cost 25% less and approval holds up better. Then you govern. From 7 minutes in you can call an election, which starts a 3 minute campaign. The polls wait for you."},
+ {id:"term",t:"A term now has three parts",at:()=>$("term"),when:()=>S.terms>=TERM.from&&!$("term").hidden,over:()=>S.camp!==null,p:()=>`In your first 100 days, reforms cost ${PHASES.first.off*100}% less and approval holds up better. Then you govern. From ${TERM.call/60} minutes in you can call an election, which starts a ${TERM.camp/60} minute campaign. The polls wait for you.`},
+ {id:"conf",t:"The House is losing confidence",at:()=>phone?$("mhA"):$("conf"),when:()=>S.lostTo!==null&&S.conf>1&&S.conf<CONF.max,over:()=>S.conf>=CONF.max||S.conf<1,p:"You have three. Lose them all and there's a snap election, and it won't go well. Each election you win gives you one back."},
+ {id:"last",t:"Your last bit of confidence",at:()=>phone?$("mhA"):$("conf"),when:()=>S.lostTo!==null&&S.conf===1&&!spared(),over:()=>S.conf!==1,p:"One more and the House will vote you out. Winning an election gives you 1 back."},
  {id:"bud",dup:true,t:"It's Budget day",at:()=>way("bud"),when:()=>budgetDue()&&tab!=="bud",over:()=>tab==="bud"||!budgetDue(),p:"Once a term Treasury offers three Budgets, and you pick one. Each helps with one thing and costs you another, until the next election. Pick before the campaign starts. It's under Government."}
 ];
 
 /* ============ state ============ */
-// What's new, newest first. v is the build count, up by one each release, and decides who sees the screen.
-// ver is major.minor.fix. A release whose ver doesn't end in .0 is a fix, and doesn't open the screen by itself.
-// Players see the build count until SHOW_VER is true. Only the owner decides when that is
-const SHOW_VER=false;
 // The feedback form. The numbers are the form's own names for two of its questions
 const FORM={url:"https://docs.google.com/forms/d/e/1FAIpQLSf7CXhbALP9frjocFkzS1TwrVk9SF79pSDSEVCwradYfENaTg/viewform?usp=pp_url",device:"entry.1901406207",version:"entry.1381161421",
   vote:"One election down. Any feedback? “Tell the Beehive” is in Settings.",end:"If you have thoughts on how it went, “Tell the Beehive” is in Settings. We read it all."};
+// What's new. The screen shows only the latest release, and any fixes since.
+// v is the build count, up by one each release. Players never see it, but it decides who gets the screen.
+// ver is major.minor.fix, which players do see. A release whose ver doesn't end in .0 is a fix, and doesn't open the screen by itself.
+// A new major or minor release replaces everything in this list. A fix goes on top. CHANGELOG.md keeps the older ones
 const CHANGES=[
- {v:31,ver:"0.29.1",fix:["On phones, messages no longer cover the news. We said so last time. The news disagreed.","Your first briefing is now a real choice. Both answers can be pressed, even with no papers."]},
- {v:30,ver:"0.29.0",n:"The Short Version",add:["There's a layout made for phones. Tabs sit by your thumb, the page stays put, and the walkthrough is shorter.","Budget day is now one choice. Pick one of three Budgets, each with something to gain and something to lose.","The main screen shows what you're aiming for. Press it to see your election."],
-  better:["Five clauses finish the constitution, not eight, and you write them one at a time.","The Next bar stays all game. You can turn it off in More options.","Promises are now one of your goals. Keep one and you win more seats. Break one and nothing happens.","Good news is always free to announce.","Challenge terms open after the ending. If you've already started one, you keep them."],
-  fix:["Big numbers have commas everywhere.","Messages no longer cover the news.","A missing note from version 25 is back in this list."]},
- {v:29,ver:"0.28.1",fix:["The screen no longer zooms in when you type your name on an iPhone.","The page stays still behind open boxes."]},
- {v:28,ver:"0.28.0",n:"A Tidier Office",add:["One press on the speaker turns the sound off, and another brings it back.","Settings shows when your game was last saved, and warns you if your browser isn't keeping it."],
-  better:["Settings is shorter. Text size, contrast, weather and the rest are under More options.","Your statistics and your legacy have moved to Record, under Progress.","“Save to a file” is now “Save a copy”. It does the same thing."]},
- {v:27,ver:"0.27.0",n:"Tell the Beehive",add:["There's a new “Tell the Beehive” button in Settings. Found a bug, got stuck or thought of a better joke? We read it all."]},
- {v:26,ver:"0.26.0",n:"Papers, Please Note",better:["Forms are now papers, which is what government calls them. You have exactly as many as before."]},
- {v:25,n:"The Floors, Tidied",better:["Hire all and every floor's button are now the same size, in one straight line, with the price first and what you get underneath.","1, 10 and Max are one switch, and Hire all sits beside it on phones too.","Floors that aren't open yet are just an outline."],fix:["Long floor names and big numbers are no longer cut off."]},
- {v:24,n:"Hung Parliament",add:["Win a close election but end up with fewer than 61 seats, and nobody can govern alone. Your first one comes early. Partners offer better deals than usual, and want three things in return. You can agree to disagree on one.","Until you sign, you're in caretaker mode: floors work at 75%, with no reforms, urgency or Budget. Hold out, and partners drop a demand each minute, but you lose approval.","A new honour, and headlines from outside the talks."],
-  better:["The election box warns you when a hung Parliament is likely."]},
- {v:23,add:["Over 40 new headlines that keep up with you: coalition talks in your first 100 days, gaffes on the campaign trail, long counts on polling day, and plenty about The Other Lot.","Unpopular leaders may read about their caucus's full support."],better:["Around half the news is now about what's happening in your game."]},
- {v:22,n:"The Full Term",add:["From your second term, each term has three parts: your first 100 days, governing, and a campaign. The bar under approval shows where you are.","In your first 100 days, reforms cost 25% less and approval settles 10 points higher.","Call an election from 7 minutes in and the campaign begins. For 3 minutes the House rises, briefings become campaign stops, and announcements win 2 more points each. Polling day waits until you're ready."],
-  better:["Later terms used to fly past in 3 minutes. Now there's time for the Budget, a promise and a debate, and a full game is still about as long.","Two election promises are easier: answer 5 briefings, not 8, and catch 4 kererū, not 5.","If you're partway through a term, you can call an election straight away."]},
- {v:21,better:["The news banner looks like a news banner again: bright, with a red tag, and red all over when it's breaking."],fix:["On small phones, the walkthrough could leave the next button half off the screen."]},
- {v:20,add:["Send every minister on a visit at once, each to a different region. The map marks where they are."],better:["News now runs along the top.","The question time clock also waits while you replay the walkthrough."]},
- {v:19,n:"The Caretaker Update",add:["A calmer Beehive: fewer tabs, fewer interruptions, one thing at a time.","Cabinet, Budget and Regions are now under Government. Goals and Honours are under Progress. Settings is the cog.","Question time is at 2:00pm. Pick your moment to go in within 45 seconds, or walk in unprepared and lose approval."],
-  better:["Briefings and incidents are rarer, and each one counts for more. So do good answers in question time.","New players meet one new feature per term. If you're already playing, you keep everything.","Hiring is simpler: 1, 10, Max or Hire all.","One-minute day events have retired, and challenging costings is now part of a swipe at your rivals."]},
- {v:18,add:["Budget day. Once a term, split ten billion between five areas for bonuses that last until the next election. It's in the Cabinet tab.","Two new honours for people who enjoy a Budget."],
-  better:["The Regions tab now shows before it opens, and says how many seats you need.","The old one-minute Budget day event has made way for the real thing."]},
- {v:17,add:["Choose what to announce: good news, a new strategy, a review, or a swipe at your rivals. Each one shows what you'd get first.","Announcements now save up. One is still ready every minute, and up to five can wait for a big day.","Every announcement makes the news."],
-  better:["The Good news button beside it still announces in one press.","Repeating a topic within 45 seconds works half as well, so mix them up."]},
- {v:16,add:["Press Why? beside your papers to see what they're made of, and the best thing to do next.","Press Why? beside approval to see where it's heading, and what's taking it there."],
-  better:["Reforms, ministers, projects, urgency and elections all say what you'd get before you press.","If you've waited over half an hour for a new floor, the Treasury starts to chip in."],
-  fix:["“Pass all” now counts only the reforms you can afford together."]},
- {v:15,better:["Floors no longer get squeezed. Nine show at once, and you scroll for the rest. The list moves down by itself when a new floor turns up.","The game does less work in the background, which helps older phones and batteries."],
-  fix:["Announce something is back on its one-minute timer, and works at full approval again.","You can no longer pick a briefing choice you can't afford. It used to take you down to zero."]},
- {v:14,add:["Hire all: one button that spends your papers on the best hires across every floor.","This screen. It opens once after each update, and you can find it again in the Office tab."],
-  better:["Each floor now says what you have, and its button says what you'd get and what it costs.","When you hire, a note shows how many you just hired and how many you have now."]},
- {v:13,add:["Goals have their own tab, with progress bars."],better:["All your open floors fit on the screen at once on most screens."],
-  fix:["Announce something now tells you why when it can't go ahead."]},
- {v:12,add:["A shorter walkthrough that you learn by doing.","A Next bar that shows new players one useful thing to do.","Three new goals each time you finish a set."],better:["The Beehive looks much more like the real one.","The game does less work while it sits idle."]},
- {v:11,add:["A map of the regions, with projects to fund.","Breaking news, and many more headlines.","The Opposition, question time and an ending.","Name your own prime minister."]},
+ {v:32,ver:"1.0.0",n:"Matters Arising",add:["Some briefings now remember what you did. They come back when you've forgotten.","Lose the confidence of the House and there's a snap election. You can win it back. You can also not.","Election night, region by region. You can skip it. You won't.","Every clause starts a new part of the game, with someone new to disappoint. There's a new ending, too."],
+  better:["Terms are fewer and longer. The country has asked for a rest.","Breaking a promise now costs you votes. We said it wouldn't. We've broken that one."]}
 ];
