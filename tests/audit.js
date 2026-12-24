@@ -1,7 +1,7 @@
 // One check for each thing the audit of the game found, all fixed in version 1.0.2: keys on boxes, a hidden tab, time away, and messages that pile up
 const {chromium,GAME,OLD}=require('./play');(async()=>{const b=await chromium.launch(),errs=[];let bad=0;const T=(n,ok,x='')=>{if(!ok)bad++;console.log((ok?'pass ':'FAIL ')+n,ok?'':JSON.stringify(x))};
-// a game from an older version, opened as if it was saved a moment ago, so nothing is waiting to be said
-const open=async(x={},o={})=>{const c=await b.newContext({viewport:{width:1280,height:800},...o});await c.addInitScript(s=>{if(!localStorage.getItem('beehive-save-v1'))localStorage.setItem('beehive-save-v1',JSON.stringify({...s,t:s.t||Date.now()}))},{...OLD['v28-promise'],...x});const p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));await p.goto(GAME);await p.waitForTimeout(200);return p};
+// a game from an older version, opened as if it was saved a moment ago and with its part's card read, so nothing is waiting to be said. ago: saved that many milliseconds back
+const open=async(x={},o={})=>{const c=await b.newContext({viewport:{width:1280,height:800},...o});await c.addInitScript(s=>{if(!localStorage.getItem('beehive-save-v1'))localStorage.setItem('beehive-save-v1',JSON.stringify({...s,t:Date.now()-(s.ago||0)}))},{...OLD['v28-promise'],card:5,...x});const p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));await p.goto(GAME);await p.waitForTimeout(200);return p};
 const jobs=[];
 /* 1: the Diary Secretary waits for an answer you can't afford, without a word */
 jobs.push(async()=>{const p=await open({cab:['diary']}),r=await p.evaluate(()=>{
@@ -13,5 +13,27 @@ jobs.push(async()=>{const p=await open({cab:['diary']}),r=await p.evaluate(()=>{
   toast=tt;toasts.length=0;for(let i=0;i<50;i++)toast('Message '+i);o.most=toasts.length;o.last=toasts.at(-1);return o});
  T('the Diary Secretary waits quietly for an answer you cannot afford, then gives it',r.short&&r.open&&r.said<=1&&r.queued<=1&&r.then,r);
  T('only a few messages wait, and the newest is kept',r.most<=6&&r.last==='Message 49',r);await p.context().close()});
+/* 2: a second Enter, a held Enter or a double click can't choose something that can't be undone */
+const hold=async(p,ms)=>{const t=Date.now();while(Date.now()-t<ms){await p.keyboard.down('Enter');await p.waitForTimeout(30)}await p.keyboard.up('Enter')}; // a held key repeats
+jobs.push(async()=>{const p=await open(),ev=f=>p.evaluate(f),state=()=>ev(()=>[S.terms,S.seats,S.laws.length,S.picks,S.camp,S.partner,S.pending,S.talks?1:0].join());
+ await ev(()=>{setTab('set');$('opts').open=true});await p.focus('#wipe');let was=await state();
+ await p.keyboard.press('Enter');await p.keyboard.press('Enter');await p.waitForTimeout(400);await p.keyboard.press('Enter');
+ let r=await ev(()=>[$('dlg').open,document.activeElement.tagName,$('dlg').querySelector('h2').textContent]);T('Enter twice on Start over erases nothing',await state()===was&&r.join()==='true,H2,Start over?',r);
+ // quicker than a person: a click that lands on Erase within 300 ms of the box opening
+ await ev(()=>{addEventListener('click',e=>{if(e.isTrusted&&e.target.closest('dialog'))globalThis.landed=Date.now()-sureAt},true)});
+ const at=await ev(()=>{const r=$('dlg').querySelector('[data-x=y]').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]});let quick=null;
+ for(let i=0;i<6&&quick===null;i++){await ev(()=>{$('dlg').close();globalThis.landed=null;$('wipe').click()});await p.mouse.click(...at);const ms=await ev(()=>landed);if(ms!==null&&ms<=300)quick=[ms,await state()===was,await ev(()=>$('dlg').open)]}
+ T('a click in the first 300 ms does not count',quick&&quick[1]&&quick[2],quick);
+ await ev(()=>$('dlg').close());await p.focus('#wipe');await p.keyboard.press('Enter');await p.waitForTimeout(350);await p.keyboard.press('Tab');await p.keyboard.press('Enter');await p.waitForTimeout(100);r=await ev(()=>[S.terms,S.seats,$('dlg').open]);T('and Tab then Enter still erases it',r.join()==='1,0,false',r);await p.context().close()});
+jobs.push(async()=>{const p=await open(),ev=f=>p.evaluate(f),state=()=>ev(()=>[S.terms,S.seats,S.laws.length,S.picks,S.camp,S.partner,S.pending,S.talks?1:0].join());
+ await ev(()=>{S.seats=170;setTab('elect');paint()});await p.focus('#conB');let was=await state();await hold(p,900);
+ let r=await ev(()=>[$('dlg').open,document.activeElement.tagName,$('dlg').querySelector('h2').textContent]);T('holding Enter on the convention button only opens the question',await state()===was&&r.join()==='true,H2,Hold a constitutional convention?',r);
+ // every box with a choice that can't be undone opens on its heading, where Enter does nothing
+ const boxes={'Call an election?':()=>{S.age=TERM.call;S.term=1e14;S.camp=null;callElection()},'Go to the polls?':()=>{S.camp=0;callElection()},'Hold a constitutional convention?':()=>{S.camp=null;convene()},
+  'Add a clause':()=>{S.picks=1;pickLaw()},'Form a government':()=>{S.picks=0;S.pending=true;coalition(0)},'Coalition deal':()=>{S.pending=false;S.talks={t:0};S.partner=null;haggle(PARTNERS[0].id)},'Start over?':()=>{S.talks=null;S.partner='farm';$('wipe').click()}},bad=[];
+ for(const k in boxes){await ev(()=>{S.picks=0;S.pending=false;$('dlg').close()});await ev(boxes[k]);await p.waitForTimeout(350);was=await state();const f=await ev(()=>document.activeElement.tagName+' '+$('dlg').open);await hold(p,200);if(f!=='H2 true'||await state()!==was)bad.push([k,f,was,await state()])}
+ T('each of those boxes opens on its heading, and Enter there chooses nothing',!bad.length,bad);
+ await ev(()=>{S.picks=0;S.pending=false;S.talks=null;S.partner='farm';$('dlg').close();setTab('set')});await p.setInputFiles('#file',{name:'copy.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(OLD.v26))});await p.waitForFunction(()=>$('dlg').open);
+ was=await state();await hold(p,200);await p.waitForTimeout(350);await hold(p,200);r=await ev(()=>[document.activeElement.tagName,$('dlg').querySelector('h2').textContent]);T('and so does Open this copy',await state()===was&&r.join()==='H2,Open this copy?',r);await p.context().close()});
 for(let i=0;i<jobs.length;i+=4)await Promise.all(jobs.slice(i,i+4).map(j=>j()));
 T('no errors',!errs.length,errs.slice(0,3));console.log('FAILED',bad);await b.close();process.exit(bad?1:0)})().catch(e=>{console.log('CRASH',e.message);process.exit(1)});

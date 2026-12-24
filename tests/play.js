@@ -7,7 +7,7 @@ const chromium={async launch(){
   const b=await pw.chromium.launch(),make=b.newContext.bind(b);
   b.newContext=async o=>{const {news,...opts}=o||{},c=await make(opts);c.setDefaultTimeout(10000);await c.addInitScript(dawn);await c.addInitScript(news=>{Date.prototype.getMonth=()=>5;if(!news){const g=Storage.prototype.getItem;Storage.prototype.getItem=function(k){return k==="beehive-seen"?"1e9":g.call(this,k)}}},!!(o&&o.news));
     // The game glides down to a new floor (showNew). On a busy machine a tap or click sent mid-glide lands on whatever slides under it, so wait until it's still
-    c.on("page",p=>{for(const f of ["tap","click"]){const go=p[f].bind(p);p[f]=async(s,...a)=>{await p.locator(s).first().scrollIntoViewIfNeeded();await p.evaluate(async s=>{const e=document.querySelector(s);let was,same=0;for(let i=0;e&&same<3&&i<200;i++){const b=e.getBoundingClientRect(),now=b.top+","+b.left;same=now===was?same+1:0;was=now;await new Promise(requestAnimationFrame)}},s);return go(s,...a)}}});return c};
+    c.on("page",p=>{for(const f of ["tap","click"]){const go=p[f].bind(p);p[f]=async(s,...a)=>{await p.locator(s).first().scrollIntoViewIfNeeded();await p.evaluate(async s=>{const e=document.querySelector(s);let was,same=0;for(let i=0;e&&same<3&&i<200;i++){const b=e.getBoundingClientRect(),now=b.top+","+b.left;same=now===was?same+1:0;was=now;await new Promise(requestAnimationFrame)}/* and a box that can't be undone ignores its first moment (show) */while(e&&e.closest("dialog")&&typeof sureAt==="number"&&Date.now()-sureAt<=320)await new Promise(requestAnimationFrame)},s);return go(s,...a)}}});return c};
   return b;
 }};
 // In the page: straight past election night to whatever comes next
