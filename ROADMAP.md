@@ -42,12 +42,12 @@ Each clause starts the next part, and a card says what changes. After the ending
 | **1. Settling in** | The start | The game as it was |
 | **2. The bill** | Clause 1 | “Pass a bill” takes the place of the promise |
 | **3. The partner** | Clause 2 | Your partner asks for one more thing each term |
-| **4. The other leader** | Clause 3 | Hugh Turn leads The Other Lot, and one announcement beats what he's up to |
+| **4. The other leader** | Clause 3 | The Other Lot have a new leader, and one announcement beats what he's up to |
 | **5. The last stretch** | Clause 4 | All three, and voters bring up your own stories |
 
 - **Bills.** Pick one of three. After about 90 seconds, a select committee reports: taking its advice costs 4 approval for an 85% chance, and ignoring it gains 4 for 55%. The vote is about two and a half minutes later, and a lead of 20 points adds 10%. Passed, it's law until the election and wins 30% more seats. Failed, it costs a confidence. Pulled, it loses 15%. Calling an election first loses it at no cost. You can also have none that term and get another goal. “Status quo” has none.
-- **The partner** asks once a term. Agree, and you live with it for 15% more seats. Call their bluff, and half the time they fold, for 30% more. The other half they walk, and you lose a confidence and everything they give you. With no partner, Philippa Buster asks, and only the confidence is at risk.
-- **Hugh Turn** takes a new line each time his party launches a policy. The announcement that answers it counts double and the others half, and the box says which.
+- **The partner** asks once a term. Agree, and you live with it for 15% more seats. Call their bluff, and half the time they fold, for 30% more. The other half they walk, and you lose a confidence and everything they give you. With no partner, the Backbencher asks, and only the confidence is at risk.
+- **The Other Leader** takes a new line each time his party launches a policy. The announcement that answers it counts double and the others half, and the box says which.
 - **The last stretch.** Half the campaign stops are about stories you've finished, and how they ended decides your choices. That part's own story comes back within 2 to 6 minutes.
 
 ### A term
@@ -90,7 +90,7 @@ Used when the screen is up to 900px wide or 500px tall. `shape()` in `src/game.j
 
 ### How long it takes
 
-**These are simulated players, not real people.** Each figure is the middle of 30 games of the next release so far, picking Budgets at random. Version 30 took about 3 h 40 min and 24 terms of active play, or 9 h 15 min and 38 terms of casual play.
+**These are simulated players, not real people.** Each figure is the middle of 30 games of version 1.0.0, picking Budgets at random. Version 30 took about 3 h 40 min and 24 terms of active play, or 9 h 15 min and 38 terms of casual play.
 
 | Milestone | Active play | Casual play |
 |---|---|---|
@@ -102,7 +102,7 @@ Used when the screen is up to 900px wide or 500px tall. `shape()` in `src/game.j
 
 - **The first clause is the longest wait.** After it, an active player writes one every 15 to 45 minutes, and a casual one every 30 to 90 minutes. More than half the game comes after it.
 - **Shortcuts catch up with you.** Taking every one makes an active game about 24% longer, and the government falls in most of them. Honest and coin-tossing players never fell in 15 games each. The table is for the honest way.
-- **Ignoring bills, partners and Hugh Turn costs about 10%.** Active games are 8 to 9% longer and casual ones 9 to 11%, a little under the 10% aimed for. Making elections harder shrank the gap.
+- **Ignoring bills, partners and the Other Leader costs about 10%.** Active games are 8 to 9% longer and casual ones 9 to 11%, a little under the 10% aimed for. Making elections harder shrank the gap.
 - **Watch the Top-Heavy Budget.** Taken every term, it's the fastest or second fastest for everyone. The rules don't allow that, because last term's Budget isn't offered.
 
 To run them again: `node tests/pacing.js`, or `node tests/habits.js` for five styles of play.
@@ -112,11 +112,11 @@ To run them again: `node tests/pacing.js`, or `node tests/habits.js` for five st
 | Where | What |
 |---|---|
 | Chromium | Every test, on every pull request |
-| Firefox and WebKit | 56 checks each, on the next release. WebKit is the engine inside Safari, but it isn't Safari |
-| A real iPhone | Versions 29 and 30, by the owner |
+| Firefox and WebKit | 56 checks each, on version 1.0.0. WebKit is the engine inside Safari, but it isn't Safari |
+| A real iPhone | Versions 29 and 30, and the 1.0.0 beta on an iPhone 17 Pro, by the owner |
 | A real Android phone | Version 30, by the owner |
 | A real Mac | Not recorded yet |
-| New players | Three are still needed. See [What's next](#whats-next) |
+| The 1.0.0 beta | The owner said testing was finished on 24 December 2026. Still to record: which devices, how many new players, and what they found |
 
 ## Rules that are easy to break
 
@@ -127,13 +127,15 @@ To run them again: `node tests/pacing.js`, or `node tests/habits.js` for five st
 - what each partner `wants`
 - the walkthrough's steps
 
-They hold these by id, so never rename or reuse one: reforms, ministers, partners, clauses, challenges, promises, Budgets, tips, stories and their parts, bills, Hugh Turn's lines, and the kinds of goal. Never change the save name, `beehive-save-v1`.
+They hold these by id, so never rename or reuse one: reforms, ministers, partners, clauses, challenges, promises, Budgets, tips, stories and their parts, bills, the Other Leader's lines, and the kinds of goal. Never change the save name, `beehive-save-v1`.
 
 **Briefings.** At least one choice must be free, so nobody gets stuck. A test checks it.
 
 **Stories.** The words are in `TALES` in `src/tales.js`, and the numbers in `PAY` and `TALE`. If the balance is off, change the numbers. Titles fit 40 characters, text 95 and buttons 32. A button says if its story may come back, and the waiting stops while the game is closed or in the background. The Diary Secretary never answers one, because the popular choice is the shortcut.
 
-**Bills, the partner and Hugh Turn.** The words are in `BILLS`, `BUSTER` and `LINES` in `src/tales.js`, and the numbers in `BILL`, `FAVOUR` and `HUGH`. They're saved as `S.bill`, `S.give` and `S.line`, and all three are cleared by an election. `S.card` is the last part whose card has been read. The Diary Secretary never answers a bill or a partner.
+**People have titles, not names.** Write the Backbencher or the Other Leader, never an invented name. Headlines drop “The”. The ids and names in the code, such as `BUSTER` and `HUGH`, stay as they are.
+
+**Bills, the partner and the Other Leader.** The words are in `BILLS`, `BUSTER` and `LINES` in `src/tales.js`, and the numbers in `BILL`, `FAVOUR` and `HUGH`. They're saved as `S.bill`, `S.give` and `S.line`, and all three are cleared by an election. `S.card` is the last part whose card has been read. The Diary Secretary never answers a bill or a partner.
 
 **Topical headlines,** in `TOPICAL` in `src/content.js`. A situation can be familiar, but change every name, number and object. Balance the government with The Other Lot. Leave out anything where people were hurt, lost work or were singled out for who they are.
 
@@ -161,20 +163,27 @@ They hold these by id, so never rename or reuse one: reforms, ministers, partner
 - **Every part changes a rule.** The second half used to be the first half again. Each clause now brings something new to decide, and it replaces something instead of adding to the pile.
 - **Three steps on phones.** The owner found the longer walkthrough too long. Nothing slides or scrolls by itself.
 - **Settings holds only what people come for.** Statistics are in Record, under Progress.
-- **Invented politics.** Avoiding real people and parties ages better and doesn't take sides.
+- **Invented politics.** Avoiding real people and parties ages better and doesn't take sides. The people are titles because the joke is the job.
+- **“What's new” shows one release.** Nobody needs to catch up on old ones. `CHANGELOG.md` keeps them.
 
 ## What's next
 
-1. **The play test.** Three new players for five minutes each, one or two people for an evening, and at least one for the whole game. [PLAYTEST.pdf](PLAYTEST.pdf) is the guide. It passes if a new player can say what to do next, and why, without help.
-2. **The next big release.** Choices that matter: governments that can fall, briefings that come back later, results region by region, and a second half with its own ideas. It's built in stages on the branch `next`, tried in beta, and released once. The owner keeps the plan, because it gives away surprises, so ask for it before starting a stage.
-3. **Ideas not yet agreed,** below.
+1. **Version 1.0.0, “Matters Arising”.** Governments that can fall, briefings that come back, results region by region, and a second half with its own ideas. It's finished on the branch `next` and in beta. Before it goes to `main`:
+   - The beta runs for seven days with only fixes, until about 2 pm on 31 December 2026.
+   - What testing found is written into [What's been checked](#whats-been-checked).
+   - The owner plays it, merges it, tags it `v1.0.0` and publishes the GitHub release.
+2. **Two weeks after that,** read the feedback and choose what to fix.
+3. **A squarer Beehive.** Redraw the building with the ridged, square edges of the real one, in the same style and colours. There's a draft, not yet approved. It gets its own release.
+4. **Ideas not yet agreed,** below.
+
+For later play tests, [PLAYTEST.pdf](PLAYTEST.pdf) is the guide. It passes if a new player can say what to do next, and why, without help.
 
 **Ask players:**
 
 - Does a campaign feel like an event or a wait? Do they do anything different in the first 100 days?
 - Does it feel calm, and is anything hard to find?
 - Do they stop to think about the three Budgets, or take the first?
-- Does each of the five parts feel different, or do bills, partners and Hugh Turn blur together?
+- Does each of the five parts feel different, or do bills, partners and the Other Leader blur together?
 - Is it still fun in hour four? Nobody has told us yet.
 
 ## Ideas not yet agreed
