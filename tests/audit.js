@@ -50,5 +50,22 @@ jobs.push(async()=>{const p=await open(),ev=f=>p.evaluate(f),esc=async n=>{const
  T('Escape five times leaves a clause or a partner still to choose',!r.length&&await ev(()=>S.pending),r);await ev(()=>{S.pending=false;$('dlg').close()});
  await ev(()=>{localStorage.setItem(TAB,'another');mine()});/* what a second tab leaves for this one to find. A real second tab isn't always heard of in time here */r=await esc(5);const n=await ev(()=>{const c=S.clicks;$('hive').click();return [paused,S.clicks-c]});
  T('and "Playing in another tab" stays, so nothing is played that would not be saved',r.every(t=>t==='Playing in another tab')&&n[0],[r,n]);await p.context().close()});
+/* 5: every box you can leave shows its way out without scrolling, at every phone size, sideways too, and on a desktop, at every text size */
+const SIZES=[[320,568],[360,640],[390,664],[390,844],[430,932]],ALL=[...SIZES,...SIZES.map(([w,h])=>[h,w-(w>=390?48:0)]),[1280,800],[1366,600]];
+const BOXES={'Why? papers':()=>whyForms(),'Why? approval':()=>whyApv(),'Announce something':()=>annMenu(),'Call an election?':()=>{S.age=TERM.call;S.term=1e14;S.camp=null;callElection()},'Go to the polls?':()=>{S.camp=0;callElection()},
+ 'the convention':()=>{S.camp=null;const n=S.seats;S.seats=170;convene();S.seats=n},"What's new":()=>whatsNew(),'Keyboard shortcuts':()=>help(),'Your legacy':()=>legacy(),'Start over?':()=>$('wipe').click(),'Back from the bach':()=>{back={g:1e9,at:.5};backNote()},
+ 'Coalition talks':()=>{S.talks={t:0};S.partner=null;openTalks()},'a coalition deal':()=>haggle(PARTNERS[0].id),'A hung Parliament':()=>hangs(3),'Pick a bill':()=>{S.bill={id:null,at:'draft',w:0,odds:0,of:BILLS.slice(0,3).map(b=>b.id)};pickBill()},'Pick a Budget':()=>{S.talks=null;S.partner='farm';S.budget=null;pickBudget()},
+ 'an answer in question time':()=>{askMe();reply('a')}};
+for(const [w,h] of ALL)jobs.push(async()=>{const p=await open({},{viewport:{width:w,height:h},...(w<1000?{isMobile:true,hasTouch:true}:{})}),bad=[];
+ for(const big of [0,1,2]){await p.evaluate(big=>{S.big=big;looks();paint()},big);
+  for(const k in BOXES){await p.evaluate(BOXES[k]);await p.waitForFunction(()=>$('dlg').open);
+   const r=await p.evaluate(async()=>{await new Promise(requestAnimationFrame);const d=$('dlg'),D=d.getBoundingClientRect(),foot=Math.min(D.bottom,innerHeight),out=d.querySelector('.wayout')||[...d.querySelectorAll('button.opt')].at(-1),o=[];
+     let q=out.getBoundingClientRect();const at=document.elementFromPoint(q.left+q.width/2,q.top+q.height/2);
+     if(q.top<D.top-1||q.bottom>foot+1)o.push(`"${out.textContent.slice(0,16)}" is ${Math.round(q.bottom-foot)} below the fold`);else if(!out.contains(at))o.push('the way out is covered');
+     // and nothing else in the box stays hidden behind it: whatever the focus moves to comes clear of it. (A box still opens at its top, as it always has)
+     if(!o.length)for(const e of d.querySelectorAll('.opt'))if(e!==out){document.activeElement.blur();e.focus();await new Promise(requestAnimationFrame);const r=e.getBoundingClientRect();q=out.getBoundingClientRect();const over=Math.min(r.bottom,q.bottom)-Math.max(r.top,q.top);if(over>1||r.top<D.top-1)o.push(`"${e.textContent.slice(0,16)}" is ${Math.round(over)} behind it`)}
+     if(round){clearTimeout(round.timer);round=null}S.talks=null;S.partner='farm';d.close();return o});
+   r.forEach(t=>bad.push(`text ${big}, ${k}: ${t}`))}}
+ T(`${w} by ${h}: every box shows its way out without scrolling`,!bad.length,[bad.length,...bad.slice(0,6)]);await p.context().close()});
 for(let i=0;i<jobs.length;i+=4)await Promise.all(jobs.slice(i,i+4).map(j=>j()));
 T('no errors',!errs.length,errs.slice(0,3));console.log('FAILED',bad);await b.close();process.exit(bad?1:0)})().catch(e=>{console.log('CRASH',e.message);process.exit(1)});

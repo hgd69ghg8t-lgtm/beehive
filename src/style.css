@@ -190,6 +190,11 @@ dialog::backdrop{background:rgba(9,32,30,.72)}
 dialog h2{text-wrap:balance;font-size:28px;font-weight:900;line-height:1.1;letter-spacing:-.02em;margin-bottom:8px}
 dialog .opt{display:block;width:100%;text-align:left;background:var(--mint);border-radius:4px;padding:11px 14px 8px;margin-top:8px;line-height:1.3}
 dialog .opt:hover{background:#B4D3C4}
+/* The way out of a box, which show() marks, stays at the foot while the rest scrolls behind it. Sticking is measured from inside the box's padding, so 0 leaves that padding (--foot) under the button, and the two strips hide what passes above and below it. They sit behind the button's own outline, and --edge and --ring hide the outline of anything passing behind */
+dialog{--foot:24px;--edge:-6px 0 var(--paper),6px 0 var(--paper);--ring:0 0 0 6px var(--paper)}
+dialog .wayout{position:sticky;bottom:0;z-index:1;box-shadow:var(--ring)}
+dialog .wayout::before,dialog .wayout::after{content:"";position:absolute;z-index:-1;left:0;right:0;background:var(--paper);box-shadow:var(--edge);pointer-events:none}
+dialog .wayout::before{bottom:100%;height:8px}dialog .wayout::after{top:100%;height:calc(var(--foot)/var(--zoom,1))}
 dialog .opt b{display:block;font-weight:800;font-size:17px}
 dialog :focus-visible{outline-color:var(--copper)}
 .toast{position:fixed;left:50%;top:5px;transform:translate(-50%,-20px);opacity:0;background:var(--ink);color:var(--paper);padding:12px 18px 9px;border-radius:4px;font-weight:700;pointer-events:none;transition:.25s;z-index:20;width:max-content;max-width:calc(100% - 28px);box-shadow:0 6px 24px rgba(0,0,0,.35)}
@@ -205,7 +210,7 @@ dialog .bud{margin:0;padding:16px 16px 14px;display:flex;flex-direction:column}d
 .joke{display:block;margin:4px 0 12px;line-height:1.3}.bud .joke{flex:1;color:#3D544F}
 .gain,.loss{position:relative;display:grid;grid-template-columns:12px minmax(0,1fr);gap:8px;align-items:baseline;line-height:1.25;padding:7px 0 3px;font-weight:700}.gain svg,.loss svg{width:12px;height:12px;fill:currentColor}
 .bud .gain{border-top:1px solid #9FC2B4}.bud .gain svg{color:#1E5A49}.bud .loss{color:#8C3A22}
-dialog .hugh{margin-top:12px;padding:10px 14px 8px;border-left:5px solid var(--copper);background:#EEF2F0}dialog .topic.best{background:var(--kowhai)}dialog .topic.best:hover{background:#FFD04A}dialog .gone{font-size:15px;color:#3D544F;margin-top:12px}dialog .later{background:none;box-shadow:inset 0 0 0 1.5px #9FC2B4;text-align:center}
+dialog .hugh{margin-top:12px;padding:10px 14px 8px;border-left:5px solid var(--copper);background:#EEF2F0}dialog .topic.best{background:var(--kowhai)}dialog .topic.best:hover{background:#FFD04A}dialog .gone{font-size:15px;color:#3D544F;margin-top:12px}dialog .later{background:var(--paper);box-shadow:inset 0 0 0 1.5px #9FC2B4,var(--ring);text-align:center}
 .budnow{background:var(--leather-deep);border-radius:4px;padding:14px 16px 10px;margin:8px 0 12px}.budnow>b{font-size:20px;font-weight:900}.budnow .gain{color:var(--kowhai)}.budnow .loss{color:var(--mint)}
 /* the last scene */
 .page{position:relative;margin:14px 0 6px;padding:16px 18px 14px;background:#fff;box-shadow:0 0 0 1px #CBD8D2,0 5px 14px rgba(9,32,30,.16);border-radius:2px}
@@ -237,7 +242,7 @@ dialog h3{font-size:18px;font-weight:800;margin-top:14px}
 .more{position:sticky;bottom:var(--foot);z-index:2;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:34px;padding-top:3px;background:var(--leather-deep);font-weight:800;font-size:15px;box-shadow:0 -10px 14px -6px rgba(9,32,30,.55)}
 .more[hidden]{display:none}.more i{border:7px solid transparent;border-top-color:var(--kowhai);border-bottom:0;margin-top:-3px}.more.end i{transform:rotate(180deg)}
 /* ---- what's new ---- */
-.log h3{font-size:16px;font-weight:800;margin:14px 0 2px}.log ul{margin:0;padding-left:20px;list-style:disc}.log li{margin:4px 0;line-height:1.35}.log .ver{font-size:19px;font-weight:900;margin-top:16px}
+.log h3{font-size:16px;font-weight:800;margin:14px 0 2px}.log ul{margin:0;padding-left:20px;list-style:disc}.log li{margin:4px 0;line-height:1.35}.log .ver{font-size:19px;font-weight:900;margin-top:16px}.log{padding-bottom:10px}
 /* ---- goals, and floors that fit the screen ---- */
 .goal{padding:9px 0 12px}.goal+.goal{border-top:1px solid #34705D}.goals .goal p{font-size:17px}
 .tag{font-style:normal;font-size:13px;font-weight:800;padding:2px 7px 0;margin-right:3px;border-radius:3px;background:var(--mint);color:var(--ink)}
@@ -334,7 +339,7 @@ dialog .eve .go{grid-area:go;margin:0;padding:14px 16px 10px;text-align:center;c
 .side .eve h2{font-size:23px}.side .eve header p{font-size:15px;margin:0}.side .eve .chamber{height:100%;min-height:0}
 .side .call{padding:6px 12px 3px;min-height:70px}.side .call h3{font-size:18px}.side .call p{margin-top:1px;font-size:15px}.side .ins{margin-top:5px;font-size:13.5px;gap:0 16px;grid-template-rows:repeat(8,19px)}.side .ins li{line-height:20px}
 /* ---- text size and contrast ---- */
-.big1 :is(.pane,.tray,.act,.news,.coach,dialog,.approval)>*{zoom:1.12}.big2 :is(.pane,.tray,.act,.news,.coach,dialog,.approval)>*{zoom:1.26}
+.big1 :is(.pane,.tray,.act,.news,.coach,dialog,.approval)>*{zoom:1.12}.big2 :is(.pane,.tray,.act,.news,.coach,dialog,.approval)>*{zoom:1.26}.big1{--zoom:1.12}.big2{--zoom:1.26}
 .big1 .tabs button{font-size:17px}.big2 .tabs button{font-size:18px}
 .big1 .traybox{height:172px}.big2 .traybox{height:204px}
 .hc{--leather:#0A211B;--leather-deep:#000;--leather-lit:#174A3B;--mint:#fff;--kowhai:#FFD23F;--ink:#000;--paper:#fff;--copper:#7A2F17}
@@ -449,7 +454,7 @@ html:not(.ph) .toast{left:28%}
 #elTerm:empty{display:none}.ph #elTerm{margin-bottom:12px}.ph #elTerm .day{margin-top:8px!important;min-height:0}.ph #elTerm .day:empty{display:none}.ph .term{margin-top:0}.ph .term span{height:26px}.ph .term b{line-height:28px}
 .ph .toast{font-size:15px;padding:11px 16px 8px}
 /* boxes come up from the bottom */
-.ph dialog{position:fixed;inset:auto 0 0;margin:0 auto;width:100%;max-width:640px;max-height:calc(100% - 28px - env(safe-area-inset-top));border-radius:12px 12px 0 0;border-top-width:8px;padding:18px 18px calc(16px + env(safe-area-inset-bottom))}
+.ph dialog{--foot:calc(16px + env(safe-area-inset-bottom));position:fixed;inset:auto 0 0;margin:0 auto;width:100%;max-width:640px;max-height:calc(100% - 28px - env(safe-area-inset-top));border-radius:12px 12px 0 0;border-top-width:8px;padding:18px 18px var(--foot)}
 .ph dialog .opt{min-height:44px}.ph dialog h2{font-size:26px}
 /* the walkthrough: nothing slides */
 .ph .coach{transition:none;padding:13px 16px 9px;max-width:none;max-height:calc(100% - 16px)}.ph .ring{transition:none}.ph .ring.arrow::after{animation:none}.ph :is(.new,.wave){animation:none}
@@ -478,7 +483,7 @@ html:not(.ph) .toast{left:28%}
 .side .aim-line{margin-top:4px}.side .boostrow{height:26px}.side .boost{margin-top:2px;font-size:13px}
 .side .pane{padding:10px 14px calc(14px + var(--b))}.side .subs{margin-top:8px}
 .side .desk{padding:0}.side .traybox,.side:is(.big1,.big2) .traybox{height:auto;min-height:150px}.side .tray{height:auto;min-height:150px}.side .tray.empty{min-height:0}
-.side dialog{inset:0 0 0 auto;margin:0;width:58%;max-width:none;height:100%;max-height:none;border-radius:0;padding:16px calc(20px + env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) 20px}
+.side dialog{--foot:calc(14px + env(safe-area-inset-bottom));inset:0 0 0 auto;margin:0;width:58%;max-width:none;height:100%;max-height:none;border-radius:0;padding:16px calc(20px + env(safe-area-inset-right)) var(--foot) 20px}
 .side .coach.first:not([hidden]){padding-top:16px}.side .first h2{font-size:25px}.side .first p{font-size:17px}.side .first .how{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:14px;font-size:16px}
 /* small phones */
 @media (max-width:374px){

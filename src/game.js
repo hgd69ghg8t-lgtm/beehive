@@ -551,7 +551,7 @@ function askMe(){
 function askNext(){
   const deb=round.deb,Q=(deb?DEBATE:QUESTIONS)[round.pick[round.n]],secs=15;
   show(`<p class="kick">${deb?`Leaders' debate, round ${round.n+1} of 3. ${RIVAL} say:`:`Question ${round.n+1} of 3, from ${RIVAL}${S.pm?` to ${esc(S.pm)}`:""}`}</p><h2>${S.pm?Q.q.replace("the Prime Minister",()=>esc(S.pm)):Q.q}</h2>${S.relaxed?"":`<div class="clock"><i style="animation-duration:${secs}s"></i></div>`}
-   ${Object.entries(deb?DEBATE_REPLIES:REPLIES).map(([k,t])=>`<button class="opt" data-x="${k}"><b>${t}</b></button>`).join("")}`,k=>reply(k));
+   ${Object.entries(deb?DEBATE_REPLIES:REPLIES).map(([k,t])=>`<button class="opt" data-x="${k}"><b>${t}</b></button>`).join("")}`,k=>reply(k),false,{out:false});
   $("dlg").querySelector(".opt").focus();
   clearTimeout(round.timer);if(!S.relaxed)round.timer=setTimeout(()=>round&&reply(null),secs*1000);
 }
@@ -740,9 +740,11 @@ function coalition(before=S.seats){ // only asks who with. The result has had it
 }
 let must=false,sureAt=0;
 // forced: the only way out is a choice. o.sure: a choice in this box can't be undone. It opens on its heading, not on a button, and a choice in its
-// first 300 ms doesn't count, so a second Enter or a double click on the way in can't make it for you
+// first 300 ms doesn't count, so a second Enter or a double click on the way in can't make it for you.
+// A box's last button is its way out, and stays at the foot of the box while a long one scrolls behind it (.wayout in style.css). o.out:false when the last button is just another choice
 function show(html,cb,forced=false,o={}){
   const d=$("dlg");hush();must=forced;sureAt=o.sure?Date.now():0;d.innerHTML=html;cls(d,"wide3",!!d.querySelector(".buds"));cls(d,"house",!!d.querySelector(".eve"));
+  if(!forced&&o.out!==false&&d.lastElementChild?.matches("button.opt"))d.lastElementChild.classList.add("wayout");
   d.onclick=e=>{const b=e.target.closest("[data-x]");if(b&&!(sureAt&&e.isTrusted&&Date.now()-sureAt<=300))cb(b.dataset.x)};
   if(!d.open){d.showModal();d.scrollTop=0}
   if(sureAt){const h=d.querySelector("h2");h.tabIndex=-1;h.focus({preventScroll:true})}
@@ -758,6 +760,11 @@ function keepStill(){
   if(!on){const y=pinned;pinned=null;if(scrollY!==y)scrollTo({top:y,behavior:"instant"})}
 }
 {const d=$("dlg"),shut=d.close.bind(d);d.close=()=>{shut();keepStill()}} // at once, so whatever comes next can move the page
+// Whatever takes the focus in a box comes clear of the way out pinned at its foot. A few goes, as browsers don't agree on how a larger text size is measured
+$("dlg").addEventListener("focusin",e=>{
+  const d=$("dlg"),out=d.querySelector(".wayout");if(!out||out.contains(e.target))return;
+  for(let i=0;i<4;i++){const over=e.target.getBoundingClientRect().bottom+8-out.getBoundingClientRect().top;if(over<=0)break;d.scrollTop+=over}
+});
 document.addEventListener("touchstart",e=>{swipeY=e.touches[0].clientY},{passive:true});
 document.addEventListener("touchmove",e=>{
   if(pinned===null&&!phone||e.touches.length>1||(window.visualViewport?.scale||1)>1.01||!e.cancelable)return;
@@ -1402,7 +1409,7 @@ const SEEN=STORE+"seen";
 const isFix=c=>!c.ver.endsWith(".0"),VERSION=CHANGES[0].ver;
 function whatsNew(){ // the latest release, under any fixes to it
   const part=(h,a)=>a?`<h3>${h}</h3><ul>${a.map(t=>`<li>${t}</li>`).join("")}</ul>`:"",list=CHANGES.slice(0,CHANGES.findIndex(c=>!isFix(c))+1);
-  show(`<div class="log"><h2>What's new in Beehive</h2>${list.map(c=>`<p class="ver">Version ${c.ver}${c.n?`: ${c.n}`:""}</p>`+part("New",c.add)+part("Better",c.better)+part("Fixed",c.fix)).join("")}</div><button class="opt" data-x="ok" autofocus style="margin-top:18px"><b>Back to the game</b></button>`,()=>$("dlg").close());
+  show(`<div class="log"><h2>What's new in Beehive</h2>${list.map(c=>`<p class="ver">Version ${c.ver}${c.n?`: ${c.n}`:""}</p>`+part("New",c.add)+part("Better",c.better)+part("Fixed",c.fix)).join("")}</div><button class="opt" data-x="ok" autofocus><b>Back to the game</b></button>`,()=>$("dlg").close());
 }
 function newsOnce(){ // waits its turn behind any other box
   let seen=0;try{seen=+localStorage.getItem(SEEN)||0}catch{}
