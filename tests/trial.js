@@ -5,7 +5,7 @@ const open=async(o={})=>{const p=await(await b.newContext({viewport:{width:1366,
 const p=await open(),ev=(f,a)=>p.evaluate(f,a);let r;
 
 /* ---- when it's offered ---- */
-r=await ev(()=>[39,40,79,80,130].map(seats=>{load({seats});return [trialDue(),$('conBox').hidden,$('conB').textContent,$('conB').disabled,nextUp().t==='Put a clause on trial',advice().t==='Put a clause on trial',!$('electN').hidden].join()}));
+r=await ev(()=>[39,40,79,80,130].map(seats=>{load({seats});return [trialDue(),$('conBox').hidden,$('conB').textContent,$('conB').disabled,nextUp()?.t==='Put a clause on trial',advice().t==='Put a clause on trial',!$('electN').hidden].join()}));
 T('offered from 40 seats until there are enough to write one',r[1]===r[2]&&r[1]==='true,false,Put a clause on trial,false,true,true,true'&&r[0].startsWith('false,true')&&[r[3],r[4]].every(x=>x.startsWith('false,false,Hold a constitutional convention,false,false')),r);
 r=await ev(()=>[{laws:['team']},{done:true},{trial:'bird'},{talks:{t:0},partner:null},{pending:true},{picks:1},{tut:2}].map(o=>{load(o);const was=trialDue();pickTrial();putOnTrial('pencil');const open=$('dlg').open&&/on trial/.test($('dlg').textContent);S.picks=0;S.pending=false;return was||open||S.trial!==(o.trial||null)}));T('never after a clause, twice, or while something else has to be settled',!r.some(Boolean),r);
 r=await ev(()=>{load();return [$('conT').textContent,$('conH').textContent]});T('the box says what a clause is, and that this one is a draft',/^At 80 seats you can trade them all for a clause that changes the rules for good\. You're halfway/.test(r[0])&&r[1]==='The constitution: 0 of 5 clauses',r);

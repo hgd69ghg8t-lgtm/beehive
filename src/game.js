@@ -1214,7 +1214,7 @@ const attr=(n,k,v)=>{v=String(v);if(n.getAttribute(k)!==v)n.setAttribute(k,v)};
 const SWITCHES={ // what each one says when it's on and off
   hcB:[()=>S.contrast,"Bolder colours","Usual colours"],relB:[()=>!S.relaxed,"Answers are timed","Take your time"],
   skyB:[()=>S.sky,"Rain, wind and dark","Always fine"],papB:[()=>S.paper,"Paper everywhere","A tidy office"],
-  barB:[()=>S.bar,"Says what to do next","You know what to do"],
+  barB:[()=>S.bar,"Shows what you're working towards","You know what to do"],
   nitB:[()=>!S.quick,"Every region, one by one","Straight to the result"]};
 function savedText(){ // how long ago the browser last kept the game
   if(!canSave)return "This browser is blocking it. Save a copy to keep your game.";
@@ -1310,8 +1310,10 @@ function aimText(){
   const n=S.laws.length,s=fmt(S.seats);
   return S.done?"Constitution finished":lawsDue()?`Ready to write clause ${n+1} of ${FINISHED}`:S.seats>=clauseNeeds()?"Win an election to get the House back":n?`${n} of ${FINISHED} clauses. ${s} of ${clauseNeeds()} seats for the next`:S.seats<61?`${s} of 61 seats to govern alone`:`${s} of ${clauseNeeds()} seats to write your first clause`;
 }
-// One clear thing to do next: whatever costs least and moves you on
+// What the bar shows. In your first term that's a goal: whatever costs least and moves you on. After that you know how hiring and reforms work, so it only speaks up when something needs you
+let pollsT=0; // the term it last said an election was worth calling. It doesn't take that back when approval wobbles
 function nextUp(){
+  const first=S.terms<2;
   const F=S.forms,fps=speed()*boostX(),click=clickVal();
   const buy=(c,t,o)=>{const left=c-F;return {t,...o,x:F/c,ready:left<=0,n:left<=0?"Ready now":`${fmt(F)} of ${fmt(c,true)} papers`+(left>click*99&&fps>0&&left/fps<5400?`, about ${wait(left/fps)}`:"")}};
   if(S.talks)return {t:"Form a government",n:"You are in caretaker mode until you do",tab:"home",at:()=>$("tray"),x:1,ready:true};
@@ -1321,34 +1323,34 @@ function nextUp(){
   if(budgetDue())return {t:"Pick a Budget",n:"Treasury has three on the table",tab:"bud",at:()=>tab==="bud"?$("budB"):way("bud"),x:1,ready:true};
   if(S.brief==="bill"&&S.bill.at==="draft")return {t:"Pick a bill",n:"The Backbencher has written three",tab:"home",at:()=>$("tray"),x:1,ready:true};
   const ref=noReforms()?[]:mults().left.filter(u=>u.show(S)).sort((a,b)=>a.c-b.c)[0];
-  const rc=ref&&upCost(ref),pass=ref&&ref.c?()=>buy(rc,`Pass a reform: ${ref.n}`,{tab:"ups",at:()=>tab==="ups"?document.querySelector(`[data-u="${ref.id}"]`):$("t-ups")}):null;
-  if(pass&&rc<=F)return pass();
+  const rc=ref&&upCost(ref),pass=ref&&ref.c?()=>buy(rc,ref.n,{tab:"ups",at:()=>tab==="ups"?document.querySelector(`[data-u="${ref.id}"]`):$("t-ups")}):null;
+  if(first&&pass&&rc<=F)return {...pass(),n:"Reform, ready to pass"};
   if(regOn()){const left=S.works.map((n,i)=>i).filter(i=>S.works[i]<3),i=left.length?left.reduce((a,b)=>workCost(b)<workCost(a)?b:a):-1; // the cheapest one, once you can pay for it
     if(i>=0&&workCost(i)<=F)return {t:"Fund a regional project",n:`In ${REGIONS[i].n}. The bonus is for good`,tab:"reg",go:()=>{regSel=i;paint()},on:()=>regSel===i,at:()=>tab==="reg"?$("regFund"):way("reg"),x:1,ready:true}}
   const g=seatGain(),wary=S.seats>=clauseNeeds()&&S.conf<CONF.need,back=wary?" and 1 confidence":"";if(g>0&&S.camp===0)return {t:"Open the polls",n:`Worth ${seatsOf(g)}${back} now`,tab:"elect",at:()=>tab==="elect"?$("callEl"):$("t-elect"),x:1,ready:true};
-  if(g>=(S.terms<=2||wary?1:Math.max(3,Math.ceil(S.seats*.2)))&&S.camp===null&&canCall())return {t:"Call an election",n:`Worth ${seatsOf(g)}${back} now. Waiting wins more`,tab:"elect",at:()=>tab==="elect"?$("callEl"):$("t-elect"),x:1,ready:true};
+  if((g>=(S.terms<=2||wary?1:Math.max(3,Math.ceil(S.seats*.2)))||g>0&&pollsT===S.terms)&&S.camp===null&&canCall()){pollsT=S.terms;return {t:"Call an election",n:`Worth ${seatsOf(g)}${back} now. Waiting wins more`,tab:"elect",at:()=>tab==="elect"?$("callEl"):$("t-elect"),x:1,ready:true}}
+  if(!first)return null;
   if(S.apv<45&&shown("desk")&&S.annN>0)return {t:"Announce something",n:"Approval is low, so work is slow",tab:"home",at:()=>$("announce"),x:1,ready:true};
   const list=pass?[[rc,pass]]:[];
   const i=S.own.findIndex((n,i)=>!n&&isOpen(i));
-  if(i>=0){const c=costOf(i,1);list.push([c,()=>buy(c,`Open level ${LV(i)}`,{tab:"hire",at:()=>tab==="hire"?deptEls[i].b:$("t-hire")})])}
+  if(i>=0){const c=costOf(i,1);list.push([c,()=>buy(c,DEPTS[i].n,{tab:"hire",at:()=>tab==="hire"?deptEls[i].b:$("t-hire")})])}
   let k=0;for(let i=DEPTS.length-1;i>=0&&k<3;i--)if(S.own[i]&&isOpen(i)&&nextTier(i)){
     k++;const at=nextTier(i),c=costOf(i,at-S.own[i]),one=costOf(i,1);
-    list.push([c,()=>({...buy(one,`Hire more on level ${LV(i)}`,{tab:"hire",at:()=>tab==="hire"?deptEls[i].b:$("t-hire")}),x:S.own[i]/at,n:`${S.own[i]} of ${at}. At ${at} you unlock an upgrade`})]);
+    list.push([c,()=>({...buy(one,DEPTS[i].grow[TIERS.findIndex(T=>T.at===at)],{tab:"hire",at:()=>tab==="hire"?deptEls[i].b:$("t-hire")}),x:S.own[i]/at,n:`${S.own[i]} of ${at} on level ${LV(i)}`})]);
   }
   return list.length?list.reduce((a,b)=>b[0]<a[0]?b:a)[1]():{t:S.done?"Keep governing":"Win more seats",n:aimText(),tab:"elect",at:()=>tab==="elect"?$("callEl"):$("t-elect"),x:0,ready:false};
 }
-let nxNow=null,nxEl=null,nxAt=0;
-// Once you're on the right page with the thing itself in view, the Next bar has nowhere to take you. Then it's a label, and nothing about it says press me
+let nxNow=null,nxAt=0;
+// Once you're on the right page with the thing itself in view, the bar has nowhere to take you. Then it's a label, and nothing about it says press me
 const inView=el=>{const r=el.getBoundingClientRect(),box=phone&&el.closest(".pane")?.getBoundingClientRect();return box?r.top>=box.top-1&&r.bottom<=box.bottom+1:phone||r.top>=130&&r.bottom<=innerHeight-80};
 const nextGoes=q=>{if(q.tab!==tab&&(phone||q.tab!=="home")||q.on&&!q.on())return true;const el=q.at();return !!el&&!inView(el)};
 function paintNext(){
   const hide=!guided()||(S.tut>=0&&S.tut<TOUR.length-1)||!phone&&$("dlg").open;
   nxNow=hide?null:nextUp();const q=nxNow;
-  if($("nx").hidden===!!q)$("nx").hidden=!q;
+  if($("nx").hidden===!!q){$("nx").hidden=!q;movedAt=performance.now()}
   cls(document.body,"guided",guided()&&S.tut<0);cls(document.body,"touring",S.tut>=0);
-  const el=q&&S.tut<0?q.at():null;if(el!==nxEl){nxEl?.classList.remove("aim");nxEl=el}if(el&&!el.classList.contains("aim"))el.classList.add("aim");
   if(!q)return;
-  txt($("nxT"),q.t);txt($("nxN"),q.n);css($("nxB"),"transform",`scaleX(${Math.min(1,q.x).toFixed(3)})`);cls($("nx"),"ready",q.ready);
+  txt($("nxT"),q.t);txt($("nxN"),q.n);css($("nxB"),"transform",`scaleX(${Math.min(1,q.x).toFixed(3)})`);
   const now=Date.now();if(now>=nxAt||q.t+tab!==$("nx")._for){nxAt=now+250;$("nx")._for=q.t+tab;const go=nextGoes(q);cls($("nx"),"flat",!go);attr($("nx"),"aria-disabled",!go)}
 }
 const smooth=()=>matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth";
@@ -1765,12 +1767,15 @@ document.addEventListener("keydown",e=>{
   if(f)f();
 });
 $("hive").addEventListener("keydown",e=>{if(e.repeat&&(e.key==="Enter"||e.key===" "))e.preventDefault()});
-$("budB").onclick=pickBudget;$("aim").onclick=()=>$("t-elect").click();$("mhP").onclick=()=>{if(S.tut<0)whyForms()};$("mhA").onclick=()=>{if(S.tut<0)whyApv()};$("whyF").onclick=whyForms;$("whyA").onclick=whyApv;$("announce").onclick=annMenu;$("urgency").onclick=urgency;$("callEl").onclick=callElection;
+$("budB").onclick=pickBudget;$("aim").onclick=()=>$("t-elect").click();$("mhP").onclick=()=>{if(S.tut<0)whyForms()};$("mhA").onclick=()=>{if(S.tut<0)whyApv()};$("whyF").onclick=whyForms;$("whyA").onclick=whyApv;$("announce").onclick=e=>{if(sure||!e.detail)annMenu()};$("urgency").onclick=e=>{if(sure||!e.detail)urgency()};$("callEl").onclick=callElection;
 // Where the in-tray pops up over the Beehive, a briefing can land under a thumb that's busy stamping. So a press only answers it if it began on the in-tray, half a second after the last stamp and a second after the briefing landed. After three seconds any press does, so tapping again and again always gets an answer
-let stampedAt=-1e9,meant=true;
+let stampedAt=-1e9,meant=true;const popped=()=>document.documentElement.classList.contains("pop");
+// When the bar comes or goes, Announce and Urgency move. For three seconds after that, a press straight after a stamp was meant for the Beehive
+let movedAt=-1e9,sure=true;
+for(const k of ["announce","urgency"])$(k).addEventListener("pointerdown",()=>{const now=performance.now(),up=now-movedAt;sure=up>=3000||now-stampedAt>=500&&(up>=400||k==="announce");if(!sure)stampedAt=now}); // Announce only opens a box, so it needn't wait
 $("hive").addEventListener("pointerdown",()=>{stampedAt=performance.now();meant=false});
-$("tray").addEventListener("pointerdown",()=>{const now=performance.now(),up=now-landedAt;meant=up>=1000&&now-stampedAt>=500||up>=3000;if(!meant)stampedAt=now});
-$("tray").onclick=e=>{const b=e.target.closest("[data-k]");if(b&&(meant||!e.detail||!document.documentElement.classList.contains("pop")))answer(+b.dataset.k)};
+$("tray").addEventListener("pointerdown",()=>{const now=performance.now(),up=now-landedAt;meant=!popped()||up>=1000&&now-stampedAt>=500||up>=3000;if(!meant)stampedAt=now});
+$("tray").onclick=e=>{const b=e.target.closest("[data-k]");if(b&&(meant||!e.detail||!popped()))answer(+b.dataset.k)};
 $("ups").onclick=e=>{const b=e.target.closest("[data-u]");if(b)reform(b.dataset.u)};
 $("bulk").onclick=e=>{const b=e.target.closest("[data-n]");if(b)setBulk(+b.dataset.n||b.dataset.n)};$("hireAll").onclick=hireAll;
 [tabs,subs].forEach(set=>set.forEach((b,i)=>{const id=b=>b.dataset.tab||b.dataset.sub,ok=b=>!b.hidden&&!b.classList.contains("away");

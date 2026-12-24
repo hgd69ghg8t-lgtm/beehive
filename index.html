@@ -282,12 +282,11 @@ dialog h3{font-size:18px;font-weight:800;margin-top:14px}
 .pre .mrow,.pre .meter,.pre .day,.pre .line>:not(.bal){display:none}
 .nx{position:relative;overflow:hidden;display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:10px 22px 11px;background:#0E2F27;color:var(--paper);line-height:1.25}
 .nx:hover{background:#0A2720}.nx:focus-visible{outline-offset:-4px}
-.nxl{background:var(--mint);color:var(--ink);font-weight:900;border-radius:3px;padding:6px 10px 3px}
 .nxm b{display:block;font-weight:800;font-size:17px}.nxm span{font-size:14.5px;color:var(--mint)}
 .nx i{position:absolute;left:0;bottom:0;height:4px;width:100%;background:var(--kowhai);transform:scaleX(0);transform-origin:left}
-.nx.ready .nxl{background:var(--kowhai)}
-:is(.nx,.ph .nx).flat{background:none;cursor:default;-webkit-tap-highlight-color:transparent}.nx.flat .nxl{background:none;color:var(--paper)}
-.aim{outline:3px solid var(--kowhai);outline-offset:-2px;border-radius:5px}
+/* the arrow is there only when pressing it takes you somewhere */
+.nxm{flex:1;min-width:0}.nx::after{content:"";flex:none;width:9px;height:9px;margin-right:6px;border:solid var(--mint);border-width:2.5px 2.5px 0 0;transform:rotate(45deg)}
+:is(.nx,.ph .nx).flat{background:none;cursor:default;-webkit-tap-highlight-color:transparent}.nx.flat::after{visibility:hidden}
 .wave{animation:wave .7s 2}.new{animation:arrive .9s 2}
 @keyframes wave{50%{background-color:#37836D}}@keyframes arrive{0%{box-shadow:0 0 0 0 var(--kowhai)}100%{box-shadow:0 0 0 14px rgba(245,190,30,0)}}
 .ring.arrow::after{content:"";position:absolute;left:50%;top:-32px;margin-left:-13px;border:13px solid transparent;border-top:17px solid var(--kowhai);border-bottom:0;animation:point .8s ease-in-out infinite alternate}
@@ -455,8 +454,8 @@ html:not(.ph) .toast{left:28%}
 .ph .tabs .ti{display:block;width:23px;height:23px;fill:currentColor}
 .ph .tabs .dot{top:4px;right:auto;left:calc(50% + 10px);width:10px;height:10px}.dot.secs{width:auto!important;height:auto!important;padding:3px 5px 1px;border-radius:8px;color:var(--ink);font-size:11.5px;font-style:normal}.dot b{font-weight:800}
 /* what's next */
-.ph .nx{grid-area:nx;position:relative;margin:6px 8px;width:auto;min-width:0;gap:10px;padding:6px 10px 7px;min-height:48px;border-radius:4px;background:var(--leather);box-shadow:none}.ph .nxl{padding:5px 8px 2px}
-.ph .nxm{min-width:0}.ph .nxm b{font-size:15.5px;line-height:1.2}.ph .nxm span{display:block;font-size:13.5px;line-height:1.2}
+.ph .nx{grid-area:nx;position:relative;margin:6px 8px;width:auto;min-width:0;gap:10px;padding:6px 14px 7px;min-height:48px;border-radius:4px;background:var(--leather);box-shadow:none}
+.ph .nxm b{font-size:15.5px;line-height:1.2}.ph .nxm span{display:block;font-size:13.5px;line-height:1.2}
 .ph .campn{grid-area:camp;display:block;background:var(--kowhai);color:var(--ink);font-weight:800;font-size:14.5px;line-height:1.3;text-align:center;padding:5px 8px 2px}
 /* the Beehive tab */
 .ph .news{height:56px;min-height:0;padding:3px 12px 0;font-size:14px;line-height:1.2}.ph .news b{margin-right:9px;padding:4px 7px 2px;font-size:13px}.ph.big1 .news{height:80px}.ph.big2 .news{height:94px}
@@ -522,7 +521,7 @@ html:not(.ph) .toast{left:28%}
 }
 @media (max-width:345px){.ph:not(.side){--tray:216px}.ph.big1:not(.side){--tray:282px}.ph.big2:not(.side){--tray:354px}}
 @media (min-width:346px) and (max-width:380px){.ph.big2:not(.side){--tray:320px}}
-@media (max-width:600px){.side .game{grid-template-columns:minmax(0,38%) minmax(0,1fr) auto}.side .tabs{grid-template-columns:66px}.side .tabs button{font-size:11px;letter-spacing:-.02em}.side .nxl{display:none}.side:is(.big1,.big2) .nxm b{font-size:15.5px}.side:is(.big1,.big2) .nxm span{font-size:13.5px}.side.big2 .aim-line{font-size:14.5px}}
+@media (max-width:600px){.side .game{grid-template-columns:minmax(0,38%) minmax(0,1fr) auto}.side .tabs{grid-template-columns:66px}.side .tabs button{font-size:11px;letter-spacing:-.02em}.side:is(.big1,.big2) .nxm b{font-size:15.5px}.side:is(.big1,.big2) .nxm span{font-size:13.5px}.side.big2 .aim-line{font-size:14.5px}}
 .ph .touring .scene{padding-bottom:var(--card,0)}.ph .touring .desk{display:none}.side .touring .scene{padding-bottom:0}
 .ph .buds{grid-template-columns:1fr;gap:8px}.ph .bud .full{min-height:0}.side .tabs .dot.secs{left:auto;right:3px;top:2px}
 /* short phones: what's speeding you up sits over the sky, so the building keeps its room */
@@ -617,7 +616,7 @@ html:not(.ph) .toast{left:28%}
       <p class="day" id="day"></p>
     </div>
     <div class="campn" id="campN" hidden></div>
-    <button class="nx" id="nx" hidden><span class="nxl">Next</span><span class="nxm"><b id="nxT"></b><span id="nxN"></span></span><i id="nxB"></i></button>
+    <button class="nx" id="nx" hidden><span class="sr">Next: </span><span class="nxm"><b id="nxT"></b><span id="nxN"></span></span><i id="nxB"></i></button>
     <div class="tabs" id="tabs" role="tablist" aria-label="Main">
       <button role="tab" id="t-home" data-tab="home" aria-controls="p-home" hidden><svg class="ti" viewBox="0 0 32 32" aria-hidden="true"><path d="M10 3h12v2h4l2 6H4l2-6h4zM5 13h22l2 5.5H3zM3 20.5h26V29h-6v-6h-5v6H3z"/></svg>Beehive<em class="dot" id="homeN" hidden><b id="homeS"></b><span class="sr">, a briefing is waiting</span></em></button>
       <button role="tab" id="t-hire" data-tab="hire" aria-controls="p-hire"><svg class="ti" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 5h24v6H4zM4 13h24v6H4zM4 21h24v6H4z"/></svg>Floors</button>
@@ -711,7 +710,7 @@ html:not(.ph) .toast{left:28%}
           <button class="pn" role="switch" id="relB" aria-labelledby="relBN" aria-describedby="relBD"><span class="w"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5h4"/></svg></span><span><b id="relBN">Question clock</b><small><span></span><span id="relBD"></span></small></span></button>
           <button class="pn" role="switch" id="skyB" aria-labelledby="skyBN" aria-describedby="skyBD"><span class="w"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 15a4 4 0 0 1 .5-8 5.5 5.5 0 0 1 10.3 1.6A3.3 3.3 0 0 1 17.5 15z"/><path d="M8 19l-1 2M13 19l-1 2M18 19l-1 2"/></svg></span><span><b id="skyBN">Weather</b><small><span></span><span id="skyBD"></span></small></span></button>
           <button class="pn" role="switch" id="papB" aria-labelledby="papBN" aria-describedby="papBD"><span class="w"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M9 11h6M9 15h6"/></svg></span><span><b id="papBN">Flying paper</b><small><span></span><span id="papBD"></span></small></span></button>
-          <button class="pn" role="switch" id="barB" aria-labelledby="barBN" aria-describedby="barBD"><span class="w"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h14M12 6l6 6-6 6"/></svg></span><span><b id="barBN">Next bar</b><small><span></span><span id="barBD"></span></small></span></button>
+          <button class="pn" role="switch" id="barB" aria-labelledby="barBN" aria-describedby="barBD"><span class="w"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h14M12 6l6 6-6 6"/></svg></span><span><b id="barBN">Goal bar</b><small><span></span><span id="barBD"></span></small></span></button>
           <button class="pn" role="switch" id="nitB" aria-labelledby="nitBN" aria-describedby="nitBD"><span class="w"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18a8 8 0 0 1 16 0M8.500 18a3.500 3.500 0 0 1 7 0"/></svg></span><span><b id="nitBN">Election night</b><small><span></span><span id="nitBD"></span></small></span></button>
         </div>
         <div class="trio"><button class="btn" id="newB">What's new</button><button class="btn" id="tourB">Replay the tour</button><button class="btn" id="keyB">Shortcuts</button></div>
@@ -1346,7 +1345,7 @@ const TOUR=[
  {t:()=>S.own[0]<3&&S.forms<tempsFor()?"Stamp for another worker":"Hire another worker",tab:()=>S.own[0]<3&&S.forms<tempsFor()?"home":"hire",at:()=>S.own[0]<3&&S.forms<tempsFor()?document.querySelector("#hiveSvg .bld"):deptEls[0].b,
   p:()=>S.own[0]<3&&S.forms<tempsFor()?"Each one costs a little more than the last. Your first worker is stamping too.":"You have enough papers. More workers means more papers every second.",
   bar:()=>S.own[0]<3&&S.forms<tempsFor()?[S.forms,tempsFor(),"papers"]:[S.own[0],3,"workers"],done:s=>s.own[0]>=3},
- {t:()=>"Over to you"+withComma(),tab:"hire",at:()=>$("nx").hidden?null:$("nx"),p:()=>phone&&guided()?"Not sure what to do? It's always here. New things are explained as they turn up.":"That's the whole game: stamp, hire, get faster, and win elections. "+(guided()?"If you're ever unsure, do what it says here. New things will be explained as they turn up.":"Your goals for the term are under Progress."),go:"Start governing"}
+ {t:()=>"Over to you"+withComma(),tab:"hire",at:()=>$("nx").hidden?null:$("nx"),p:()=>phone&&guided()?"This is what you're working towards. New things are explained as they turn up.":"That's the whole game: stamp, hire, get faster, and win elections. "+(guided()?"This is what you're working towards. New things will be explained as they turn up.":"Your goals for the term are under Progress."),go:"Start governing"}
 ];
 // One-off tips, each shown the first time it matters. over = no longer relevant. dup = the Next bar says it too, so phones leave it to that
 const TIPS=[
@@ -1385,7 +1384,7 @@ const VISITS={key:"A-EU-6433739578",site:"hgd69ghg8t-lgtm.github.io"};
 // ver is major.minor.fix, which players do see. A release whose ver doesn't end in .0 is a fix, and doesn't open the screen by itself.
 // A new major or minor release replaces everything in this list. A fix goes on top. CHANGELOG.md keeps the older ones
 const CHANGES=[
- {v:44,ver:"1.6.0",n:"Bring Your Own Chair",add:["Coalition partners may now want a minister of their own in your cabinet. You can say no. They've already brought the chair."],better:["Every floor now has its own steps to grow through. Policy analysts can reach the PM's office. Working groups can reach a talkfest.","Reforms now says which floor gets faster. The clever name comes second, as it should.","On most phones held upright, the Beehive sits lower, closer to your thumb, and the in-tray pops up over it. The thumb was consulted.","On phones held upright, you now stamp on the Beehive and nowhere else. The spare stamp has gone back to Stationery.","Urgency is rarer but stronger: triple speed for 3 minutes, for 15 approval, then three hours until the next one. Members need the sleep.","The Government tab now arrives with your first seat. Before that, it was just furniture.","On phones held upright, messages now appear at the bottom. They've stopped standing in front of Hire all."]}
+ {v:44,ver:"1.6.0",n:"Bring Your Own Chair",add:["Coalition partners may now want a minister of their own in your cabinet. You can say no. They've already brought the chair."],better:["Every floor now has its own steps to grow through. Policy analysts can reach the PM's office. Working groups can reach a talkfest.","Reforms now says which floor gets faster. The clever name comes second, as it should.","The game has stopped telling you what to do next. After your first election, it only speaks up when something needs a decision.","On most phones held upright, the Beehive sits lower, closer to your thumb, and the in-tray pops up over it. The thumb was consulted.","On phones held upright, you now stamp on the Beehive and nowhere else. The spare stamp has gone back to Stationery.","Urgency is rarer but stronger: triple speed for 3 minutes, for 15 approval, then three hours until the next one. Members need the sleep.","The Government tab now arrives with your first seat. Before that, it was just furniture.","On phones held upright, messages now appear at the bottom. They've stopped standing in front of Hire all."]}
 ];
 
 /* ============ the regions ============ */
@@ -3275,7 +3274,7 @@ const attr=(n,k,v)=>{v=String(v);if(n.getAttribute(k)!==v)n.setAttribute(k,v)};
 const SWITCHES={ // what each one says when it's on and off
   hcB:[()=>S.contrast,"Bolder colours","Usual colours"],relB:[()=>!S.relaxed,"Answers are timed","Take your time"],
   skyB:[()=>S.sky,"Rain, wind and dark","Always fine"],papB:[()=>S.paper,"Paper everywhere","A tidy office"],
-  barB:[()=>S.bar,"Says what to do next","You know what to do"],
+  barB:[()=>S.bar,"Shows what you're working towards","You know what to do"],
   nitB:[()=>!S.quick,"Every region, one by one","Straight to the result"]};
 function savedText(){ // how long ago the browser last kept the game
   if(!canSave)return "This browser is blocking it. Save a copy to keep your game.";
@@ -3371,8 +3370,10 @@ function aimText(){
   const n=S.laws.length,s=fmt(S.seats);
   return S.done?"Constitution finished":lawsDue()?`Ready to write clause ${n+1} of ${FINISHED}`:S.seats>=clauseNeeds()?"Win an election to get the House back":n?`${n} of ${FINISHED} clauses. ${s} of ${clauseNeeds()} seats for the next`:S.seats<61?`${s} of 61 seats to govern alone`:`${s} of ${clauseNeeds()} seats to write your first clause`;
 }
-// One clear thing to do next: whatever costs least and moves you on
+// What the bar shows. In your first term that's a goal: whatever costs least and moves you on. After that you know how hiring and reforms work, so it only speaks up when something needs you
+let pollsT=0; // the term it last said an election was worth calling. It doesn't take that back when approval wobbles
 function nextUp(){
+  const first=S.terms<2;
   const F=S.forms,fps=speed()*boostX(),click=clickVal();
   const buy=(c,t,o)=>{const left=c-F;return {t,...o,x:F/c,ready:left<=0,n:left<=0?"Ready now":`${fmt(F)} of ${fmt(c,true)} papers`+(left>click*99&&fps>0&&left/fps<5400?`, about ${wait(left/fps)}`:"")}};
   if(S.talks)return {t:"Form a government",n:"You are in caretaker mode until you do",tab:"home",at:()=>$("tray"),x:1,ready:true};
@@ -3382,34 +3383,34 @@ function nextUp(){
   if(budgetDue())return {t:"Pick a Budget",n:"Treasury has three on the table",tab:"bud",at:()=>tab==="bud"?$("budB"):way("bud"),x:1,ready:true};
   if(S.brief==="bill"&&S.bill.at==="draft")return {t:"Pick a bill",n:"The Backbencher has written three",tab:"home",at:()=>$("tray"),x:1,ready:true};
   const ref=noReforms()?[]:mults().left.filter(u=>u.show(S)).sort((a,b)=>a.c-b.c)[0];
-  const rc=ref&&upCost(ref),pass=ref&&ref.c?()=>buy(rc,`Pass a reform: ${ref.n}`,{tab:"ups",at:()=>tab==="ups"?document.querySelector(`[data-u="${ref.id}"]`):$("t-ups")}):null;
-  if(pass&&rc<=F)return pass();
+  const rc=ref&&upCost(ref),pass=ref&&ref.c?()=>buy(rc,ref.n,{tab:"ups",at:()=>tab==="ups"?document.querySelector(`[data-u="${ref.id}"]`):$("t-ups")}):null;
+  if(first&&pass&&rc<=F)return {...pass(),n:"Reform, ready to pass"};
   if(regOn()){const left=S.works.map((n,i)=>i).filter(i=>S.works[i]<3),i=left.length?left.reduce((a,b)=>workCost(b)<workCost(a)?b:a):-1; // the cheapest one, once you can pay for it
     if(i>=0&&workCost(i)<=F)return {t:"Fund a regional project",n:`In ${REGIONS[i].n}. The bonus is for good`,tab:"reg",go:()=>{regSel=i;paint()},on:()=>regSel===i,at:()=>tab==="reg"?$("regFund"):way("reg"),x:1,ready:true}}
   const g=seatGain(),wary=S.seats>=clauseNeeds()&&S.conf<CONF.need,back=wary?" and 1 confidence":"";if(g>0&&S.camp===0)return {t:"Open the polls",n:`Worth ${seatsOf(g)}${back} now`,tab:"elect",at:()=>tab==="elect"?$("callEl"):$("t-elect"),x:1,ready:true};
-  if(g>=(S.terms<=2||wary?1:Math.max(3,Math.ceil(S.seats*.2)))&&S.camp===null&&canCall())return {t:"Call an election",n:`Worth ${seatsOf(g)}${back} now. Waiting wins more`,tab:"elect",at:()=>tab==="elect"?$("callEl"):$("t-elect"),x:1,ready:true};
+  if((g>=(S.terms<=2||wary?1:Math.max(3,Math.ceil(S.seats*.2)))||g>0&&pollsT===S.terms)&&S.camp===null&&canCall()){pollsT=S.terms;return {t:"Call an election",n:`Worth ${seatsOf(g)}${back} now. Waiting wins more`,tab:"elect",at:()=>tab==="elect"?$("callEl"):$("t-elect"),x:1,ready:true}}
+  if(!first)return null;
   if(S.apv<45&&shown("desk")&&S.annN>0)return {t:"Announce something",n:"Approval is low, so work is slow",tab:"home",at:()=>$("announce"),x:1,ready:true};
   const list=pass?[[rc,pass]]:[];
   const i=S.own.findIndex((n,i)=>!n&&isOpen(i));
-  if(i>=0){const c=costOf(i,1);list.push([c,()=>buy(c,`Open level ${LV(i)}`,{tab:"hire",at:()=>tab==="hire"?deptEls[i].b:$("t-hire")})])}
+  if(i>=0){const c=costOf(i,1);list.push([c,()=>buy(c,DEPTS[i].n,{tab:"hire",at:()=>tab==="hire"?deptEls[i].b:$("t-hire")})])}
   let k=0;for(let i=DEPTS.length-1;i>=0&&k<3;i--)if(S.own[i]&&isOpen(i)&&nextTier(i)){
     k++;const at=nextTier(i),c=costOf(i,at-S.own[i]),one=costOf(i,1);
-    list.push([c,()=>({...buy(one,`Hire more on level ${LV(i)}`,{tab:"hire",at:()=>tab==="hire"?deptEls[i].b:$("t-hire")}),x:S.own[i]/at,n:`${S.own[i]} of ${at}. At ${at} you unlock an upgrade`})]);
+    list.push([c,()=>({...buy(one,DEPTS[i].grow[TIERS.findIndex(T=>T.at===at)],{tab:"hire",at:()=>tab==="hire"?deptEls[i].b:$("t-hire")}),x:S.own[i]/at,n:`${S.own[i]} of ${at} on level ${LV(i)}`})]);
   }
   return list.length?list.reduce((a,b)=>b[0]<a[0]?b:a)[1]():{t:S.done?"Keep governing":"Win more seats",n:aimText(),tab:"elect",at:()=>tab==="elect"?$("callEl"):$("t-elect"),x:0,ready:false};
 }
-let nxNow=null,nxEl=null,nxAt=0;
-// Once you're on the right page with the thing itself in view, the Next bar has nowhere to take you. Then it's a label, and nothing about it says press me
+let nxNow=null,nxAt=0;
+// Once you're on the right page with the thing itself in view, the bar has nowhere to take you. Then it's a label, and nothing about it says press me
 const inView=el=>{const r=el.getBoundingClientRect(),box=phone&&el.closest(".pane")?.getBoundingClientRect();return box?r.top>=box.top-1&&r.bottom<=box.bottom+1:phone||r.top>=130&&r.bottom<=innerHeight-80};
 const nextGoes=q=>{if(q.tab!==tab&&(phone||q.tab!=="home")||q.on&&!q.on())return true;const el=q.at();return !!el&&!inView(el)};
 function paintNext(){
   const hide=!guided()||(S.tut>=0&&S.tut<TOUR.length-1)||!phone&&$("dlg").open;
   nxNow=hide?null:nextUp();const q=nxNow;
-  if($("nx").hidden===!!q)$("nx").hidden=!q;
+  if($("nx").hidden===!!q){$("nx").hidden=!q;movedAt=performance.now()}
   cls(document.body,"guided",guided()&&S.tut<0);cls(document.body,"touring",S.tut>=0);
-  const el=q&&S.tut<0?q.at():null;if(el!==nxEl){nxEl?.classList.remove("aim");nxEl=el}if(el&&!el.classList.contains("aim"))el.classList.add("aim");
   if(!q)return;
-  txt($("nxT"),q.t);txt($("nxN"),q.n);css($("nxB"),"transform",`scaleX(${Math.min(1,q.x).toFixed(3)})`);cls($("nx"),"ready",q.ready);
+  txt($("nxT"),q.t);txt($("nxN"),q.n);css($("nxB"),"transform",`scaleX(${Math.min(1,q.x).toFixed(3)})`);
   const now=Date.now();if(now>=nxAt||q.t+tab!==$("nx")._for){nxAt=now+250;$("nx")._for=q.t+tab;const go=nextGoes(q);cls($("nx"),"flat",!go);attr($("nx"),"aria-disabled",!go)}
 }
 const smooth=()=>matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth";
@@ -3826,12 +3827,15 @@ document.addEventListener("keydown",e=>{
   if(f)f();
 });
 $("hive").addEventListener("keydown",e=>{if(e.repeat&&(e.key==="Enter"||e.key===" "))e.preventDefault()});
-$("budB").onclick=pickBudget;$("aim").onclick=()=>$("t-elect").click();$("mhP").onclick=()=>{if(S.tut<0)whyForms()};$("mhA").onclick=()=>{if(S.tut<0)whyApv()};$("whyF").onclick=whyForms;$("whyA").onclick=whyApv;$("announce").onclick=annMenu;$("urgency").onclick=urgency;$("callEl").onclick=callElection;
+$("budB").onclick=pickBudget;$("aim").onclick=()=>$("t-elect").click();$("mhP").onclick=()=>{if(S.tut<0)whyForms()};$("mhA").onclick=()=>{if(S.tut<0)whyApv()};$("whyF").onclick=whyForms;$("whyA").onclick=whyApv;$("announce").onclick=e=>{if(sure||!e.detail)annMenu()};$("urgency").onclick=e=>{if(sure||!e.detail)urgency()};$("callEl").onclick=callElection;
 // Where the in-tray pops up over the Beehive, a briefing can land under a thumb that's busy stamping. So a press only answers it if it began on the in-tray, half a second after the last stamp and a second after the briefing landed. After three seconds any press does, so tapping again and again always gets an answer
-let stampedAt=-1e9,meant=true;
+let stampedAt=-1e9,meant=true;const popped=()=>document.documentElement.classList.contains("pop");
+// When the bar comes or goes, Announce and Urgency move. For three seconds after that, a press straight after a stamp was meant for the Beehive
+let movedAt=-1e9,sure=true;
+for(const k of ["announce","urgency"])$(k).addEventListener("pointerdown",()=>{const now=performance.now(),up=now-movedAt;sure=up>=3000||now-stampedAt>=500&&(up>=400||k==="announce");if(!sure)stampedAt=now}); // Announce only opens a box, so it needn't wait
 $("hive").addEventListener("pointerdown",()=>{stampedAt=performance.now();meant=false});
-$("tray").addEventListener("pointerdown",()=>{const now=performance.now(),up=now-landedAt;meant=up>=1000&&now-stampedAt>=500||up>=3000;if(!meant)stampedAt=now});
-$("tray").onclick=e=>{const b=e.target.closest("[data-k]");if(b&&(meant||!e.detail||!document.documentElement.classList.contains("pop")))answer(+b.dataset.k)};
+$("tray").addEventListener("pointerdown",()=>{const now=performance.now(),up=now-landedAt;meant=!popped()||up>=1000&&now-stampedAt>=500||up>=3000;if(!meant)stampedAt=now});
+$("tray").onclick=e=>{const b=e.target.closest("[data-k]");if(b&&(meant||!e.detail||!popped()))answer(+b.dataset.k)};
 $("ups").onclick=e=>{const b=e.target.closest("[data-u]");if(b)reform(b.dataset.u)};
 $("bulk").onclick=e=>{const b=e.target.closest("[data-n]");if(b)setBulk(+b.dataset.n||b.dataset.n)};$("hireAll").onclick=hireAll;
 [tabs,subs].forEach(set=>set.forEach((b,i)=>{const id=b=>b.dataset.tab||b.dataset.sub,ok=b=>!b.hidden&&!b.classList.contains("away");

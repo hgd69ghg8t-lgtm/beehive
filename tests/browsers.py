@@ -28,7 +28,7 @@ try:
     T('card leaves the Beehive clickable',J('(()=>{const r=$("hive").getBoundingClientRect();return !!document.elementFromPoint(r.left+r.width/2,r.top+r.height/2).closest("#hive")})()'))
     for i in range(9): q('#hive').click()
     time.sleep(.3);q('.dept').click();J('(S.forms=21,0)');time.sleep(.4);q('.dept').click();time.sleep(.5);T('last step',J('S.tut')==5);d.save_screenshot(k+'_goals.png');q('#coGo').click();time.sleep(.3)
-    T('tour done, next bar says what to do',J('S.tut')==-1 and J('$("nxT").textContent')=='Open level 2')
+    T('tour done, the bar names the next goal',J('S.tut')==-1 and J('$("nxT").textContent')=='Policy analyst')
     T('building drawn: 14 floors of 16 windows',J('wins.every(w=>w.length===16)'));J('(S.guide=0,paint(),0)')
     q('#t-prog').click();time.sleep(.2);T('goals listed',J('document.querySelectorAll("#goals p").length')==3);q('#t-hire').click();time.sleep(.2)
     J('(S.tips=TIPS.map(t=>t.id),S.nextBird=1e9,S.nextDay=1e9,0)')
