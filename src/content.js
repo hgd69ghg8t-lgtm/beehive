@@ -621,6 +621,5 @@ const FORM={url:"https://docs.google.com/forms/d/e/1FAIpQLSf7CXhbALP9frjocFkzS1T
 // ver is major.minor.fix, which players do see. A release whose ver doesn't end in .0 is a fix, and doesn't open the screen by itself.
 // A new major or minor release replaces everything in this list. A fix goes on top. CHANGELOG.md keeps the older ones
 const CHANGES=[
- {v:35,ver:"1.1.0",n:"Change of Address",add:["On an iPhone or iPad, Beehive can live on your Home Screen, with an icon of its own.","Safari can delete a game that's been left alone for a week. The game now warns you, and helps you move out."],
-  better:["The small Beehives, in Settings and on the tabs, now look like the Beehive. Nobody was consulted."]}
+ {v:36,ver:"1.2.0",n:"Building Consent",better:["The Beehive has been redrawn from a photo of the real one, with square ledges, fins and a proper roof. It's still round.","The balcony has gone. Nobody can say who approved it."]}
 ];
