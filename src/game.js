@@ -1460,7 +1460,7 @@ function mentionForm(){ // once, after the first election, when nothing else is 
 /* ---- the visitor count ---- */
 // Only the live game counts: not the beta, a downloaded copy, or a browser that a test is driving.
 // It says that the game was opened, by someone new or not, and from which site. After that, only the first time a player gets each of the MILES.
-// Never the prime minister's name, or anything else from the save. about() and the README tell players all of this, so change them if this changes.
+// Never the prime minister's name, or anything else from the save. about() and PRIVACY.md tell players all of this, so change them if this changes.
 const COUNTING=!BETA&&!!VISITS.key&&location.hostname===VISITS.site&&!navigator.webdriver;
 let visitNo="",visitAt=0; // a visit's number is made up, is never stored, and changes after an hour with nothing to count
 function report(eventName,more){
