@@ -23,6 +23,11 @@ It's free, and it saves as you go here too. The two versions keep separate saves
 
 ## Hot off the photocopier
 
+**Version 1.0.1**
+
+- "See your legacy" closes again. The front page was so good it wouldn't let you leave.
+- On the welcome, Escape no longer means "I know how to play", and Space stamps nothing behind it.
+
 **Version 1.0.0: Matters Arising**
 
 - Some briefings now remember what you did, and come back when you've forgotten. Lose the confidence of the House and there's a snap election.
