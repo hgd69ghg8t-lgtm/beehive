@@ -188,6 +188,8 @@ ul.plain{margin:8px 0 0;padding-left:20px}ul.plain li{margin:4px 0}
 .coach{position:fixed;z-index:15;width:360px;max-width:calc(100% - 24px);max-height:calc(100dvh - 24px);overflow:auto;background:var(--paper);color:var(--ink);border-top:8px solid var(--copper);border-radius:5px;padding:16px 18px 14px;box-shadow:0 10px 34px rgba(0,0,0,.4);transition:left .3s,top .3s}
 .coach h2{font-size:22px;font-weight:900;line-height:1.15;letter-spacing:-.01em;margin-bottom:5px}
 .cofoot{display:flex;align-items:center;gap:8px;margin-top:12px;min-height:42px}
+/* a card taller than a small screen scrolls, and its buttons stay at its foot. The shadow fills the card's own padding beneath them */
+.coach{--foot:14px}.cofoot{position:sticky;bottom:0;background:var(--paper);box-shadow:0 var(--foot) var(--paper),0 -6px var(--paper)}
 .cofoot span{margin-right:auto;font-size:14.5px;padding-top:3px}
 .cofoot button{padding:11px 14px 8px;border-radius:4px;font-weight:700;line-height:1.2}
 #coSkip{text-decoration:underline;text-underline-offset:3px}
@@ -465,7 +467,7 @@ html:not(.ph) .toast{left:28%}
 .ph dialog{--foot:calc(16px + env(safe-area-inset-bottom));position:fixed;inset:auto 0 0;margin:0 auto;width:100%;max-width:640px;max-height:calc(100% - 28px - env(safe-area-inset-top));border-radius:12px 12px 0 0;border-top-width:8px;padding:18px 18px var(--foot)}
 .ph dialog .opt{min-height:44px}.ph dialog h2{font-size:26px}
 /* the walkthrough: nothing slides */
-.ph .coach{transition:none;padding:13px 16px 9px;max-width:none;max-height:calc(100% - 16px)}.ph .ring{transition:none}.ph .ring.arrow::after{animation:none}.ph :is(.new,.wave){animation:none}
+.ph .coach{--foot:9px;transition:none;padding:13px 16px 9px;max-width:none;max-height:calc(100% - 16px)}.ph .ring{transition:none}.ph .ring.arrow::after{animation:none}.ph :is(.new,.wave){animation:none}
 .ph .coach :is(#coGo,#coSkip){min-height:44px}.ph .cofoot{margin-top:8px}.ph .coach .cobar{margin-top:10px}
 .ph .coach.first:not([hidden]){inset:0;width:auto;max-width:none;max-height:none;border-radius:0;z-index:30;display:flex;flex-direction:column;padding:calc(24px + env(safe-area-inset-top)) calc(22px + env(safe-area-inset-right)) calc(18px + env(safe-area-inset-bottom)) calc(22px + env(safe-area-inset-left))}
 .ph .first h2{font-size:29px}.ph .first p{font-size:18px;line-height:1.4}.ph .first .how{margin-top:22px;gap:16px;font-size:18px}.ph .first .cofoot{margin-top:auto;padding-top:16px;flex:none}.ph .first #coGo{padding:15px 30px 12px;font-size:18px}

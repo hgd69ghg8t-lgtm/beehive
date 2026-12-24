@@ -94,6 +94,14 @@ jobs.push(async()=>{const bad=[];for(const [w,h] of [[1280,800],[1366,768],[1024
      for(const k of ['nx','tabs','subs']){const r=$(k).getBoundingClientRect(),a=Math.min(c.right,r.right)-Math.max(c.left,r.left),b=Math.min(c.bottom,r.bottom)-Math.max(c.top,r.top);if(r.height&&a>1&&b>1)o.push(`over ${k} by ${Math.round(b)}`)}return o});
    if(r[0]!==id||!r[1]||r.length>2)bad.push(`${w} by ${h}, ${id}${t?' on '+t:''}: ${r.slice(1)}`);await p.evaluate(k=>{S=clean(JSON.parse(k));tip=null;tray();paint();tour()},keep)}await p.context().close()}
  T('on a computer a tip about approval, your rivals or the term covers neither the Next bar nor the tabs',!bad.length,bad.slice(0,6))});
+/* 9d: on a phone, a tip's button is on screen however long the tip and however small the phone, at every text size. ALL is every size the phone tests cover */
+for(const [w,h] of [[320,568],[360,640],[390,664],[390,844],[430,932],[568,320],[640,360],[664,342],[844,342],[932,382]])jobs.push(async()=>{const p=await open({pending:false,partner:'farm',cab:['stat','pop','news','bird']},{viewport:{width:w,height:h},isMobile:true,hasTouch:true}),bad=[];
+ for(const big of [0,1,2]){await p.evaluate(big=>{S.big=big;looks();paint()},big);const keep=await p.evaluate(()=>JSON.stringify(S));
+  for(const [id,x] of [['apv',{terms:1}],['opp'],['term'],['reg'],['ask',{brief:'ask',askT:40}],['scan',{scandal:{i:0,at:1},brief:'scandal'}],['urg'],['ann',{terms:1,ta:0}],['conf',{conf:2,lostTo:1}],['last',{conf:1,lostTo:1}]]){await tipUp(p,id,x);await p.waitForTimeout(60);
+   const r=await p.evaluate(()=>{const c=$('coach').getBoundingClientRect(),g=$('coGo').getBoundingClientRect(),at=document.elementFromPoint(g.left+g.width/2,g.top+g.height/2);
+     return [tip?.id,!$('coach').hidden&&g.height>0&&g.top>=Math.max(0,c.top)-1&&g.bottom<=Math.min(innerHeight,c.bottom)+1&&$('coGo').contains(at),Math.round(g.bottom-Math.min(innerHeight,c.bottom))]});
+   if(r[0]!==id||!r[1])bad.push(`text ${big}, ${id}: ${r[0]!==id?'not showing':'its button is '+r[2]+' below the fold'}`);await p.evaluate(k=>{S=clean(JSON.parse(k));tip=null;tray();paint();tour()},keep)}}
+ T(`${w} by ${h}: every tip's button is on screen`,!bad.length,[bad.length,...bad.slice(0,6)]);await p.context().close()});
 /* 9c: with three boosts at once the banner needs two lines in a narrow window. All of it can be read: nothing of the building lies over it */
 jobs.push(async()=>{const p=await open(),bad=[];for(const w of [901,960,1040,1080,1280])for(const big of [0,1,2]){await p.setViewportSize({width:w,height:800});
   const r=await p.evaluate(big=>{Object.assign(S,{big,fever:20,urg:30,plan:299,nextBird:1e9});looks();paint();const b=$('boost'),r=b.getBoundingClientRect(),o=[];
