@@ -41,7 +41,7 @@
     <div class="wx" id="wx" aria-hidden="true"><svg id="stars" viewBox="0 0 800 260" preserveAspectRatio="xMidYMin slice"></svg><div class="night" id="night"></div><div class="rainfall"><i></i></div><div class="gusts" id="gusts"></div></div>
     <div class="news" id="newsbar"><b id="newsTag">News</b><span id="news"></span></div>
     <div class="tally">
-      <h1 class="count"><span id="count">0</span><small>papers to spend</small></h1>
+      <h1 class="count"><span id="count">0</span><small id="countL">papers to spend</small></h1>
       <p class="rate"><span id="rate"></span> <button class="why" id="whyF" aria-label="See where your papers come from" hidden>Why?</button></p>
       <button class="aim-line" id="aim" hidden><span class="sr">Your goal: </span><span id="aimT"></span></button>
       <div class="boostrow"><span class="boost" id="boost" hidden></span></div>
@@ -109,7 +109,7 @@
       <div id="memoBox"><h3>What voters remember</h3><p id="memoT"></p><ul class="memo" id="memo"></ul></div>
       <div id="conBox" hidden><h3 id="conH"></h3><p id="conT"></p><button class="big" id="conB"></button><div id="conL"></div></div>
       <h3>What an election does</h3>
-      <p><span id="elRule"></span> Your floors, reforms and papers reset. Your cabinet stays, and the more seats you hold, the more staff and reforms you start the next term with. Seats are kept for good, and each one adds 5% to everything you process. Seats past 120 are overhang and add 2%. Higher approval wins more seats, so go to the polls while people like you.</p>
+      <p><span id="elRule"></span> Your floors, reforms and papers reset. Your cabinet stays, and the more seats you hold, the more staff and reforms you start the next term with. Seats are kept for good, and each one adds <span id="elSeat">5%</span> to everything you process. Seats past 120 are overhang and add 2%. Higher approval wins more seats, so go to the polls while people like you.</p>
       <h3>This term's coalition</h3>
       <p id="elPartner"></p>
       <div id="dareBox" hidden><h3>Challenge terms</h3><p id="dareT" style="margin-bottom:6px"></p><div id="dares"></div><div class="row"><button class="btn" id="dareQ">Drop this term's challenge</button></div></div>
