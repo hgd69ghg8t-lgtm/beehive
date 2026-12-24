@@ -280,7 +280,7 @@ function favourBrief(){
     ["Agree",{v:FAVOUR.gave,note:W.b||W.d.replace(/^./,x=>x.toLowerCase()).replace(/\.$/,"")},null,()=>done("gave")],
     [`Call ${own?"her":"their"} bluff`,{note:`50/50: ${effect({v:FAVOUR.bluff})}, or ${own?canLose()?"\u22121 confidence":"nothing":`they walk${canLose()?", \u22121 confidence":""}`}`},null,()=>{
       if(Math.random()<.5){done("bluff");toast(`${own?"She":"They"} folded. ${effect({v:FAVOUR.bluff})}.`);return}
-      done("walked");const c=trust(-1,"walked");sound("wrong");toast(`${own?"She wasn't bluffing.":`${p.n} have walked out. You lose what they give you until the election.`}${c?" Confidence down 1.":""}`)}]]};
+      done("walked");if(!own)seatOut();const c=trust(-1,"walked");sound("wrong");toast(`${own?"She wasn't bluffing.":`${p.n} have walked out. You lose what they give you until the election.`}${c?" Confidence down 1.":""}`)}]]};
 }
 
 /* ---- the other leader ---- */

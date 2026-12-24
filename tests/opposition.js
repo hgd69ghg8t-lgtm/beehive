@@ -34,7 +34,7 @@ v=await ev(()=>{Object.assign(S,{scandal:null,brief:null,seats:12,day:null,nextD
  await cab({cab:['stat','news','pop'],subs:['stat'],vacant:0,term:1e9,conf:0});v=await ev(()=>{Object.assign(S,newTerm());paint();return [S.subs.length,S.vacant,document.querySelector('[data-m=stat]').disabled]});T('and a new term frees every seat',v.join()==='0,0,false',v);
  await ev(()=>{S=KEPT;$('dlg').open&&$('dlg').close();lights();tray();setTab('hire');paint()})}
 v=await ev(()=>{S.term=1e11;S.apv=90;S.opp=5;runElection();dawn();return [S.exp,S.slides,S.opp,S.scandal]});T('election: exp caps at 5, landslide counted, rival resets',v[0].stat===5&&v[1]===1&&v[2]===35,v);
-await p.click('dialog .opt');
+await p.click('dialog .opt');await p.click('dialog [data-x=n]');/* the partner's own minister, from version 1.5.0 */
 v=await ev(()=>{S.scandal={i:2,at:1};S.brief='scandal';const o=clean(JSON.parse(JSON.stringify(S)));const x=clean({v:1,brief:'scandal',scandal:{i:99},gaffe:'zzz',exp:{news:'a'},asked:[999]});const y=clean({v:1,brief:'gaffe'});return [o.brief,o.scandal,x.brief,x.scandal,x.exp,y.brief]});T('save round trip and junk',v[0]==='scandal'&&v[2]===null&&v[5]===null,v);
 v=await ev(()=>{S.cab=['diary'];S.brief='ask';S.askT=45;S.briefAge=0;for(let i=0;i<12;i++)staffWork(1);const w=S.brief;S.askT=1;staffWork(1);return [S.brief,$('dlg').open||w!=='ask']});T('diary secretary sends a junior',v[0]===null&&!v[1],v);
 v=await ev(()=>{S.cab=['diary'];S.brief='scandal';S.briefAge=0;for(let i=0;i<12;i++)staffWork(1);return S.scandal});T('diary secretary fronts up',v===null);

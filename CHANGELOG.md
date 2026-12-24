@@ -4,6 +4,11 @@ Every release from version 22, newest first. "What's new" in the game shows only
 
 **We've changed how we number releases.** They used to be counted, up to version 31. The release after that is 1.0.0. The first number goes up when the game plays differently, the second when there's something new, and the third for fixes.
 
+## Version 1.5.0: Bring Your Own Chair
+
+- Coalition partners may now want a minister of their own in your cabinet. You can say no. They've already brought the chair.
+- On a phone held upright, the in-tray pops up over the foot of the Beehive, closer to your thumb. The thumb was consulted.
+
 ## Version 1.4.1
 
 - On an iPhone's Home Screen, turning the phone or popping out of the game could leave only the Beehive working. Everyone else is back at their desks.

@@ -38,7 +38,7 @@ jobs.push(async()=>{const p=await open(),ev=f=>p.evaluate(f),state=()=>ev(()=>[S
 /* 3: back after hours away with "Form a government" still to answer: the report comes once you've chosen */
 jobs.push(async()=>{const p=await open({pending:true,partner:null,age:0,ago:6*36e5}),ev=f=>p.evaluate(f);
  let r=await ev(()=>[$('dlg').querySelector('h2').textContent.slice(0,17),S.forms>1e6,S.pending]);T('back after six hours, the choice comes first',r.join()==='Form a government,true,true',r);
- await p.click('dialog [data-x=farm]');await p.waitForFunction(()=>$('dlg').open||S.partner==='farm');await p.waitForTimeout(150);
+ await p.click('dialog [data-x=farm]');await p.waitForFunction(()=>$('dlg').open||S.partner==='farm');await p.waitForTimeout(150);T('then the partner, who wants one more thing',await ev(()=>/^One more thing/.test($('dlg').textContent)));await p.click('dialog [data-x=n]');await p.waitForTimeout(150);
  r=await ev(()=>[S.partner,$('dlg').open&&$('dlg').querySelector('h2').textContent,/processed .*\d.* papers/.test($('dlg').textContent)]);T('then what happened while you were away',r.join()==='farm,Back from the bach,true',r);
  await p.click('dialog [data-x=ok]');await p.waitForTimeout(150);T('once',await ev(()=>!$('dlg').open));
  // the same when a box was open at the time
