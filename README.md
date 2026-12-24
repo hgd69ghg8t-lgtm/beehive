@@ -18,6 +18,10 @@ Nothing to download, and it saves as you go. Click the Beehive. You're the Prime
 
 ## Hot off the photocopier
 
+**Version 1.3.1**
+
+- Settings has an info button, with the version and what we count.
+
 **Version 1.3.0: Kept on File**
 
 - Start over, or open a copy, and the game you were playing is put away. Settings can bring it back. Prime Ministers rarely get this.
