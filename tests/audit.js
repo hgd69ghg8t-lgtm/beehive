@@ -57,6 +57,18 @@ jobs.push(async()=>{const p=await open(),ev=f=>p.evaluate(f),near=(a,b)=>Math.ab
  await ev(()=>{Object.assign(S,{opp:40,grudges:[]});toasts.length=0;askMe()});await p.click('dialog .opt');r=await esc();T('and so does leaving after one answer',!r[0]&&r[2]==='skip',r);
  await ev(()=>{Object.assign(S,{opp:40,grudges:[]});toasts.length=0;askMe()});for(let i=0;i<3;i++){await p.click('dialog .opt');await p.click('dialog [data-x=next]')}await p.waitForTimeout(150);
  r=await ev(()=>[$('dlg').open,S.grudges.join(),round===null]);T('answering all three costs nothing more',r.join()==='false,,true',r);await p.context().close()});
+/* 2, in the boxes version 1.0.0 added. A snap election arrives by itself, perhaps while Enter is held on a floor, and waits to be read. A second click on the way in doesn't answer a clue or a last scene */
+jobs.push(async()=>{const p=await open(),ev=(f,a)=>p.evaluate(f,a),st=()=>ev(()=>[$('dlg').open&&$('dlg').querySelector('h2').textContent,S.terms,document.activeElement.tagName].join());
+ await ev(()=>{setTab('hire');S.forms=1e30;paint();deptEls[0].b.focus()});await p.keyboard.down('Enter');await ev(()=>{S.conf=0;S.fellT=0;S.lostTo=1;fall()});await hold(p,700);let r=await st();
+ T('a snap election that arrives while Enter is held on a floor waits to be read',r==='The House has lost confidence in you,14,H2',r);
+ await p.keyboard.press('Tab');await p.keyboard.press('Enter');await p.waitForTimeout(200);r=await ev(()=>[S.terms,!!eve]);T('and Tab then Enter still goes to the polls',r.join()==='15,true',r);await p.context().close()});
+jobs.push(async()=>{const p=await open(),ev=(f,a)=>p.evaluate(f,a);await ev(()=>{addEventListener('click',e=>{if(e.isTrusted&&e.target.closest('dialog'))globalThis.landed=Date.now()-sureAt},true)});
+ // opens a box and clicks its first choice at once. Tried again if the machine was too slow for the click to land in the first 300 ms
+ const quick=async(up,same)=>{for(let i=0;i<6;i++){await ev(up);const at=await ev(()=>{globalThis.landed=null;const r=$('dlg').querySelector('.opt').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]});await p.mouse.click(...at);const ms=await ev(()=>landed);if(ms!==null&&ms<=300)return [ms,await ev(same)]}return null};
+ let r=await quick(()=>{S.laws=CLAUSES.slice(0,4).map(c=>c.id);S.seats=400;S.conf=3;S.clue=0;S.brief=null;$('dlg').open&&$('dlg').close();paint();convene()},()=>S.clue===0&&/^Before the convention/.test($('dlg').textContent));
+ T('a clue before the convention ignores a click in its first 300 ms',r&&r[1],r);await p.waitForTimeout(350);await p.click('dialog .opt');T('and takes one after that',await ev(()=>S.clue)===1);
+ r=await quick(()=>{$('dlg').open&&$('dlg').close();S.picks=0;S.done=true;S.p1=0;ending()},()=>/^The constitution is finished/.test($('dlg').querySelector('h2').textContent)&&!$('dlg').querySelector('.opt')._used);
+ T('and so does the first of the last scenes',r&&r[1],r);await p.context().close()});
 /* 6b: the 15 seconds for a reply wait while the tab is hidden, as the bells do. The page's clock is ours here, so a minute takes no time */
 const hide=(p,h)=>p.evaluate(h=>{Object.defineProperty(document,'hidden',{get:()=>h,configurable:true});Object.defineProperty(document,'visibilityState',{get:()=>h?'hidden':'visible',configurable:true});document.dispatchEvent(new Event('visibilitychange'))},h);
 jobs.push(async()=>{const p=await open({},{},c=>c.clock.install()),ev=f=>p.evaluate(f),now=()=>ev(()=>[$('dlg').open&&$('dlg').querySelector('.kick').textContent.slice(0,13),getComputedStyle($('dlg').querySelector('.clock i')||document.body).animationPlayState]);

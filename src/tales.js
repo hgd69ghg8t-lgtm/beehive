@@ -352,7 +352,7 @@ function cluesFirst(go){
     if(C.ask){clueSeen();if(act===Q.k){show(`<p class="kick">That worked</p><h2>${Q.r}</h2><button class="opt" data-x="next"><b>Next</b></button>`,next,true);return}}
     else{if(e.f)earn(secs(e.f));opinion(e.a||0);act()}
     next();
-  },true);
+  },true,{sure:true});
 }
 
 /* ---- the last scene ---- */
@@ -374,7 +374,7 @@ function pastLines(){ // up to five endings, the latest first, with something th
 }
 function ending(){
   let flags=P1.seen;sound("bell");const ask=!S.told.includes("end");
-  const scene=(html,cb)=>{show(html,cb,true);$("dlg").scrollTop=0;$("dlg").querySelector("h2")?.focus({preventScroll:true})};
+  const scene=(html,cb)=>{show(html,cb,true,{sure:true});$("dlg").scrollTop=0}; // sure: each opens on its heading, and a second click on the way in doesn't answer the next one
   const h=t=>`<h2 tabindex="-1">${t}</h2>`,b=(x,t,d="")=>`<button class="opt" data-x="${x}"><b>${t}</b>${d}</button>`;
   const one=()=>scene(`${h("The constitution is finished")}<p>${COUNT[S.laws.length]} clauses, in ${termsN()}. It needs your stamp, and then it's law.</p>${page(false,[])}${b("go","Stamp it")}`,()=>{
     const d=$("dlg"),btn=d.querySelector(".opt");if(btn._used)return;btn._used=true;btn.setAttribute("aria-disabled",true);sound("stamp");
