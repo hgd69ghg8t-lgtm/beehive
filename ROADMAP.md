@@ -113,15 +113,17 @@ Used when the screen is up to 900px wide or 500px tall. `shape()` in `src/game.j
 - **Shortcuts catch up with you.** Taking every one makes an active game about 24% longer, and the government falls in most of them. Honest and coin-tossing players never fell in 15 games each. The table is for the honest way.
 - **Ignoring bills, partners and the Other Leader costs about 10%.** Active games are 8 to 9% longer and casual ones 9 to 11%, a little under the 10% aimed for. Making elections harder shrank the gap.
 - **Watch the Top-Heavy Budget.** Taken every term, it's the fastest or second fastest for everyone. The rules don't allow that, because last term's Budget isn't offered.
+- **The Automatic Doors build is no longer a different game.** Farmers, Stationery, the DIY Budget and the stamp clause behind the Minister for Automatic Doors. Over five games each it finishes in 188 minutes of active play against 204 the usual way, and 454 of casual play against 439. The minister makes three to five times what the floors do. Before their stamps had a limit it was about 240 times.
+- **Leaving the tab open is the same as closing it.** A casual player who leaves for 12 hours after every half hour finishes in about 5 h 25 min at the screen either way. With the tab left open it used to be about 5 h.
 
-To run them again: `node tests/pacing.js`, or `node tests/habits.js` for five styles of play.
+To run them again: `node tests/pacing.js`, or `node tests/habits.js` for five styles of play. `node tests/pacing.js 1 1 diy 1 doors` plays the Automatic Doors build.
 
 ### What's been checked
 
 | Where | What |
 |---|---|
 | Chromium | Every test, on every pull request |
-| Firefox and WebKit | 56 checks each, on version 1.2.0. WebKit is the engine inside Safari, but it isn't Safari |
+| Firefox and WebKit | 56 checks each, on version 1.3.0. WebKit is the engine inside Safari, but it isn't Safari |
 | A real iPhone | Versions 29 and 30, and the 1.0.0 beta on an iPhone 17 Pro, by the owner |
 | A real Android phone | Version 30, by the owner, and the 1.0.0 beta |
 | A real Mac | The 1.0.0 beta |
@@ -137,6 +139,10 @@ To run them again: `node tests/pacing.js`, or `node tests/habits.js` for five st
 - the walkthrough's steps
 
 They hold these by id, so never rename or reuse one: reforms, ministers, partners, clauses, challenges, promises, Budgets, tips, stories and their parts, bills, the Other Leader's lines, and the kinds of goal. Never change the save name, `beehive-save-v1`.
+
+The browser holds four more things beside the save, each named after it: `-last` is the game put away when you start over or open a copy, `-unreadable` is a save that couldn't be opened, `-kept` counts how often the browser has been asked to keep the game's storage, and `-tab` says which tab is playing. The beta has its own of each. A game put away is a whole save, so everything above applies to it too.
+
+**Anything that replaces the game puts it away first,** with `makeRoom()` in `src/game.js`. Only one is kept, so the box must say which one goes. Don't add a third way to replace a game without it.
 
 **Briefings.** At least one choice must be free, so nobody gets stuck. A test checks it.
 
@@ -168,6 +174,10 @@ They hold these by id, so never rename or reuse one: reforms, ministers, partner
 - **An election can be called after 11 minutes,** so a term is at least 14 with the campaign. Terms had once shrunk to about 3 minutes, too short for a Budget, a promise or a debate to matter. Fewer, longer terms make each one count, and clauses at 80 seats keep the whole game about as long.
 - **A government falls in front of you.** The box waits until you're there and nothing else is open, and any choice that can cost confidence says so first.
 - **Question time waits for you.** You get 45 seconds to go in, and the clock stops while a box is open or the game is in the background.
+- **A hidden tab is time away.** After two minutes out of sight a tab's clock stops, and coming back counts the gap as a closed tab's would be: slower, and for a limited time. It used to run at full speed for as long as it stayed open, so on a computer the reforms for time away did nothing.
+- **One minister can't replace the building.** The Minister for Automatic Doors' stamps count up to five times over. Five is what the Minister of Stationery gives, so the pair still works. With no limit, everything that multiplies stamping stacked to 225 times.
+- **Replacing a game keeps it.** Starting over and opening a copy both said they couldn't be undone, and they couldn't. The game being replaced is now put away, and Settings brings it back by swapping the two.
+- **A game that goes wrong stops.** Three failures in a row and it stops running and saving, and says so. A game that quietly freezes keeps saving whatever it has.
 - **Five clauses, not thirteen.** Casual games took nearly 14 hours. The other eight are there to carry on with.
 - **Pick one Budget of three.** It began as five sliders, and every split we simulated finished in about the same time.
 - **Treasury help stays gentle.** Stronger help hardly shortened casual waits, and let active players finish about an hour sooner.
@@ -180,7 +190,7 @@ They hold these by id, so never rename or reuse one: reforms, ministers, partner
 ## What's next
 
 1. **Feedback on version 1.0.0.** Fix anything broken as it turns up. After two weeks, read all of it and choose what to change.
-2. **Ideas not yet agreed,** below.
+2. **Choose what to build next** from the [options](#options) below. None is agreed, and nothing is built.
 
 For later play tests, [PLAYTEST.pdf](PLAYTEST.pdf) is the guide. It passes if a new player can say what to do next, and why, without help.
 
@@ -192,20 +202,41 @@ For later play tests, [PLAYTEST.pdf](PLAYTEST.pdf) is the guide. It passes if a 
 - Does each of the five parts feel different, or do bills, partners and the Other Leader blur together?
 - Is it still fun in hour four? Nobody has told us yet.
 
-## Ideas not yet agreed
+## Options
 
-Each should replace something, not add to the pile.
+None of these is agreed. The owner picks. Each should replace something, not add to the pile.
 
-| Idea | What it is | Size |
+| Option | What it is | Size |
 |---|---|---|
+| **A campaign you run** | Send a bus to five regions, in place of random stops. There's a mockup, not yet signed off. [More below](#a-campaign-you-run) | Large |
+| **A stronger first clause** | It's the longest wait, so it may need to give more. One way: at 40 seats, a draft clause on trial | Small |
+| **Livelier announcements** | Ones that come back later (“on track”), topics that suit the moment, and the Friday afternoon release. Perhaps fewer of them, and bigger | Small |
+| **A reason to keep governing** | In simulated games, active players finish soonest by calling every election the moment they can. Staying past 11 minutes should sometimes pay | Not sized |
+| **A choice when you catch a kererū** | Now it's a sack of papers or a productive mood, by luck. You'd pick | Not sized |
 | **Dress the Beehive** | Flags, lights and seasonal decorations, earned through honours | Medium |
 | **Today's order paper** | One small challenge a day, picked from the date, so it works offline. Missing a day costs nothing | Small |
 | **The scrapbook** | Headlines, quotes and incidents you've seen, with gaps for the ones you haven't | Small |
 | **Personal bests** | Fastest first election, biggest win, longest government, kept on the device | Small |
-| **Livelier announcements** | Ones that come back later (“on track”), topics that suit the moment, and the Friday afternoon release | Small |
-| **A stronger first clause** | It's the longest wait, so it may need to give more | Small |
 | **An app store version, or leaderboards** | It can already go on a Home Screen. Leaderboards would need a server | Not sized |
 | **Te reo Māori version** | It needs a fluent speaker to translate it, not a machine | Not sized |
+
+### A campaign you run
+
+A campaign is three minutes of random stops, and there are only eight. A simulated active game shows about 63 stops, so each one comes up about eight times. This makes the campaign something you play:
+
+- **The regions map takes the Beehive's place** until election night. On a computer, the Beehive moves to the corner.
+- **You send a bus to five regions.** Each region is yours, undecided or theirs, depending on its mood. At a stop, pay to be sure of it, or take a free 50/50.
+- **Regions win seats.** Each one that's yours adds to the result, with its own line on election night. For now, a region's mood decides who declares for you, not how many seats you win.
+- **It replaces the random stops** once the regions are open. New players keep those until then.
+
+**To settle first:**
+
+- **A bus for The Other Lot?** It would show its next stop and take regions off you, so you choose between winning a region and defending one. Suggested, not decided.
+- **The balance.** The mockup adds 4% more seats for each region, which is a guess. Run the pacing simulations before and after.
+- **Your own stories.** They're half the stops in the last part, and need a place on the map.
+- **Small phones.** On an iPhone SE in Safari, the map is too small to press, so it needs a simpler layout.
+- **The words.** Each of the 16 regions needs a stop of its own.
+- **The version.** The game would play differently, so it's probably a major release, with a beta.
 
 ## Not planned
 

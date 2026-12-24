@@ -44,6 +44,7 @@ function sound(kind,k=1){ // k: how much higher to play it
   if(!S.vol)return;
   try{
     ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+    if(ac.state!=="running")ac.resume().catch(()=>{}); // a phone call, a locked screen or a long spell in the background can pause it, and it never came back by itself
     for(const [a,b,d,v,wait=0,shape="sine"] of SOUNDS[kind]){
       const t=ac.currentTime+wait,o=ac.createOscillator(),g=ac.createGain();
       o.type=shape;o.frequency.setValueAtTime(a*k,t);o.frequency.exponentialRampToValueAtTime(b*k,t+d);

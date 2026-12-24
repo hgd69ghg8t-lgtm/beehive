@@ -123,7 +123,7 @@ const ALONE={id:"alone",n:"Govern alone",d:"You have the numbers. Everything pro
 const SLOTS=[1,10,25,45,61,90];
 const MINISTERS=[
  {id:"stat",n:"Minister of Stationery",d:"Stamping by hand counts five times over.",fx:{click:5}},
- {id:"auto",n:"Minister for Automatic Doors",d:"Stamps five papers a second on your behalf."},
+ {id:"auto",n:"Minister for Automatic Doors",d:"Stamps five papers a second on your behalf. Each counts up to five times over."},
  {id:"freeze",n:"Minister for Hiring Freezes",d:"Hiring costs 10% less. The freeze has exceptions.",fx:{cost:.9}},
  {id:"news",n:"Minister of Good News",d:"Announcements lift approval by 3 more points.",fx:{ann:3}},
  {id:"pop",n:"Minister for Kissing Babies",d:"Approval settles 10 points higher when left alone.",fx:{base:10}},
@@ -621,6 +621,7 @@ const FORM={url:"https://docs.google.com/forms/d/e/1FAIpQLSf7CXhbALP9frjocFkzS1T
 // ver is major.minor.fix, which players do see. A release whose ver doesn't end in .0 is a fix, and doesn't open the screen by itself.
 // A new major or minor release replaces everything in this list. A fix goes on top. CHANGELOG.md keeps the older ones
 const CHANGES=[
- {v:37,ver:"1.2.1",fix:["On phones, the welcome shows all of its last picture, and the box for your name has its bottom edge back. Both had been cut to find savings.","Everyday news now has a green label. Red is kept for news that's breaking, or says it is."]},
- {v:36,ver:"1.2.0",n:"Building Consent",better:["The Beehive has been redrawn from a photo of the real one, with square ledges, fins and a proper roof. It's still round.","The balcony has gone. Nobody can say who approved it."]}
+ {v:38,ver:"1.3.0",n:"Kept on File",add:["Start over, or open a copy, and the game you were playing is put away. Settings can bring it back. Prime Ministers rarely get this."],
+  better:["A tab left out of sight for two minutes now counts as time away. The public service had noticed you'd gone.","The Minister for Automatic Doors' stamps count up to five times over. The doors had been running the country.","If a saved game can't be opened, the game says so and keeps the damaged copy."],
+  fix:["Sound comes back after a phone call or a locked screen."]}
 ];

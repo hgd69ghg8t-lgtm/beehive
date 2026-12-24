@@ -92,7 +92,7 @@ jobs.push(async()=>{const p=await open(),ev=f=>p.evaluate(f);await ev(()=>{Objec
  await p.waitForTimeout(350);T('and the hold is over',await ev(()=>held)===false);await p.context().close()});
 /* 9a: on a computer a message covers neither the news nor the paper counter and what's written under it */
 jobs.push(async()=>{const bad=[];for(const [w,h] of [[1280,800],[1366,768],[1024,700]]){const p=await open({},{viewport:{width:w,height:h}});
-  for(const big of [0,1,2]){await p.evaluate(big=>{Object.assign(S,{big,fever:20,urg:30,plan:60,nextBird:1e9,nextMove:1e9});looks();paint();toasts.length=0;toasting=false;toast('Goal met: Open level 5, the working group. 22.66 billion papers.')},big);await p.waitForTimeout(350);
+  for(const big of [0,1,2]){await p.evaluate(big=>{Object.assign(S,{big,fever:20,urg:30,plan:60,nextBird:1e9,nextMove:1e9});looks();paint();toasts.length=0;toasting=false;toast('Goal met: Open level 5, the working group. 22.66 billion papers.')},big);await p.waitForTimeout(350);await p.evaluate(async()=>{let a;while((a=$('toast').getAnimations()).length)await Promise.allSettled(a.map(x=>x.finished))}); // it slides in, and on a busy machine that can take longer than the wait
    const r=await p.evaluate(()=>{const t=$('toast').getBoundingClientRect(),o=[];if(!$('toast').matches('.show')||t.left<0||t.right>$('scene').getBoundingClientRect().right)o.push('not in its column');
      for(const e of [$('newsbar'),document.querySelector('.count'),document.querySelector('.rate'),$('aim'),$('boost')]){const r=e.getBoundingClientRect(),over=Math.min(t.bottom,r.bottom)-Math.max(t.top,r.top);if(e.getClientRects().length&&over>0&&Math.min(t.right,r.right)>Math.max(t.left,r.left))o.push(`${Math.round(over)} over ${e.id||e.className}`)}
      return o});
@@ -126,7 +126,8 @@ const SIZES=[[320,568],[360,640],[390,664],[390,844],[430,932]],ALL=[...SIZES,..
 const BOXES={'Why? papers':()=>whyForms(),'Why? approval':()=>whyApv(),'Announce something':()=>annMenu(),'Call an election?':()=>{S.age=TERM.call;S.term=1e14;S.camp=null;callElection()},'Go to the polls?':()=>{S.camp=0;callElection()},
  'the convention':()=>{S.camp=null;const n=S.seats;S.seats=170;convene();S.seats=n},"What's new":()=>whatsNew(),'Keyboard shortcuts':()=>help(),'Your legacy':()=>legacy(),'Start over?':()=>$('wipe').click(),'Back from the bach':()=>{back={g:1e9,at:.5};backNote()},
  'Coalition talks':()=>{S.talks={t:0};S.partner=null;openTalks()},'a coalition deal':()=>haggle(PARTNERS[0].id),'A hung Parliament':()=>hangs(3),'Pick a bill':()=>{S.bill={id:null,at:'draft',w:0,odds:0,of:BILLS.slice(0,3).map(b=>b.id)};pickBill()},'Pick a Budget':()=>{S.talks=null;S.partner='farm';S.budget=null;pickBudget()},
- 'an answer in question time':()=>{askMe();reply('a')}};
+ 'an answer in question time':()=>{askMe();reply('a')},
+ 'Start over, with a game kept before':()=>{lastGame={at:Date.now(),why:'over',g:clean(JSON.parse(JSON.stringify(S)))};$('wipe').click()},'Bring back your last game?':()=>$('lastB').click(),'a damaged save':()=>{damaged='{';tellDamaged()}};
 for(const [w,h] of ALL)jobs.push(async()=>{const p=await open({},{viewport:{width:w,height:h},...(w<1000?{isMobile:true,hasTouch:true}:{})}),bad=[];
  for(const big of [0,1,2]){await p.evaluate(big=>{S.big=big;looks();paint()},big);
   for(const k in BOXES){await p.evaluate(BOXES[k]);await p.waitForFunction(()=>$('dlg').open);
