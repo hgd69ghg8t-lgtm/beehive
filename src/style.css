@@ -145,6 +145,10 @@ ul.plain{margin:8px 0 0;padding-left:20px}ul.plain li{margin:4px 0}
 .dept .nm{display:block;font-size:18px;font-weight:800;line-height:1.2}
 .dept .nm span{font-weight:600;color:var(--mint)}
 .dept .rt{display:block;font-size:14.5px;font-weight:700;color:var(--mint);line-height:1.3}
+/* what a floor is working towards. The name can take two lines on a small phone. On a computer it sits beside "You have", and it's left off if nine floors wouldn't fit with it */
+.togo{display:block;margin-top:2px;font-size:12.5px;font-weight:700;line-height:1.2;color:var(--mint)}.togo[hidden],.locked .togo{display:none!important}.togo em{display:block;font-style:normal;text-wrap:balance}.togo>span{display:block;height:5px;border-radius:3px;background:#0E2F27;overflow:hidden;margin-top:2px}.togo i{display:block;height:100%;border-radius:3px;background:var(--kowhai);transform-origin:left;transition:transform .3s}
+.beside .mid{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 10px;align-items:baseline}.beside .mid>:is(.nm,.ds),.beside .togo>span{grid-column:1/-1}.beside .dept{grid-template-columns:34px minmax(0,1fr) auto;gap:9px}.beside.dense .rt{font-size:12.5px}.beside .togo{display:contents}.beside .togo em{text-align:right;font-size:12.5px;line-height:1.1;font-weight:700;color:var(--mint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini .togo{font-size:11.4px}.bare .togo{display:none!important}
 .dept .ds,.up span,.tray p,.coach p,dialog p{text-wrap:pretty}
 .dept .ds{font-size:14.5px;color:#DCEAE3;line-height:1.3}
 .price{width:148px;white-space:nowrap;text-align:center;padding:9px 10px 5px;border-radius:3px;background:var(--leather-deep);color:var(--mint);font-weight:800;font-size:15px;line-height:1.15}
@@ -199,7 +203,7 @@ dialog .wayout::before{bottom:100%;height:8px}dialog .wayout::after{top:100%;hei
 :is(dialog .opt,.bring) b{display:block;font-weight:800;font-size:17px}
 dialog :focus-visible{outline-color:var(--copper)}
 .toast{position:fixed;left:50%;top:5px;transform:translate(-50%,-20px);opacity:0;background:var(--ink);color:var(--paper);padding:12px 18px 9px;border-radius:4px;font-weight:700;pointer-events:none;transition:.25s;z-index:20;width:max-content;max-width:calc(100% - 28px);box-shadow:0 6px 24px rgba(0,0,0,.35)}
-.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast.low{transform:translate(-50%,20px)}.toast.show{opacity:1;transform:translate(-50%,0)}
 
 
 .choices button.off{opacity:.78;cursor:not-allowed}.choices button.off:hover{background:var(--mint)}
@@ -538,6 +542,7 @@ html:not(.ph) .toast{left:28%}
   :is(.meter,.poll div,.clock,.share i){forced-color-adjust:none;background:Canvas;border:1px solid CanvasText}:is(.meter,.poll,.clock) i,.share u{background:CanvasText!important}
   .meter::after{background:GrayText}.meter u{background:Highlight;box-shadow:0 0 0 1.5px Canvas}
   .term span{outline:1px solid CanvasText;outline-offset:-1px}.term i{top:auto;height:4px}:is(.term,.act,.nx) i{forced-color-adjust:none;background:Highlight}
+  .togo>span{forced-color-adjust:none;background:Canvas;outline:1px solid CanvasText}.togo i{background:Highlight}
   :is(.conf,.pips) i{forced-color-adjust:none;background:Canvas;box-shadow:inset 0 0 0 2px CanvasText}:is(.conf,.pips) i.on{background:CanvasText}
   .dot{forced-color-adjust:none;background:Highlight;color:HighlightText!important;box-shadow:0 0 0 1px Canvas}
   .hex{forced-color-adjust:none;background:CanvasText;color:CanvasText}.hex::before{background:Canvas!important}.hex.sel{background:Highlight}.hex em i{border-color:CanvasText}.hex em i.on{background:CanvasText}

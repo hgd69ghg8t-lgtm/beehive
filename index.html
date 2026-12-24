@@ -156,6 +156,10 @@ ul.plain{margin:8px 0 0;padding-left:20px}ul.plain li{margin:4px 0}
 .dept .nm{display:block;font-size:18px;font-weight:800;line-height:1.2}
 .dept .nm span{font-weight:600;color:var(--mint)}
 .dept .rt{display:block;font-size:14.5px;font-weight:700;color:var(--mint);line-height:1.3}
+/* what a floor is working towards. The name can take two lines on a small phone. On a computer it sits beside "You have", and it's left off if nine floors wouldn't fit with it */
+.togo{display:block;margin-top:2px;font-size:12.5px;font-weight:700;line-height:1.2;color:var(--mint)}.togo[hidden],.locked .togo{display:none!important}.togo em{display:block;font-style:normal;text-wrap:balance}.togo>span{display:block;height:5px;border-radius:3px;background:#0E2F27;overflow:hidden;margin-top:2px}.togo i{display:block;height:100%;border-radius:3px;background:var(--kowhai);transform-origin:left;transition:transform .3s}
+.beside .mid{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 10px;align-items:baseline}.beside .mid>:is(.nm,.ds),.beside .togo>span{grid-column:1/-1}.beside .dept{grid-template-columns:34px minmax(0,1fr) auto;gap:9px}.beside.dense .rt{font-size:12.5px}.beside .togo{display:contents}.beside .togo em{text-align:right;font-size:12.5px;line-height:1.1;font-weight:700;color:var(--mint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini .togo{font-size:11.4px}.bare .togo{display:none!important}
 .dept .ds,.up span,.tray p,.coach p,dialog p{text-wrap:pretty}
 .dept .ds{font-size:14.5px;color:#DCEAE3;line-height:1.3}
 .price{width:148px;white-space:nowrap;text-align:center;padding:9px 10px 5px;border-radius:3px;background:var(--leather-deep);color:var(--mint);font-weight:800;font-size:15px;line-height:1.15}
@@ -210,7 +214,7 @@ dialog .wayout::before{bottom:100%;height:8px}dialog .wayout::after{top:100%;hei
 :is(dialog .opt,.bring) b{display:block;font-weight:800;font-size:17px}
 dialog :focus-visible{outline-color:var(--copper)}
 .toast{position:fixed;left:50%;top:5px;transform:translate(-50%,-20px);opacity:0;background:var(--ink);color:var(--paper);padding:12px 18px 9px;border-radius:4px;font-weight:700;pointer-events:none;transition:.25s;z-index:20;width:max-content;max-width:calc(100% - 28px);box-shadow:0 6px 24px rgba(0,0,0,.35)}
-.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast.low{transform:translate(-50%,20px)}.toast.show{opacity:1;transform:translate(-50%,0)}
 
 
 .choices button.off{opacity:.78;cursor:not-allowed}.choices button.off:hover{background:var(--mint)}
@@ -549,6 +553,7 @@ html:not(.ph) .toast{left:28%}
   :is(.meter,.poll div,.clock,.share i){forced-color-adjust:none;background:Canvas;border:1px solid CanvasText}:is(.meter,.poll,.clock) i,.share u{background:CanvasText!important}
   .meter::after{background:GrayText}.meter u{background:Highlight;box-shadow:0 0 0 1.5px Canvas}
   .term span{outline:1px solid CanvasText;outline-offset:-1px}.term i{top:auto;height:4px}:is(.term,.act,.nx) i{forced-color-adjust:none;background:Highlight}
+  .togo>span{forced-color-adjust:none;background:Canvas;outline:1px solid CanvasText}.togo i{background:Highlight}
   :is(.conf,.pips) i{forced-color-adjust:none;background:Canvas;box-shadow:inset 0 0 0 2px CanvasText}:is(.conf,.pips) i.on{background:CanvasText}
   .dot{forced-color-adjust:none;background:Highlight;color:HighlightText!important;box-shadow:0 0 0 1px Canvas}
   .hex{forced-color-adjust:none;background:CanvasText;color:CanvasText}.hex::before{background:Canvas!important}.hex.sel{background:Highlight}.hex em i{border-color:CanvasText}.hex em i.on{background:CanvasText}
@@ -721,23 +726,23 @@ html:not(.ph) .toast{left:28%}
 "use strict";
 /* ============ content: edit names, costs and jokes here ============ */
 // n = name, d = joke, c = first cost, r = papers per second each
-// u = reforms unlocked at 10 / 25 / 50 / 100 hired; each doubles that floor
+// u = reforms unlocked at each of the TIERS below; each doubles that floor. grow = what the floor turns into at the same numbers, the way that part of government really grows
 const DEPTS=[
- {n:"Mailroom temp",d:"Contract ends Friday. Has ended every Friday since 2011.",c:15,r:.1,u:["A second letter opener","Internal mail, but with tracking","The good trolley","Permanent contract","Pigeonholes for the pigeonholes","Letters to the future"]},
- {n:"Policy analyst",d:"Three degrees and a very good Keep Cup.",c:100,r:1,u:["Flat whites on the Terrace","Tracked changes","A1 paper for the framework","Option 2 (preferred)","Option 4 (Option 2 again)","A framework for frameworks"]},
- {n:"Select committee",d:"Has read all 4,000 submissions. 3,900 were the same email.",c:1100,r:8,u:["Oral submissions by Zoom","A firmer chair","Reported back early","Minority view, stapled on","Submissions by carrier pigeon","The committee sits forever"]},
- {n:"Press office",d:"The Minister is unavailable for comment on why.",c:12000,r:47,u:["Hi-vis for every occasion","Friday 4.55pm release","A bigger podium","Lines to take on the lines to take","A podium for the podium","No further questions"]},
- {n:"Working group",d:"Formed to consider whether to form a working group.",c:130000,r:260,u:["Terms of reference","Post-it notes, four colours","Interim interim report","A sub-group","Terms of reference for the terms","The group that works"]},
- {n:"External consultants",d:"Borrowed your watch. Invoiced you for the time.",c:1.4e6,r:1400,u:["Slide 47","The 2x2 matrix","Rebuild the capability you laid off","Review of consultant spending","Slide 4,700","They own the building now"]},
- {n:"Crown entity",d:"At arm's length. Nobody will say whose arm.",c:3e6,r:7800,u:["Statement of intent","Board fees","Statement of the statement of intent","Merge two, get three","Longer arm","Entity of entities"]},
- {n:"Agency rebrand",d:"New name, new koru-adjacent swoosh, same phone queue.",c:1.8e7,r:44000,u:["Lowercase logo","New lanyards","Brand guidelines, 140 pages","Change it back","A logo you can only hear","The name is a colour"]},
- {n:"Harbour crossing business case",d:"Bridge, tunnel or both. Decision due 1989.",c:2e9,r:260000,u:["Artist's impression","Light rail, crossed out","Ferries, reconsidered","Indicative detailed business case","Ribbon, pre-cut","Harbour moved closer"]},
- {n:"Royal commission",d:"Findings accepted in principle, which is not the same as accepted.",c:4e10,r:1.6e6,u:["Extended deadline","Volume nine","Extended deadline, extended","Implementation unit","Volume ninety-nine","Accepted in practice"]},
+ {n:"Mailroom temp",d:"Contract ends Friday. Has ended every Friday since 2011.",c:15,r:.1,u:["A second letter opener","Internal mail, but with tracking","The good trolley","Permanent contract","Pigeonholes for the pigeonholes","Letters to the future"],grow:["Temp pool", "Mail team", "Mail unit", "Mail branch", "Business group", "Its own postcode"]},
+ {n:"Policy analyst",d:"Three degrees and a very good Keep Cup.",c:100,r:1,u:["Flat whites on the Terrace","Tracked changes","A1 paper for the framework","Option 2 (preferred)","Option 4 (Option 2 again)","A framework for frameworks"],grow:["Policy team", "Policy branch", "Business group", "Private secretary", "Minister's office", "PM's office"]},
+ {n:"Select committee",d:"Has read all 4,000 submissions. 3,900 were the same email.",c:1100,r:8,u:["Oral submissions by Zoom","A firmer chair","Reported back early","Minority view, stapled on","Submissions by carrier pigeon","The committee sits forever"],grow:["Subcommittee", "Estimates hearing", "Special committee", "Scrutiny week", "Extended sitting", "The whole House"]},
+ {n:"Press office",d:"The Minister is unavailable for comment on why.",c:12000,r:47,u:["Hi-vis for every occasion","Friday 4.55pm release","A bigger podium","Lines to take on the lines to take","A podium for the podium","No further questions"],grow:["Press team", "Social media team", "Leader's office", "Campaign team", "Party HQ", "Its own channel"]},
+ {n:"Working group",d:"Formed to consider whether to form a working group.",c:130000,r:260,u:["Terms of reference","Post-it notes, four colours","Interim interim report","A sub-group","Terms of reference for the terms","The group that works"],grow:["Reference group", "Steering group", "Expert panel", "Taskforce", "National summit", "Talkfest"]},
+ {n:"External consultants",d:"Borrowed your watch. Invoiced you for the time.",c:1.4e6,r:1400,u:["Slide 47","The 2x2 matrix","Rebuild the capability you laid off","Review of consultant spending","Slide 4,700","They own the building now"],grow:["Scoping exercise", "Preferred supplier", "Contract extension", "Managed service", "The Big Five", "Public service"]},
+ {n:"Crown entity",d:"At arm's length. Nobody will say whose arm.",c:3e6,r:7800,u:["Statement of intent","Board fees","Statement of the statement of intent","Merge two, get three","Longer arm","Entity of entities"],grow:["Crown agent", "Autonomous entity", "Independent entity", "Crown company", "State enterprise", "Mixed ownership"]},
+ {n:"Agency rebrand",d:"New name, new koru-adjacent swoosh, same phone queue.",c:1.8e7,r:44000,u:["Lowercase logo","New lanyards","Brand guidelines, 140 pages","Change it back","A logo you can only hear","The name is a colour"],grow:["Brand refresh", "New letterhead", "New name", "Merger", "Demerger", "The old name"]},
+ {n:"Harbour crossing business case",d:"Bridge, tunnel or both. Decision due 1989.",c:2e9,r:260000,u:["Artist's impression","Light rail, crossed out","Ferries, reconsidered","Indicative detailed business case","Ribbon, pre-cut","Harbour moved closer"],grow:["Strategic case", "Indicative case", "Detailed case", "Fast-track panel", "Sod turning", "Toll booth"]},
+ {n:"Royal commission",d:"Findings accepted in principle, which is not the same as accepted.",c:4e10,r:1.6e6,u:["Extended deadline","Volume nine","Extended deadline, extended","Implementation unit","Volume ninety-nine","Accepted in practice"],grow:["Secretariat", "Public hearings", "Interim report", "Phase two", "Final report", "Phase three"]},
  // the real building has four levels below ground, so these are basements
- {n:"Crisis bunker",d:"Fully stocked for any emergency except lunch.",c:6e11,r:1e7,u:["Backup generator","Backup generator's backup","Muesli bars, 1994","The big map","A bigger map","Everything is under control"]},
- {n:"Archive of lost submissions",d:"They were never lost. They were filed.",c:3.5e12,r:6.5e7,u:["A torch","The Dewey-ish decimal system","Archivist found alive","Microfiche","Box 7 of 90,000","Total recall"]},
- {n:"Tunnel to the other building",d:"Officially a corridor. Ministers use it when it rains, or when journalists do.",c:1.4e13,r:4.3e8,u:["Better lighting","A travelator","Second tunnel, for the first tunnel","Express lane","Tunnel to Eketāhuna","Tunnel to last week"]},
- {n:"Ministry of Everything",d:"Responsible for whatever is left. It turns out that's most of it.",c:6e13,r:2.9e9,u:["A portfolio of portfolios","Memorandum of misunderstanding","All-of-government everything","Everything else","And another thing","That's everything"]}
+ {n:"Crisis bunker",d:"Fully stocked for any emergency except lunch.",c:6e11,r:1e7,u:["Backup generator","Backup generator's backup","Muesli bars, 1994","The big map","A bigger map","Everything is under control"],grow:["Watch group", "Officials' group", "Crisis centre", "Red warning", "Local emergency", "The 1pm stand-up"]},
+ {n:"Archive of lost submissions",d:"They were never lost. They were filed.",c:3.5e12,r:6.5e7,u:["A torch","The Dewey-ish decimal system","Archivist found alive","Microfiche","Box 7 of 90,000","Total recall"],grow:["Filing cabinet", "Records room", "Offsite storage", "Reading room", "National archive", "National treasure"]},
+ {n:"Tunnel to the other building",d:"Officially a corridor. Ministers use it when it rains, or when journalists do.",c:1.4e13,r:4.3e8,u:["Better lighting","A travelator","Second tunnel, for the first tunnel","Express lane","Tunnel to Eketāhuna","Tunnel to last week"],grow:["Corridor", "Underpass", "Shared path", "Bus lane", "Rail link", "Significant road"]},
+ {n:"Ministry of Everything",d:"Responsible for whatever is left. It turns out that's most of it.",c:6e13,r:2.9e9,u:["A portfolio of portfolios","Memorandum of misunderstanding","All-of-government everything","Everything else","And another thing","That's everything"],grow:["Ministry", "Merged ministry", "Super-ministry", "Mega-ministry", "The government", "The country"]}
 ];
 const LV=i=>i<10?String(i+1):"B"+(i-9);
 const TOPUP={after:1800,tenfold:1200}; // seconds before the Treasury helps with a new floor, then seconds for each tenfold cut
@@ -1377,7 +1382,7 @@ const VISITS={key:"A-EU-6433739578",site:"hgd69ghg8t-lgtm.github.io"};
 // ver is major.minor.fix, which players do see. A release whose ver doesn't end in .0 is a fix, and doesn't open the screen by itself.
 // A new major or minor release replaces everything in this list. A fix goes on top. CHANGELOG.md keeps the older ones
 const CHANGES=[
- {v:44,ver:"1.6.0",n:"Bring Your Own Chair",add:["Coalition partners may now want a minister of their own in your cabinet. You can say no. They've already brought the chair."],better:["On most phones held upright, the Beehive sits lower, closer to your thumb, and the in-tray pops up over it. The thumb was consulted.","On phones held upright, you now stamp on the Beehive and nowhere else. The spare stamp has gone back to Stationery.","Urgency is rarer but stronger: triple speed for 3 minutes, for 15 approval, then three hours until the next one. Members need the sleep.","The Government tab now arrives with your first seat. Before that, it was just furniture."]}
+ {v:44,ver:"1.6.0",n:"Bring Your Own Chair",add:["Coalition partners may now want a minister of their own in your cabinet. You can say no. They've already brought the chair."],better:["Every floor now has its own steps to grow through. Policy analysts can reach the PM's office. Working groups can reach a talkfest.","On most phones held upright, the Beehive sits lower, closer to your thumb, and the in-tray pops up over it. The thumb was consulted.","On phones held upright, you now stamp on the Beehive and nowhere else. The spare stamp has gone back to Stationery.","Urgency is rarer but stronger: triple speed for 3 minutes, for 15 approval, then three hours until the next one. Members need the sleep.","The Government tab now arrives with your first seat. Before that, it was just furniture.","On phones held upright, messages now appear at the bottom. They've stopped standing in front of Hire all."]}
 ];
 
 /* ============ the regions ============ */
@@ -2919,13 +2924,20 @@ const toasts=[],TOAST_MAX=6;let toasting=false;
 function toast(t){if(S.tut>0&&!/saves/.test(t))return; // the tour card has the floor
   if(!toasts.includes(t)){toasts.push(t);if(toasts.length>TOAST_MAX)toasts.shift()} // messages queue instead of replacing each other. Only a few wait, newest kept, so what's on screen is never long out of date
   if(!toasting)nextToast()}
-// Where a message sits. On a phone: under the headlines or the top bar, whichever is lower and on screen. On a computer: under the paper counter and any boosts, so it covers neither those nor the news. The bar grows with a long headline, so paint() checks again
-const underNews=()=>css($("toast"),"top",Math.round(Math.max(5,...(phone?["mh","newsbar"].map($):[$("count").closest(".tally"),$("boost")]).filter(e=>e.getClientRects().length).map(e=>e.getBoundingClientRect().bottom+6)))+"px");
+// Where a message sits. On the Beehive tab: under the headlines. On a phone's other tabs: at the foot of the page, because the buttons used most are at the top. It stands on whatever is lowest there, or on a tip.
+// On a computer: under the paper counter and any boosts, so it covers neither those nor the news. The bar grows with a long headline, so paint() checks again
+const boxes=(...e)=>e.filter(e=>e.getClientRects().length).map(e=>e.getBoundingClientRect());
+function placeToast(){
+  const n=$("toast"),low=phone&&!side&&tab!=="home";cls(n,"low",low);
+  if(!low){css(n,"bottom","auto");css(n,"top",Math.round(Math.max(5,...(phone?boxes($("mh"),$("newsbar")):boxes($("count").closest(".tally"),$("boost"))).map(r=>r.bottom+6)))+"px");return}
+  let y=Math.min(...boxes($("campN"),$("nx"),$("tabs")).map(r=>r.top));for(const r of boxes($("coach")))if(r.bottom>y-40&&r.top>innerHeight/3)y=r.top;
+  css(n,"top","auto");css(n,"bottom",Math.round(innerHeight-y+8)+"px");
+}
 function nextToast(){
   if(eve){setTimeout(nextToast,500);return} // nobody would see them behind election night
   const n=$("toast"),t=toasts.shift();toasting=!!t;
   if(!t){n.classList.remove("show");return}
-  n.textContent=t;underNews();n.classList.add("show");
+  n.textContent=t;placeToast();n.classList.add("show");
   setTimeout(nextToast,t===FORM.vote?6000:toasts.length?1500:2800);
 }
 
@@ -3044,8 +3056,8 @@ function buildLists(){
   DEPTS.forEach((D,i)=>{
     const b=document.createElement("button");b.className="dept";b.title=D.d+"\n\nShift-click hires 10. Ctrl-click hires as many as you can afford. Hold to keep hiring.";
     hold(b,()=>hire(i),170);b.onclick=e=>{if(!held||!e.detail)hire(i,e.shiftKey?10:e.ctrlKey||e.metaKey?"max":bulk)}; // a click from the keyboard never ends a hold
-    b.innerHTML=`<span class="lv">${LV(i)}</span><span><span class="nm"></span><span class="rt"></span><span class="ds"></span></span><span class="price"></span>`;
-    $("depts").append(b);deptEls.push({b,nm:b.querySelector(".nm"),ds:b.querySelector(".ds"),rt:b.querySelector(".rt"),pr:b.querySelector(".price")});
+    b.innerHTML=`<span class="lv">${LV(i)}</span><span class="mid"><span class="nm"></span><span class="rt"></span><span class="togo" hidden><em></em><span><i></i></span></span><span class="ds"></span></span><span class="price"></span>`;
+    $("depts").append(b);deptEls.push({b,nm:b.querySelector(".nm"),ds:b.querySelector(".ds"),rt:b.querySelector(".rt"),go:b.querySelector(".togo"),goT:b.querySelector(".togo em"),goB:b.querySelector(".togo i"),pr:b.querySelector(".price")});
   });
   const more=document.createElement("button");more.id="more";more.className="more";more.hidden=true;more.innerHTML='<i></i><span id="moreN"></span>';$("depts").append(more);
   more.onclick=()=>{const all=shownRows();glide(all[more.classList.contains("end")?0:all.length-1].b,more.classList.contains("end")?"start":"end")};
@@ -3079,11 +3091,13 @@ const step200=x=>`scaleX(${Math.round(x*200)/200})`; // steps too small to see, 
 const ANN_BAR=$("announce").querySelector("i"),URG_BAR=$("urgency").querySelector("i");
 const html=(n,t)=>{if(n._h!==t){n._h=t;n.innerHTML=t}};
 // Rows get shorter until nine fill the screen. After that they keep their size and the list scrolls
-let rowText=null,dense=false,narrow=false,mini=false,fitSig="",rowsWere=0,showT,lastHire=0;
+let rowText=null,dense=false,narrow=false,mini=false,small=false,beside=false,fitSig="",rowsWere=0,showT,lastHire=0;
 const NINE=9,calm=matchMedia("(prefers-reduced-motion:reduce)");
 function rowSays(i,n){ // what you have, and what the button would add
   const el=deptEls[i];
-  const each=deptEach(i),mine=each*S.own[i],slim=narrow;el.n=S.own[i];el.k=n;el.gain=`+${rateFmt(each*n,true)} a second`;
+  const each=deptEach(i),mine=each*S.own[i],slim=narrow||beside;el.n=S.own[i];el.k=n;el.gain=`+${rateFmt(each*n,true)} a second`;
+  const o=S.own[i],k=TIERS.findIndex(T=>o<T.at),from=k>0?TIERS[k-1].at:0; // the step the people you have are working towards, which is also when the next reform turns up
+  hid(el.go,!o||k<0);if(o&&k>=0){css(el.goB,"transform",`scaleX(${Math.max(.04,(o-from)/(TIERS[k].at-from)).toFixed(3)})`);txt(el.goT,`${small||beside?"":"Next: "}${DEPTS[i].grow[k]} at ${TIERS[k].at}`)}
   html(el.rt,el.got?`<b class="note">+${GROUPED.format(el.got)} hired, now ${GROUPED.format(S.own[i])}</b>`:S.own[i]?`<b>${mini?"Have":"You have"} ${GROUPED.format(S.own[i])}</b>${slim?`, ${rateFmt(mine,true).replace(" ","\u00a0")}/s`:`, making ${rateFmt(mine,dense)} a second`}`:`<b>You have none yet</b>${helped(i)?`, Treasury pays ${Math.round(helped(i)*100)}%`:""}`);
 }
 rowText=()=>DEPTS.forEach((_,i)=>{if(!deptEls[i].b.hidden&&isOpen(i))rowSays(i,buyN(i))});
@@ -3091,19 +3105,21 @@ function fit(n){
   const sig=[n,innerWidth,innerHeight,S.big,$("nx").hidden,$("bulk").hidden,$("depts").offsetWidth>0].join();
   if(sig!==fitSig){
     fitSig=sig;const box=$("depts"),pane=$("p-hire"),z=[1,1.12,1.26][S.big],at=box.scrollTop;
-    narrow=box.offsetWidth<530;cls(pane,"slim",narrow);mini=box.offsetWidth<300;cls(pane,"mini",mini); // by the width of the panel, so large text counts too
+    narrow=box.offsetWidth<530;cls(pane,"slim",narrow);mini=box.offsetWidth<300;small=box.offsetWidth<360||!phone&&narrow;const mid=deptEls[0].rt.parentNode.clientWidth;cls(pane,"mini",mini); // by the width of the panel, so large text counts too
+    cls(box,"dense",false);cls(box,"long",false);cls(box,"tiny",false);cls(box,"beside",beside=false);cls(box,"bare",side&&mid<140);
     deptEls.forEach(e=>e.n=null);if(rowText)rowText();
-    cls(box,"dense",false);cls(box,"long",false);cls(box,"tiny",false);cls(pane,"tight",false);css(box,"--max","none");
+    cls(pane,"tight",false);css(box,"--max","none");
     const space=()=>pane.getBoundingClientRect().bottom-box.getBoundingClientRect().top-pane.scrollTop;
     dense=box.getBoundingClientRect().height>space()-10;
-    if(dense&&phone){cls(box,"dense",true);cls(pane,"tight",true);css(box,"--rh",(side?48:58)+"px")} // the list scrolls, so every row can be a comfortable size
+    if(dense&&phone){cls(box,"dense",true);cls(pane,"tight",true);css(box,"--rh",(side?48:72)+"px")} // the list scrolls, so every row can be a comfortable size
     else if(dense){
+      if(mid>=315){cls(box,"beside",beside=true);deptEls.forEach(e=>e.n=null);rowText()}
       cls(box,"dense",true);cls(pane,"tight",true);const room=space()-6,all=room/n/z,long=n>NINE&&all<56;
-      css(box,"--rh",Math.max(38,Math.min(60,Math.floor((long?(room-34*z)/NINE/z:all)*10)/10))+"px");
+      const tall=()=>css(box,"--rh",Math.max(38,Math.min(60,Math.floor((long?(room-34*z)/NINE/z:all)*10)/10))+"px");tall();
       // names that take two lines get their room from the rows that don't
       const nine=shownRows().slice(0,NINE),aim=long?room-34*z:room;
       const trim=()=>{for(let k=0;k<6;k++){const over=nine.at(-1).b.getBoundingClientRect().bottom-nine[0].b.getBoundingClientRect().top-aim,at=parseFloat(box.style.getPropertyValue("--rh"));if(over<=0||at<=34)return over<=0;css(box,"--rh",Math.max(34,at-Math.max(.5,over/n/z*(n>NINE?n/NINE:1)))+"px")}return false};
-      if(!trim()){cls(box,"tiny",true);trim()}
+      if(!trim()){cls(box,"bare",true);tall();if(!trim()){cls(box,"tiny",true);trim()}}
       cls(box,"long",long);css(box,"--foot","0px");if(long){css(box,"--max",Math.floor(room/z)+"px");box.scrollTop=at}
     }
     css($("bulk"),"--gut",(!box.classList.contains("long")?0:box.offsetWidth-box.clientWidth+8)+"px"); // keep Hire all in line with the buttons when the list has a scrollbar
@@ -3127,7 +3143,7 @@ function showNew(){ // wait for a pause in hiring, so a button never moves from 
 const tabs=[...document.querySelectorAll("[data-tab]")],subs=[...document.querySelectorAll("[data-sub]")];
 let dealFor=-1,rateWas=null,perWas=0,frame=0; // each floor's rate is refreshed once a second, or at once when you hire
 function paint(){
-  frame++;reveals();paintNext();if(toasting)underNews();if(why&&frame%10===0)paintWhy();
+  frame++;reveals();paintNext();if(toasting)placeToast();if(why&&frame%10===0)paintWhy();
   hid($("whyF"),!S.own.some(n=>n)||S.tut>=0);hid($("whyA"),!shown("apv")||S.tut>=0);
   const fps=speed(),x=boostX();
   const have=fmt(S.forms),papers=papersOf(have);txt($("count"),have);txt($("countL"),papers+" to spend");txt($("bal"),`${have} ${papers}`);
