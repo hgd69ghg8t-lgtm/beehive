@@ -67,6 +67,7 @@ New things arrive a term at a time for new players: Cabinet in term 2, the Budge
 
 - **The Other Lot** rise when your approval drops, the longer you govern, and when you pass 75%. A 20 point lead wins your full seats, and trailing costs up to half. They remember scandals and skipped question times.
 - **Hung Parliament.** Under 61 seats, with a lead below 25 points, nobody wins outright. So does the first result that can. You're a caretaker until you sign a deal: floors work at 75%, with no reforms, urgency or Budget. Holding out drops up to two demands, for 3 approval each.
+- **A partner's own minister.** Straight after you choose a partner, they may ask for a seat at the cabinet table: always the first time, then half the time. The minister brings their own chair, so none of your seats go, and gives a small bonus. Three in four do something silly, 2 to 7 minutes in. Backing them costs 5 approval, and the next silly thing costs 3 and they go. Letting them go costs 2. Either way it makes the news, and they're gone by the election. Saying no costs nothing.
 - **Confidence of the House.** You have three. From term 4, a scandal that blows up costs one, a story that blows up costs one or two, and each election you win gives one back. It shows beside approval once you lose some or hold 61 seats, and a clause needs all three.
 - **Snap elections.** At no confidence your government falls: you lose seats, voters judge the term, and you start again on one. It never happens while you're away, or again for two terms.
 - **Election night.** The result is saved, then shown region by region over the 120 seats, in 20 seconds at most. A fallen government sees its losses first. The last few slow down when it ends within 8 seats of 61. The final screen lists what made the result, in seats, and always adds up. **Skip to the result** is there from the start, and a switch in Settings, or asking your device for less motion, goes straight to it. The new term's clock waits until every region is in. It's in `src/night.js`.
@@ -85,6 +86,7 @@ Used when the screen is up to 900px wide or 500px tall. `shape()` in `src/game.j
 
 - **The page never moves.** Only lists and boxes scroll, and two fingers can always zoom.
 - **The Beehive is a tab,** called `home`, which computers don't have.
+- **Held upright, the in-tray pops up over the foot of the Beehive,** so the choices are within reach of a thumb. `popTray()` in `src/game.js` does it only when at least `PEEK` pixels of the building still show. Otherwise the in-tray stays where it was.
 - **The first screen shows the Beehive at dusk.** It's the building already on the page, with one window lit. Words go below it, or beside it sideways and on a computer.
 - **The walkthrough has three steps, not five.** Tips marked `dup` repeat the Next bar, so phones skip them.
 - **A shorter screen of the same width is the keyboard opening,** not the phone turning.
@@ -139,7 +141,7 @@ To run them again: `node tests/pacing.js`, or `node tests/habits.js` for five st
 - what each partner `wants`
 - the walkthrough's steps
 
-They hold these by id, so never rename or reuse one: reforms, ministers, partners, clauses, challenges, promises, Budgets, tips, stories and their parts, bills, the Other Leader's lines, the kinds of goal, and the steps in the visitor count (`MILES`). Never change the save name, `beehive-save-v1`.
+They hold these by id, so never rename or reuse one: reforms, ministers, partners, the ministers partners bring, clauses, challenges, promises, Budgets, tips, stories and their parts, bills, the Other Leader's lines, the kinds of goal, and the steps in the visitor count (`MILES`). Never change the save name, `beehive-save-v1`.
 
 The browser holds four more things beside the save, each named after it: `-last` is the game put away when you start over or open a copy, `-unreadable` is a save that couldn't be opened, `-kept` counts how often the browser has been asked to keep the game's storage, and `-tab` says which tab is playing. The beta has its own of each. A game put away is a whole save, so everything above applies to it too.
 
@@ -152,6 +154,8 @@ The browser holds four more things beside the save, each named after it: `-last`
 **People have titles, not names.** Write the Backbencher or the Other Leader, never an invented name. Headlines drop “The”. The ids and names in the code, such as `BUSTER` and `HUGH`, stay as they are.
 
 **Bills, the partner and the Other Leader.** The words are in `BILLS`, `BUSTER` and `LINES` in `src/tales.js`, and the numbers in `BILL`, `FAVOUR` and `HUGH`. They're saved as `S.bill`, `S.give` and `S.line`, and all three are cleared by an election. `S.card` is the last part whose card has been read. The Diary Secretary never answers a bill or a partner.
+
+**A partner's own minister.** The words are in `GUESTS` and the numbers in `GUEST`, in `src/content.js`. They're saved as `S.guest`, which an election clears, and `S.met`, the ones who have asked, so new ones come first. Each partner has three. Their trouble uses the same briefing as your own ministers' trouble, and the Diary Secretary never answers it.
 
 **The building.** `drawHive()` in `src/game.js` draws it, measured from a photo taken on the forecourt. Every level keeps 16 windows, because the lights count them. The legacy picture copies the same shapes, so use only plain fills, lines and the `round` shading. `tests/building.js` checks both.
 
