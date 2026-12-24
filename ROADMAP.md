@@ -158,7 +158,7 @@ The browser holds four more things beside the save, each named after it: `-last`
 
 **The feedback form** accepts only `Computer`, `Tablet` or `Mobile`, spelt exactly like that. `device()` sends nothing when it isn't sure. The game doesn't say where the form is kept, which is the owner's choice.
 
-**The visitor count.** `VISITS` in `src/content.js` holds the key, and `report()` in `src/game.js` sends it. It sends `opened`, then each of `MILES` the first time a player gets there. Don't send anything else without changing what `about()` and the README tell players. Aptabase's free plan stops counting at 20,000 a month, so count steps, not presses. Only the live address counts: never the beta, a downloaded copy or a test.
+**The visitor count.** `VISITS` in `src/content.js` holds the key, and `report()` in `src/game.js` sends it. It sends `opened`, then each of `MILES` the first time a player gets there. Don't send anything else without changing what `about()` and `PRIVACY.md` tell players. Aptabase's free plan stops counting at 20,000 a month, so count steps, not presses. Only the live address counts: never the beta, a downloaded copy or a test.
 
 **Budgets.** One that can't help is never offered, using its `can` rule. A new challenge that switches something off may need one too. The three on offer are saved, so reloading doesn't change them.
 
