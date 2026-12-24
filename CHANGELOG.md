@@ -4,6 +4,20 @@ Every release from version 22, newest first. "What's new" in the game shows only
 
 **We've changed how we number releases.** They used to be counted, up to version 31. The release after that is 1.0.0. The first number goes up when the game plays differently, the second when there's something new, and the third for fixes.
 
+## Version 1.0.2
+
+- A second Enter can't start over, call an election or open the polls. Irreversible things now need to be asked for on purpose.
+- The way out of a long box stays on screen, and "Playing in another tab" can't be closed with Escape.
+- The Diary Secretary waits quietly for an answer you can't afford, and the report on what you missed still arrives after "Form a government".
+- Leaving question time with Escape costs what a junior minister does, and its clock waits while you're in another tab.
+- Urgency takes at least 30 seconds to be ready again, and Enter on a floor hires after you've held one down.
+- On a computer, messages and tips no longer cover the paper counter, the Next bar or the tabs. On a phone held sideways, a tip's button stays on screen.
+
+## Version 1.0.1
+
+- "See your legacy" closes again. The front page was so good it wouldn't let you leave.
+- On the welcome, Escape no longer means "I know how to play", and Space stamps nothing behind it.
+
 ## Version 1.0.0: Matters Arising
 
 - Some briefings now remember what you did, and come back when you've forgotten. Lose the confidence of the House and there's a snap election.
