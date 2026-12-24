@@ -523,7 +523,7 @@ html:not(.ph) .toast{left:28%}
 .ph:is(.big1,.big2) .sw button{padding-left:10px;padding-right:10px}
 .ph .mini .sw{flex:1}.ph .mini .sw button{flex:1;min-width:0;padding-left:2px;padding-right:2px}
 @media (max-width:345px){.ph.big2:not(.side) #p-hire{padding-left:10px;padding-right:10px}}
-@media (max-width:680px){.side #p-hire{padding-left:8px;padding-right:8px}.side:is(.big1,.big2) #p-hire{padding-left:5px;padding-right:5px}.side:is(.big1,.big2) .bulk{gap:3px}.side.big1 :is(.bulk,#depts){--bw:120px}.side.big2 :is(.bulk,#depts){--bw:108px}.side.big2 .mini :is(.price,.all,.price small,.all small){font-size:9.8px}}
+@media (max-width:719px){.side #p-hire{padding-left:8px;padding-right:8px}.side:is(.big1,.big2) #p-hire{padding-left:5px;padding-right:5px}.side:is(.big1,.big2) .bulk{gap:3px}.side.big1 :is(.bulk,#depts){--bw:121px}.side.big1 .mini :is(.price,.all,.price small,.all small){font-size:10px}.side.big2 :is(.bulk,#depts){--bw:108px}.side.big2 .mini :is(.price,.all,.price small,.all small){font-size:8.9px}}
 
 /* ============ Windows' high contrast mode ============ */
 /* It takes away background colours and shadows, so anything drawn with them needs an outline or one of the player's own colours. :where() adds no weight, so the outline on whatever has focus still wins */
