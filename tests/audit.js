@@ -76,13 +76,19 @@ jobs.push(async()=>{const p=await open({},{},c=>c.clock.install()),ev=f=>p.evalu
  T('a question waits while the tab is hidden, and so does its bar',was[0]==='Question 1 of'&&r[0]===was[0]&&r[1]==='paused',[was,r]);
  await hide(p,false);await p.clock.runFor(9000);r=[await now()];await p.clock.runFor(1500);r.push(await now());
  T('back on screen it has the ten seconds that were left',r[0][0]===was[0]&&r[0][1]==='running'&&r[1][0]==='Out of time',r);await p.context().close()});
-/* 7: however much shortens it, urgency takes 30 seconds to be ready again, and its bar counts them down */
+/* 7: however much shortens it, urgency takes half an hour to be ready again, and its bar counts it down */
 jobs.push(async()=>{const p=await open(),r=await p.evaluate(()=>{Object.assign(S,{cab:['house'],exp:{house:5},laws:['pencil','mind'],talks:null,ch:null,trip:[],urg:0,urgCd:0,apv:60,nextMove:1e9});setTab('hire');paint();
   const o={cd:fx().urgCd,sum:FX0.urgCd+seasoned('house').urgCd+CLAUSES.find(c=>c.id==='mind').fx.urgCd},a=S.apv;$('urgency').click();o.wait=S.urgCd;o.cost=a-S.apv>0;const b=S.apv;$('urgency').click();paint();
-  Object.assign(o,{again:b-S.apv,off:$('urgency').disabled,bar:URG_BAR.style.transform,says:$('urgencyT').textContent});for(let i=0;i<150;i++)step(.1);paint();o.half=[URG_BAR.style.transform,$('urgencyT').textContent];
-  for(let i=0;i<151;i++)step(.1);paint();o.end=[URG_BAR.style.transform,$('urgency').disabled];return o});
- T('a Leader of the House of five terms and the clause would make it ready at once: it takes 30 seconds',r.sum<=0&&r.cd===30&&r.wait===30&&r.cost&&r.again===0&&r.off,r);
- T('and the bar counts them down',r.bar==='scaleX(1)'&&r.says==='Ready in 30s'&&r.half.join()==='scaleX(0.5),Ready in 15s'&&r.end.join()==='scaleX(0),false',r);await p.context().close()});
+  Object.assign(o,{again:b-S.apv,off:$('urgency').disabled,bar:URG_BAR.style.transform,says:$('urgencyT').textContent});for(let i=0;i<900;i++)step(1);paint();o.half=[URG_BAR.style.transform,$('urgencyT').textContent];
+  for(let i=0;i<901;i++)step(1);paint();o.end=[URG_BAR.style.transform,$('urgency').disabled];return o});
+ T('a Leader of the House of five terms and the clause would make it ready at once: it takes half an hour',r.sum<=0&&r.cd===1800&&r.wait===1800&&r.cost&&r.again===0&&r.off,r);
+ T('and the bar counts it down',r.bar==='scaleX(1)'&&r.says==='Ready in 30 minutes'&&r.half.join()==='scaleX(0.5),Ready in 15 minutes'&&r.end.join()==='scaleX(0),false',r);await p.context().close()});
+/* An election doesn't make it ready any sooner, but a new country does. Nobody is asked to promise to stay out of it while it isn't ready. The button never says how many papers it's worth */
+jobs.push(async()=>{const p=await open(),r=await p.evaluate(()=>{const o={},vows=cd=>{const got=new Set();for(let i=0;i<300;i++){Object.assign(S,{promise:null,lastVow:null,terms:4,seats:8,laws:[],bill:null,gentle:false,ch:null,urgCd:cd});newVow();got.add(S.promise)}return got};
+  o.wait=vows(9000).has('order');o.ready=vows(0).has('order');o.kinds=vows(9000).size;Object.assign(S,{urgCd:9000});o.next=newTerm().urgCd;away(3600);o.away=S.urgCd;o.says=[];setTab('hire');
+  for(const own of [0,5])for(const cd of [0,40,9000]){Object.assign(S,{own:DEPTS.map((_,i)=>i<own?20:0),talks:null,urg:0,urgCd:cd});paint();o.says.push($('urgencyT').textContent)}return o});
+ T('an election doesn\'t make urgency ready sooner, and time away counts',r.next===9000&&r.away===5400,r);T('no promise to stay out of urgency when it can\'t be used',!r.wait&&r.ready&&r.kinds>=3,r);
+ T('its button gives the time, the approval and the wait, and never the papers',r.says.every(x=>!/paper/i.test(x))&&/^Triple for 3 min, −15 approval$/.test(r.says[3])&&r.says[4]==='Ready in 40 seconds'&&r.says[5]==='Ready in 3 hours',r.says);await p.context().close()});
 /* 8: after pressing and holding a floor, only the click that ends the hold is ignored. Enter on a floor still hires */
 jobs.push(async()=>{const p=await open(),ev=f=>p.evaluate(f);await ev(()=>{Object.assign(S,{nextMove:1e9,nextBrief:1e9,nextAsk:1e9,nextBird:1e9});setTab('hire');globalThis.calls=[];const h=hire;hire=function(...a){calls.push(a.length);return h(...a)}});
  const b=p.locator('.dept').first(),r=await b.boundingBox(),own=()=>ev(()=>S.own[0]);await p.mouse.move(r.x+r.width/2,r.y+r.height/2);const was=await own();await p.mouse.down();await p.waitForTimeout(1000);

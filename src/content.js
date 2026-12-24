@@ -38,7 +38,7 @@ const HOUSE=[
  {id:"h0",n:"Open-plan offices",c:5e4,d:"All floors process 10% more.",fx:{all:1.1}},
  {id:"h1",n:"Hot-desking",c:4e5,d:"Hiring costs 5% less.",fx:{cost:.95}},
  {id:"h2",n:"Regional roadshow",c:2e6,d:"Announcements lift approval by 2 more points.",fx:{ann:2}},
- {id:"h3",n:"Revised standing orders",c:3e7,d:"Urgency lasts 15 seconds longer.",fx:{urgLen:15}},
+ {id:"h3",n:"Revised standing orders",c:3e7,d:"Urgency lasts a minute longer.",fx:{urgLen:60}},
  {id:"h4",n:"Miro tree on the forecourt",c:5e7,d:"Kererū visit more often.",fx:{bird:.75}},
  {id:"h5",n:"Talkback line",c:2e8,d:"Approval settles 5 points higher when left alone.",fx:{base:5}},
  {id:"h6",n:"Night shift",c:1e9,d:"Work done while you're away runs 25 points faster.",fx:{away:.25}},
@@ -110,7 +110,7 @@ const PARTNERS=[
    {n:"A paddock on the forecourt",d:"Levels 1 to 5 process 5% less.",fx:{lo:.95}},{n:"Gumboots in the House",d:"Approval slips 10% faster.",fx:{decay:1.1}},{n:"A paper about having fewer papers",d:"Everything processes 5% less.",fx:{all:.95}}]},
  {id:"compost",n:"The Compost Party",d:"Approval slips at half speed. Hiring costs 10% more.",decay:.5,cost:1.1,
   dd:"Approval slips at a quarter of the speed. Hiring costs 10% more.",deal:{decay:.25},wants:[
-   {n:"Worms on every floor",d:"Hiring costs 5% more.",fx:{cost:1.05}},{n:"The ministerial car becomes a bicycle",d:"Urgency takes 30 seconds longer to be ready.",b:"urgency 30s slower",fx:{urgCd:30}},{n:"Cabinet meets by candlelight",d:"Level 6 and up process 5% less.",fx:{hi:.95}}]},
+   {n:"Worms on every floor",d:"Hiring costs 5% more.",fx:{cost:1.05}},{n:"The ministerial car becomes a bicycle",d:"Urgency takes 30 minutes longer to be ready.",b:"urgency 30 min slower",fx:{urgCd:1800}},{n:"Cabinet meets by candlelight",d:"Level 6 and up process 5% less.",fx:{hi:.95}}]},
  {id:"handshake",n:"The Handshake Party",d:"Everything processes 25% more. Kererū visit half as often.",all:1.25,bird:2,
   dd:"Everything processes 40% more. Kererū visit half as often.",deal:{all:1.4},wants:[
    {n:"A morning tea for every decision",d:"Everything processes 5% less.",fx:{all:.95}},{n:"A ministry for handshakes",d:"Hiring costs 5% more.",fx:{cost:1.05}},{n:"A say in every announcement",d:"Announcements lift approval by 1 point less.",b:"−1 on announcements",fx:{ann:-1}}]},
@@ -128,8 +128,8 @@ const MINISTERS=[
  {id:"news",n:"Minister of Good News",d:"Announcements lift approval by 3 more points.",fx:{ann:3}},
  {id:"pop",n:"Minister for Kissing Babies",d:"Approval settles 10 points higher when left alone.",fx:{base:10}},
  {id:"bird",n:"Minister for Birds",d:"Kererū visit far more often and their fever lasts 10 seconds longer.",fx:{bird:.6,fever:10}},
- {id:"whip",n:"Chief Whip",d:"Urgency costs 4 approval, not 8.",fx:{urgA:-4}},
- {id:"house",n:"Leader of the House",d:"Urgency is ready a minute sooner.",fx:{urgCd:-60}},
+ {id:"whip",n:"Chief Whip",d:"Urgency costs 8 approval, not 15.",fx:{urgA:-7}},
+ {id:"house",n:"Leader of the House",d:"Urgency is ready an hour sooner.",fx:{urgCd:-3600}},
  {id:"over",n:"Minister of Overtime",d:"Work done while you're away runs 50 points faster, up to full speed.",fx:{away:.5}},
  {id:"base",n:"Minister for Basements",d:"Basement floors process 60% more.",fx:{bm:1.6}},
  {id:"deleg",n:"Minister of Delegation",d:"Passes reforms for you as soon as you can afford them."},
@@ -260,7 +260,7 @@ const HONOURS=[
 const FIRST_NEWS="First paper of new government signed. Contents to be confirmed."; // once, straight after the walkthrough
 const NEWS=[
  [s=>s.all<100,["New government promises to hit the ground running. Ground closed for resealing.","Stamp a paper to begin. The nation waits, but politely."]],
- [s=>true,["Wellington wins windiest capital again. Trophy last seen over Miramar.","Report into delays delayed.","Minister rules nothing in, nothing out, nothing else.","Nation unites briefly over an underarm delivery.","Four seasons recorded in one day, two of them in one bus stop.","Poll finds 60% of voters support it, 60% oppose it, and nobody read it.","Local man says yeah, nah. Analysts divided.","Regional town adds second big fruit. First big fruit declines to comment.","Traffic update: Auckland.","Officials confirm the document exists, but not which document."]],
+ [s=>true,["Wellington wins windiest capital again. Trophy last seen over Miramar.","Report into delays delayed.","Minister rules nothing in, nothing out, nothing else.","Nation unites briefly over an underarm delivery.","Four seasons recorded in one day, two of them in one bus stop.","Poll finds 60% of voters support it, 60% oppose it, and nobody read it.","Local man says yeah, nah. Analysts divided.","Regional town adds second big fruit. First big fruit declines to comment.","Traffic update: Auckland.","Officials confirm the document exists, but not which document.","Prime Minister holds post-cabinet, couldn't find cabinet.","Prime Minister holds an announcement, doesn't say anything.","Cabinet reshuffled. It now opens the other way.","Prime Minister hasn't seen the report. It was behind the cabinet.","Prime Minister's plane breaks down again. Nation offers a lift.","Prime Minister takes one last question. There are eleven."]],
  [s=>s.pm,["{PM} opens new door. Door had been open for some time.","Most voters can now spell {PM}, poll finds.","{PM} declines to rule out Tuesday.","Official portrait of {PM} hung slightly crooked. Inquiry to follow.","{PM} seen carrying own lunch. Analysts divided on the sandwich."]],
  [s=>s.works.some(n=>n>0),["Regional project opened with large scissors. Scissors now a project.","Mayor describes new facility as “actually quite good”."]],
  [s=>regOn()&&s.moods.some(m=>m<REG.grumpy),["Region writes strongly worded letter. Font described as furious."]],
@@ -406,7 +406,7 @@ const LATE=["Prime Minister answers all three questions with “I'll have to com
 const GUEST={odds:.5,good:.25,first:[120,420],again:[180,480],back:-5,go:-2,out:-3}; // how often they ask, how often one behaves all term, seconds until something silly, and the approval it costs
 const GUESTS={
  farm:[
-  {id:"gates",n:"Minister for Gates",d:"every gate, and whether it was open or closed when we found it",fx:{urgCd:-30},does:"Urgency is ready 30 seconds sooner",oops:"left every gate open. There are sheep in the lobby, and they've been given lanyards",h:"Sheep in Beehive lobby. Minister for Gates says gate was like that",bye:"Minister for Gates let go, leaves gate open on way out"},
+  {id:"gates",n:"Minister for Gates",d:"every gate, and whether it was open or closed when we found it",fx:{urgCd:-1800},does:"Urgency is ready 30 minutes sooner",oops:"left every gate open. There are sheep in the lobby, and they've been given lanyards",h:"Sheep in Beehive lobby. Minister for Gates says gate was like that",bye:"Minister for Gates let go, leaves gate open on way out"},
   {id:"mud",n:"Minister for Mud",d:"the nation's mud, its quality and its whereabouts",fx:{lo:1.1},does:"Levels 1 to 5 process 10% more",oops:"drove a tractor up the steps of Parliament. It can't find reverse",h:"Tractor driven up Parliament's steps. Police ask it to back down",bye:"Minister for Mud let go. Steps to be hosed down"},
   {id:"dogs",n:"Minister for Working Dogs",d:"dogs with jobs, and jobs for the other dogs",fx:{click:1.25},does:"Stamping by hand counts 25% more",oops:"let a sheepdog count the votes. It has rounded up 14 members and won't give them back",h:"Sheepdog rounds up 14 members, holds them in corner of chamber",bye:"Minister for Working Dogs told to stay, then told to go"}],
  compost:[
@@ -416,10 +416,10 @@ const GUESTS={
  handshake:[
   {id:"firm",n:"Minister for Firm Handshakes",d:"the first four seconds of every meeting",fx:{all:1.05},does:"Everything processes 5% more",oops:"shook on four deals at once, for the same boat ramp",h:"Boat ramp promised to four mayors. All four have shaken on it",bye:"Minister for Firm Handshakes let go, eventually"},
   {id:"scones",n:"Minister for Morning Tea",d:"scones, and who got one",fx:{ann:1},does:"Announcements lift approval by 1 more point",oops:"spent $11,000 on a scone. In fairness, it came with jam",h:"Scone costs nation $11,000. Minister for Morning Tea points to jam",bye:"Minister for Morning Tea let go. Scone kept as evidence"},
-  {id:"both",n:"Minister for Both Sides",d:"agreeing with you, and also with them",fx:{urgA:-2},does:"Urgency costs 2 less approval",oops:"voted for a bill and against it, then asked for a recount",h:"Minister for Both Sides votes both ways, loses",bye:"Minister for Both Sides is going, and also staying, says minister"}],
+  {id:"both",n:"Minister for Both Sides",d:"agreeing with you, and also with them",fx:{urgA:-4},does:"Urgency costs 4 less approval",oops:"voted for a bill and against it, then asked for a recount",h:"Minister for Both Sides votes both ways, loses",bye:"Minister for Both Sides is going, and also staying, says minister"}],
  tunnel:[
   {id:"holes",n:"Minister for Holes",d:"holes, and whatever is at the bottom of them",fx:{hi:1.1},does:"Level 6 and up process 10% more",oops:"started a tunnel in the wrong place. It has come up in the library",h:"New tunnel comes up in library. Librarian asks it to keep noise down",bye:"Minister for Holes let go, leaves large gap"},
-  {id:"shortcuts",n:"Minister for Shortcuts",d:"getting there first, by going underneath",fx:{urgLen:5},does:"Urgency lasts 5 seconds longer",oops:"took a shortcut on Monday and haven't come out. The search party took it too",h:"Minister for Shortcuts missing in shortcut. Search party also took shortcut",bye:"Minister for Shortcuts let go, was already in car park"},
+  {id:"shortcuts",n:"Minister for Shortcuts",d:"getting there first, by going underneath",fx:{urgLen:60},does:"Urgency lasts a minute longer",oops:"took a shortcut on Monday and haven't come out. The search party took it too",h:"Minister for Shortcuts missing in shortcut. Search party also took shortcut",bye:"Minister for Shortcuts let go, was already in car park"},
   {id:"daylight",n:"Minister for Daylight",d:"daylight, and keeping it out",fx:{cost:.95},does:"Hiring costs 5% less",oops:"had the Beehive's windows bricked up, to help people focus",h:"Beehive windows bricked up. Minister for Daylight can't see the problem",bye:"Minister for Daylight let go, last seen blinking"}]
 };
 const GAFFES={stat:"called email “a passing fad”",auto:"got stuck in a revolving door, live",freeze:"announced a hiring freeze and three vacancies",news:"described the bad news as “pre-good”",pop:"kissed a baby that turned out to be a pumpkin",bird:"named a favourite bird, and it was a seagull",whip:"read out the wrong list of names",house:"moved that breakfast be adjourned",over:"fell asleep during a question about overtime",base:"gave the exact location of the secret basement",deleg:"asked the host to answer for them",chief:"offered the host a job",diary:"turned up on the wrong day, to the wrong station"};
@@ -448,7 +448,7 @@ const CLAUSES=[
  {id:"stamp",n:"The stamp has standing",d:"Stamping by hand counts five times over.",fx:{click:5}},
  {id:"round",n:"Approval shall be rounded up",d:"Approval settles 12 points higher and slips more slowly.",fx:{base:12,decay:.7},
   t:{q:"To the nearest 50.",d:"Approval settles 8 higher",f:"12 higher, and it slips more slowly",fx:{base:8},h:"Approval to be rounded up. Pollsters rounded up too"}},
- {id:"mind",n:"Urgency is a state of mind",d:"Urgency lasts 30 seconds longer and is ready 90 seconds sooner.",fx:{urgLen:30,urgCd:-90}},
+ {id:"mind",n:"Urgency is a state of mind",d:"Urgency lasts 3 minutes longer and is ready 90 minutes sooner.",fx:{urgLen:180,urgCd:-5400}},
  {id:"calm",n:"No surprises",d:"Scandals can never grow past their first step."},
  {id:"wit",n:"Wit is admissible",d:"Good replies at question time hurt your rivals twice as much."},
  {id:"view",n:"A basement counts as a view",d:"Basement floors process three times as much.",fx:{bm:3}},
@@ -629,7 +629,7 @@ const TIPS=[
  {id:"goal",t:"Three things to aim for",at:()=>way("goals"),when:()=>early()&&shown("goals")&&tab!=="goals",over:()=>tab==="goals"||!early(),p:"Your goals are under Progress. Each one pays papers, and finishing all three wins you an extra seat."},
  {id:"bird",t:"A kererū!",when:()=>document.querySelector(".bird")?.getBoundingClientRect().top>0,over:()=>!document.querySelector(".bird"),p:"Catch it before it flies off. It carries either a sack of papers or a very productive mood."},
  {id:"next",t:"Hire faster",at:()=>$("bulk"),when:()=>S.own[0]>=10&&tab==="hire",over:()=>tab!=="hire"||bulk!==1,p:"You can now hire 10 at a time, or as many as you can afford with Max. “Hire all” spends your papers on the best hires across every floor."},
- {id:"urg",t:"In a hurry?",at:()=>$("urgency"),when:()=>S.own[2]>=3&&S.urgCd<=0&&S.apv>=50,over:()=>S.urgCd>0,p:"Going into urgency triples everything for a short time, but it costs you approval. Best used when you're popular."},
+ {id:"urg",t:"In a hurry?",at:()=>$("urgency"),when:()=>S.own[2]>=3&&S.urgCd<=0&&S.apv>=50,over:()=>S.urgCd>0,p:"Going into urgency triples everything for a short time, but it costs you approval, and it takes three hours to be ready again. Best used when you're popular."},
  {id:"elect",dup:true,t:"You could win a seat",at:()=>$("t-elect"),when:()=>seatGain()>0,over:()=>tab==="elect",p:"You can call an election whenever you like. Waiting for 2 or 3 seats makes the reset more worthwhile, and higher approval wins more."},
  {id:"opp",t:"You have a rival",at:()=>phone?$("mhA"):$("day"),when:()=>oppOn(),over:()=>!oppOn(),p:()=>`${RIVAL} rise in the polls when your approval drops, and the longer you govern. Their policy launches lift them for a few minutes, so watch when you call an election. The red marker shows where they are. A close race costs you seats, and falling behind costs more.`},
  {id:"ask",t:"Question time",go:"Later",at:()=>$("tray"),when:()=>S.brief==="ask",over:()=>S.brief!=="ask",p:"It starts at 2:00pm. Go in before then and your officials will have briefed you. Miss it and you walk in unprepared, which costs you. Plain questions want an answer, traps want a dodge, and silly ones want a joke. Do well and your rivals slip."},
@@ -657,5 +657,5 @@ const VISITS={key:"A-EU-6433739578",site:"hgd69ghg8t-lgtm.github.io"};
 // ver is major.minor.fix, which players do see. A release whose ver doesn't end in .0 is a fix, and doesn't open the screen by itself.
 // A new major or minor release replaces everything in this list. A fix goes on top. CHANGELOG.md keeps the older ones
 const CHANGES=[
- {v:44,ver:"1.6.0",n:"Bring Your Own Chair",add:["Coalition partners may now want a minister of their own in your cabinet. You can say no. They've already brought the chair."],better:["On most phones held upright, the Beehive sits lower, closer to your thumb, and the in-tray pops up over it. The thumb was consulted.","On phones held upright, you now stamp on the Beehive and nowhere else. The spare stamp has gone back to Stationery."]}
+ {v:44,ver:"1.6.0",n:"Bring Your Own Chair",add:["Coalition partners may now want a minister of their own in your cabinet. You can say no. They've already brought the chair."],better:["On most phones held upright, the Beehive sits lower, closer to your thumb, and the in-tray pops up over it. The thumb was consulted.","On phones held upright, you now stamp on the Beehive and nowhere else. The spare stamp has gone back to Stationery.","Urgency is rarer but stronger: triple speed for 3 minutes, for 15 approval, then three hours until the next one. Members need the sleep.","The Government tab now arrives with your first seat. Before that, it was just furniture."]}
 ];

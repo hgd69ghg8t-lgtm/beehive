@@ -432,6 +432,7 @@ html:not(.ph) .toast{left:28%}
 .mhi .ti{display:block;width:23px;height:23px;fill:currentColor}.mhi .tn{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.mhi .gear svg{width:24px;height:24px}
 /* tabs by your thumb */
 .ph .tabs{grid-area:tabs;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;background:#0E2F27;padding:0 var(--r) var(--b) var(--l);box-shadow:none}
+.ph:not(.side) .tabs.four{grid-template-columns:repeat(4,minmax(0,1fr))} /* before the Government tab arrives */
 .ph .tabs button{display:grid;justify-items:center;align-content:center;gap:4px;min-height:54px;padding:6px 0 4px;border-radius:0;border-top:3px solid transparent;font-size:12.5px;line-height:1;letter-spacing:-.01em}
 .ph .tabs #t-home:not([hidden]){display:grid}.ph .tabs button[aria-selected=true]{border-top-color:var(--kowhai)}
 .ph .tabs .ti{display:block;width:23px;height:23px;fill:currentColor}
