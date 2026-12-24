@@ -51,7 +51,8 @@ Versions are **major.minor.fix**. When a release fits two rows, use the higher o
 4. **Open a pull request** with the version in the title, what changed, and the steps above ticked off.
 5. **Owner plays it,** then merges.
 6. **Check the live game** once it has published: it loads, shows the new version, and an existing save still opens.
-7. **Tag it** (`v2.1.0`) and publish a GitHub release with the notes and `index.html` attached, for offline players.
+
+That's the whole release. GitHub Pages publishes `main`, so there are no tags or GitHub releases. Offline players download `index.html` from the readme.
 
 ## Beta
 
