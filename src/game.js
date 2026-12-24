@@ -576,6 +576,8 @@ function reply(k){
    <button class="opt" data-x="next"><b>${last?deb?"Back to the campaign":"Back to work":deb?"Next round":"Next question"}</b></button>`,()=>{if(!last)askNext();else if(deb){round=null;if(canVote())callElection();else $("dlg").close()}else $("dlg").close()});
   $("dlg").querySelector(".opt").focus();
 }
+// Closing the box before the third answer, with Escape, costs what sending a junior minister does. Otherwise a hard question has a free way out
+function walkOut(){const e={o:OPP.skip};rival(e.o);remember("skip");sound("wrong");toast(`You left question time early: ${effect(e)}.`);paint()}
 function debate(){
   if(S.debated||!oppOn())return;
   S.debated=true;const pool=DEBATE.map((_,i)=>i),pick=[];while(pick.length<3)pick.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]);
@@ -782,7 +784,7 @@ document.addEventListener("touchmove",e=>{
   e.preventDefault();
 },{passive:false});
 $("dlg").addEventListener("cancel",e=>{if(must)e.preventDefault()});
-$("dlg").addEventListener("close",()=>{if(!$("dlg").open)hush();keepStill();if(round){clearTimeout(round.timer);round=null}carryOn()});
+$("dlg").addEventListener("close",()=>{if(!$("dlg").open)hush();keepStill();if(round){clearTimeout(round.timer);if(!round.deb&&round.n<3)walkOut();round=null}carryOn()});
 const toasts=[],TOAST_MAX=6;let toasting=false;
 function toast(t){if(S.tut>0&&!/saves/.test(t))return; // the tour card has the floor
   if(!toasts.includes(t)){toasts.push(t);if(toasts.length>TOAST_MAX)toasts.shift()} // messages queue instead of replacing each other. Only a few wait, newest kept, so what's on screen is never long out of date

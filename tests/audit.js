@@ -50,6 +50,13 @@ jobs.push(async()=>{const p=await open(),ev=f=>p.evaluate(f),esc=async n=>{const
  T('Escape five times leaves a clause or a partner still to choose',!r.length&&await ev(()=>S.pending),r);await ev(()=>{S.pending=false;$('dlg').close()});
  await ev(()=>{localStorage.setItem(TAB,'another');mine()});/* what a second tab leaves for this one to find. A real second tab isn't always heard of in time here */r=await esc(5);const n=await ev(()=>{const c=S.clicks;$('hive').click();return [paused,S.clicks-c]});
  T('and "Playing in another tab" stays, so nothing is played that would not be saved',r.every(t=>t==='Playing in another tab')&&n[0],[r,n]);await p.context().close()});
+/* 6a: closing question time with Escape costs what sending a junior minister does: your rivals gain, and they remember */
+jobs.push(async()=>{const p=await open(),ev=f=>p.evaluate(f),near=(a,b)=>Math.abs(a-b)<.3,esc=async()=>{await p.keyboard.press('Escape');await p.waitForTimeout(150);return ev(()=>[$('dlg').open,S.opp-40,S.grudges.join(),toasts.concat($('toast').textContent).filter(t=>/left question time early/.test(t)).length])};
+ const jm=await ev(()=>{Object.assign(S,{relaxed:true,nextAsk:1e9,nextMove:1e9,opp:40,grudges:[],brief:'ask'});tray();answer(1);const o=[S.opp-40,S.grudges.join(),OPP.skip];Object.assign(S,{opp:40,grudges:[]});toasts.length=0;askMe();return o});
+ let r=await esc();T('Escape on the first question costs what a junior minister does',jm[0]===jm[2]&&jm[1]==='skip'&&!r[0]&&near(r[1],jm[0])&&r[2]==='skip'&&r[3]===1,[jm,r]);
+ await ev(()=>{Object.assign(S,{opp:40,grudges:[]});toasts.length=0;askMe()});await p.click('dialog .opt');r=await esc();T('and so does leaving after one answer',!r[0]&&r[2]==='skip',r);
+ await ev(()=>{Object.assign(S,{opp:40,grudges:[]});toasts.length=0;askMe()});for(let i=0;i<3;i++){await p.click('dialog .opt');await p.click('dialog [data-x=next]')}await p.waitForTimeout(150);
+ r=await ev(()=>[$('dlg').open,S.grudges.join(),round===null]);T('answering all three costs nothing more',r.join()==='false,,true',r);await p.context().close()});
 /* 6b: the 15 seconds for a reply wait while the tab is hidden, as the bells do. The page's clock is ours here, so a minute takes no time */
 const hide=(p,h)=>p.evaluate(h=>{Object.defineProperty(document,'hidden',{get:()=>h,configurable:true});Object.defineProperty(document,'visibilityState',{get:()=>h?'hidden':'visible',configurable:true});document.dispatchEvent(new Event('visibilitychange'))},h);
 jobs.push(async()=>{const p=await open({},{},c=>c.clock.install()),ev=f=>p.evaluate(f),now=()=>ev(()=>[$('dlg').open&&$('dlg').querySelector('.kick').textContent.slice(0,13),getComputedStyle($('dlg').querySelector('.clock i')||document.body).animationPlayState]);
