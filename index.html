@@ -40,7 +40,7 @@ h1,h2,h3,p{margin:0}
 .rate{font-size:16px;margin-top:2px}
 .aim-line{display:inline-block;margin-top:6px;padding:4px 12px 2px;border-radius:3px;background:var(--leather-deep);color:var(--paper);font-size:15px;font-weight:700;line-height:1.35}.aim-line:hover{background:var(--leather)}.hc .aim-line{box-shadow:inset 0 0 0 1.5px #9FC2B4}
 .boost{display:inline-block;margin-top:6px;padding:3px 10px 1px;background:var(--kowhai);color:var(--ink);font-weight:800;border-radius:3px}
-.boostrow{height:34px}
+.boostrow{height:34px}html:not(.ph) .boostrow{position:relative;z-index:2} /* three boosts wrap onto a second line in a narrow window. It lies over the flag, not under it */
 .hive{flex:1;min-height:210px;display:block;width:100%;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
 .hive:focus-visible{outline-offset:-6px}
 .hive svg{will-change:transform;width:100%;height:100%;display:block;overflow:visible;pointer-events:none}
@@ -188,6 +188,8 @@ ul.plain{margin:8px 0 0;padding-left:20px}ul.plain li{margin:4px 0}
 .coach{position:fixed;z-index:15;width:360px;max-width:calc(100% - 24px);max-height:calc(100dvh - 24px);overflow:auto;background:var(--paper);color:var(--ink);border-top:8px solid var(--copper);border-radius:5px;padding:16px 18px 14px;box-shadow:0 10px 34px rgba(0,0,0,.4);transition:left .3s,top .3s}
 .coach h2{font-size:22px;font-weight:900;line-height:1.15;letter-spacing:-.01em;margin-bottom:5px}
 .cofoot{display:flex;align-items:center;gap:8px;margin-top:12px;min-height:42px}
+/* a card taller than a small screen scrolls, and its buttons stay at its foot. The shadow fills the card's own padding beneath them */
+.coach{--foot:14px}.cofoot{position:sticky;bottom:0;background:var(--paper);box-shadow:0 var(--foot) var(--paper),0 -6px var(--paper)}
 .cofoot span{margin-right:auto;font-size:14.5px;padding-top:3px}
 .cofoot button{padding:11px 14px 8px;border-radius:4px;font-weight:700;line-height:1.2}
 #coSkip{text-decoration:underline;text-underline-offset:3px}
@@ -198,6 +200,11 @@ dialog::backdrop{background:rgba(9,32,30,.72)}
 dialog h2{text-wrap:balance;font-size:28px;font-weight:900;line-height:1.1;letter-spacing:-.02em;margin-bottom:8px}
 dialog .opt{display:block;width:100%;text-align:left;background:var(--mint);border-radius:4px;padding:11px 14px 8px;margin-top:8px;line-height:1.3}
 dialog .opt:hover{background:#B4D3C4}
+/* The way out of a box, which show() marks, stays at the foot while the rest scrolls behind it. Sticking is measured from inside the box's padding, so 0 leaves that padding (--foot) under the button, and the two strips hide what passes above and below it. They sit behind the button's own outline, and --edge and --ring hide the outline of anything passing behind */
+dialog{--foot:24px;--edge:-6px 0 var(--paper),6px 0 var(--paper);--ring:0 0 0 6px var(--paper)}
+dialog .wayout{position:sticky;bottom:0;z-index:1;box-shadow:var(--ring)}
+dialog .wayout::before,dialog .wayout::after{content:"";position:absolute;z-index:-1;left:0;right:0;background:var(--paper);box-shadow:var(--edge);pointer-events:none}
+dialog .wayout::before{bottom:100%;height:8px}dialog .wayout::after{top:100%;height:calc(var(--foot)/var(--zoom,1))}
 dialog .opt b{display:block;font-weight:800;font-size:17px}
 dialog :focus-visible{outline-color:var(--copper)}
 .toast{position:fixed;left:50%;top:5px;transform:translate(-50%,-20px);opacity:0;background:var(--ink);color:var(--paper);padding:12px 18px 9px;border-radius:4px;font-weight:700;pointer-events:none;transition:.25s;z-index:20;width:max-content;max-width:calc(100% - 28px);box-shadow:0 6px 24px rgba(0,0,0,.35)}
@@ -213,7 +220,7 @@ dialog .bud{margin:0;padding:16px 16px 14px;display:flex;flex-direction:column}d
 .joke{display:block;margin:4px 0 12px;line-height:1.3}.bud .joke{flex:1;color:#3D544F}
 .gain,.loss{position:relative;display:grid;grid-template-columns:12px minmax(0,1fr);gap:8px;align-items:baseline;line-height:1.25;padding:7px 0 3px;font-weight:700}.gain svg,.loss svg{width:12px;height:12px;fill:currentColor}
 .bud .gain{border-top:1px solid #9FC2B4}.bud .gain svg{color:#1E5A49}.bud .loss{color:#8C3A22}
-dialog .hugh{margin-top:12px;padding:10px 14px 8px;border-left:5px solid var(--copper);background:#EEF2F0}dialog .topic.best{background:var(--kowhai)}dialog .topic.best:hover{background:#FFD04A}dialog .gone{font-size:15px;color:#3D544F;margin-top:12px}dialog .later{background:none;box-shadow:inset 0 0 0 1.5px #9FC2B4;text-align:center}
+dialog .hugh{margin-top:12px;padding:10px 14px 8px;border-left:5px solid var(--copper);background:#EEF2F0}dialog .topic.best{background:var(--kowhai)}dialog .topic.best:hover{background:#FFD04A}dialog .gone{font-size:15px;color:#3D544F;margin-top:12px}dialog .later{background:var(--paper);box-shadow:inset 0 0 0 1.5px #9FC2B4,var(--ring);text-align:center}
 .budnow{background:var(--leather-deep);border-radius:4px;padding:14px 16px 10px;margin:8px 0 12px}.budnow>b{font-size:20px;font-weight:900}.budnow .gain{color:var(--kowhai)}.budnow .loss{color:var(--mint)}
 /* the last scene */
 .page{position:relative;margin:14px 0 6px;padding:16px 18px 14px;background:#fff;box-shadow:0 0 0 1px #CBD8D2,0 5px 14px rgba(9,32,30,.16);border-radius:2px}
@@ -245,7 +252,7 @@ dialog h3{font-size:18px;font-weight:800;margin-top:14px}
 .more{position:sticky;bottom:var(--foot);z-index:2;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:34px;padding-top:3px;background:var(--leather-deep);font-weight:800;font-size:15px;box-shadow:0 -10px 14px -6px rgba(9,32,30,.55)}
 .more[hidden]{display:none}.more i{border:7px solid transparent;border-top-color:var(--kowhai);border-bottom:0;margin-top:-3px}.more.end i{transform:rotate(180deg)}
 /* ---- what's new ---- */
-.log h3{font-size:16px;font-weight:800;margin:14px 0 2px}.log ul{margin:0;padding-left:20px;list-style:disc}.log li{margin:4px 0;line-height:1.35}.log .ver{font-size:19px;font-weight:900;margin-top:16px}
+.log h3{font-size:16px;font-weight:800;margin:14px 0 2px}.log ul{margin:0;padding-left:20px;list-style:disc}.log li{margin:4px 0;line-height:1.35}.log .ver{font-size:19px;font-weight:900;margin-top:16px}.log{padding-bottom:10px}
 /* ---- goals, and floors that fit the screen ---- */
 .goal{padding:9px 0 12px}.goal+.goal{border-top:1px solid #34705D}.goals .goal p{font-size:17px}
 .tag{font-style:normal;font-size:13px;font-weight:800;padding:2px 7px 0;margin-right:3px;border-radius:3px;background:var(--mint);color:var(--ink)}
@@ -342,7 +349,7 @@ dialog .eve .go{grid-area:go;margin:0;padding:14px 16px 10px;text-align:center;c
 .side .eve h2{font-size:23px}.side .eve header p{font-size:15px;margin:0}.side .eve .chamber{height:100%;min-height:0}
 .side .call{padding:6px 12px 3px;min-height:70px}.side .call h3{font-size:18px}.side .call p{margin-top:1px;font-size:15px}.side .ins{margin-top:5px;font-size:13.5px;gap:0 16px;grid-template-rows:repeat(8,19px)}.side .ins li{line-height:20px}
 /* ---- text size and contrast ---- */
-.big1 :is(.pane,.tray,.act,.news,.coach,dialog,.approval)>*{zoom:1.12}.big2 :is(.pane,.tray,.act,.news,.coach,dialog,.approval)>*{zoom:1.26}
+.big1 :is(.pane,.tray,.act,.news,.coach,dialog,.approval)>*{zoom:1.12}.big2 :is(.pane,.tray,.act,.news,.coach,dialog,.approval)>*{zoom:1.26}.big1{--zoom:1.12}.big2{--zoom:1.26}
 .big1 .tabs button{font-size:17px}.big2 .tabs button{font-size:18px}
 .big1 .traybox{height:172px}.big2 .traybox{height:204px}
 .hc{--leather:#0A211B;--leather-deep:#000;--leather-lit:#174A3B;--mint:#fff;--kowhai:#FFD23F;--ink:#000;--paper:#fff;--copper:#7A2F17}
@@ -457,10 +464,10 @@ html:not(.ph) .toast{left:28%}
 #elTerm:empty{display:none}.ph #elTerm{margin-bottom:12px}.ph #elTerm .day{margin-top:8px!important;min-height:0}.ph #elTerm .day:empty{display:none}.ph .term{margin-top:0}.ph .term span{height:26px}.ph .term b{line-height:28px}
 .ph .toast{font-size:15px;padding:11px 16px 8px}
 /* boxes come up from the bottom */
-.ph dialog{position:fixed;inset:auto 0 0;margin:0 auto;width:100%;max-width:640px;max-height:calc(100% - 28px - env(safe-area-inset-top));border-radius:12px 12px 0 0;border-top-width:8px;padding:18px 18px calc(16px + env(safe-area-inset-bottom))}
+.ph dialog{--foot:calc(16px + env(safe-area-inset-bottom));position:fixed;inset:auto 0 0;margin:0 auto;width:100%;max-width:640px;max-height:calc(100% - 28px - env(safe-area-inset-top));border-radius:12px 12px 0 0;border-top-width:8px;padding:18px 18px var(--foot)}
 .ph dialog .opt{min-height:44px}.ph dialog h2{font-size:26px}
 /* the walkthrough: nothing slides */
-.ph .coach{transition:none;padding:13px 16px 9px;max-width:none;max-height:calc(100% - 16px)}.ph .ring{transition:none}.ph .ring.arrow::after{animation:none}.ph :is(.new,.wave){animation:none}
+.ph .coach{--foot:9px;transition:none;padding:13px 16px 9px;max-width:none;max-height:calc(100% - 16px)}.ph .ring{transition:none}.ph .ring.arrow::after{animation:none}.ph :is(.new,.wave){animation:none}
 .ph .coach :is(#coGo,#coSkip){min-height:44px}.ph .cofoot{margin-top:8px}.ph .coach .cobar{margin-top:10px}
 .ph .coach.first:not([hidden]){inset:0;width:auto;max-width:none;max-height:none;border-radius:0;z-index:30;display:flex;flex-direction:column;padding:calc(24px + env(safe-area-inset-top)) calc(22px + env(safe-area-inset-right)) calc(18px + env(safe-area-inset-bottom)) calc(22px + env(safe-area-inset-left))}
 .ph .first h2{font-size:29px}.ph .first p{font-size:18px;line-height:1.4}.ph .first .how{margin-top:22px;gap:16px;font-size:18px}.ph .first .cofoot{margin-top:auto;padding-top:16px;flex:none}.ph .first #coGo{padding:15px 30px 12px;font-size:18px}
@@ -486,7 +493,7 @@ html:not(.ph) .toast{left:28%}
 .side .aim-line{margin-top:4px}.side .boostrow{height:26px}.side .boost{margin-top:2px;font-size:13px}
 .side .pane{padding:10px 14px calc(14px + var(--b))}.side .subs{margin-top:8px}
 .side .desk{padding:0}.side .traybox,.side:is(.big1,.big2) .traybox{height:auto;min-height:150px}.side .tray{height:auto;min-height:150px}.side .tray.empty{min-height:0}
-.side dialog{inset:0 0 0 auto;margin:0;width:58%;max-width:none;height:100%;max-height:none;border-radius:0;padding:16px calc(20px + env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) 20px}
+.side dialog{--foot:calc(14px + env(safe-area-inset-bottom));inset:0 0 0 auto;margin:0;width:58%;max-width:none;height:100%;max-height:none;border-radius:0;padding:16px calc(20px + env(safe-area-inset-right)) var(--foot) 20px}
 .side .coach.first:not([hidden]){padding-top:16px}.side .first h2{font-size:25px}.side .first p{font-size:17px}.side .first .how{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:14px;font-size:16px}
 /* small phones */
 @media (max-width:374px){
@@ -1300,6 +1307,7 @@ const FORM={url:"https://docs.google.com/forms/d/e/1FAIpQLSf7CXhbALP9frjocFkzS1T
 // ver is major.minor.fix, which players do see. A release whose ver doesn't end in .0 is a fix, and doesn't open the screen by itself.
 // A new major or minor release replaces everything in this list. A fix goes on top. CHANGELOG.md keeps the older ones
 const CHANGES=[
+ {v:34,ver:"1.0.2",fix:["Pressing Enter twice can't start over, call an election or open the polls for you. Those boxes now wait to be asked properly.","The way out of a long box stays on screen. \"Back to the game\" no longer needs finding.","The Diary Secretary waits quietly for an answer you can't afford. They used to mention it ten times a second.","Come back to \"Form a government\" after time away, and the report on what you missed still arrives.","\"Playing in another tab\" can't be closed with Escape.","Leaving question time with Escape costs what sending a junior minister does. The clock for a reply waits while you're in another tab.","Urgency takes at least 30 seconds to be ready again, however much is stacked up.","Enter on a floor hires again after you've held one down.","On a computer, messages sit under the paper counter, not on it, and tips no longer cover the Next bar.","On a phone held sideways, a tip's button stays on screen."]},
  {v:33,ver:"1.0.1",fix:["\"See your legacy\" closes again. The front page was so good it wouldn't let you leave.","On the welcome, Escape no longer means \"I know how to play\", and Space doesn't stamp anything behind it."]},
  {v:32,ver:"1.0.0",n:"Matters Arising",add:["Some briefings now remember what you did. They come back when you've forgotten.","Lose the confidence of the House and there's a snap election. You can win it back. You can also not.","Election night, region by region. You can skip it. You won't.","Every clause starts a new part of the game, with someone new to disappoint. There's a new ending, too."],
   better:["Terms are fewer and longer. The country has asked for a rest.","Breaking a promise now costs you votes. We said it wouldn't. We've broken that one."]}
@@ -1783,7 +1791,7 @@ function cluesFirst(go){
     if(C.ask){clueSeen();if(act===Q.k){show(`<p class="kick">That worked</p><h2>${Q.r}</h2><button class="opt" data-x="next"><b>Next</b></button>`,next,true);return}}
     else{if(e.f)earn(secs(e.f));opinion(e.a||0);act()}
     next();
-  },true);
+  },true,{sure:true});
 }
 
 /* ---- the last scene ---- */
@@ -1805,7 +1813,7 @@ function pastLines(){ // up to five endings, the latest first, with something th
 }
 function ending(){
   let flags=P1.seen;sound("bell");const ask=!S.told.includes("end");
-  const scene=(html,cb)=>{show(html,cb,true);$("dlg").scrollTop=0;$("dlg").querySelector("h2")?.focus({preventScroll:true})};
+  const scene=(html,cb)=>{show(html,cb,true,{sure:true});$("dlg").scrollTop=0}; // sure: each opens on its heading, and a second click on the way in doesn't answer the next one
   const h=t=>`<h2 tabindex="-1">${t}</h2>`,b=(x,t,d="")=>`<button class="opt" data-x="${x}"><b>${t}</b>${d}</button>`;
   const one=()=>scene(`${h("The constitution is finished")}<p>${COUNT[S.laws.length]} clauses, in ${termsN()}. It needs your stamp, and then it's law.</p>${page(false,[])}${b("go","Stamp it")}`,()=>{
     const d=$("dlg"),btn=d.querySelector(".opt");if(btn._used)return;btn._used=true;btn.setAttribute("aria-disabled",true);sound("stamp");
@@ -2094,7 +2102,7 @@ function haggle(id,off=null){ // off = the demand you agree to disagree on
    ${list.map(i=>`<button class="opt want${i===off?" no":""}" data-x="${i}" aria-pressed="${i===off}"><b>${p.wants[i].n}</b>${i===off?"Agreed to disagree.":p.wants[i].d}</button>`).join("")}
    <button class="opt sign" data-x="sign"><b>Sign the agreement</b>${take.length?`You agree to ${take.length} of their demands.`:"You agree to none of their demands."} Caretaker mode ends: ${result({talks:null,partner:id,deal:take})}.</button><button class="opt" data-x="back"><b>Talk to someone else</b></button>`,x=>{
     if(x==="back")openTalks();else if(x==="sign")sign(id,take);else haggle(id,+x===off?null:+x);
-  });
+  },false,{sure:true});
 }
 function sign(id,take){
   if(!S.talks)return;
@@ -2155,6 +2163,7 @@ function mults(){
   const add=o=>{if(o)for(const k in FX0)if(k in o)TIMES.has(k)?fx[k]*=o[k]:fx[k]+=o[k]};
   sources().forEach(x=>add(x[1]));
   fx.away=Math.min(1,fx.away);
+  fx.urgCd=Math.max(30,fx.urgCd); // however much is stacked up, urgency takes 30 seconds to be ready again. Below zero it could be called twice at once
   for(const u of STAMPS)if(got.has(u.id)){if(u.m)cm*=u.m;else cp+=u.p}
   const link=DEPTS.map(()=>1);LINKS.forEach(u=>{if(got.has(u.id))link[u.a]+=.01*S.own[u.b]});
   return M={s:S,u:S.ups,un:S.ups.length,o:S.own,staff,h:S.hon.length,st:S.seats,p:S.partner,dl:S.deal,gv:S.give,bl:S.bill,c:S.cab,cn:S.cab.length,bg:S.budget,e:S.exp,l:S.laws,ch:S.ch,cd:S.chDone,tr:S.trip,rg:regFx(),sn:season,ph:phase(),fx,cm:cm*pm,cp,left:UPS.filter(u=>!got.has(u.id)),
@@ -2528,12 +2537,20 @@ function askMe(){
 function askNext(){
   const deb=round.deb,Q=(deb?DEBATE:QUESTIONS)[round.pick[round.n]],secs=15;
   show(`<p class="kick">${deb?`Leaders' debate, round ${round.n+1} of 3. ${RIVAL} say:`:`Question ${round.n+1} of 3, from ${RIVAL}${S.pm?` to ${esc(S.pm)}`:""}`}</p><h2>${S.pm?Q.q.replace("the Prime Minister",()=>esc(S.pm)):Q.q}</h2>${S.relaxed?"":`<div class="clock"><i style="animation-duration:${secs}s"></i></div>`}
-   ${Object.entries(deb?DEBATE_REPLIES:REPLIES).map(([k,t])=>`<button class="opt" data-x="${k}"><b>${t}</b></button>`).join("")}`,k=>reply(k));
+   ${Object.entries(deb?DEBATE_REPLIES:REPLIES).map(([k,t])=>`<button class="opt" data-x="${k}"><b>${t}</b></button>`).join("")}`,k=>reply(k),false,{out:false});
   $("dlg").querySelector(".opt").focus();
-  clearTimeout(round.timer);if(!S.relaxed)round.timer=setTimeout(()=>round&&reply(null),secs*1000);
+  round.left=S.relaxed?0:secs*1000;round.at=0;askClock();
 }
+// The seconds for a reply only pass while the tab is on screen, as the bells before question time do, and the bar waits with them
+function askClock(){
+  if(!round?.left)return;clearTimeout(round.timer);
+  const bar=$("dlg").querySelector(".clock i");if(bar)bar.style.animationPlayState=document.hidden?"paused":"";
+  if(!document.hidden){round.at=Date.now();round.timer=setTimeout(()=>round&&reply(null),round.left)}
+  else if(round.at){round.left=Math.max(1,round.left-(Date.now()-round.at));round.at=0}
+}
+document.addEventListener("visibilitychange",askClock);
 function reply(k){
-  clearTimeout(round.timer);
+  clearTimeout(round.timer);round.left=0;
   const deb=round.deb,Q=(deb?DEBATE:QUESTIONS)[round.pick[round.n]],ok=k===Q.k,up=deb?3:2,down=deb?2:1,hit=deb?-6:OPP.askRight*(law("wit")?2:1),back=deb?5:OPP.askWrong;
   if(ok){round.right++;opinion(up);rival(hit)}else{opinion(-down);rival(back)}
   round.n++;const last=round.n===3,right=round.right;let prize="";
@@ -2545,6 +2562,8 @@ function reply(k){
    <button class="opt" data-x="next"><b>${last?deb?"Back to the campaign":"Back to work":deb?"Next round":"Next question"}</b></button>`,()=>{if(!last)askNext();else if(deb){round=null;if(canVote())callElection();else $("dlg").close()}else $("dlg").close()});
   $("dlg").querySelector(".opt").focus();
 }
+// Closing the box before the third answer, with Escape, costs what sending a junior minister does. Otherwise a hard question has a free way out
+function walkOut(){const e={o:OPP.skip};rival(e.o);remember("skip");sound("wrong");toast(`You left question time early: ${effect(e)}.`);paint()}
 function debate(){
   if(S.debated||!oppOn())return;
   S.debated=true;const pool=DEBATE.map((_,i)=>i),pick=[];while(pick.length<3)pick.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]);
@@ -2589,7 +2608,7 @@ function callElection(){
      <ul class="plain"><li>The House rises, so question time stops and briefings become campaign stops.</li><li>Announcements lift approval by ${PHASES.camp.fx.ann} more points.</li>${oppOn()?`<li>${RIVAL} launch policies twice as often. You can debate them once.</li>`:""}<li>Your floors keep working, so you may win more by polling day.</li>${budgetDue()?"<li><b>You haven't picked a Budget.</b> Once the campaign starts, it's too late for this term.</li>":""}${billLive()?`<li><b>${billOf().n} hasn't had its vote.</b> It's lost once the campaign starts.</li>`:""}</ul>
      <p style="margin-top:8px">On current numbers you would gain <b>${seatsOf(g)}</b>. You can't call it off.</p>
      <button class="opt" data-x="camp"><b>Start the campaign</b>Hoardings go up overnight. Half are vandalised by breakfast.</button>
-     <button class="opt" data-x="no"><b>Keep governing</b>Rule out an early election, then refuse to rule it out.</button>`,x=>{$("dlg").close();if(x==="camp")startCampaign()});
+     <button class="opt" data-x="no"><b>Keep governing</b>Rule out an early election, then refuse to rule it out.</button>`,x=>{$("dlg").close();if(x==="camp")startCampaign()},false,{sure:true});
     return;
   }
   show(`<h2>Go to the polls?</h2><p>On current numbers you gain <b>${seatsOf(g)}</b>. Your cabinet stays.${memoLine()?` ${memoLine()}`:""}</p>${dealTable(g)}${oppOn()?`<p style="margin-top:8px">${pollText()}</p>`:""}${willHang(g)?`<p style="margin-top:8px"><b>Expect a hung Parliament.</b> You'd be short of 61 seats, so you would start in caretaker mode and negotiate with a partner.</p>`:""}${S.ch?`<p style="margin-top:8px">Your challenge, “${CHALLENGES.find(c=>c.id===S.ch).n}”, needs ${seatsOf(dareNeeds())}. ${g>=dareNeeds()?"This would complete it.":"This would end it unfinished."}</p>`:""}${swept()?`<p style="margin-top:8px">Meeting all three goals earned one of those seats.</p>`:""}
@@ -2597,7 +2616,7 @@ function callElection(){
    <button class="opt" data-x="debate"><b>Debate ${RIVAL} first</b>Three rounds, once a term. A good night moves the polls.</button>`:""}
    <button class="opt" data-x="no"><b>Not yet</b>One more lap of the mall.</button>`,x=>{
     if(x==="go")runElection();else if(x==="debate")debate();else $("dlg").close();
-  });
+  },false,{sure:true});
 }
 function pollText(){
   const l=Math.round(lead()),x=pollX(lead()),p=Math.round(Math.abs(x-1)*100);
@@ -2616,7 +2635,7 @@ function convene(){
   show(`<h2>Hold a constitutional convention?</h2><p>You will write <b>one clause</b>. In return you give up all ${fmt(S.seats)} seats, your cabinet and its experience, and everything in the building. You keep your honours, completed challenges, regional projects and every clause${confShown()?", and start with full confidence":""}.</p>
    <button class="opt" data-x="go"><b>Call the convention</b>Tea and scones are booked. The scones have a subcommittee.</button><button class="opt" data-x="no"><b>Not yet</b>Keep governing for now.</button>`,x=>{
     if(x==="go")runConvention();else $("dlg").close();
-  });
+  },false,{sure:true});
 }
 function runConvention(){
   if(!lawsDue())return;
@@ -2631,12 +2650,12 @@ function pickLaw(){
     const h=headStart(0);S.own=h.own;S.ups=h.ups;S.hs=h.hs;S.hr=h.hr;setGoals(!(S.gentle&&part()===3));lights();setTab("hire"); // a new player may not have had a promise yet, and the partner is enough for one term
     save();paint();
     if(!finish()&&!partCard())$("dlg").close();
-  },true);
+  },true,{sure:true});
 }
 // Five clauses finish the game, and it ends once. Saves from when it took eight get their ending the next time they open
 function finish(){if(S.p1||S.picks||!S.done&&S.laws.length<FINISHED)return false;S.done=true;save();paint();ending();return true}
 // Whatever has to happen before play goes on: after opening a save, and after closing a box
-function carryOn(){if(paused)return;if(S.picks)pickLaw();else if(S.pending)coalition();else if(!finish()&&!partCard())fall()}
+function carryOn(){if(paused){if(!$("dlg").open)elsewhere();return}if(S.picks)pickLaw();else if(S.pending)coalition();else if(!finish()&&!partCard()){fall();backNote()}}
 /* ---- legacy page ---- */
 const headlines=()=>LEGACY.filter(l=>l[0](S)).slice(0,5).map(l=>l[1](S));
 function drawLegacy(){
@@ -2682,7 +2701,7 @@ function fall(){
    ${line(`With no campaign, you win half the seats you usually would. You also lose ${Math.round(CONF.hit*100)}% of the seats you hold. On current numbers you ${g?`${g<0?"lose":"gain"} <b>${seatsOf(Math.abs(g))}</b>`:"<b>hold what you have</b>"}. ${memoLine(true)}`)}${dealTable(g,true)}
    ${go.length?line(`Losing their seat too: your ${go.map(wt).join(" and your ")}.`):""}${willHang(g)?line("<b>Expect a hung Parliament.</b> You'd be short of 61 seats, so you would start in caretaker mode and negotiate with a partner."):""}${S.ch?line("Your challenge ends unfinished."):""}
    ${line(`The House can't do this again before term ${S.terms+1+CONF.spare}.`)}
-   <button class="opt" data-x="go"><b>Go to the polls</b>Smile. There are cameras.</button>`,()=>runElection(true),true);
+   <button class="opt" data-x="go"><b>Go to the polls</b>Smile. There are cameras.</button>`,()=>runElection(true),true,{sure:true}); // it arrives by itself, perhaps while Enter is held on a floor
 }
 function runElection(snap=false){
   if(snap&&!fallDue())return;
@@ -2713,12 +2732,18 @@ function coalition(before=S.seats){ // only asks who with. The result has had it
    <p>${maj?`You hold ${fmt(S.seats)} seats, an outright majority. ${first?"Under this voting system that was not supposed to happen. ":""}Partners are now optional.`:`You hold ${fmt(S.seats)} of 120 seats. You need 61 to govern alone, so choose a partner for this term.`}</p>
    ${opts.map(p=>`<button class="opt" data-x="${p.id}"><b>${p.n}</b>${p.d}</button>`).join("")}`,id=>{
     S.partner=id;S.pending=false;save();$("dlg").close();setTab("hire");paint();
-  },true);
+  },true,{sure:true});
 }
-let must=false;
-function show(html,cb,forced=false){
-  const d=$("dlg");hush();must=forced;d.innerHTML=html;cls(d,"wide3",!!d.querySelector(".buds"));cls(d,"house",!!d.querySelector(".eve"));d.onclick=e=>{const b=e.target.closest("[data-x]");if(b)cb(b.dataset.x)};
+let must=false,sureAt=0;
+// forced: the only way out is a choice. o.sure: a choice in this box can't be undone. It opens on its heading, not on a button, and a choice in its
+// first 300 ms doesn't count, so a second Enter or a double click on the way in can't make it for you.
+// A box's last button is its way out, and stays at the foot of the box while a long one scrolls behind it (.wayout in style.css). o.out:false when the last button is just another choice
+function show(html,cb,forced=false,o={}){
+  const d=$("dlg");hush();must=forced;sureAt=o.sure?Date.now():0;d.innerHTML=html;cls(d,"wide3",!!d.querySelector(".buds"));cls(d,"house",!!d.querySelector(".eve"));
+  if(!forced&&o.out!==false&&d.lastElementChild?.matches("button.opt"))d.lastElementChild.classList.add("wayout");
+  d.onclick=e=>{const b=e.target.closest("[data-x]");if(b&&!(sureAt&&e.isTrusted&&Date.now()-sureAt<=300))cb(b.dataset.x)};
   if(!d.open){d.showModal();d.scrollTop=0}
+  if(sureAt){const h=d.querySelector("h2");h.tabIndex=-1;h.focus({preventScroll:true})}
   keepStill();
 }
 // While a box or the welcome is open, the page behind it stays put, and is where you left it afterwards.
@@ -2731,6 +2756,11 @@ function keepStill(){
   if(!on){const y=pinned;pinned=null;if(scrollY!==y)scrollTo({top:y,behavior:"instant"})}
 }
 {const d=$("dlg"),shut=d.close.bind(d);d.close=()=>{shut();keepStill()}} // at once, so whatever comes next can move the page
+// Whatever takes the focus in a box comes clear of the way out pinned at its foot. A few goes, as browsers don't agree on how a larger text size is measured
+$("dlg").addEventListener("focusin",e=>{
+  const d=$("dlg"),out=d.querySelector(".wayout");if(!out||out.contains(e.target))return;
+  for(let i=0;i<4;i++){const over=e.target.getBoundingClientRect().bottom+8-out.getBoundingClientRect().top;if(over<=0)break;d.scrollTop+=over}
+});
 document.addEventListener("touchstart",e=>{swipeY=e.touches[0].clientY},{passive:true});
 document.addEventListener("touchmove",e=>{
   if(pinned===null&&!phone||e.touches.length>1||(window.visualViewport?.scale||1)>1.01||!e.cancelable)return;
@@ -2740,16 +2770,18 @@ document.addEventListener("touchmove",e=>{
   e.preventDefault();
 },{passive:false});
 $("dlg").addEventListener("cancel",e=>{if(must)e.preventDefault()});
-$("dlg").addEventListener("close",()=>{if(!$("dlg").open)hush();keepStill();if(round){clearTimeout(round.timer);round=null}carryOn()});
-const toasts=[];let toasting=false;
+$("dlg").addEventListener("close",()=>{if(!$("dlg").open)hush();keepStill();if(round){clearTimeout(round.timer);if(!round.deb&&round.n<3)walkOut();round=null}carryOn()});
+const toasts=[],TOAST_MAX=6;let toasting=false;
 function toast(t){if(S.tut>0&&!/saves/.test(t))return; // the tour card has the floor
-  if(!toasts.includes(t))toasts.push(t);if(!toasting)nextToast()} // messages queue instead of replacing each other
-const underNews=()=>css($("toast"),"top",Math.round(Math.max(5,...["mh","newsbar"].map($).filter(e=>e.getClientRects().length).map(e=>e.getBoundingClientRect().bottom+6)))+"px"); // whichever is lower and on screen. The bar grows with a long headline, so paint() checks again
+  if(!toasts.includes(t)){toasts.push(t);if(toasts.length>TOAST_MAX)toasts.shift()} // messages queue instead of replacing each other. Only a few wait, newest kept, so what's on screen is never long out of date
+  if(!toasting)nextToast()}
+// Where a message sits. On a phone: under the headlines or the top bar, whichever is lower and on screen. On a computer: under the paper counter and any boosts, so it covers neither those nor the news. The bar grows with a long headline, so paint() checks again
+const underNews=()=>css($("toast"),"top",Math.round(Math.max(5,...(phone?["mh","newsbar"].map($):[$("count").closest(".tally"),$("boost")]).filter(e=>e.getClientRects().length).map(e=>e.getBoundingClientRect().bottom+6)))+"px");
 function nextToast(){
   if(eve){setTimeout(nextToast,500);return} // nobody would see them behind election night
   const n=$("toast"),t=toasts.shift();toasting=!!t;
   if(!t){n.classList.remove("show");return}
-  n.textContent=t;underNews();n.classList.add("show"); // just under the headlines, or a phone's top bar on the other tabs
+  n.textContent=t;underNews();n.classList.add("show");
   setTimeout(nextToast,t===FORM.vote?6000:toasts.length?1500:2800);
 }
 
@@ -2848,7 +2880,7 @@ const deptEls=[];
 function buildLists(){
   DEPTS.forEach((D,i)=>{
     const b=document.createElement("button");b.className="dept";b.title=D.d+"\n\nShift-click hires 10. Ctrl-click hires as many as you can afford. Hold to keep hiring.";
-    hold(b,()=>hire(i),170);b.onclick=e=>{if(!held)hire(i,e.shiftKey?10:e.ctrlKey||e.metaKey?"max":bulk)};
+    hold(b,()=>hire(i),170);b.onclick=e=>{if(!held||!e.detail)hire(i,e.shiftKey?10:e.ctrlKey||e.metaKey?"max":bulk)}; // a click from the keyboard never ends a hold
     b.innerHTML=`<span class="lv">${LV(i)}</span><span><span class="nm"></span><span class="rt"></span><span class="ds"></span></span><span class="price"></span>`;
     $("depts").append(b);deptEls.push({b,nm:b.querySelector(".nm"),ds:b.querySelector(".ds"),rt:b.querySelector(".rt"),pr:b.querySelector(".price")});
   });
@@ -3280,7 +3312,11 @@ function placeCoach(el,dim){
   const fitX=x=>Math.min(W-w-m,Math.max(m,x)),fitY=y=>Math.min(H-h-m,Math.max(m,y)),cx=(q.l+q.r)/2-w/2,cy=(q.t+q.b)/2-h/2;
   let x,y;
   if(!b){x=(W-w)/2;y=dim&&!el?(H-h)/2:H-h-84}
-  else if(q.b+g+h+m<=H){x=fitX(cx);y=q.b+g}
+  else if(q.b+g+h+m<=H){x=fitX(cx);y=q.b+g;
+    // under the approval panel are the Next bar and the tabs. A card about that panel goes below them, not over them, when there's room
+    const keep=["nx","tabs","subs"].map(k=>$(k).getBoundingClientRect()).filter(r=>r.height);
+    if(keep.some(r=>r.top<y+h&&r.bottom>y&&r.left<x+w&&r.right>x)){const low=Math.max(...keep.map(r=>r.bottom))+g;if(low+h+m<=H)y=low}
+  }
   else if(q.r+g+w+m<=W){x=q.r+g;y=fitY(cy)}
   else if(q.l-g-w-m>=0){x=q.l-g-w;y=fitY(cy)}
   else if(q.t-g-h-m>=0){x=fitX(cx);y=q.t-g-h}
@@ -3325,7 +3361,7 @@ let work=0;
 function staffWork(dt){ // ministers who do things for you
   const has=id=>S.cab.includes(id)&&here(id);if(!S.cab.length||S.ch==="chairs")return;
   if(has("auto"))earn(clickVal()*5*skill("auto")*dt);
-  if(S.brief!==null&&S.brief!=="talks"){S.briefAge+=dt;if(has("diary")&&!OWN.includes(S.brief)&&(S.brief==="ask"?!S.relaxed&&S.askT<=2:S.briefAge>=10)){const v=o=>o.g?(o.g[0].a||0)/2+(o.g[1].a||0)/2:o.a||0,o=brief().o;answer(S.brief==="ask"?1:typeof S.brief==="string"||v(o[0][1])>=v(o[1][1])?0:1)}}
+  if(S.brief!==null&&S.brief!=="talks"){S.briefAge+=dt;if(has("diary")&&!OWN.includes(S.brief)&&(S.brief==="ask"?!S.relaxed&&S.askT<=2:S.briefAge>=10)){const v=o=>o.g?(o.g[0].a||0)/2+(o.g[1].a||0)/2:o.a||0,o=brief().o,k=S.brief==="ask"?1:typeof S.brief==="string"||v(o[0][1])>=v(o[1][1])?0:1;if(priceOf(o[k][1])<=S.forms)answer(k)}} // waits, without a word, until you can afford the answer. Its button says how much more it needs
   if((work+=dt)<1)return;work=0;
   if(has("deleg"))passAll(true);
   if(has("chief"))for(let k=0;k<5;k++){
@@ -3338,9 +3374,14 @@ function away(sec){ // reduced speed and limited hours, both improvable
   regionsTick(sec);termTick(sec);
   const F=fx(),t=Math.min(sec,F.cap*3600),g=baseFps()*t*F.away;
   S.wait+=t*F.away;S.urg=S.fever=S.plan=0;S.urgCd=Math.max(0,S.urgCd-sec);S.heard={};if(shown("desk"))refill(sec);
-  if(g<1)return;earn(g);
-  if($("dlg").open||S.pending||S.picks)return;
-  show(`<h2>Back from the bach</h2><p>While you were away the public service kept going at ${Math.round(F.away*100)}% speed and processed <b>${fmt(g)}</b> papers.</p><button class="opt" data-x="ok"><b>Back to work</b></button>`,()=>$("dlg").close());
+  if(g<1)return;earn(g);back={g:g+(back?.g||0),at:F.away};
+  if(!S.pending&&!S.picks)backNote();
+}
+// What happened while you were away. If a box is open, or a choice is owed, it waits its turn: carryOn() shows it once that's out of the way
+let back=null;
+function backNote(){
+  if(!back||$("dlg").open)return;const {g,at}=back;back=null;
+  show(`<h2>Back from the bach</h2><p>While you were away the public service kept going at ${Math.round(at*100)}% speed and processed <b>${fmt(g)}</b> papers.</p><button class="opt" data-x="ok"><b>Back to work</b></button>`,()=>$("dlg").close());
 }
 /* ---- feedback ---- */
 // Computer, Tablet or Mobile, which are the form's own answers, or nothing when it isn't clear
@@ -3369,7 +3410,7 @@ const SEEN=STORE+"seen";
 const isFix=c=>!c.ver.endsWith(".0"),VERSION=CHANGES[0].ver;
 function whatsNew(){ // the latest release, under any fixes to it
   const part=(h,a)=>a?`<h3>${h}</h3><ul>${a.map(t=>`<li>${t}</li>`).join("")}</ul>`:"",list=CHANGES.slice(0,CHANGES.findIndex(c=>!isFix(c))+1);
-  show(`<div class="log"><h2>What's new in Beehive</h2>${list.map(c=>`<p class="ver">Version ${c.ver}${c.n?`: ${c.n}`:""}</p>`+part("New",c.add)+part("Better",c.better)+part("Fixed",c.fix)).join("")}</div><button class="opt" data-x="ok" autofocus style="margin-top:18px"><b>Back to the game</b></button>`,()=>$("dlg").close());
+  show(`<div class="log"><h2>What's new in Beehive</h2>${list.map(c=>`<p class="ver">Version ${c.ver}${c.n?`: ${c.n}`:""}</p>`+part("New",c.add)+part("Better",c.better)+part("Fixed",c.fix)).join("")}</div><button class="opt" data-x="ok" autofocus><b>Back to the game</b></button>`,()=>$("dlg").close());
 }
 function newsOnce(){ // waits its turn behind any other box
   let seen=0;try{seen=+localStorage.getItem(SEEN)||0}catch{}
@@ -3483,9 +3524,11 @@ let canSave=true,savedAt=Date.now(),warned=false,paused=false;
 const ME=Math.random().toString(36).slice(2),TAB=KEY+"-tab";
 function mine(){
   let o=ME;try{o=localStorage.getItem(TAB)||ME}catch{}
-  if(o!==ME&&!paused){paused=true;S.pending=false;S.picks=0;show('<h2>Playing in another tab</h2><p>This tab is paused so the two do not overwrite each other. Your progress is safe.</p><button class="opt" data-x="r"><b>Play here instead</b></button>',()=>location.reload(),true)}
+  if(o!==ME&&!paused){paused=true;S.pending=false;S.picks=0;if(round){clearTimeout(round.timer);round=null}elsewhere()}
   return !paused;
 }
+// Nothing runs or saves in a paused tab, so this box has to stay. A browser lets a second or third Escape close any box, and carryOn() puts it straight back
+const elsewhere=()=>show('<h2>Playing in another tab</h2><p>This tab is paused so the two do not overwrite each other. Your progress is safe.</p><button class="opt" data-x="r"><b>Play here instead</b></button>',()=>location.reload(),true);
 function save(){
   if(!mine())return;S.t=Date.now();
   try{localStorage.setItem(KEY,JSON.stringify(S));canSave=true;savedAt=S.t}catch{canSave=false;if(!warned){warned=true;toast("This browser is blocking saves. Save a copy from Settings.")}}
@@ -3504,7 +3547,7 @@ function hold(el,fn,ms){el.addEventListener("pointerdown",e=>{
   if(e.button)return;held=false;clearTimeout(holdT);clearInterval(holdI);
   holdT=setTimeout(()=>{held=true;holdI=setInterval(()=>fn(e),ms)},400);
 })}
-for(const ev of ["pointerup","pointercancel","blur"])addEventListener(ev,()=>{clearTimeout(holdT);clearInterval(holdI)});
+for(const ev of ["pointerup","pointercancel","blur"])addEventListener(ev,()=>{clearTimeout(holdT);clearInterval(holdI);if(held)holdT=setTimeout(()=>{held=false},300)}); // the click that ends a hold comes straight after letting go. Then the hold is over
 hold($("hive"),stamp,180);hold($("stampB"),stamp,180);$("stampB").onclick=e=>{if(!held||!e.detail)stamp(e)};
 $("hive").addEventListener("click",e=>{if(!held||!e.detail)stamp(e)});
 // after a mouse click, let go of the button so Space goes back to stamping
@@ -3579,7 +3622,7 @@ $("exp").onclick=()=>{
 };
 const readSave=t=>{t=t.replace(/^\uFEFF/,"").trim();return clean(JSON.parse(t[0]==="{"?t:atob(t)))}; // older versions gave out codes; one pasted into a text file still opens
 function useSave(game){
-  S=game;booted=false;looks();tourAt=tip=null;replay=false;last=Date.now();toasts.length=0;lights();tray();save();paint();toast("Copy opened.");
+  S=game;booted=false;looks();tourAt=tip=back=null;replay=false;last=Date.now();toasts.length=0;lights();tray();save();paint();toast("Copy opened.");
   carryOn();
 }
 $("imp").onclick=()=>$("file").click();
@@ -3590,10 +3633,10 @@ $("file").onchange=async e=>{
   if(!S.all&&S.terms===1){useSave(game);return} // nothing to lose
   const sum=g=>`term ${fmt(g.terms)}, ${fmt(g.seats)} ${g.seats===1?"seat":"seats"}, ${fmt(g.all)} papers processed`;
   show(`<h2>Open this copy?</h2><p>It replaces the game in this browser.</p><p style="margin-top:8px"><b>In the copy:</b> ${game.pm?esc(game.pm)+", ":""}${sum(game)}<br><b>In this browser:</b> ${S.pm?esc(S.pm)+", ":""}${sum(S)}</p>
-   <button class="opt" data-x="y"><b>Open the copy</b></button><button class="opt" data-x="n"><b>Keep playing this one</b></button>`,x=>{$("dlg").close();if(x==="y")useSave(game)});
+   <button class="opt" data-x="y"><b>Open the copy</b></button><button class="opt" data-x="n"><b>Keep playing this one</b></button>`,x=>{$("dlg").close();if(x==="y")useSave(game)},false,{sure:true});
 };
 $("wipe").onclick=()=>show(`<h2>Start over?</h2><p>This erases your seats, honours and papers in this browser. It can't be undone.</p><button class="opt" data-x="y"><b>Erase and start over</b></button><button class="opt" data-x="n"><b>Keep my game</b></button>`,x=>{
-  $("dlg").close();if(x==="y"){const {vol,loud,big,contrast,sky,relaxed,paper,num,told,quick}=S;S=Object.assign(fresh(),{vol,loud,big,contrast,sky,relaxed,paper,num,told,quick});toasts.length=0;tourAt=tip=null;replay=naming=false;lights();tray();setTab(phone?"home":"hire");save();toast("New government sworn in.")}});
+  $("dlg").close();if(x==="y"){const {vol,loud,big,contrast,sky,relaxed,paper,num,told,quick}=S;S=Object.assign(fresh(),{vol,loud,big,contrast,sky,relaxed,paper,num,told,quick});toasts.length=0;tourAt=tip=back=null;replay=naming=false;lights();tray();setTab(phone?"home":"hire");save();toast("New government sworn in.")}},false,{sure:true});
 addEventListener("pagehide",save);document.addEventListener("visibilitychange",()=>{if(document.hidden)save();else mine()});
 
 try{localStorage.setItem(TAB,ME)}catch{}
