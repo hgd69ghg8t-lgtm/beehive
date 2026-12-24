@@ -1,4 +1,4 @@
-// A tab left hidden counts as away after two minutes, the way a closed one does
+// A tab left hidden counts as away after two minutes, the way a closed one does. And sound comes back after the browser has paused it
 const {chromium,GAME,OLD}=require('./play');(async()=>{const b=await chromium.launch(),errs=[];let bad=0;const T=(n,ok,x='')=>{if(!ok)bad++;console.log((ok?'pass ':'FAIL ')+n,ok?'':JSON.stringify(x))};
 // a game from an older version with nothing waiting to be said, and then: a clock the test can move, a tab it can hide, and a note of what the game did with the time.
 // tick(n): the tab's timer goes off n times, a second apart, which is how often a hidden tab's does
@@ -20,5 +20,9 @@ jobs.push(async()=>{const p=await open(),r=await p.evaluate(()=>{const o={};RAN.
   RAN.step=0;tick(600);o.seen=Math.round(RAN.step);o.away2=[...RAN.away];o.box2=box();return o});
  T('a tab hidden for one minute loses nothing, and nothing is said',r.ran===61&&!r.away.length&&!r.box,r);
  T('a tab you can see works at full speed for as long as you like',r.seen===600&&!r.away2.length&&!r.box2,r);await p.context().close()});
+/* sound after the browser has paused it, as a phone does for a call or a locked screen */
+jobs.push(async()=>{const p=await open();await p.click('#hive');let r=await p.evaluate(async()=>{const o=[ac.state];await ac.suspend();o.push(ac.state);return o});
+ await p.click('#hive');await p.waitForTimeout(300);r.push(await p.evaluate(()=>ac.state));T('sound the browser has paused starts again with the next stamp',r.join()==='running,suspended,running',r);
+ r=await p.evaluate(async()=>{await ac.suspend();S.vol=0;sound('stamp');await new Promise(r=>setTimeout(r,200));return ac.state});T('and stays quiet if the volume is off',r==='suspended',r);await p.context().close()});
 await Promise.all(jobs.map(j=>j()));
 T('no errors',!errs.length,errs);await b.close();if(bad){console.log(bad+' FAILED');process.exit(1)}})();
