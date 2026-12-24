@@ -15,7 +15,9 @@ else:
     d=webdriver.WebKitGTK(options=o,service=Service('/usr/bin/WebKitWebDriver'))
 ok=[];J=lambda s:d.execute_script('return window.eval(arguments[0])',s)
 def T(n,c): ok.append(bool(c)); print(('pass ' if c else 'FAIL ')+n)
-q=lambda s:d.find_element(By.CSS_SELECTOR,s)
+def q(s):
+    while J('$("dlg").open&&sureAt&&Date.now()-sureAt<=320'): time.sleep(.05) # a box that can't be undone ignores its first moment (show)
+    return d.find_element(By.CSS_SELECTOR,s)
 try:
     d.set_window_size(1366,860); U='file://'+PAGE; d.get(U); time.sleep(.6)
     print(k,d.capabilities.get('browserVersion'))
