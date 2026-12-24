@@ -52,7 +52,7 @@ The online game counts visits, so we know how many people play and where they gi
 
 It never sends your name or your saved game, and it uses no cookies. [Aptabase](https://aptabase.com/legal/privacy) keeps the count, and says it never stores IP addresses.
 
-There's no switch for this in the game. A copy you've [downloaded](#play-offline) is never counted.
+It's always on, so there's no switch for it in the game.
 
 ## Credits
 
