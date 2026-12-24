@@ -1,7 +1,7 @@
 // One check for each thing the audit of the game found, all fixed in version 1.0.2: keys on boxes, a hidden tab, time away, and messages that pile up
 const {chromium,GAME,OLD}=require('./play');(async()=>{const b=await chromium.launch(),errs=[];let bad=0;const T=(n,ok,x='')=>{if(!ok)bad++;console.log((ok?'pass ':'FAIL ')+n,ok?'':JSON.stringify(x))};
 // a game from an older version, opened as if it was saved a moment ago and with its part's card read, so nothing is waiting to be said. ago: saved that many milliseconds back
-const open=async(x={},o={})=>{const c=await b.newContext({viewport:{width:1280,height:800},...o});await c.addInitScript(s=>{if(!localStorage.getItem('beehive-save-v1'))localStorage.setItem('beehive-save-v1',JSON.stringify({...s,t:Date.now()-(s.ago||0)}))},{...OLD['v28-promise'],card:5,...x});const p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));await p.goto(GAME);await p.waitForTimeout(200);return p};
+const open=async(x={},o={},first)=>{const c=await b.newContext({viewport:{width:1280,height:800},...o});if(first)await first(c);await c.addInitScript(s=>{if(!localStorage.getItem('beehive-save-v1'))localStorage.setItem('beehive-save-v1',JSON.stringify({...s,t:Date.now()-(s.ago||0)}))},{...OLD['v28-promise'],card:5,...x});const p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));await p.goto(GAME);await p.waitForTimeout(200);return p};
 const jobs=[];
 /* 1: the Diary Secretary waits for an answer you can't afford, without a word */
 jobs.push(async()=>{const p=await open({cab:['diary']}),r=await p.evaluate(()=>{
@@ -50,6 +50,13 @@ jobs.push(async()=>{const p=await open(),ev=f=>p.evaluate(f),esc=async n=>{const
  T('Escape five times leaves a clause or a partner still to choose',!r.length&&await ev(()=>S.pending),r);await ev(()=>{S.pending=false;$('dlg').close()});
  await ev(()=>{localStorage.setItem(TAB,'another');mine()});/* what a second tab leaves for this one to find. A real second tab isn't always heard of in time here */r=await esc(5);const n=await ev(()=>{const c=S.clicks;$('hive').click();return [paused,S.clicks-c]});
  T('and "Playing in another tab" stays, so nothing is played that would not be saved',r.every(t=>t==='Playing in another tab')&&n[0],[r,n]);await p.context().close()});
+/* 6b: the 15 seconds for a reply wait while the tab is hidden, as the bells do. The page's clock is ours here, so a minute takes no time */
+const hide=(p,h)=>p.evaluate(h=>{Object.defineProperty(document,'hidden',{get:()=>h,configurable:true});Object.defineProperty(document,'visibilityState',{get:()=>h?'hidden':'visible',configurable:true});document.dispatchEvent(new Event('visibilitychange'))},h);
+jobs.push(async()=>{const p=await open({},{},c=>c.clock.install()),ev=f=>p.evaluate(f),now=()=>ev(()=>[$('dlg').open&&$('dlg').querySelector('.kick').textContent.slice(0,13),getComputedStyle($('dlg').querySelector('.clock i')||document.body).animationPlayState]);
+ await ev(()=>{S.relaxed=false;S.nextAsk=1e9;askMe()});const was=await now();await p.clock.runFor(5000);await hide(p,true);await p.clock.runFor(60000);let r=await now();
+ T('a question waits while the tab is hidden, and so does its bar',was[0]==='Question 1 of'&&r[0]===was[0]&&r[1]==='paused',[was,r]);
+ await hide(p,false);await p.clock.runFor(9000);r=[await now()];await p.clock.runFor(1500);r.push(await now());
+ T('back on screen it has the ten seconds that were left',r[0][0]===was[0]&&r[0][1]==='running'&&r[1][0]==='Out of time',r);await p.context().close()});
 /* 5: every box you can leave shows its way out without scrolling, at every phone size, sideways too, and on a desktop, at every text size */
 const SIZES=[[320,568],[360,640],[390,664],[390,844],[430,932]],ALL=[...SIZES,...SIZES.map(([w,h])=>[h,w-(w>=390?48:0)]),[1280,800],[1366,600]];
 const BOXES={'Why? papers':()=>whyForms(),'Why? approval':()=>whyApv(),'Announce something':()=>annMenu(),'Call an election?':()=>{S.age=TERM.call;S.term=1e14;S.camp=null;callElection()},'Go to the polls?':()=>{S.camp=0;callElection()},

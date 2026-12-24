@@ -553,10 +553,18 @@ function askNext(){
   show(`<p class="kick">${deb?`Leaders' debate, round ${round.n+1} of 3. ${RIVAL} say:`:`Question ${round.n+1} of 3, from ${RIVAL}${S.pm?` to ${esc(S.pm)}`:""}`}</p><h2>${S.pm?Q.q.replace("the Prime Minister",()=>esc(S.pm)):Q.q}</h2>${S.relaxed?"":`<div class="clock"><i style="animation-duration:${secs}s"></i></div>`}
    ${Object.entries(deb?DEBATE_REPLIES:REPLIES).map(([k,t])=>`<button class="opt" data-x="${k}"><b>${t}</b></button>`).join("")}`,k=>reply(k),false,{out:false});
   $("dlg").querySelector(".opt").focus();
-  clearTimeout(round.timer);if(!S.relaxed)round.timer=setTimeout(()=>round&&reply(null),secs*1000);
+  round.left=S.relaxed?0:secs*1000;round.at=0;askClock();
 }
+// The seconds for a reply only pass while the tab is on screen, as the bells before question time do, and the bar waits with them
+function askClock(){
+  if(!round?.left)return;clearTimeout(round.timer);
+  const bar=$("dlg").querySelector(".clock i");if(bar)bar.style.animationPlayState=document.hidden?"paused":"";
+  if(!document.hidden){round.at=Date.now();round.timer=setTimeout(()=>round&&reply(null),round.left)}
+  else if(round.at){round.left=Math.max(1,round.left-(Date.now()-round.at));round.at=0}
+}
+document.addEventListener("visibilitychange",askClock);
 function reply(k){
-  clearTimeout(round.timer);
+  clearTimeout(round.timer);round.left=0;
   const deb=round.deb,Q=(deb?DEBATE:QUESTIONS)[round.pick[round.n]],ok=k===Q.k,up=deb?3:2,down=deb?2:1,hit=deb?-6:OPP.askRight*(law("wit")?2:1),back=deb?5:OPP.askWrong;
   if(ok){round.right++;opinion(up);rival(hit)}else{opinion(-down);rival(back)}
   round.n++;const last=round.n===3,right=round.right;let prize="";
