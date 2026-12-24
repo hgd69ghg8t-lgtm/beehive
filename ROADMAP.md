@@ -4,7 +4,7 @@ How the game works now, why it works that way, and what's next. What changed in 
 
 ## How it works now
 
-One HTML file that needs no internet. It's on GitHub Pages, and players can download it to play offline.
+One HTML file that needs no internet. It's on GitHub Pages, and players can download it to play offline. The only other file players get is `apple-touch-icon.png`, the Home Screen icon, and the game works without it.
 
 | What's in it | How many |
 |---|---|
@@ -88,6 +88,15 @@ Used when the screen is up to 900px wide or 500px tall. `shape()` in `src/game.j
 - **The walkthrough has three steps, not five.** Tips marked `dup` repeat the Next bar, so phones skip them.
 - **A shorter screen of the same width is the keyboard opening,** not the phone turning.
 
+### On an iPhone or iPad
+
+- **Safari can delete a game nobody has opened for a week.** It's Safari's rule for every website, and games opened from the Home Screen are exempt.
+- **The game says so once,** in a box after the first election, a minute into a term. It's always in Settings, as “Keep it on your Home Screen”. Other browsers and computers never see it.
+- **The Home Screen keeps its own save,** so it starts empty. The box saves a copy first, and the welcome there has a button to open it.
+- **`onApple()` in `src/game.js` works out which one it is.** When it isn't sure, it says nothing.
+- **iPhones before iOS 26 need the page to ask** to open as an app. Without `apple-mobile-web-app-capable` in `src/page.html`, their icon would open Safari, and Safari's save.
+- **The icon is drawn in `docs/icon.svg`.** The Beehive in Settings is the same drawing. If it changes, make `apple-touch-icon.png` again: 180 by 180, with nothing see-through.
+
 ### How long it takes
 
 **These are simulated players, not real people.** Each figure is the middle of 30 games of version 1.0.0, picking Budgets at random. Version 30 took about 3 h 40 min and 24 terms of active play, or 9 h 15 min and 38 terms of casual play.
@@ -112,7 +121,7 @@ To run them again: `node tests/pacing.js`, or `node tests/habits.js` for five st
 | Where | What |
 |---|---|
 | Chromium | Every test, on every pull request |
-| Firefox and WebKit | 56 checks each, on version 1.0.0. WebKit is the engine inside Safari, but it isn't Safari |
+| Firefox and WebKit | 56 checks each, on version 1.1.0. WebKit is the engine inside Safari, but it isn't Safari |
 | A real iPhone | Versions 29 and 30, and the 1.0.0 beta on an iPhone 17 Pro, by the owner |
 | A real Android phone | Version 30, by the owner, and the 1.0.0 beta |
 | A real Mac | The 1.0.0 beta |
@@ -194,7 +203,7 @@ Each should replace something, not add to the pile.
 | **Personal bests** | Fastest first election, biggest win, longest government, kept on the device | Small |
 | **Livelier announcements** | Ones that come back later (“on track”), topics that suit the moment, and the Friday afternoon release | Small |
 | **A stronger first clause** | It's the longest wait, so it may need to give more | Small |
-| **A phone app, or leaderboards** | Installing it like an app. Leaderboards would need a server | Not sized |
+| **An app store version, or leaderboards** | It can already go on a Home Screen. Leaderboards would need a server | Not sized |
 | **Te reo Māori version** | It needs a fluent speaker to translate it, not a machine | Not sized |
 
 ## Not planned
