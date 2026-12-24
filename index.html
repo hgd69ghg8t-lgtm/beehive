@@ -127,7 +127,7 @@ ul.plain{margin:8px 0 0;padding-left:20px}ul.plain li{margin:4px 0}
 .day{font-size:15px;color:var(--mint);margin-top:8px!important;min-height:21px}
 .day.on{color:var(--kowhai);font-weight:700}
 .up.in{background:var(--leather-lit)}
-.up.in .price{background:var(--paper);color:var(--ink)}
+.up.in .price{background:var(--paper);color:var(--ink)}.up.in:disabled .price{background:none;color:#fff;box-shadow:inset 0 0 0 1.5px #9FC2B4}
 .keys{display:grid;grid-template-columns:auto 1fr;gap:5px 18px;margin:10px 0 4px}
 .keys dt{font-weight:800}.keys dd{margin:0}
 .dept,.hive{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -1329,7 +1329,7 @@ const VISITS={key:"A-EU-6433739578",site:"hgd69ghg8t-lgtm.github.io"};
 // ver is major.minor.fix, which players do see. A release whose ver doesn't end in .0 is a fix, and doesn't open the screen by itself.
 // A new major or minor release replaces everything in this list. A fix goes on top. CHANGELOG.md keeps the older ones
 const CHANGES=[
- {v:41,ver:"1.4.1",fix:["On an iPhone's Home Screen, turning the phone or popping out of the game could leave only the Beehive working. Everyone else is back at their desks."]},
+ {v:41,ver:"1.4.1",fix:["On an iPhone's Home Screen, turning the phone or popping out of the game could leave only the Beehive working. Everyone else is back at their desks.","Each cabinet seat now changes hands once a term. One government had reshuffled its way down to 5% approval."]},
  {v:40,ver:"1.4.0",n:"Consultation Draft",add:["At 40 seats, halfway to your first clause, you can put one on trial. Pick one of three. Submissions have closed."]}
 ];
 
@@ -2014,7 +2014,7 @@ const fresh=()=>({v:1,forms:0,term:0,all:0,clicks:0,own:DEPTS.map(()=>0),ups:[],
   hon:[],briefs:0,birds:0,brief:null,lastBrief:-1,nextBrief:45,nextBird:75,urg:0,urgCd:0,annCd:ANN.every,annN:1,heard:{},plan:0,fever:0,t:Date.now(),
   pm:"",cab:[],promise:null,lastVow:null,kept:0,tb:0,tk:0,tu:0,tlow:100,gwins:0,seen:[],follow:null,briefAge:0,num:"words",paper:true,
   laws:[],trial:null,picks:0,done:false,conf:CONF.max,memo:[],tales:[],beat:null,past:{},spot:{},begun:0,clue:0,p1:0,fell:0,fellT:0,lostTo:null,ch:null,nextCh:null,chDone:[],dares:false,
-  opp:OPP.start,termT:0,age:0,camp:null,trail:null,talks:null,deal:null,hungs:0,nextMove:240,nextAsk:200,askT:0,scandal:null,nextGaffe:420,gaffe:null,exp:{},asked:[],aces:0,weathered:0,slides:0,upsets:0,relaxed:false,
+  opp:OPP.start,termT:0,age:0,camp:null,trail:null,talks:null,deal:null,hungs:0,nextMove:240,nextAsk:200,askT:0,scandal:null,nextGaffe:420,gaffe:null,exp:{},vacant:0,subs:[],asked:[],aces:0,weathered:0,slides:0,upsets:0,relaxed:false,
   works:REGIONS.map(()=>0),moods:REGIONS.map(()=>REG.rest),trip:[],trips:0,place:null,debated:false,debates:0,grudges:[],incidents:0,nextNews:200,vol:.7,loud:.7,big:0,contrast:false,sky:true,
   budget:null,lastBudget:null,offer:null,budgets:0,
   best:-1,wait:0,goals:[],gsets:0,gdone:0,sweeps:0,hs:0,hr:0,tc:0,ta:0,
@@ -2049,6 +2049,7 @@ function clean(o){ // only accept well-formed values, so a mangled save can't br
   f.picks=Math.min(CLAUSES.length-f.laws.length,Math.floor(num(o.picks,0,0,9)));
   f.ch=known(CHALLENGES,[o.ch])[0]||null;f.nextCh=known(CHALLENGES,[o.nextCh])[0]||null;f.dares=!!(o.dares||f.ch||f.nextCh||f.chDone.length);
   f.cab=Array.isArray(o.cab)?[...new Set(o.cab)].filter(x=>MINISTERS.some(m=>m.id===x)).slice(0,SLOTS.filter(n=>f.seats>=n).length+(f.laws.includes("car")?1:0)):[];
+  f.vacant=Math.min(SLOTS.length+1,Math.floor(f.vacant));f.subs=known(MINISTERS,o.subs).filter(id=>f.cab.includes(id));
   f.promise=known(PROMISES,[o.promise])[0]||null;f.lastVow=known(PROMISES,[o.lastVow])[0]||null;
   f.seen=Array.isArray(o.seen)?o.seen.filter(i=>BRIEFS[i]).slice(-14):[];f.follow=BRIEFS[o.follow]?o.follow:null;
   f.num=o.num==="sci"?"sci":"words";f.paper=o.paper!==false;
@@ -2425,10 +2426,14 @@ function passAll(quiet){ // cheapest first, for as long as the papers last
   if(n&&!quiet){sound("buy");toast(n===1?`Reform passed: ${last}`:`${n} reforms passed`)}
   if(n&&!quiet)paint();
 }
+// Each cabinet seat can change hands once a term. Whoever is brought in to replace a minister stays until the election, so approval can't be stood down to nothing.
+// A seat that hasn't been filled yet this term is filled first, and doesn't count as a change
+const replacing=()=>S.vacant>0&&slots()-S.cab.length<=S.vacant; // is the next minister appointed a replacement?
+function vacate(id){S.cab=S.cab.filter(x=>x!==id);S.subs=S.subs.filter(x=>x!==id);S.vacant++;forget(id)}
 function appoint(id){
   const on=S.cab.includes(id);
-  if(on){S.cab=S.cab.filter(x=>x!==id);forget(id);if(S.gaffe===id){S.gaffe=null;if(S.brief==="gaffe"){S.brief=null;S.nextBrief=60;tray()}}opinion(-5);toast("Minister stood down. Approval down 5 points.")}
-  else{if(S.cab.length>=slots())return;S.cab=[...S.cab,id];sound("buy");toast("Appointed: "+MINISTERS.find(m=>m.id===id).n)}
+  if(on){if(S.subs.includes(id))return;vacate(id);if(S.gaffe===id){S.gaffe=null;if(S.brief==="gaffe"){S.brief=null;S.nextBrief=60;tray()}}opinion(-5);toast("Minister stood down. Approval down 5 points.")}
+  else{if(S.cab.length>=slots())return;if(replacing()){S.vacant--;S.subs=[...S.subs,id]}S.cab=[...S.cab,id];sound("buy");toast("Appointed: "+MINISTERS.find(m=>m.id===id).n)}
   save();paint();
 }
 const slots=()=>SLOTS.filter(n=>S.seats>=n).length+(law("car")?1:0);
@@ -2501,7 +2506,7 @@ function brief(){ // the briefing on the desk: an ordinary one, the current scan
   if(S.brief==="gaffe"){
     const id=S.gaffe;
     return {t:"Trouble on breakfast radio",p:`Your ${wt(id)} ${GAFFES[id]}.`,o:[["Back them",{a:-5},null,()=>{}],
-      ["Stand them down",{a:4,o:-3,note:"seat empties"},null,()=>{S.cab=S.cab.filter(x=>x!==id);forget(id)}]]};
+      ["Stand them down",{a:4,o:-3,note:"seat empties"},null,()=>vacate(id)]]};
   }
   if(S.brief==="ask")return {t:"Question time, 2:00pm",p:`${RIVAL} have three questions for you. ${S.relaxed?"Go in whenever you are ready.":"Go in before the bells stop, while your officials are still briefing you."}`,o:[["Go in, fully briefed",{note:"up to +6 approval, rivals −18"},null,askMe],["Send a junior minister",{o:OPP.skip},null,()=>{remember("skip");clueSkip()}]]};
   if(S.brief==="talks")return {t:"Nobody has the numbers",p:dropped()<HUNG.drops?"You're running a caretaker government. The longer you hold out, the less your partners ask for, and the less voters like it.":"You're running a caretaker government. Your partners have made their final offer.",o:[["Go to the coalition talks",{note:"no reforms, urgency or Budget until you sign"},null,()=>{}]]};
@@ -2671,7 +2676,7 @@ function putOnTrial(id){
 }
 function newTerm(){return {budget:null,offer:null,lastBudget:budgetOf()?.id||null,forms:0,term:0,partner:null,urg:0,urgCd:0,annCd:ANN.every,annN:1,heard:{},plan:0,fever:0,brief:null,nextBrief:45,nextBird:60,
   memo:[],begun:0,promise:null,lastVow:S.promise,gsets:0,tb:0,tk:0,tu:0,tc:0,ta:0,tlow:100,follow:null,
-  opp:OPP.start,termT:0,age:0,camp:null,trail:null,talks:null,deal:null,bill:null,give:null,line:null,nextMove:240,nextAsk:200,scandal:null,gaffe:null,nextGaffe:420,trip:[],place:null,debated:false}}
+  opp:OPP.start,termT:0,age:0,camp:null,trail:null,talks:null,deal:null,bill:null,give:null,line:null,nextMove:240,nextAsk:200,scandal:null,gaffe:null,nextGaffe:420,vacant:0,subs:[],trip:[],place:null,debated:false}}
 function convene(){
   if(!lawsDue())return;
   if(S.laws.length===FINISHED-1&&clueDue()){cluesFirst(convene);return}
@@ -3093,10 +3098,10 @@ function paint(){
   }
   if(tab==="bud")paintBudget();
   if(tab==="cab"){
-    const n=slots(),sig=n+"|"+S.cab+"|"+JSON.stringify(S.exp)+"|"+S.trip.map(v=>v.m+v.i);
+    const n=slots(),sig=n+"|"+S.cab+"|"+S.subs+"|"+S.vacant+"|"+JSON.stringify(S.exp)+"|"+S.trip.map(v=>v.m+v.i);
     txt($("cabTitle"),n?`Cabinet: ${S.cab.length} of ${n} ${n===1?"seat":"seats"} filled`:"No cabinet yet");
-    const nx=SLOTS.find(x=>S.seats<x);txt($("cabText"),(n?"Ministers stay on through elections. They get 10% better with each election they serve through, up to 50%. Standing one down costs 5 approval and their experience.":"Win your first election to appoint a minister.")+(nx&&n?` The next cabinet seat opens at ${nx} seats in the House.`:""));
-    if(sig!==cabSig){cabSig=sig;$("cabs").innerHTML=MINISTERS.map(m=>{const on=S.cab.includes(m.id);return `<button class="up${on?" in":S.cab.length<n?" can":""}" data-m="${m.id}" ${!on&&S.cab.length>=n?"disabled":""}><span><b>${m.n}</b>${m.d}${on&&(m.fx||m.id==="auto")&&S.exp[m.id]?` <strong>${S.exp[m.id]*10}% better with experience.</strong>`:""}${here(m.id)?"":` <strong>Away in ${REGIONS[tripOf(m.id).i].n}.</strong>`}</span><span class="price">${on?"Stand down":"Appoint"}<small>${on?"\u22125 approval":""}</small></span></button>`}).join("");cabAt=0}
+    const nx=SLOTS.find(x=>S.seats<x);html($("cabText"),(n?"Ministers stay on through elections. They get 10% better with each election they serve through, up to 50%. Standing one down costs 5 approval and their experience, and each seat can change hands once a term."+(replacing()?" <b>Whoever you appoint next stays until the election.</b>":""):"Win your first election to appoint a minister.")+(nx&&n?` The next cabinet seat opens at ${nx} seats in the House.`:""));
+    if(sig!==cabSig){cabSig=sig;$("cabs").innerHTML=MINISTERS.map(m=>{const on=S.cab.includes(m.id),stays=S.subs.includes(m.id);return `<button class="up${on?" in":S.cab.length<n?" can":""}" data-m="${m.id}" ${stays||!on&&S.cab.length>=n?"disabled":""}><span><b>${m.n}</b>${m.d}${on&&(m.fx||m.id==="auto")&&S.exp[m.id]?` <strong>${S.exp[m.id]*10}% better with experience.</strong>`:""}${here(m.id)?"":` <strong>Away in ${REGIONS[tripOf(m.id).i].n}.</strong>`}</span><span class="price">${stays?"Staying put":on?"Stand down":"Appoint"}<small>${stays?"until the election":on?"\u22125 approval":""}</small></span></button>`}).join("");cabAt=0}
     if(Date.now()>=cabAt){cabAt=Date.now()+1000;$("cabs").querySelectorAll(".up").forEach((b,k)=>{const m=MINISTERS[k];if(!S.cab.includes(m.id))txt(b.querySelector("small"),ministerGives(m))})}
   }
   if(tab==="elect"){

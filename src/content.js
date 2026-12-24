@@ -631,6 +631,6 @@ const VISITS={key:"A-EU-6433739578",site:"hgd69ghg8t-lgtm.github.io"};
 // ver is major.minor.fix, which players do see. A release whose ver doesn't end in .0 is a fix, and doesn't open the screen by itself.
 // A new major or minor release replaces everything in this list. A fix goes on top. CHANGELOG.md keeps the older ones
 const CHANGES=[
- {v:41,ver:"1.4.1",fix:["On an iPhone's Home Screen, turning the phone or popping out of the game could leave only the Beehive working. Everyone else is back at their desks."]},
+ {v:41,ver:"1.4.1",fix:["On an iPhone's Home Screen, turning the phone or popping out of the game could leave only the Beehive working. Everyone else is back at their desks.","Each cabinet seat now changes hands once a term. One government had reshuffled its way down to 5% approval."]},
  {v:40,ver:"1.4.0",n:"Consultation Draft",add:["At 40 seats, halfway to your first clause, you can put one on trial. Pick one of three. Submissions have closed."]}
 ];

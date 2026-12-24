@@ -7,6 +7,7 @@ Every release from version 22, newest first. "What's new" in the game shows only
 ## Version 1.4.1
 
 - On an iPhone's Home Screen, turning the phone or popping out of the game could leave only the Beehive working. Everyone else is back at their desks.
+- Each cabinet seat now changes hands once a term. One government had reshuffled its way down to 5% approval.
 
 ## Version 1.4.0: Consultation Draft
 
