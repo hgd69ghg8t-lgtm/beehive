@@ -2876,7 +2876,7 @@ const deptEls=[];
 function buildLists(){
   DEPTS.forEach((D,i)=>{
     const b=document.createElement("button");b.className="dept";b.title=D.d+"\n\nShift-click hires 10. Ctrl-click hires as many as you can afford. Hold to keep hiring.";
-    hold(b,()=>hire(i),170);b.onclick=e=>{if(!held)hire(i,e.shiftKey?10:e.ctrlKey||e.metaKey?"max":bulk)};
+    hold(b,()=>hire(i),170);b.onclick=e=>{if(!held||!e.detail)hire(i,e.shiftKey?10:e.ctrlKey||e.metaKey?"max":bulk)}; // a click from the keyboard never ends a hold
     b.innerHTML=`<span class="lv">${LV(i)}</span><span><span class="nm"></span><span class="rt"></span><span class="ds"></span></span><span class="price"></span>`;
     $("depts").append(b);deptEls.push({b,nm:b.querySelector(".nm"),ds:b.querySelector(".ds"),rt:b.querySelector(".rt"),pr:b.querySelector(".price")});
   });
@@ -3539,7 +3539,7 @@ function hold(el,fn,ms){el.addEventListener("pointerdown",e=>{
   if(e.button)return;held=false;clearTimeout(holdT);clearInterval(holdI);
   holdT=setTimeout(()=>{held=true;holdI=setInterval(()=>fn(e),ms)},400);
 })}
-for(const ev of ["pointerup","pointercancel","blur"])addEventListener(ev,()=>{clearTimeout(holdT);clearInterval(holdI)});
+for(const ev of ["pointerup","pointercancel","blur"])addEventListener(ev,()=>{clearTimeout(holdT);clearInterval(holdI);if(held)holdT=setTimeout(()=>{held=false},300)}); // the click that ends a hold comes straight after letting go. Then the hold is over
 hold($("hive"),stamp,180);hold($("stampB"),stamp,180);$("stampB").onclick=e=>{if(!held||!e.detail)stamp(e)};
 $("hive").addEventListener("click",e=>{if(!held||!e.detail)stamp(e)});
 // after a mouse click, let go of the button so Space goes back to stamping
