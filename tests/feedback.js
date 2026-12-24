@@ -7,7 +7,7 @@ const open=async(o={},url=GAME)=>{const c=await b.newContext({viewport:{width:13
 const p=await open(),ev=(f,a)=>p.evaluate(f,a);let r;
 // the link
 await ev(()=>{load({terms:3,pm:'Hinemoa & Co',seats:44,forms:123456});setTab('set');paint()});
-r=await ev(()=>[$('formB').href,$('formB').textContent,$('formB').target,$('formB').rel,CHANGES[0].v]);let u=new URL(r[0]);
+r=await ev(()=>[$('formB').href,$('formB').textContent,$('formB').target,$('formB').rel,CHANGES[0].ver]);let u=new URL(r[0]);
 T('the button opens the form in a new tab',u.origin+u.pathname===FORM&&r[1].startsWith('Tell the Beehive')&&r[2]==='_blank'&&/noopener/.test(r[3])&&/noreferrer/.test(r[3]),r);
 T('it fills in the version, term and device, and nothing else',[...u.searchParams].map(x=>x.join('=')).join('|')===`usp=pp_url|entry.1901406207=Computer|entry.1381161421=Version ${r[4]}, term 3`,[...u.searchParams]);
 T('properly encoded',r[0].endsWith(`&entry.1381161421=Version%20${r[4]}%2C%20term%203`)&&!/[ +,]/.test(r[0]),r[0]);
@@ -17,7 +17,7 @@ r=await ev(()=>$('formT').textContent);T('says what it is for, in the owner\'s w
 // nothing a player can read mentions Google or a form for feedback
 r=await ev(()=>{const page=document.body.cloneNode(true);page.querySelectorAll('script,style').forEach(e=>e.remove());const all=[page.textContent,FORM.vote,FORM.end,...CHANGES.flatMap(c=>[c.n,...(c.add||[]),...(c.better||[]),...(c.fix||[])])];return all.flatMap(t=>(t||'').match(/.{0,30}(google|\b(?:a|the|short|one|this|feedback) form\b).{0,20}/gi)||[])});T('never mentions Google or a form',!r.length,r);
 const [tab]=await Promise.all([p.context().waitForEvent('page'),p.click('#formB')]);await tab.waitForLoadState();T('a click opens a new tab and the game carries on',tab.url().startsWith(FORM+'?usp=pp_url&')&&await ev(()=>!$('dlg').open&&S.terms===12),tab.url());await tab.close();
-const beta=await open({},'http://beehive.test/beta/');T('the beta says it is the beta',/^Version \d+ Beta, term 1$/.test(await beta.evaluate(()=>new URL(formUrl()).searchParams.get(FORM.version))));
+const beta=await open({},'http://beehive.test/beta/');T('the beta says it is the beta',/^Version \d+\.\d+\.\d+ Beta, term 1$/.test(await beta.evaluate(()=>new URL(formUrl()).searchParams.get(FORM.version))));
 // devices
 const W='Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36',M='Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15',L='Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36';
 const D=[['Windows',W,0,'Computer'],['Windows with a touchscreen',W,10,'Computer'],['Mac',M,0,'Computer'],['iPad, as a Mac',M,5,'Tablet'],['older iPad','Mozilla/5.0 (iPad; CPU OS 12_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/12.1 Mobile/15E148 Safari/604.1',5,'Tablet'],['iPhone','Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1',5,'Mobile'],

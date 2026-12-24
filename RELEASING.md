@@ -22,7 +22,8 @@ Versions are **major.minor.fix**. When a release fits two rows, use the higher o
 
 - Numbers aren't decimals. After 2.9 comes 2.10, and 3.0 only when the game really changes.
 - Changes players can't see, such as the README, tests or tidying the code, need a pull request but no version number.
-- The game also keeps a plain build count (26, 27, 28), which goes up by one every release. It decides who sees "What's new". Players see the build count until the owner switches `SHOW_VER` on in `src/content.js`, and the version number after that.
+- The game also keeps a plain build count (26, 27, 28), which goes up by one every release. It decides who sees "What's new". Players see the version number.
+- "What's new" shows only the latest release, and any fixes to it. A new major or minor release replaces the entries in `CHANGES`, in `src/content.js`, and a fix goes on top of them. `CHANGELOG.md` keeps them all.
 
 **1.0 is the first release made under these rules.** It's ready when `main` is protected, there's a feedback link that needs no account, the game has been checked on a real iPhone and Android phone, and three new players have tried it for five minutes each.
 

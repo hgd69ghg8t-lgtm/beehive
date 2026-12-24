@@ -245,7 +245,7 @@ dialog h3{font-size:18px;font-weight:800;margin-top:14px}
 .more{position:sticky;bottom:var(--foot);z-index:2;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:34px;padding-top:3px;background:var(--leather-deep);font-weight:800;font-size:15px;box-shadow:0 -10px 14px -6px rgba(9,32,30,.55)}
 .more[hidden]{display:none}.more i{border:7px solid transparent;border-top-color:var(--kowhai);border-bottom:0;margin-top:-3px}.more.end i{transform:rotate(180deg)}
 /* ---- what's new ---- */
-.log h3{font-size:16px;font-weight:800;margin:14px 0 2px}.log ul{margin:0;padding-left:20px;list-style:disc}.log li{margin:4px 0;line-height:1.35}.log summary{margin-top:16px;padding:6px 0;font-weight:800;cursor:pointer}.log .ver{font-size:19px;font-weight:900;margin-top:16px}
+.log h3{font-size:16px;font-weight:800;margin:14px 0 2px}.log ul{margin:0;padding-left:20px;list-style:disc}.log li{margin:4px 0;line-height:1.35}.log .ver{font-size:19px;font-weight:900;margin-top:16px}
 /* ---- goals, and floors that fit the screen ---- */
 .goal{padding:9px 0 12px}.goal+.goal{border-top:1px solid #34705D}.goals .goal p{font-size:17px}
 .tag{font-style:normal;font-size:13px;font-weight:800;padding:2px 7px 0;margin-right:3px;border-radius:3px;background:var(--mint);color:var(--ink)}
@@ -1292,48 +1292,16 @@ const TIPS=[
 ];
 
 /* ============ state ============ */
-// What's new, newest first. v is the build count, up by one each release, and decides who sees the screen.
-// ver is major.minor.fix. A release whose ver doesn't end in .0 is a fix, and doesn't open the screen by itself.
-// Players see the build count until SHOW_VER is true. Only the owner decides when that is
-const SHOW_VER=false;
 // The feedback form. The numbers are the form's own names for two of its questions
 const FORM={url:"https://docs.google.com/forms/d/e/1FAIpQLSf7CXhbALP9frjocFkzS1TwrVk9SF79pSDSEVCwradYfENaTg/viewform?usp=pp_url",device:"entry.1901406207",version:"entry.1381161421",
   vote:"One election down. Any feedback? “Tell the Beehive” is in Settings.",end:"If you have thoughts on how it went, “Tell the Beehive” is in Settings. We read it all."};
+// What's new. The screen shows only the latest release, and any fixes since.
+// v is the build count, up by one each release. Players never see it, but it decides who gets the screen.
+// ver is major.minor.fix, which players do see. A release whose ver doesn't end in .0 is a fix, and doesn't open the screen by itself.
+// A new major or minor release replaces everything in this list. A fix goes on top. CHANGELOG.md keeps the older ones
 const CHANGES=[
- {v:31,ver:"0.29.1",fix:["On phones, messages no longer cover the news. We said so last time. The news disagreed.","Your first briefing is now a real choice. Both answers can be pressed, even with no papers."]},
- {v:30,ver:"0.29.0",n:"The Short Version",add:["There's a layout made for phones. Tabs sit by your thumb, the page stays put, and the walkthrough is shorter.","Budget day is now one choice. Pick one of three Budgets, each with something to gain and something to lose.","The main screen shows what you're aiming for. Press it to see your election."],
-  better:["Five clauses finish the constitution, not eight, and you write them one at a time.","The Next bar stays all game. You can turn it off in More options.","Promises are now one of your goals. Keep one and you win more seats. Break one and nothing happens.","Good news is always free to announce.","Challenge terms open after the ending. If you've already started one, you keep them."],
-  fix:["Big numbers have commas everywhere.","Messages no longer cover the news.","A missing note from version 25 is back in this list."]},
- {v:29,ver:"0.28.1",fix:["The screen no longer zooms in when you type your name on an iPhone.","The page stays still behind open boxes."]},
- {v:28,ver:"0.28.0",n:"A Tidier Office",add:["One press on the speaker turns the sound off, and another brings it back.","Settings shows when your game was last saved, and warns you if your browser isn't keeping it."],
-  better:["Settings is shorter. Text size, contrast, weather and the rest are under More options.","Your statistics and your legacy have moved to Record, under Progress.","“Save to a file” is now “Save a copy”. It does the same thing."]},
- {v:27,ver:"0.27.0",n:"Tell the Beehive",add:["There's a new “Tell the Beehive” button in Settings. Found a bug, got stuck or thought of a better joke? We read it all."]},
- {v:26,ver:"0.26.0",n:"Papers, Please Note",better:["Forms are now papers, which is what government calls them. You have exactly as many as before."]},
- {v:25,n:"The Floors, Tidied",better:["Hire all and every floor's button are now the same size, in one straight line, with the price first and what you get underneath.","1, 10 and Max are one switch, and Hire all sits beside it on phones too.","Floors that aren't open yet are just an outline."],fix:["Long floor names and big numbers are no longer cut off."]},
- {v:24,n:"Hung Parliament",add:["Win a close election but end up with fewer than 61 seats, and nobody can govern alone. Your first one comes early. Partners offer better deals than usual, and want three things in return. You can agree to disagree on one.","Until you sign, you're in caretaker mode: floors work at 75%, with no reforms, urgency or Budget. Hold out, and partners drop a demand each minute, but you lose approval.","A new honour, and headlines from outside the talks."],
-  better:["The election box warns you when a hung Parliament is likely."]},
- {v:23,add:["Over 40 new headlines that keep up with you: coalition talks in your first 100 days, gaffes on the campaign trail, long counts on polling day, and plenty about The Other Lot.","Unpopular leaders may read about their caucus's full support."],better:["Around half the news is now about what's happening in your game."]},
- {v:22,n:"The Full Term",add:["From your second term, each term has three parts: your first 100 days, governing, and a campaign. The bar under approval shows where you are.","In your first 100 days, reforms cost 25% less and approval settles 10 points higher.","Call an election from 7 minutes in and the campaign begins. For 3 minutes the House rises, briefings become campaign stops, and announcements win 2 more points each. Polling day waits until you're ready."],
-  better:["Later terms used to fly past in 3 minutes. Now there's time for the Budget, a promise and a debate, and a full game is still about as long.","Two election promises are easier: answer 5 briefings, not 8, and catch 4 kererū, not 5.","If you're partway through a term, you can call an election straight away."]},
- {v:21,better:["The news banner looks like a news banner again: bright, with a red tag, and red all over when it's breaking."],fix:["On small phones, the walkthrough could leave the next button half off the screen."]},
- {v:20,add:["Send every minister on a visit at once, each to a different region. The map marks where they are."],better:["News now runs along the top.","The question time clock also waits while you replay the walkthrough."]},
- {v:19,n:"The Caretaker Update",add:["A calmer Beehive: fewer tabs, fewer interruptions, one thing at a time.","Cabinet, Budget and Regions are now under Government. Goals and Honours are under Progress. Settings is the cog.","Question time is at 2:00pm. Pick your moment to go in within 45 seconds, or walk in unprepared and lose approval."],
-  better:["Briefings and incidents are rarer, and each one counts for more. So do good answers in question time.","New players meet one new feature per term. If you're already playing, you keep everything.","Hiring is simpler: 1, 10, Max or Hire all.","One-minute day events have retired, and challenging costings is now part of a swipe at your rivals."]},
- {v:18,add:["Budget day. Once a term, split ten billion between five areas for bonuses that last until the next election. It's in the Cabinet tab.","Two new honours for people who enjoy a Budget."],
-  better:["The Regions tab now shows before it opens, and says how many seats you need.","The old one-minute Budget day event has made way for the real thing."]},
- {v:17,add:["Choose what to announce: good news, a new strategy, a review, or a swipe at your rivals. Each one shows what you'd get first.","Announcements now save up. One is still ready every minute, and up to five can wait for a big day.","Every announcement makes the news."],
-  better:["The Good news button beside it still announces in one press.","Repeating a topic within 45 seconds works half as well, so mix them up."]},
- {v:16,add:["Press Why? beside your papers to see what they're made of, and the best thing to do next.","Press Why? beside approval to see where it's heading, and what's taking it there."],
-  better:["Reforms, ministers, projects, urgency and elections all say what you'd get before you press.","If you've waited over half an hour for a new floor, the Treasury starts to chip in."],
-  fix:["“Pass all” now counts only the reforms you can afford together."]},
- {v:15,better:["Floors no longer get squeezed. Nine show at once, and you scroll for the rest. The list moves down by itself when a new floor turns up.","The game does less work in the background, which helps older phones and batteries."],
-  fix:["Announce something is back on its one-minute timer, and works at full approval again.","You can no longer pick a briefing choice you can't afford. It used to take you down to zero."]},
- {v:14,add:["Hire all: one button that spends your papers on the best hires across every floor.","This screen. It opens once after each update, and you can find it again in the Office tab."],
-  better:["Each floor now says what you have, and its button says what you'd get and what it costs.","When you hire, a note shows how many you just hired and how many you have now."]},
- {v:13,add:["Goals have their own tab, with progress bars."],better:["All your open floors fit on the screen at once on most screens."],
-  fix:["Announce something now tells you why when it can't go ahead."]},
- {v:12,add:["A shorter walkthrough that you learn by doing.","A Next bar that shows new players one useful thing to do.","Three new goals each time you finish a set."],better:["The Beehive looks much more like the real one.","The game does less work while it sits idle."]},
- {v:11,add:["A map of the regions, with projects to fund.","Breaking news, and many more headlines.","The Opposition, question time and an ending.","Name your own prime minister."]},
+ {v:32,ver:"1.0.0",n:"Matters Arising",add:["Some briefings now remember what you did. They come back when you've forgotten.","Lose the confidence of the House and there's a snap election. You can win it back. You can also not.","Election night, region by region. You can skip it. You won't.","Every clause starts a new part of the game, with someone new to disappoint. There's a new ending, too."],
+  better:["Terms are fewer and longer. The country has asked for a rest.","Breaking a promise now costs you votes. We said it wouldn't. We've broken that one."]}
 ];
 
 /* ============ the regions ============ */
@@ -3397,18 +3365,17 @@ function mentionForm(){ // once, after the first election, when nothing else is 
 // What's new: once per release, to everyone. Kept outside the save, so starting over doesn't bring it back
 const SEEN=STORE+"seen";
 // Older entries had no version, so they count as 0.x
-const verOf=c=>c.ver||`0.${c.v}.0`,isFix=c=>!verOf(c).endsWith(".0"),shownVer=c=>SHOW_VER?verOf(c):String(c.v),VERSION=shownVer(CHANGES[0]);
-function whatsNew(seen=0){
-  const part=(h,a)=>a?`<h3>${h}</h3><ul>${a.map(t=>`<li>${t}</li>`).join("")}</ul>`:"",body=c=>part("New",c.add)+part("Better",c.better)+part("Fixed",c.fix);
-  const since=seen||CHANGES.find(c=>!isFix(c)).v-1,fresh1=CHANGES.filter((c,i)=>!i||c.v>since),old=CHANGES.filter(c=>!fresh1.includes(c)),ver=c=>`<p class="ver">Version ${shownVer(c)}${c.n?`: ${c.n}`:""}</p>`;
-  show(`<div class="log"><h2>What's new in Beehive</h2>${fresh1.map(c=>ver(c)+body(c)).join("")}${old.length?`<details><summary>Earlier updates</summary>${old.map(c=>ver(c)+body(c)).join("")}</details>`:""}</div><button class="opt" data-x="ok" autofocus style="margin-top:18px"><b>Back to the game</b></button>`,()=>$("dlg").close());
+const isFix=c=>!c.ver.endsWith(".0"),VERSION=CHANGES[0].ver;
+function whatsNew(){ // the latest release, under any fixes to it
+  const part=(h,a)=>a?`<h3>${h}</h3><ul>${a.map(t=>`<li>${t}</li>`).join("")}</ul>`:"",list=CHANGES.slice(0,CHANGES.findIndex(c=>!isFix(c))+1);
+  show(`<div class="log"><h2>What's new in Beehive</h2>${list.map(c=>`<p class="ver">Version ${c.ver}${c.n?`: ${c.n}`:""}</p>`+part("New",c.add)+part("Better",c.better)+part("Fixed",c.fix)).join("")}</div><button class="opt" data-x="ok" autofocus style="margin-top:18px"><b>Back to the game</b></button>`,()=>$("dlg").close());
 }
 function newsOnce(){ // waits its turn behind any other box
   let seen=0;try{seen=+localStorage.getItem(SEEN)||0}catch{}
   if(!CHANGES.some(c=>c.v>seen&&!isFix(c)))return; // fixes wait, and are listed with the next release that isn't one
   if($("dlg").open){$("dlg").addEventListener("close",()=>newsOnce(),{once:true});return}
   try{localStorage.setItem(SEEN,CHANGES[0].v)}catch{}
-  whatsNew(seen);
+  whatsNew();
 }
 /* ---- Budget day ---- */
 const budgetFrom=()=>S.gentle?OPENS.bud:BUDGET.from;
