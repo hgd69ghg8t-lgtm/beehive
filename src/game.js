@@ -54,7 +54,7 @@ function clean(o){ // only accept well-formed values, so a mangled save can't br
   if(!("guide" in o)){f.guide=f.tut>=0?1:0;if(f.tut>0)f.tut=-1} // saves from the old tour keep what they have on screen
   f.guide=Math.min(2,Math.floor(f.guide));f.bar="bar" in o?!!o.bar:f.guide>0; // on for everyone who took the walkthrough
   f.tips=Array.isArray(o.tips)?TIPS.map(t=>t.id).filter(id=>o.tips.includes(id)):TIPS.map(t=>t.id);
-  f.pending=!!o.pending;f.told=["vote","end"].filter(k=>Array.isArray(o.told)&&o.told.includes(k)); // where feedback has been mentioned
+  f.pending=!!o.pending;f.told=["vote","end","home"].filter(k=>Array.isArray(o.told)&&o.told.includes(k)); // what has been mentioned, once each: feedback twice, and the Home Screen
   f.vol=typeof o.vol==="number"?Math.min(1,f.vol):o.snd===false?0:.7; // older saves only had sound on or off
   f.loud=Math.min(1,num(o.loud,0))||f.vol||.7; // the volume to go back to after muting
   f.big=Math.min(2,Math.floor(f.big));f.contrast=!!o.contrast;f.quick=o.quick===true;f.sky=o.sky!==false;f.debated=!!o.debated;
@@ -1129,13 +1129,13 @@ const SWITCHES={ // what each one says when it's on and off
 function savedText(){ // how long ago the browser last kept the game
   if(!canSave)return "This browser is blocking it. Save a copy to keep your game.";
   const s=Math.max(0,Math.round((Date.now()-savedAt)/1000)),m=Math.floor(s/60);
-  return `Saved ${s<5?"just now":m?`${m} ${m===1?"minute":"minutes"} ago`:`${s} seconds ago`}, in this browser.`;
+  return `Saved ${s<5?"just now":m?`${m} ${m===1?"minute":"minutes"} ago`:`${s} seconds ago`}, in ${APPLE==="safari"?"Safari. It can delete this if you're away for a week":"this browser"}.`;
 }
 function paintSettings(){
   const u=formUrl(),v=Math.round(S.vol*100);attr($("formB"),"href",u);
   if(document.activeElement!==$("pmSet")&&$("pmSet").value!==S.pm)$("pmSet").value=S.pm;
   if(+$("vol").value!==v)$("vol").value=v;css($("vol"),"--v",v+"%");attr($("vol"),"aria-valuetext",v?v+"%":"Off");attr($("spk"),"aria-checked",v>0);
-  cls($("keep"),"bad",!canSave);txt($("keepT"),canSave?"Your game is saved":"Your game isn't being saved");txt($("keepS"),savedText());
+  hid($("homeB"),APPLE!=="safari");cls($("keep"),"bad",!canSave);txt($("keepT"),canSave?"Your game is saved":"Your game isn't being saved");txt($("keepS"),savedText());
   hid($("lastB"),!lastGame);if(lastGame)txt($("lastS"),`${gameIs(lastGame.g)}. Put away ${ago(lastGame.at)}, when ${WHY[lastGame.why]}.`);
   [...$("bigB").children].forEach((b,i)=>attr(b,"aria-pressed",S.big===i));[...$("numB").children].forEach((b,i)=>attr(b,"aria-pressed",(S.num==="sci")===!!i));
   for(const id in SWITCHES){const [on,yes,no]=SWITCHES[id],o=on();attr($(id),"aria-checked",o);txt($(id).querySelector("small span"),o?"On. ":"Off. ");txt($(id+"D"),o?yes:no)}
@@ -1299,7 +1299,7 @@ function tour(){
   txt($("coN"),on&&S.tut?`${S.tut} of ${TOUR.length-1}`:"");
   $("coGo").hidden=on&&!ready;txt($("coGo"),c.go||(on?"Next":"Got it"));
   $("coSkip").hidden=!on||S.tut===TOUR.length-1;txt($("coSkip"),c.skip||"Skip tour");
-  $("coHow").hidden=!on||S.tut!==0;
+  $("coHow").hidden=!on||S.tut!==0;const bring=APPLE==="home"&&on&&!S.tut&&!naming;$("coBring").hidden=!bring;cls(card,"bringing",bring);
   const bar=on&&c.bar&&!ready?c.bar():null;$("coBar").hidden=!bar;
   if(bar){const v=Math.min(bar[1],Math.floor(bar[0]));css($("coFill"),"transform",`scaleX(${(v/bar[1]).toFixed(3)})`);txt($("coBarT"),`${v} of ${bar[1]} ${bar[2]}`)}
   const first=phone&&S.tut===0;cls(card,"first",first);cls(card,"name",first&&naming);
@@ -1433,6 +1433,28 @@ function formUrl(n){
 function mentionForm(){ // once, after the first election, when nothing else is going on
   if(S.terms!==2||S.age<10||S.told.includes("vote")||S.tut>=0||tip||toasting||held||$("dlg").open||document.hidden)return;
   S.told=[...S.told,"vote"];save();toast(FORM.vote);
+}
+/* ---- iPhones and iPads ---- */
+// Safari can delete a game that hasn't been opened for a week, but not one that's opened from the Home Screen. That one starts empty, so a copy has to come along.
+// "safari": a tab in Safari, not another browser or an app's own. "home": opened from the Home Screen. Anything else is "", including Safari on a Mac, which has no Home Screen
+function onApple(n=navigator){
+  const u=n.userAgent||"";
+  if(!(/iPhone|iPod|iPad/.test(u)||/Macintosh/.test(u)&&n.maxTouchPoints>1))return ""; // an iPad says it's a Mac
+  if(n.standalone)return "home";
+  return n.standalone===false&&/Version\/\d.* Safari\//.test(u)&&!/CriOS|FxiOS|EdgiOS|OPiOS|OPT\/|GSA|DuckDuckGo|Ddg|YaBrowser|Brave/.test(u)?"safari":"";
+}
+const APPLE=onApple(),OPENED=Date.now();
+function keepBox(saved=false){
+  if(!S.told.includes("home")){S.told=[...S.told,"home"];save()} // however it was opened, it needn't open by itself again
+  const step=(d,b,t)=>`<li><svg viewBox="0 0 32 32" aria-hidden="true"><path fill-rule="evenodd" d="${d}"/></svg><span><b>${b}</b> ${t}</span></li>`;
+  const rest=step("M16 2l7 7-2.5 2.5L18 9v11h-4V9l-2.5 2.5L9 9zM5 13h6v4H9v9h14v-9h-2v-4h6v17H5z","Tap Share,","then Add to Home Screen")+step("M10 3h12v2h4l2 6H4l2-6h4zM5 13h22l2 5.5H3zM3 20.5h26V29h-6v-6h-5v6H3z","Open Beehive there,","then open your copy");
+  show(saved?`<h2>Two steps to go</h2><p>Your copy is with your downloads, in the Files app.</p><ol class="how">${rest}</ol><button class="opt" data-x="n"><b>Back to the game</b>These steps are in Settings too.</button>`
+   :`<h2>Keep your government</h2><p>If you stay away for a week, Safari can delete your game. No select committee, no submissions. On your Home Screen, it stays put.</p><ol class="how">${step("M5 4h18l5 5v19H5zM10 4v8h11V4zM9 17v11h14V17z","Save a copy","with the button below")}${rest}</ol><button class="opt sign" data-x="s"><b>Save a copy</b>So this government comes with you.</button><button class="opt" data-x="n"><b>Not now</b>You can do this any time in Settings.</button>`,
+   x=>{if(x==="s"){saveCopy();keepBox(true)}else $("dlg").close()},false,{sure:true}); // not that it can't be undone: it opens by itself, so a tap meant for the game mustn't answer it
+}
+function mentionHome(){ // once, in Safari on an iPhone or iPad, after the first election and a minute's play, when nothing else is going on
+  if(APPLE!=="safari"||S.terms<2||S.age<60||Date.now()-OPENED<60000||S.told.includes("home")||S.tut>=0||tip||toasting||held||$("dlg").open||document.hidden)return;
+  keepBox();
 }
 // What's new: once per release, to everyone. Kept outside the save, so starting over doesn't bring it back
 const SEEN=STORE+"seen";
@@ -1571,13 +1593,13 @@ function save(){
 // Now three in a row stop the game and its saving, and a box says so. It can't be closed, because nothing behind it is running. One stumble is let go
 let broken=null,stumbles=0; // broken: what went wrong, once the game has stopped
 const stopped=()=>show(`<h2>The game has stopped</h2><p>Something went wrong, and it isn't your fault. The game has stopped, so it can't save over the game you had. ${savedText()}</p><p style="margin-top:8px">Loading the page again usually puts it right. If it keeps happening, please tell us what you were doing, with Tell the Beehive in Settings.</p><p style="margin-top:8px">What went wrong: ${esc(broken)}</p>
- <button class="opt" data-x="r"><b>Load the page again</b></button><button class="opt" data-x="copy"><b>Save a copy first</b>A file of your game as it is now.</button>`,x=>{if(x==="copy")download(JSON.stringify(S),"beehive-save");else location.reload()},true);
+ <button class="opt" data-x="r"><b>Load the page again</b></button><button class="opt" data-x="copy"><b>Save a copy first</b>A file of your game as it is now.</button>`,x=>{if(x==="copy"){download(JSON.stringify(S),"beehive-save");toast(COPIED)}else location.reload()},true);
 function loop(){
   if(paused||broken||asleep())return;
   try{
     const now=Date.now(),dt=Math.max(0,(now-last)/1000);last=now;
     if(dt>120)away(dt);else if(dt>0&&(!eve||eve.done))step(dt); // the new term starts once every region is in
-    if(!document.hidden){fall();weather(dt);paint();tour();mentionForm()}
+    if(!document.hidden){fall();weather(dt);paint();tour();mentionForm();mentionHome()}
     stumbles=0;
   }catch(e){console.error(e);if(++stumbles>=3){broken=String(e&&e.message||e).slice(0,120);stopped()}}
 }
@@ -1659,9 +1681,10 @@ flip("spk",()=>{S.vol=S.vol?0:S.loud;sound("ribbon")});
 function looks(){const c=document.documentElement.classList;c.toggle("big1",S.big===1);c.toggle("big2",S.big===2);c.toggle("hc",S.contrast)}
 function download(text,name,type="application/json"){ // name: without the date and the ending
   const u=URL.createObjectURL(new Blob([text],{type})),a=document.createElement("a"),d=new Date(),two=n=>String(n).padStart(2,"0");
-  a.href=u;a.download=`${name}-${d.getFullYear()}-${two(d.getMonth()+1)}-${two(d.getDate())}.${type==="application/json"?"json":"txt"}`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);toast("Copy saved. Check your downloads.");
+  a.href=u;a.download=`${name}-${d.getFullYear()}-${two(d.getMonth()+1)}-${two(d.getDate())}.${type==="application/json"?"json":"txt"}`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);
 }
-$("exp").onclick=()=>{save();download(JSON.stringify(S),"beehive-save")};
+const saveCopy=()=>{save();download(JSON.stringify(S),"beehive-save")},COPIED="Copy saved. Check your downloads.";
+$("exp").onclick=()=>{saveCopy();toast(COPIED)};$("homeB").onclick=()=>keepBox();
 /* ---- your last game ---- */
 // Starting over, or opening a copy, used to erase the game being played, with no way back. It's now put away in the browser, and Settings can bring it back.
 // Only one is kept, the latest, so a box says when another will be pushed out. Bringing one back swaps the two, so that loses nothing
@@ -1693,7 +1716,7 @@ function useSave(game,said="Copy opened."){
   S=game;booted=false;looks();tourAt=tip=back=null;replay=false;last=Date.now();toasts.length=0;lights();tray();save();paint();toast(said);
   carryOn();
 }
-$("imp").onclick=()=>$("file").click();
+$("imp").onclick=$("coBring").onclick=()=>$("file").click();
 $("file").onchange=async e=>{
   const f=e.target.files[0];if(!f)return;let game;
   try{if(f.size>1e6)throw Error("too big");game=readSave(await f.text())}catch{toast("That isn't a copy of a Beehive game. Your game hasn't changed.");return}finally{e.target.value=""}
@@ -1715,7 +1738,7 @@ try{const raw=localStorage.getItem(KEY);if(raw){newcomer=false;S=clean(JSON.pars
 }
 // It used to be set aside without a word, and a new game started as if nothing had happened
 const tellDamaged=()=>show(`<h2>Your saved game couldn't be opened</h2><p>Something damaged it, and it isn't your fault. The damaged copy has been kept, and a new game has started.</p><p style="margin-top:8px">If you saved a copy earlier, Settings can open it.${lastGame?" Your last game is there too.":""} Please tell us this happened, with Tell the Beehive in Settings, so we can stop it.</p>
- <button class="opt" data-x="file"><b>Save the damaged copy as a file</b>In case it can be mended later.</button><button class="opt" data-x="ok"><b>Start the new game</b></button>`,x=>{$("dlg").close();if(x==="file")download(damaged,"beehive-save-damaged","text/plain")});
+ <button class="opt" data-x="file"><b>Save the damaged copy as a file</b>In case it can be mended later.</button><button class="opt" data-x="ok"><b>Start the new game</b></button>`,x=>{$("dlg").close();if(x==="file"){download(damaged,"beehive-save-damaged","text/plain");toast(COPIED)}});
 readLast();looks();shape();weather();setInterval(()=>{season=seasonOn(new Date())},600000);
 lights();tray();setBulk(1);setTab(phone?"home":"hire");news();
 if(gone>60)away(gone);

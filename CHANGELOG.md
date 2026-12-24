@@ -4,6 +4,11 @@ Every release from version 22, newest first. "What's new" in the game shows only
 
 **We've changed how we number releases.** They used to be counted, up to version 31. The release after that is 1.0.0. The first number goes up when the game plays differently, the second when there's something new, and the third for fixes.
 
+## Version 1.1.0: Change of Address
+
+- On an iPhone or iPad, Beehive can live on your Home Screen, with an icon of its own. Safari can delete a game that's been left alone for a week, so the game now warns you, and helps you move out.
+- The small Beehives, in Settings and on the tabs, now look like the Beehive. Nobody was consulted.
+
 ## Version 1.0.2
 
 - A second Enter can't start over, call an election or open the polls. Irreversible things now need to be asked for on purpose.
