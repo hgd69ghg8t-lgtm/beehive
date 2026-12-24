@@ -110,13 +110,13 @@ const PARTNERS=[
    {n:"A paddock on the forecourt",d:"Levels 1 to 5 process 5% less.",fx:{lo:.95}},{n:"Gumboots in the House",d:"Approval slips 10% faster.",fx:{decay:1.1}},{n:"A paper about having fewer papers",d:"Everything processes 5% less.",fx:{all:.95}}]},
  {id:"compost",n:"The Compost Party",d:"Approval slips at half speed. Hiring costs 10% more.",decay:.5,cost:1.1,
   dd:"Approval slips at a quarter of the speed. Hiring costs 10% more.",deal:{decay:.25},wants:[
-   {n:"Worms on every floor",d:"Hiring costs 5% more.",fx:{cost:1.05}},{n:"The ministerial car becomes a bicycle",d:"Urgency takes 30 seconds longer to be ready.",fx:{urgCd:30}},{n:"Cabinet meets by candlelight",d:"Level 6 and up process 5% less.",fx:{hi:.95}}]},
+   {n:"Worms on every floor",d:"Hiring costs 5% more.",fx:{cost:1.05}},{n:"The ministerial car becomes a bicycle",d:"Urgency takes 30 seconds longer to be ready.",b:"urgency 30s slower",fx:{urgCd:30}},{n:"Cabinet meets by candlelight",d:"Level 6 and up process 5% less.",fx:{hi:.95}}]},
  {id:"handshake",n:"The Handshake Party",d:"Everything processes 25% more. Kererū visit half as often.",all:1.25,bird:2,
   dd:"Everything processes 40% more. Kererū visit half as often.",deal:{all:1.4},wants:[
-   {n:"A morning tea for every decision",d:"Everything processes 5% less.",fx:{all:.95}},{n:"A ministry for handshakes",d:"Hiring costs 5% more.",fx:{cost:1.05}},{n:"A say in every announcement",d:"Announcements lift approval by 1 point less.",fx:{ann:-1}}]},
+   {n:"A morning tea for every decision",d:"Everything processes 5% less.",fx:{all:.95}},{n:"A ministry for handshakes",d:"Hiring costs 5% more.",fx:{cost:1.05}},{n:"A say in every announcement",d:"Announcements lift approval by 1 point less.",b:"−1 on announcements",fx:{ann:-1}}]},
  {id:"tunnel",n:"Tunnels First",d:"Level 6 and up, and the basements, process 40% more. Levels 1 to 5 process 20% less.",hi:1.4,lo:.8,
   dd:"Level 6 and up, and the basements, process 60% more. Levels 1 to 5 process 20% less.",deal:{hi:1.6},wants:[
-   {n:"A tunnel to the café",d:"Hiring costs 5% more.",fx:{cost:1.05}},{n:"Windows replaced with pictures of tunnels",d:"Approval settles 4 points lower.",fx:{base:-4}},{n:"A tunnel mentioned in every announcement",d:"Announcements lift approval by 1 point less.",fx:{ann:-1}}]}
+   {n:"A tunnel to the café",d:"Hiring costs 5% more.",fx:{cost:1.05}},{n:"Windows replaced with pictures of tunnels",d:"Approval settles 4 points lower.",fx:{base:-4}},{n:"A tunnel mentioned in every announcement",d:"Announcements lift approval by 1 point less.",b:"−1 on announcements",fx:{ann:-1}}]}
 ];
 const ALONE={id:"alone",n:"Govern alone",d:"You have the numbers. Everything processes 50% more, and there is nobody else to blame.",all:1.5};
 // Cabinet: one minister per seat threshold. They stay on through elections.
@@ -407,7 +407,7 @@ const CLAUSE_SEATS=80; // two thirds of the House, for every clause up to the on
 const CONF={max:3,from:4,need:3,after:1,hit:.35,half:.5,spare:2};
 // What voters remember about this term. Each mark is worth `each` of the next election's seats, up or down. vow: marks a broken promise costs
 const MARK={each:.15,lo:.25,hi:2,vow:1};
-const MEMOS={blown:"The scandal that blew up"}; // what can leave a mark, or cost you confidence, as well as any story. Saves refer to these by id
+const MEMOS={blown:"The scandal that blew up",passed:"The bill you passed",pulled:"The bill you pulled",failed:"The bill that failed",gave:"The favour you agreed to",bluff:"The bluff you called",walked:"The bluff that wasn't one"}; // what can leave a mark, or cost you confidence, as well as any story. Saves refer to these by id
 const CLAUSES=[
  {id:"pencil",n:"Papers may be signed in pencil",d:"All floors process twice as much.",fx:{all:2}},
  {id:"team",n:"The transition team never goes home",d:"Head starts are doubled, and never smaller than a 10 seat one."},
@@ -556,6 +556,7 @@ const HEAD=8; // staff on level 1 per seat held
 const GOAL_PAY=600; // seconds of production paid out per goal
 const GOALS={
  vow:{t:()=>promise()?promise().d.replace(/\.$/,""):"",now:s=>{const p=promise();return !p?0:p.at?p.at(s):p.kept(s)&&(s.camp!==null||s.goals.every(g=>g.done||g.k==="vow"))?1:0}}, // one that can only be broken pays when the campaign starts, or when it's the last goal left
+ bill:{t:()=>S.bill?.id?`Pass ${billOf().n.replace(/^The/,"the")}`:"Pass a bill",now:s=>s.bill?.at==="law"?1:0},
  open:{t:g=>`Open level ${LV(g.i)}, the ${DEPTS[g.i].n.toLowerCase()}`,now:(s,g)=>Math.min(1,s.own[g.i])},
  staff:{t:g=>`Have ${g.n} on level ${LV(g.i)}`,now:(s,g)=>s.own[g.i]},
  stamp:{t:g=>`Stamp ${g.n} papers by hand`,now:s=>s.tc},

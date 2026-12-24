@@ -213,7 +213,7 @@ dialog .bud{margin:0;padding:16px 16px 14px;display:flex;flex-direction:column}d
 .joke{display:block;margin:4px 0 12px;line-height:1.3}.bud .joke{flex:1;color:#3D544F}
 .gain,.loss{position:relative;display:grid;grid-template-columns:12px minmax(0,1fr);gap:8px;align-items:baseline;line-height:1.25;padding:7px 0 3px;font-weight:700}.gain svg,.loss svg{width:12px;height:12px;fill:currentColor}
 .bud .gain{border-top:1px solid #9FC2B4}.bud .gain svg{color:#1E5A49}.bud .loss{color:#8C3A22}
-dialog .gone{font-size:15px;color:#3D544F;margin-top:12px}dialog .later{background:none;box-shadow:inset 0 0 0 1.5px #9FC2B4;text-align:center}
+dialog .hugh{margin-top:12px;padding:10px 14px 8px;border-left:5px solid var(--copper);background:#EEF2F0}dialog .topic.best{background:var(--kowhai)}dialog .topic.best:hover{background:#FFD04A}dialog .gone{font-size:15px;color:#3D544F;margin-top:12px}dialog .later{background:none;box-shadow:inset 0 0 0 1.5px #9FC2B4;text-align:center}
 .budnow{background:var(--leather-deep);border-radius:4px;padding:14px 16px 10px;margin:8px 0 12px}.budnow>b{font-size:20px;font-weight:900}.budnow .gain{color:var(--kowhai)}.budnow .loss{color:var(--mint)}
 /* the last scene */
 .page{position:relative;margin:14px 0 6px;padding:16px 18px 14px;background:#fff;box-shadow:0 0 0 1px #CBD8D2,0 5px 14px rgba(9,32,30,.16);border-radius:2px}
@@ -789,13 +789,13 @@ const PARTNERS=[
    {n:"A paddock on the forecourt",d:"Levels 1 to 5 process 5% less.",fx:{lo:.95}},{n:"Gumboots in the House",d:"Approval slips 10% faster.",fx:{decay:1.1}},{n:"A paper about having fewer papers",d:"Everything processes 5% less.",fx:{all:.95}}]},
  {id:"compost",n:"The Compost Party",d:"Approval slips at half speed. Hiring costs 10% more.",decay:.5,cost:1.1,
   dd:"Approval slips at a quarter of the speed. Hiring costs 10% more.",deal:{decay:.25},wants:[
-   {n:"Worms on every floor",d:"Hiring costs 5% more.",fx:{cost:1.05}},{n:"The ministerial car becomes a bicycle",d:"Urgency takes 30 seconds longer to be ready.",fx:{urgCd:30}},{n:"Cabinet meets by candlelight",d:"Level 6 and up process 5% less.",fx:{hi:.95}}]},
+   {n:"Worms on every floor",d:"Hiring costs 5% more.",fx:{cost:1.05}},{n:"The ministerial car becomes a bicycle",d:"Urgency takes 30 seconds longer to be ready.",b:"urgency 30s slower",fx:{urgCd:30}},{n:"Cabinet meets by candlelight",d:"Level 6 and up process 5% less.",fx:{hi:.95}}]},
  {id:"handshake",n:"The Handshake Party",d:"Everything processes 25% more. Kererū visit half as often.",all:1.25,bird:2,
   dd:"Everything processes 40% more. Kererū visit half as often.",deal:{all:1.4},wants:[
-   {n:"A morning tea for every decision",d:"Everything processes 5% less.",fx:{all:.95}},{n:"A ministry for handshakes",d:"Hiring costs 5% more.",fx:{cost:1.05}},{n:"A say in every announcement",d:"Announcements lift approval by 1 point less.",fx:{ann:-1}}]},
+   {n:"A morning tea for every decision",d:"Everything processes 5% less.",fx:{all:.95}},{n:"A ministry for handshakes",d:"Hiring costs 5% more.",fx:{cost:1.05}},{n:"A say in every announcement",d:"Announcements lift approval by 1 point less.",b:"−1 on announcements",fx:{ann:-1}}]},
  {id:"tunnel",n:"Tunnels First",d:"Level 6 and up, and the basements, process 40% more. Levels 1 to 5 process 20% less.",hi:1.4,lo:.8,
   dd:"Level 6 and up, and the basements, process 60% more. Levels 1 to 5 process 20% less.",deal:{hi:1.6},wants:[
-   {n:"A tunnel to the café",d:"Hiring costs 5% more.",fx:{cost:1.05}},{n:"Windows replaced with pictures of tunnels",d:"Approval settles 4 points lower.",fx:{base:-4}},{n:"A tunnel mentioned in every announcement",d:"Announcements lift approval by 1 point less.",fx:{ann:-1}}]}
+   {n:"A tunnel to the café",d:"Hiring costs 5% more.",fx:{cost:1.05}},{n:"Windows replaced with pictures of tunnels",d:"Approval settles 4 points lower.",fx:{base:-4}},{n:"A tunnel mentioned in every announcement",d:"Announcements lift approval by 1 point less.",b:"−1 on announcements",fx:{ann:-1}}]}
 ];
 const ALONE={id:"alone",n:"Govern alone",d:"You have the numbers. Everything processes 50% more, and there is nobody else to blame.",all:1.5};
 // Cabinet: one minister per seat threshold. They stay on through elections.
@@ -1086,7 +1086,7 @@ const CLAUSE_SEATS=80; // two thirds of the House, for every clause up to the on
 const CONF={max:3,from:4,need:3,after:1,hit:.35,half:.5,spare:2};
 // What voters remember about this term. Each mark is worth `each` of the next election's seats, up or down. vow: marks a broken promise costs
 const MARK={each:.15,lo:.25,hi:2,vow:1};
-const MEMOS={blown:"The scandal that blew up"}; // what can leave a mark, or cost you confidence, as well as any story. Saves refer to these by id
+const MEMOS={blown:"The scandal that blew up",passed:"The bill you passed",pulled:"The bill you pulled",failed:"The bill that failed",gave:"The favour you agreed to",bluff:"The bluff you called",walked:"The bluff that wasn't one"}; // what can leave a mark, or cost you confidence, as well as any story. Saves refer to these by id
 const CLAUSES=[
  {id:"pencil",n:"Papers may be signed in pencil",d:"All floors process twice as much.",fx:{all:2}},
  {id:"team",n:"The transition team never goes home",d:"Head starts are doubled, and never smaller than a 10 seat one."},
@@ -1235,6 +1235,7 @@ const HEAD=8; // staff on level 1 per seat held
 const GOAL_PAY=600; // seconds of production paid out per goal
 const GOALS={
  vow:{t:()=>promise()?promise().d.replace(/\.$/,""):"",now:s=>{const p=promise();return !p?0:p.at?p.at(s):p.kept(s)&&(s.camp!==null||s.goals.every(g=>g.done||g.k==="vow"))?1:0}}, // one that can only be broken pays when the campaign starts, or when it's the last goal left
+ bill:{t:()=>S.bill?.id?`Pass ${billOf().n.replace(/^The/,"the")}`:"Pass a bill",now:s=>s.bill?.at==="law"?1:0},
  open:{t:g=>`Open level ${LV(g.i)}, the ${DEPTS[g.i].n.toLowerCase()}`,now:(s,g)=>Math.min(1,s.own[g.i])},
  staff:{t:g=>`Have ${g.n} on level ${LV(g.i)}`,now:(s,g)=>s.own[g.i]},
  stamp:{t:g=>`Stamp ${g.n} papers by hand`,now:s=>s.tc},
@@ -1464,8 +1465,8 @@ function paintRegions(){
 // Saves refer to stories and their parts by id, so never rename or reuse one.
 // quiet: the headline if nobody notices. bang: the headline when it blows up. hit: the headline when a warning was real. act: clauses written before it can start
 // from: first term. share: chance that a free slot starts one. most: how many can wait at once. term: new ones a term. wait, dig, mend: seconds before one comes back,
-// comes back after digging in, and needs cleaning up. caught: chance a shortcut is noticed. blow: chance digging in blows up. staff, soft: what each person on B1 takes off opening the bunker, and the most they can
-const TALE={from:2,share:.5,most:3,term:1,wait:[480,1380],dig:[300,900],mend:[100,300],caught:.65,blow:.75,staff:.02,soft:.8};
+// comes back after digging in, comes back either way in the last part, and needs cleaning up. caught: chance a shortcut is noticed. blow: chance digging in blows up. staff, soft: what each person on B1 takes off opening the bunker, and the most they can
+const TALE={from:2,share:.5,most:3,term:1,wait:[480,1380],dig:[300,900],soon:[120,360],mend:[100,300],caught:.65,blow:.75,staff:.02,soft:.8};
 // a = approval, v = marks voters remember, c = confidence, m = the region's mood
 const PAY={
  straight:{a:-5,note:"comes good later"},short:{a:6,v:1,note:"may return"},
@@ -1559,7 +1560,40 @@ const TALES=[
   mend:{t:"The clean-up",p:"{R} is closed until its one snow plough is found.",fix:"Look in the shed",force:"Set up a taskforce"},
   blow:{t:"The snow taskforce reports",p:"It found three more sheds.",blame:"Pick up a shovel",sack:"Blame the shed"},
   bang:"Snow taskforce seeks plough, finds sheds",
-  end:{open:"{R} was ready for the snow. It has kept the jersey on.",own:"The plough was in the shed. {R} has forgiven the shed.",blow:"{R} has four sheds and no plough.",quiet:"It was blossom."}}
+  end:{open:"{R} was ready for the snow. It has kept the jersey on.",own:"The plough was in the shed. {R} has forgiven the shed.",blow:"{R} has four sheds and no plough.",quiet:"It was blossom."}},
+ // One for each part after the first, in part order. act is the clauses written when it can start. soon: it comes back in minutes, because there may be only two terms left
+ {id:"speech",act:1,n:"The long speech",
+  start:{t:"Philippa Buster has the floor",p:"It has been six hours. She'd like to know what the bill is about.",straight:"Let her finish",short:"Hold the vote while she talks"},
+  good:{t:"She has finished",p:"It took nine days. She thanked you, and now she votes for things.",credit:"Thank her in the House",share:"Give her a committee"},
+  caught:{t:"The vote is being questioned",p:"She was mid-sentence. Under the rules, so is the country.",own:"Hold the vote again",dig:"Say she was yawning"},
+  blow:{t:"She has started again",p:"From the beginning. She has found three more pages and a second wind.",blame:"Sit and listen to all of it",sack:"Blame the clock"},
+  quiet:"Speech ends. Nobody can say when",
+  bang:"Philippa Buster starts again from page one. Gallery sends for blankets",
+  end:{good:"Philippa Buster still speaks for hours. Now it's in your favour.",own:"You held the vote twice. It came out the same, but everyone felt better.",blow:"Philippa Buster is still speaking. There's a gift shop.",quiet:"The speech was never minuted. It may not have happened."}},
+ {id:"van",act:2,n:"The good van",
+  start:{t:"Your partners want the good van",p:"There is only one good van. It has a heater.",straight:"Give them the van",short:"Paint it in your colours"},
+  good:{t:"The van is back",p:"It has been washed. There's a thank-you card, and most of a quiche.",credit:"Drive it through town",share:"Share the quiche"},
+  caught:{t:"Someone has painted over it",p:"The van is now three colours, and booked for two rallies at once.",own:"Buy a second van",dig:"Take the wheels home"},
+  blow:{t:"The van has been seen",p:"It's on the front page, on bricks, with both logos.",blame:"Push it back yourself",sack:"Blame the heater"},
+  quiet:"Van fails inspection. Both parties take bus",
+  bang:"Van found on bricks. Bricks say no comment",
+  end:{good:"The van still has a heater. Your partners still wave.",own:"There are two good vans now. Nobody can find the keys to either.",blow:"The van is a café. It serves quiche.",quiet:"Both parties took the bus, and quite liked it."}},
+ {id:"folder",act:3,n:"The folder",
+  start:{t:"Hugh Turn left his folder behind",p:"It's on a bench, and it says “Secret plan”.",straight:"Hand it back, unopened",short:"Have a quick look"},
+  good:{t:"Hugh Turn says thank you",p:"In public. He looks as surprised as you are.",credit:"Shake hands, on camera",share:"Shake hands, off camera"},
+  caught:{t:"The folder was numbered",p:"Page 9 has your lunch on it.",own:"Return page 9, and apologise",dig:"Say it's your page 9"},
+  blow:{t:"The folder was the plan",p:"The plan was to see if you'd read it. There is a video.",blame:"Watch the video together",sack:"Blame the bench"},
+  quiet:"Rival loses folder. Rival's plan unaffected",
+  bang:"Folder video released. Government seen reading with its lips",
+  end:{good:"Hugh Turn tells people you're decent. He changes his mind on Thursdays.",own:"You gave page 9 back. It had been improved by the gravy.",blow:"The folder video is shown to new members on their first day.",quiet:"The folder was full of blank paper. You've told nobody."}},
+ {id:"friday",act:4,soon:1,n:"Des Patch's contract",
+  start:{t:"Des Patch's contract ends on Friday",p:"It has ended every Friday since 2011. He'd like a word.",straight:"Make him permanent",short:"Give him another week"},
+  good:{t:"Des Patch is permanent",p:"He has bought a plant. The mailroom is faster now, and has a plant.",credit:"Cut a ribbon for the plant",share:"Water the plant"},
+  caught:{t:"It is Friday again",p:"Des Patch has handed in his lanyard. Nobody else knows where anything goes.",own:"Go down and ask him back",dig:"Sort the mail yourself"},
+  blow:{t:"The mail has stopped",p:"Every department got another department's mail. Two of them have improved.",blame:"Ring Des Patch, and beg",sack:"Blame the post"},
+  quiet:"Friday cancelled. Contract unaffected",
+  bang:"Mail goes to wrong departments. Wrong departments write back",
+  end:{good:"Des Patch is permanent. He still packs up every Friday, out of habit.",own:"You asked Des Patch back in person. He had never left the building.",blow:"The mail goes to the wrong floors now. It's how the floors met.",quiet:"Des Patch's contract still ends on Friday."}}
 ];
 // Which two buttons each part of a story has, the straight way first, and how it ends if that button ends it
 const STEPS={start:["straight","short"],warn:["open","carry"],good:["credit","share"],caught:["own","dig"],mend:["fix","force"],blow:["blame","sack"]};
@@ -1572,7 +1606,7 @@ function taleNew(){ // a story to start, or nothing. Once every one has been tol
   const all=TALES.filter(T=>T.act<=S.laws.length),told=Object.keys(S.past),again=all.every(T=>told.includes(T.id));
   let pool=all.filter(T=>(!T.warn||regOn()&&confOn())&&!S.tales.some(x=>x.id===T.id)&&(again||!told.includes(T.id)));
   if(again)pool=pool.sort((a,b)=>told.indexOf(a.id)-told.indexOf(b.id)).slice(0,3);
-  const T=pool[Math.floor(Math.random()*pool.length)];if(!T)return null;
+  const own=pool.find(T=>T.act&&T.act===S.laws.length&&!told.includes(T.id)),T=own||pool[Math.floor(Math.random()*pool.length)];if(!T)return null; // the story that belongs to this part goes first
   S.begun++;return {id:T.id,b:"start",r:T.warn?Math.floor(Math.random()*REGIONS.length):-1};
 }
 function taleNext(fresh=true){ // puts a story on the desk if there's one to tell. One that's due comes first. fresh: a new one may start
@@ -1601,7 +1635,7 @@ function taleBrief(){
   return {t:inR(B.t,r),p:inR(B.p,r),o:flip?o.reverse():o}; // the order is mixed up, so people read them
 }
 function taleMove(k,e){ // what your answer leads to: a part that comes later, or an end
-  const {id,r}=S.beat,T=taleOf(id),later=(b,w)=>{S.tales=[...S.tales,{id,b,r,w:between(w)}]};
+  const {id,r}=S.beat,T=taleOf(id),later=(b,w)=>{S.tales=[...S.tales,{id,b,r,w:between(T.soon?TALE.soon:w)}]};
   const done=end=>{const {[id]:_,...past}=S.past,{[id]:__,...spot}=S.spot;S.past={...past,[id]:end};S.spot=r<0?spot:{...spot,[id]:r}}; // the latest goes last
   S.beat=null;recall("tale:"+id,e.v||0);if(e.c)trust(e.c,"tale:"+id);if(e.m&&r>=0)cheer(r,e.m);
   if(k==="straight")later("good",TALE.wait);
@@ -1624,6 +1658,129 @@ function cleanTales(o,f,num){ // what a save says about stories, with anything o
   const B=o.brief==="tale"&&!f.talks?part(o.beat):null;f.beat=B?{id:B.id,b:o.beat.b,r:at(B,o.beat.r),flip:!!o.beat.flip}:null;if(B)f.brief="tale";
   f.tales=[];for(const x of Array.isArray(o.tales)?o.tales:[]){const T=part(x);if(T&&T!==B&&!f.tales.some(y=>y.id===T.id))f.tales.push({id:T.id,b:x.b,r:at(T,x.r),w:num(x.w,0,0,TALE.wait[1])})}
   f.past={};f.spot={};if(o.past&&typeof o.past==="object")for(const id of Object.keys(o.past)){const T=taleOf(id),end=o.past[id];if(!T||typeof end!=="string"||!has(T.end,end))continue;f.past[id]=end;if(T.warn)f.spot[id]=at(T,o.spot?.[id])} // in the order they ended
+}
+
+/* ============ the five parts ============ */
+// Each clause starts a new part of the game, with one rule of its own: 2 has bills, 3 has a partner who wants something, 4 has the other leader, 5 has all three. Worked out from the clauses, so there's nothing to save
+const part=()=>Math.min(5,S.laws.length+1),inPart=n=>part()===n||part()===5;
+const PARTS={
+ 2:{n:"The bill",p:"You can now take a bill through the House each term. Philippa Buster has some thoughts, and has booked the evening."},
+ 3:{n:"The partner",p:"Bills are resting. Your partners aren't. They've been keeping a list."},
+ 4:{n:"The other leader",p:"Hugh Turn now leads The Other Lot. He has strong views, and will have different ones after lunch."},
+ 5:{n:"The last stretch",p:"One clause to go. Everybody has something to say about it, and they'll all be saying it at once."}};
+// S.card is the last part whose card has been read. Older saves get the card for the part they're in
+function partCard(){
+  if(S.done||S.tut>=0||S.card>=part())return false;
+  const P=PARTS[part()];sound("bell");
+  show(`<p class="kick">${S.laws.length} of ${FINISHED} clauses written</p><h2 tabindex="-1">Part ${part()}: ${P.n}</h2><p>${P.p}</p><button class="opt" data-x="ok"><b>Back to work</b></button>`,()=>{S.card=part();save();$("dlg").close();paint()},true);
+  return true;
+}
+
+/* ---- bills ---- */
+// Saves refer to bills by id. s: its short name, d: the joke, e: what it does, c and r: what's said in committee and before the vote, h: the headline if it passes
+// report, vote: seconds from picking it to the committee, and from there to the vote. advice, own: the chance it passes. lead: what a lead this big adds. won, pulled: marks voters remember
+const BILL={report:90,vote:150,advice:.85,own:.55,a:4,lead:20,more:.1,most:.95,won:2,pulled:-1};
+const BILLS=[
+ {id:"cones",n:"The Road Cones (Sunset) Bill",s:"cones",d:"Every cone must be gone by dark.",e:"Everything processes 25% more",fx:{all:1.25},c:"They support it. They'd like to know where the cones go at night.",r:"The cones have been counted. There are more than last time.",h:"Cones gone by dark. Nation drives home, briefly lost"},
+ {id:"sheets",n:"The Fitted Sheets Bill",s:"sheets",d:"Sets out the national way to fold one.",e:"Level 6 and up process 40% more",fx:{hi:1.4},c:"They tried it. Two members are still inside the sheet.",r:"There was a demonstration. It ended in a ball, like everyone's.",h:"Fitted sheet law passes. Nation keeps rolling it into a ball"},
+ {id:"lids",n:"The Container Lids Bill",s:"lids",d:"Every lid must have a container.",e:"Levels 1 to 5 process 50% more",fx:{lo:1.5},c:"They were sent 400 lids. They were sent 11 containers.",r:"A member has brought a lid. Nobody has the rest of it.",h:"Every lid now has a container. Drawer closes for first time"},
+ {id:"meetings",n:"The Shorter Meetings Bill",s:"meetings",d:"Debated for eleven hours.",e:"Hiring costs 20% less",fx:{cost:.8},c:"They met about it for six days. They'd like it shorter.",r:"Everyone agrees with it. Everyone would like to say so.",h:"Meetings now shorter. Nobody sure what afternoons are for"},
+ {id:"names",n:"The Plain Names Bill",s:"names",d:"Everything is now called what people call it.",e:"Announcements lift approval by 2 more",fx:{ann:2},c:"They suggest calling it “the names thing”. Everybody already does.",r:"Officials read out the new names. People could follow it.",h:"Plain names law passes. It's called “the names thing”"},
+ {id:"queues",n:"The Queues (Fairness) Bill",s:"queues",d:"You must stand behind the person in front.",e:"Approval slips 30% more slowly",fx:{decay:.7},c:"Submissions were heard one at a time. It went very well.",r:"Members are lining up to vote. Somebody has let a friend in.",h:"Queue law passes. People wait politely for it to begin"},
+ {id:"biscuits",n:"The Biscuits (Plain and Chocolate) Bill",s:"biscuits",d:"Passed quickly, before they ran out.",e:"Approval settles 8 points higher",fx:{base:8},c:"They ate the evidence. They'd like more evidence.",r:"Only the plain ones are left. The House has noticed.",h:"Biscuit law passes. Plate returned empty"},
+ {id:"kereru",n:"The Kererū Right of Way Bill",s:"kererū",d:"Kererū didn't wait for it.",e:"Kererū visit 40% more often",fx:{bird:1/1.4},c:"A kererū sat in. It had to be helped off the good chair.",r:"One has landed in the chamber. It has right of way.",h:"Kererū given right of way. Kererū had assumed so"}
+];
+const LOST_BILL=["{B} fails by one vote. Vote was in the café","House rejects {B}, keeps the folder","{B} voted down. Philippa Buster wasn't finished"],PULLED="{B} pulled. Government says it was only showing people";
+// S.bill is null until this term's bill is offered. at: draft (three to pick from, in `of`), first (on its way to the committee), third (on its way to the vote), then law, failed, pulled, none or gone. w: seconds to go
+const billOf=()=>BILLS.find(b=>b.id===S.bill?.id),billOn=()=>inPart(2)&&S.ch!=="quo"&&S.terms>=TERM.from&&S.tut<0;
+const billLive=()=>["first","third"].includes(S.bill?.at),billShort=()=>billOf().n.replace(/^The /,"");
+const billOdds=()=>Math.min(BILL.most,S.bill.odds+(oppOn()&&lead()>=BILL.lead?BILL.more:0)),pcOdds=x=>Math.round(x*100)+"%";
+const billDue=()=>billOn()&&!S.talks&&S.camp===null&&(!S.bill||S.bill.at==="draft"||billLive()&&S.bill.w<=0);
+function billNext(){ // puts the bill on the desk, wherever it's up to
+  if(!billDue())return false;
+  if(!S.bill){const p=[...BILLS],of=[];while(of.length<3)of.push(p.splice(Math.floor(Math.random()*p.length),1)[0].id);S.bill={id:null,at:"draft",w:0,odds:0,of}}
+  return true;
+}
+function billBrief(){
+  const {at}=S.bill,B=billOf();
+  if(at==="draft")return {t:"There's a bill to pick",p:"Philippa Buster has written three. She'd be happy to read them to you.",o:[["See the bills",{note:"pick one for this term"},null,()=>{}],["No bills this term",{note:"you get another goal instead"},null,()=>billTo("none")]]};
+  if(at==="first")return {t:`The ${B.s} bill, in select committee`,p:B.c,o:[["Take their advice",{a:-BILL.a,note:`${pcOdds(BILL.advice)} chance it passes`},null,()=>billTo("third",BILL.vote,BILL.advice)],["Thank them, and ignore it",{a:BILL.a,note:`${pcOdds(BILL.own)} chance it passes`},null,()=>billTo("third",BILL.vote,BILL.own)]]};
+  return {t:`The ${B.s} bill, third reading`,p:B.r,o:[[`Call the vote: ${pcOdds(billOdds())}`,{note:`${effect({v:BILL.won})} if it passes${canLose()?", \u22121 confidence if not":""}`},null,billVote],["Pull the bill",{v:BILL.pulled},null,()=>{recall("pulled",BILL.pulled);strip(PULLED.replace("{B}",billShort())+".");billTo("pulled")}]]};
+}
+const billTo=(at,w=0,odds=0)=>{S.bill={id:S.bill.id,at,w,odds}};
+function billVote(){
+  const n=billShort(),B=billOf();
+  if(Math.random()<billOdds()){billTo("law");recall("passed",BILL.won);sound("vote");strip(B.h+".");toast(`${B.n} is law. ${B.e}, until the election.`)}
+  else{billTo("failed");const c=trust(-1,"failed");sound("wrong");strip(LOST_BILL[Math.floor(Math.random()*LOST_BILL.length)].replace("{B}",n)+".");toast(`${B.n} failed.${c?" Confidence down 1.":""}`)}
+}
+function pickBill(){
+  if(S.bill?.at!=="draft"||$("dlg").open)return;const at=Date.now();
+  show(`<h2 tabindex="-1">Pick a bill</h2><p>It goes to a select committee, then a vote. If it passes, it's law until the next election, and worth ${effect({v:BILL.won})}.${canLose()?" If it fails, you lose 1 confidence.":""}</p><div class="buds">${S.bill.of.map(id=>BILLS.find(b=>b.id===id)).map(b=>`<button class="opt bud" data-x="${b.id}"><b>${b.n}</b><span class="joke">${b.d}</span><span class="gain"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="${ARROW.up}"/></svg><span>${b.e}</span></span></button>`).join("")}</div><button class="opt later" data-x="no"><b>Decide later</b></button>`,x=>{
+    if(x==="no")$("dlg").close();else if(Date.now()-at>300){startBill(x);$("dlg").close()}
+  });$("dlg").querySelector("h2").focus({preventScroll:true});
+}
+function startBill(id){
+  if(S.bill?.at!=="draft"||!S.bill.of.includes(id))return;
+  S.bill={id,at:"first",w:BILL.report,odds:0};if(S.brief==="bill"){S.brief=null;laterBrief()}sound("ribbon");toast(`${billOf().n} goes to a select committee.`);tray();save();paint();
+}
+
+/* ---- the partner ---- */
+const FAVOUR={after:60,gave:1,bluff:2};
+const BUSTER={id:"buster",n:"Philippa Buster",wants:[{n:"A longer lunch",d:"Hiring costs 5% more.",fx:{cost:1.05}},{n:"Her speech, on every noticeboard",d:"Everything processes 5% less.",fx:{all:.95}},{n:"A window",d:"Level 6 and up process 5% less.",fx:{hi:.95}}]};
+const FAVOUR_NEWS={gave:["{P} thank government, ask what else there is","Philippa Buster thanks government, at length"],bluff:["{P} say they were never that keen","Philippa Buster withdraws request, reads out the withdrawal"],walked:["{P} walk out, come back for coats, walk out again","Philippa Buster moves to the back row. Back row moves too"]};
+// A want's b is a shorter d, for the button. S.give: {who, i, how}. how is ask while it's in the in-tray, then gave, bluff or walked. It's kept apart from S.deal, which has its own terms
+const asker=(id=S.give?.who)=>PARTNERS.find(p=>p.id===id)||BUSTER,walked=()=>S.give?.how==="walked"&&S.give.who===S.partner;
+const favour=()=>S.give?asker().wants[S.give.i]:null;
+const favourDue=()=>inPart(3)&&!S.give&&S.terms>=TERM.from&&S.tut<0&&phase()==="gov"&&S.age>=TERM.first+FAVOUR.after;
+function favourNext(){
+  if(!favourDue())return false;const p=PARTNERS.find(p=>p.id===S.partner)||BUSTER; // with no partner, it's your own backbencher
+  const free=p.wants.map((_,i)=>i).filter(i=>!(p!==BUSTER&&S.deal?.includes(i)));S.give={who:p.id,i:free.length?free[Math.floor(Math.random()*free.length)]:Math.floor(Math.random()*p.wants.length),how:"ask"};return true;
+}
+function favourBrief(){
+  const p=asker(),W=favour(),own=p===BUSTER,done=how=>{const mark=FAVOUR[how];S.give={...S.give,how};if(mark)recall(how,mark);strip(FAVOUR_NEWS[how][own?1:0].replace("{P}",p.n)+".")};
+  return {t:`${p.n} ${own?"wants":"want"} something`,p:`“${W.n}.” ${own?"She has brought notes.":"If they walk, the bonus goes."}`,o:[
+    ["Agree",{v:FAVOUR.gave,note:W.b||W.d.replace(/^./,x=>x.toLowerCase()).replace(/\.$/,"")},null,()=>done("gave")],
+    [`Call ${own?"her":"their"} bluff`,{note:`50/50: ${effect({v:FAVOUR.bluff})}, or ${own?canLose()?"\u22121 confidence":"nothing":`they walk${canLose()?", \u22121 confidence":""}`}`},null,()=>{
+      if(Math.random()<.5){done("bluff");toast(`${own?"She":"They"} folded. ${effect({v:FAVOUR.bluff})}.`);return}
+      done("walked");const c=trust(-1,"walked");sound("wrong");toast(`${own?"She wasn't bluffing.":`${p.n} have walked out. You lose what they give you until the election.`}${c?" Confidence down 1.":""}`)}]]};
+}
+
+/* ---- the other leader ---- */
+// What Hugh Turn is up to, and which announcement works. works: a topic's id. right, wrong: what that does to an announcement
+const HUGH={right:2,wrong:.5};
+const LINES=[
+ {id:"copy",n:"Hugh Turn is copying you",works:"plan",why:"Nobody can copy what nobody understands",h:["Hugh Turn launches policy. Policy last seen on your desk","Hugh Turn unveils own ideas, in your handwriting","Hugh Turn agrees with government, only sooner"]},
+ {id:"attack",n:"Hugh Turn is attacking you",works:"good",why:"You look above it",h:["Hugh Turn says government is asleep. Government says it was resting its eyes","Hugh Turn calls for resignation. Asked whose, says he'll check","Hugh Turn rules it out, then in, then out for the evening"]},
+ {id:"charm",n:"Hugh Turn is being charming",works:"swipe",why:"Somebody has to do it",h:["Hugh Turn helps woman with shopping. Woman was unpacking it","Hugh Turn remembers everybody's name. Two were right","Hugh Turn pats dog. Dog now undecided"]}
+];
+const lineOn=()=>inPart(4)&&oppOn()&&!S.talks,lineNow=()=>lineOn()&&LINES.find(l=>l.id===S.line)||null;
+const lineX=T=>{const l=lineNow();return !l?1:l.works===T.id?HUGH.right:HUGH.wrong};
+function newLine(){const l=LINES.filter(l=>l.id!==S.line),n=l[Math.floor(Math.random()*l.length)];S.line=n.id;return n.h[Math.floor(Math.random()*n.h.length)]}
+
+/* ---- old stories on the campaign trail ---- */
+// In the last part, half the campaign stops are stories of yours that have finished. S.trail is then "tale:" and the story's id
+const MEET={
+ good:[["Shake hands",{a:4}]],blow:[["Face it",{a:-4,v:1}],["Take the back door",{o:4}]],
+ quiet:[["Say nothing",{note:"nothing happens"}],["Tell them",{g:[{a:8},{a:-8}]}]]};MEET.open=MEET.own=MEET.good;
+const trailTale=(k=S.trail,past=S.past)=>{const T=typeof k==="string"&&k.startsWith("tale:")?taleOf(k.slice(5)):null;return T&&Object.hasOwn(past,T.id)?T:null};
+const met=[]; // stories met on the trail lately
+function meetStop(){
+  if(part()<5||Math.random()<.5)return null;const pool=Object.keys(S.past).filter(id=>taleOf(id)&&!met.includes(id));if(!pool.length)return null;
+  const id=pool[Math.floor(Math.random()*pool.length)];met.push(id);if(met.length>4)met.shift();return "tale:"+id;
+}
+const meetBrief=T=>({t:T.n,p:taleLast(T),o:MEET[S.past[T.id]].map(([t,e])=>[t,e,null,()=>{S.trail=null;recall("tale:"+T.id,e.v||0)}])});
+function cleanParts(o,f,num){ // after cleanTales. Anything odd is left out, and is offered again
+  f.card=Math.min(5,Math.max(1,Math.floor(f.card)));f.bill=f.give=f.line=null;const at=n=>Math.min(5,f.laws.length+1)===n||f.laws.length>=4,B=o.bill,G=o.give,has=x=>BILLS.some(b=>b.id===x);
+  if(at(2)&&B&&typeof B==="object"){
+    if(B.at==="draft"&&Array.isArray(B.of)){const of=[...new Set(B.of)].filter(has);if(of.length===3)f.bill={id:null,at:"draft",w:0,odds:0,of}}
+    else if(["first","third","law","failed","pulled","gone"].includes(B.at)&&has(B.id))f.bill={id:B.id,at:B.at,w:num(B.w,0,0,BILL.vote),odds:B.at!=="third"?0:B.odds===BILL.advice?BILL.advice:BILL.own};
+    else if(B.at==="none")f.bill={id:null,at:"none",w:0,odds:0};
+  }
+  if(at(3)&&G&&typeof G==="object"&&["ask","gave","bluff","walked"].includes(G.how)&&(G.who===BUSTER.id||G.who===f.partner&&PARTNERS.some(p=>p.id===G.who))&&Number.isInteger(G.i)&&asker(G.who).wants[G.i])f.give={who:G.who,i:G.i,how:G.how};
+  if(at(4)&&LINES.some(l=>l.id===o.line))f.line=o.line;
+  if(f.camp===null&&!f.talks&&(o.brief==="bill"&&f.bill&&(f.bill.at==="draft"||["first","third"].includes(f.bill.at)&&f.bill.w<=0)||o.brief==="favour"&&f.give?.how==="ask"))f.brief=o.brief;
+  else if(f.give?.how==="ask")f.give=null;
+  if(o.brief==="trail"&&f.camp>0&&at(5)&&trailTale(o.trail,f.past)){f.trail=o.trail;f.brief="trail"}
 }
 
 /* ---- clues ---- */
@@ -1861,7 +2018,7 @@ const fresh=()=>({v:1,forms:0,term:0,all:0,clicks:0,own:DEPTS.map(()=>0),ups:[],
   works:REGIONS.map(()=>0),moods:REGIONS.map(()=>REG.rest),trip:[],trips:0,place:null,debated:false,debates:0,grudges:[],incidents:0,nextNews:200,vol:.7,loud:.7,big:0,contrast:false,sky:true,
   budget:null,lastBudget:null,offer:null,budgets:0,
   best:-1,wait:0,goals:[],gsets:0,gdone:0,sweeps:0,hs:0,hr:0,tc:0,ta:0,
-  quick:false,gentle:false,told:[],tut:0,guide:1,bar:true,gift:false,tips:[]}); // tut: tour step, or -1 when finished. guide: 1 shows things as they matter in term 1, 2 and 0 show everything, and 0 is for people who already know the game. bar: the Next bar
+  quick:false,card:1,bill:null,give:null,line:null,gentle:false,told:[],tut:0,guide:1,bar:true,gift:false,tips:[]}); // tut: tour step, or -1 when finished. guide: 1 shows things as they matter in term 1, 2 and 0 show everything, and 0 is for people who already know the game. bar: the Next bar
 let S=fresh(),bulk=1,tab="hire";
 
 function clean(o){ // only accept well-formed values, so a mangled save can't break the game
@@ -1927,6 +2084,7 @@ function clean(o){ // only accept well-formed values, so a mangled save can't br
   f.clue=Math.min(CLUES.length,Math.floor(f.clue));f.p1=!f.done?0:"p1" in o?Math.min(P1.invite,Math.floor(f.p1)):P1.invite; // finished before there was a last scene
   if(o.brief==="invite"&&f.p1===P1.invite&&!f.talks&&f.camp!==0)f.brief="invite";
   if(o.brief==="clue"&&!f.done&&!f.talks&&f.camp!==0&&CLUES[f.clue]?.o&&CLUES[f.clue].when(f))f.brief="clue";
+  cleanParts(o,f,num);
   f.v=1;f.t=Math.min(f.t,Date.now());
   return f;
 }
@@ -1984,13 +2142,14 @@ function termTick(dt){
 function startCampaign(){
   if(phase()!=="gov"||!canCall()||S.terms<TERM.from||seatGain()<1)return;
   S.camp=TERM.camp;if(S.brief==="ask"){S.brief=null;laterAsk()} // the House has risen
+  if(S.brief==="bill"||S.brief==="favour")S.brief=null;if(S.give?.how==="ask")S.give=null;if(S.bill&&(billLive()||S.bill.at==="draft"))billTo("gone");
   if(S.brief===null)S.nextBrief=6;
   sound("bell");flash("called");tray();save();paint();
 }
 
 /* ============ sums ============ */
 const partner=()=>[...PARTNERS,ALONE].find(p=>p.id===S.partner)||{};
-const terms=()=>{const p=partner();return S.deal&&p.deal?{...p,...p.deal}:p}; // what a partner gives, usual or negotiated
+const terms=()=>{if(walked())return {};const p=partner();return S.deal&&p.deal?{...p,...p.deal}:p}; // what a partner gives, usual or negotiated
 const law=id=>S.laws.includes(id);
 const seatX=n=>1+(law("bolt")?.07:.05)*Math.min(n,HOUSE_SEATS)+.02*Math.max(0,n-HOUSE_SEATS); // overhang seats are worth less
 const perm=()=>seatX(S.seats)*(1+.01*S.hon.length)*(1+.1*S.chDone.length);
@@ -2010,8 +2169,9 @@ function seasoned(id){
 // Everything bending the rules right now, by name. The sums and the "Why?" panels both read this
 function sources(){
   const got=new Set(S.ups),o=[[partner().n,terms()]];
-  if(S.deal&&partner().wants)S.deal.forEach(i=>o.push([partner().wants[i].n,partner().wants[i].fx]));
+  if(S.deal&&partner().wants&&!walked())S.deal.forEach(i=>o.push([partner().wants[i].n,partner().wants[i].fx]));
   if(S.ch!=="chairs")S.cab.forEach(id=>here(id)&&o.push([MINISTERS.find(m=>m.id===id).n,seasoned(id)]));
+  if(S.give?.how==="gave")o.push([favour().n,favour().fx]);if(S.bill?.at==="law")o.push([billOf().n,billOf().fx]);
   o.push([PHASES[phase()].n,PHASES[phase()].fx]);
   o.push([budgetName(),budgetFx()]);
   o.push(["The regions",regFx().fx],[season?.n,season?.fx]);CLAUSES.forEach(c=>law(c.id)&&o.push([c.n,c.fx]));
@@ -2021,14 +2181,14 @@ function sources(){
 let M={};
 function mults(){
   let staff=0;for(const n of S.own)staff+=n;
-  if(M.s===S&&M.u===S.ups&&M.un===S.ups.length&&M.o===S.own&&M.staff===staff&&M.h===S.hon.length&&M.st===S.seats&&M.p===S.partner&&M.dl===S.deal&&M.c===S.cab&&M.cn===S.cab.length&&M.bg===S.budget&&M.e===S.exp&&M.l===S.laws&&M.ch===S.ch&&M.cd===S.chDone&&M.tr===S.trip&&M.rg===regFx()&&M.sn===season&&M.ph===phase())return M;
+  if(M.s===S&&M.u===S.ups&&M.un===S.ups.length&&M.o===S.own&&M.staff===staff&&M.h===S.hon.length&&M.st===S.seats&&M.p===S.partner&&M.dl===S.deal&&M.gv===S.give&&M.bl===S.bill&&M.c===S.cab&&M.cn===S.cab.length&&M.bg===S.budget&&M.e===S.exp&&M.l===S.laws&&M.ch===S.ch&&M.cd===S.chDone&&M.tr===S.trip&&M.rg===regFx()&&M.sn===season&&M.ph===phase())return M;
   const got=new Set(S.ups),pm=perm(),fx={...FX0};let cm=1,cp=0;
   const add=o=>{if(o)for(const k in FX0)if(k in o)TIMES.has(k)?fx[k]*=o[k]:fx[k]+=o[k]};
   sources().forEach(x=>add(x[1]));
   fx.away=Math.min(1,fx.away);
   for(const u of STAMPS)if(got.has(u.id)){if(u.m)cm*=u.m;else cp+=u.p}
   const link=DEPTS.map(()=>1);LINKS.forEach(u=>{if(got.has(u.id))link[u.a]+=.01*S.own[u.b]});
-  return M={s:S,u:S.ups,un:S.ups.length,o:S.own,staff,h:S.hon.length,st:S.seats,p:S.partner,dl:S.deal,c:S.cab,cn:S.cab.length,bg:S.budget,e:S.exp,l:S.laws,ch:S.ch,cd:S.chDone,tr:S.trip,rg:regFx(),sn:season,ph:phase(),fx,cm:cm*pm,cp,left:UPS.filter(u=>!got.has(u.id)),
+  return M={s:S,u:S.ups,un:S.ups.length,o:S.own,staff,h:S.hon.length,st:S.seats,p:S.partner,dl:S.deal,gv:S.give,bl:S.bill,c:S.cab,cn:S.cab.length,bg:S.budget,e:S.exp,l:S.laws,ch:S.ch,cd:S.chDone,tr:S.trip,rg:regFx(),sn:season,ph:phase(),fx,cm:cm*pm,cp,left:UPS.filter(u=>!got.has(u.id)),
     each:DEPTS.map((D,i)=>{let m=1;for(let k=0;k<TIERS.length;k++)if(got.has(`d${i}_${k}`))m*=2;
       return D.r*m*link[i]*fx.all*(i>4?fx.hi:fx.lo)*(i>9?fx.bm:1)*pm})};
 }
@@ -2080,7 +2240,7 @@ function electionDeal(g,snap=false){ // [what, now, after]
   if(!S.gentle&&S.seats<REG.from&&n>=REG.from&&!regOn())o.push(["Regions map","Closed","Opens"]);
   return o;
 }
-const dealTable=(g,snap=false)=>`<table class="deal"><thead><tr><th>What changes</th><th>Now</th><th>After</th></tr></thead><tbody>${electionDeal(g,snap).map(x=>`<tr${x[0]==="Budget"?' class="w"':""}><th>${x[0]}</th><td>${x[1]}</td><td>${x[2]}</td></tr>`).join("")}</tbody></table>${!snap&&S.gentle&&NEWS_OF[S.terms+1]&&(S.terms+1!==OPENS.reg||S.seats+g>=REG.from)?`<p class="soon">New next term: <b>${willHang(g)&&!S.hungs?"coalition talks":NEWS_OF[S.terms+1]}</b>.</p>`:""}`;
+const dealTable=(g,snap=false)=>`<table class="deal"><thead><tr><th>What changes</th><th>Now</th><th>After</th></tr></thead><tbody>${electionDeal(g,snap).map(x=>`<tr${x[0]==="Budget"?' class="w"':""}><th>${x[0]}</th><td>${x[1]}</td><td>${x[2]}</td></tr>`).join("")}</tbody></table>${!snap&&S.gentle&&NEWS_OF[S.terms+1]&&!(S.terms+1===OPENS.vow&&inPart(2))&&(S.terms+1!==OPENS.reg||S.seats+g>=REG.from)?`<p class="soon">New next term: <b>${willHang(g)&&!S.hungs?"coalition talks":NEWS_OF[S.terms+1]}</b>.</p>`:""}`;
 const costMemo=[];
 function unit(i,own,b=DEPTS[i].c*fx().cost){return Math.ceil(b*1.15**own*(own?1:1-helped(i)))}
 function costOf(i,n){
@@ -2099,7 +2259,7 @@ function buyN(i,how=bulk){
 const promise=()=>PROMISES.find(x=>x.id===S.promise);
 // The first goal of a term is a promise, picked for you: not last term's, and not one the challenge rules out
 function newVow(){
-  if(S.promise||S.terms<2||!opens("vow"))return;
+  if(S.promise||S.terms<2||!opens("vow")||billOn())return;
   const pool=PROMISES.filter(p=>p.id!==S.lastVow&&!(S.ch==="quo"&&p.id==="build")&&!(S.ch==="grump"&&p.id==="steady"));S.promise=pool[Math.floor(Math.random()*pool.length)].id;
 }
 const vowSays=(p=promise())=>{const k=p.kept(S);return k===false?"Not kept":p.at?k?"Kept":p.now(S):"Holding"};
@@ -2157,7 +2317,7 @@ function setGoals(vow=true){
   const n=[25,50,75,100].find(n=>n>S.own[crew])||150;
   S.goals=[{k:"open",i:next,n:1},{k:"staff",i:crew,n},{...side[(S.terms-1)%side.length]}];
   if(S.own[next])S.goals[0]={k:"staff",i:next,n:S.own[next]+25}; // every floor is open already
-  if(vow){newVow();if(promise())S.goals[0]={k:"vow",n:promise().of||1}}
+  if(vow&&billOn()&&!promise())S.goals[0]={k:"bill",n:1};else if(vow){newVow();if(promise())S.goals[0]={k:"vow",n:promise().of||1}}
 }
 // Each later set in a term starts from where you are now and asks for a bit more
 function moreGoals(){
@@ -2171,6 +2331,7 @@ function moreGoals(){
 function checkGoals(){
   const w=S.goals[0],P=w?.k==="vow"&&promise();
   if(P&&!w.done&&P.kept(S)===false){const was=S.goals;setGoals(false);S.goals=[S.goals[0],...was.slice(1)];toast(`Promise broken. That's ${pcMark(-MARK.vow)} at the next election.`)}
+  if(w?.k==="bill"&&!w.done&&(!billOn()||S.bill&&S.bill.at!=="draft"&&S.bill.at!=="law"&&!billLive())){const was=S.goals;setGoals(false);S.goals=[S.goals[0],...was.slice(1)]} // it can't pass any more, so something else takes its place
   S.goals.forEach(g=>{
     if(g.done||GOALS[g.k].now(S,g)<g.n)return;
     g.done=true;S.gdone++;sound("goal");const pay=Math.max(50,baseFps()*(S.gsets?GOAL_PAY/2:GOAL_PAY));earn(pay);
@@ -2269,7 +2430,7 @@ function refill(s){ // one more announcement every minute, until five are waitin
 const topic=id=>TOPICS.find(T=>T.id===id),topicsNow=()=>TOPICS.filter(T=>!T.old&&(T.id!=="swipe"||oppOn()));
 const annCost=T=>Math.ceil(baseFps()*T.c),annHalf=T=>S.heard[T.id]>0?.5:1;
 function annGives(T){ // {a: approval, o: points off your rivals, s: seconds of extra speed, say: all that in words}
-  const h=annHalf(T),room=(S.ch==="grump"?40:100)-S.apv,a=Math.min(room,fx().ann*T.a*h),o=T.id==="swipe"?Math.min(Math.max(0,S.opp-3),ANN.swipe*h):0,s=T.id==="plan"?Math.min(ANN.planMax-S.plan,ANN.plan*h):0,w=[];
+  const h=annHalf(T)*lineX(T),room=(S.ch==="grump"?40:100)-S.apv,a=Math.min(room,fx().ann*T.a*h),o=T.id==="swipe"?Math.min(Math.max(0,S.opp-3),ANN.swipe*h):0,s=T.id==="plan"?Math.min(ANN.planMax-S.plan,ANN.plan*h):0,w=[];
   if(T.a)w.push(a<.05?"Approval is already full":`+${r1(a)} approval`);
   if(s>0)w.push(`floors 50% faster for ${Math.round(s)}s${baseFps()?`, about ${fmt(baseFps()*(ANN.planX-1)*s,true)} papers`:""}`);
   if(T.id==="swipe")w.push(o<.05?"They can't go any lower":`${RIVAL} drop ${r1(o)} points`);
@@ -2293,18 +2454,19 @@ function announce(id="good"){
 function annMenu(){
   if(!shown("desk")||(S.tut>=0&&$("announce").hidden))return;annNews="";why=null;
   show(`<h2>Announce something</h2><p class="annS"><span class="pips" aria-hidden="true">${"<i></i>".repeat(ANN.max)}</span><span id="annS"></span></p>
+   <p class="hugh" id="hugh" hidden></p>
    ${topicsNow().map(T=>`<button class="opt topic" data-x="${T.id}"><b>${T.n}</b><span class="g"></span><small></small></button>`).join("")}
    <p class="annN" id="annN" aria-live="polite"></p><button class="opt" data-x="ok"><b>Back to the game</b></button>`,x=>{
     if(x==="ok"){$("dlg").close();return}
     if(announce(x)&&S.annN<1)$("dlg").close();else paintAnn(); // nothing left to say, so back to work
   });
-  annOpen=true;paintAnn();$("dlg").querySelector(".topic").focus({preventScroll:true});
+  annOpen=true;paintAnn();($("dlg").querySelector(".topic.best")||$("dlg").querySelector(".topic")).focus({preventScroll:true});
 }
 function paintAnn(){
   const d=$("dlg");if(!annOpen||!d.open||!d.querySelector(".annS"))return;
-  txt(d.querySelector("#annS"),annReady());d.querySelectorAll(".pips i").forEach((e,k)=>cls(e,"on",k<S.annN));
+  txt(d.querySelector("#annS"),annReady());const L=lineNow();hid(d.querySelector("#hugh"),!L);if(L)html(d.querySelector("#hugh"),`<b>${L.n}.</b> ${topic(L.works).n} counts double. ${L.why}. Anything else counts half.`);d.querySelectorAll(".pips i").forEach((e,k)=>cls(e,"on",k<S.annN));
   d.querySelectorAll(".topic").forEach(b=>{
-    const T=topic(b.dataset.x),c=annCost(T),no=annStop(T),old=S.heard[T.id];cls(b,"off",no);if(b.getAttribute("aria-disabled")!==String(!!no))b.setAttribute("aria-disabled",!!no);
+    const T=topic(b.dataset.x);cls(b,"best",L?.works===T.id);const c=annCost(T),no=annStop(T),old=S.heard[T.id];cls(b,"off",no);if(b.getAttribute("aria-disabled")!==String(!!no))b.setAttribute("aria-disabled",!!no);
     txt(b.querySelector(".g"),annGives(T).say.replace(/^./,x=>x.toUpperCase()));
     txt(b.querySelector("small"),`${c?`Costs ${fmt(c,true)} papers`:"Free"}${S.annN&&S.forms<c?`, you need ${fmt(Math.ceil(c-S.forms),true)} more`:""}.${old>0?` Half strength for ${Math.ceil(old)}s, as they've just heard it.`:""}`);
   });
@@ -2336,10 +2498,11 @@ function brief(){ // the briefing on the desk: an ordinary one, the current scan
   if(S.brief==="ask")return {t:"Question time, 2:00pm",p:`${RIVAL} have three questions for you. ${S.relaxed?"Go in whenever you are ready.":"Go in before the bells stop, while your officials are still briefing you."}`,o:[["Go in, fully briefed",{note:"up to +6 approval, rivals −18"},null,askMe],["Send a junior minister",{o:OPP.skip},null,()=>{remember("skip");clueSkip()}]]};
   if(S.brief==="talks")return {t:"Nobody has the numbers",p:dropped()<HUNG.drops?"You're running a caretaker government. The longer you hold out, the less your partners ask for, and the less voters like it.":"You're running a caretaker government. Your partners have made their final offer.",o:[["Go to the coalition talks",{note:"no reforms, urgency or Budget until you sign"},null,()=>{}]]};
   if(S.brief==="trail"){
+    const X=trailTale();if(X)return meetBrief(X);
     const L=TRAIL[S.trail],cut=e=>{if(e.g)return {g:e.g.map(cut)};const x={...e};if(!oppOn())delete x.o;return x};
     return {t:L.t,p:L.p,o:L.o.map(([t,e])=>[t,cut(e),null,()=>{S.trail=null}])};
   }
-  if(S.brief==="tale")return taleBrief();
+  if(S.brief==="tale")return taleBrief();if(S.brief==="bill")return billBrief();if(S.brief==="favour")return favourBrief();
   if(S.brief==="clue")return clueBrief();
   if(S.brief==="invite")return inviteBrief();
   if(S.brief==="place"){
@@ -2351,7 +2514,7 @@ function brief(){ // the briefing on the desk: an ordinary one, the current scan
   return early()&&!S.briefs&&B.t===FIRST_BRIEF?{...B,o:B.o.map(([t,e,...x])=>[t,{...e,f:e.f<0?0:e.f/2},...x])}:B;
 }
 // Briefings come about half as often as the list was written for, so each one counts for more
-const OWN=["tale","clue","invite"]; // these are for you, so the Diary Secretary leaves them alone
+const OWN=["tale","clue","invite","bill","favour"]; // these are for you, so the Diary Secretary leaves them alone
 const bigBriefs=[],bigger=e=>e.g?{...e,g:e.g.map(bigger)}:{...e,...e.f?{f:e.f*2}:{},...e.a?{a:Math.sign(e.a)*Math.round(Math.abs(e.a)*1.5)}:{}};
 const laterBrief=()=>{S.nextBrief=S.camp>0?TERM.stop:GAP.brief+Math.random()*GAP.more},laterAsk=()=>{S.askT=0;S.nextAsk=GAP.ask+Math.random()*120};
 function late(){ // the bells stopped and you were somewhere else
@@ -2369,6 +2532,7 @@ function gamble(o){ // a 50/50 choice comes down on one side
 function answer(k){
   if(S.brief===null||!brief().o[k])return;
   if(S.brief==="talks"){if(!$("dlg").open)openTalks();return}
+  if(S.brief==="bill"&&S.bill.at==="draft"&&k===0){pickBill();return}
   const short=priceOf(brief().o[k][1])-S.forms;if(short>0){toast(`You need ${fmt(Math.ceil(short))} more papers for that.`);return}
   if(typeof S.brief==="string"){
     const [,o,,act]=brief().o[k],e=gamble(o);if(e.f)earn(secs(e.f));opinion(e.a||0);rival(e.o||0);act(e);
@@ -2426,8 +2590,9 @@ function campaign(dt){ // the Opposition, question time, scandals and ministers 
     const [a,b]=OPP.launch,[c,d]=OPP.every;S.nextMove=c+Math.random()*(d-c);
     const old=S.grudges.length&&Math.random()<.6?S.grudges[0]:null;if(old)S.grudges=S.grudges.slice(1); // half the time they have something on you
     const up=Math.round(a+Math.random()*(b-a)+Math.max(0,lead())*OPP.comeback)+(old?3:0);rival(up);
-    strip(`${RIVAL} ${old?GRUDGES[old]:LAUNCHES[Math.floor(Math.random()*LAUNCHES.length)]}. Up ${up} points, for now.`);
+    const line=lineOn()?newLine():null;strip(`${old?`${RIVAL} ${GRUDGES[old]}`:line||`${RIVAL} ${LAUNCHES[Math.floor(Math.random()*LAUNCHES.length)]}`}. Up ${up} points, for now.`);
   }
+  if(lineOn()&&!S.line&&S.age>=TERM.first)strip(newLine()+"."); // he takes his first line once you're governing
   if(S.scandal){opinion(-.02*(S.scandal.at+1)*dt)}
   if(!round&&S.brief!=="ask")S.nextAsk-=dt; // once it runs out, question time is next into the in-tray
   // the clock waits while a box, a tip or the walkthrough is open, or the game is in the background
@@ -2452,7 +2617,7 @@ function callElection(){
   const g=seatGain();if(g<1||!canCall())return;
   if(!canVote()){
     show(`<h2>Call an election?</h2><p>That starts a <b>${TERM.camp/60} minute campaign</b>. Then the polls open, and wait until you're ready.</p>
-     <ul class="plain"><li>The House rises, so question time stops and briefings become campaign stops.</li><li>Announcements lift approval by ${PHASES.camp.fx.ann} more points.</li>${oppOn()?`<li>${RIVAL} launch policies twice as often. You can debate them once.</li>`:""}<li>Your floors keep working, so you may win more by polling day.</li>${budgetDue()?"<li><b>You haven't picked a Budget.</b> Once the campaign starts, it's too late for this term.</li>":""}</ul>
+     <ul class="plain"><li>The House rises, so question time stops and briefings become campaign stops.</li><li>Announcements lift approval by ${PHASES.camp.fx.ann} more points.</li>${oppOn()?`<li>${RIVAL} launch policies twice as often. You can debate them once.</li>`:""}<li>Your floors keep working, so you may win more by polling day.</li>${budgetDue()?"<li><b>You haven't picked a Budget.</b> Once the campaign starts, it's too late for this term.</li>":""}${billLive()?`<li><b>${billOf().n} hasn't had its vote.</b> It's lost once the campaign starts.</li>`:""}</ul>
      <p style="margin-top:8px">On current numbers you would gain <b>${seatsOf(g)}</b>. You can't call it off.</p>
      <button class="opt" data-x="camp"><b>Start the campaign</b>Hoardings go up overnight. Half are vandalised by breakfast.</button>
      <button class="opt" data-x="no"><b>Keep governing</b>Rule out an early election, then refuse to rule it out.</button>`,x=>{$("dlg").close();if(x==="camp")startCampaign()});
@@ -2475,7 +2640,7 @@ const clauseNeeds=()=>S.laws.length<FINISHED?CLAUSE_SEATS:HOUSE_SEATS+CLAUSE_STE
 const lawsDue=()=>S.seats<clauseNeeds()||S.conf<CONF.need||S.laws.length>=CLAUSES.length?0:1; // one at a time, however many seats you hold
 function newTerm(){return {budget:null,offer:null,lastBudget:budgetOf()?.id||null,forms:0,term:0,partner:null,urg:0,urgCd:0,annCd:ANN.every,annN:1,heard:{},plan:0,fever:0,brief:null,nextBrief:45,nextBird:60,
   memo:[],begun:0,promise:null,lastVow:S.promise,gsets:0,tb:0,tk:0,tu:0,tc:0,ta:0,tlow:100,follow:null,
-  opp:OPP.start,termT:0,age:0,camp:null,trail:null,talks:null,deal:null,nextMove:240,nextAsk:200,scandal:null,gaffe:null,nextGaffe:420,trip:[],place:null,debated:false}}
+  opp:OPP.start,termT:0,age:0,camp:null,trail:null,talks:null,deal:null,bill:null,give:null,line:null,nextMove:240,nextAsk:200,scandal:null,gaffe:null,nextGaffe:420,trip:[],place:null,debated:false}}
 function convene(){
   if(!lawsDue())return;
   if(S.laws.length===FINISHED-1&&clueDue()){cluesFirst(convene);return}
@@ -2494,15 +2659,15 @@ function pickLaw(){
   show(`<p class="kick">${S.picks} ${S.picks===1?"clause":"clauses"} to write. ${S.laws.length} of ${S.laws.length<FINISHED?FINISHED:CLAUSES.length} done.</p><h2>Add a clause</h2>${left.map(c=>`<button class="opt" data-x="${c.id}"><b>${c.n}</b>${c.d}</button>`).join("")}`,id=>{
     if(law(id))return;S.laws=[...S.laws,id];S.picks--;
     if(S.picks){save();pickLaw();$("dlg").scrollTop=0;return}
-    const h=headStart(0);S.own=h.own;S.ups=h.ups;S.hs=h.hs;S.hr=h.hr;setGoals();lights();setTab("hire");
+    const h=headStart(0);S.own=h.own;S.ups=h.ups;S.hs=h.hs;S.hr=h.hr;setGoals(!(S.gentle&&part()===3));lights();setTab("hire"); // a new player may not have had a promise yet, and the partner is enough for one term
     save();paint();
-    if(!finish()){$("dlg").close();toast(`Clause written: ${CLAUSES.find(c=>c.id===id).n}.`)}
+    if(!finish()&&!partCard())$("dlg").close();
   },true);
 }
 // Five clauses finish the game, and it ends once. Saves from when it took eight get their ending the next time they open
 function finish(){if(S.p1||S.picks||!S.done&&S.laws.length<FINISHED)return false;S.done=true;save();paint();ending();return true}
 // Whatever has to happen before play goes on: after opening a save, and after closing a box
-function carryOn(){if(paused)return;if(S.picks)pickLaw();else if(S.pending)coalition();else if(!finish())fall()}
+function carryOn(){if(paused)return;if(S.picks)pickLaw();else if(S.pending)coalition();else if(!finish()&&!partCard())fall()}
 /* ---- legacy page ---- */
 const headlines=()=>LEGACY.filter(l=>l[0](S)).slice(0,5).map(l=>l[1](S));
 function drawLegacy(){
@@ -2736,7 +2901,7 @@ function tray(){
 }
 function trayFx(){const bell=S.brief==="ask"&&$("tray").querySelector(".bell");if(bell){txt(bell,`${Math.ceil(S.askT)}s to go`);cls(bell,"soon",S.askT<=10)}
   if(S.brief!==null)trayEls.forEach((s,k)=>{
-  const e=brief().o[k][1],short=priceOf(e)-S.forms,b=s.parentNode;txt(s,effect(e)+(short>0?`. You need ${fmt(Math.ceil(short),true)} more`:""));
+  const [name,e]=brief().o[k],short=priceOf(e)-S.forms,b=s.parentNode;if(S.brief==="bill"&&b.firstChild.data!==name)b.firstChild.data=name;txt(s,effect(e)+(short>0?`. You need ${fmt(Math.ceil(short),true)} more`:""));
   cls(b,"off",short>0);if(b._off!==(short>0)){b._off=short>0;b.setAttribute("aria-disabled",b._off)}
 })}
 let upsAt=0,allGives="",cabAt=0,upsSig=null,cabSig=null,seatSig=null,seatEls=[],upEls=[],trayEls=[];
@@ -2824,7 +2989,7 @@ function paint(){
   txt($("urgencyT"),S.talks?"Not in caretaker mode":S.urgCd>0?`Ready in ${Math.ceil(S.urgCd)}s`:phone&&S.big?`×3 for ${F.urgLen}s, −${r1(F.urgA)} approval`:fps?`+${fmt(baseFps()*2*F.urgLen,true)} papers over ${F.urgLen}s, −${r1(F.urgA)} approval`:`Triple for ${F.urgLen}s, −${r1(F.urgA)} approval`);
   css(URG_BAR,"transform",step200(S.urgCd/F.urgCd));
   trayFx();
-  txt($("day"),oppOn()?`${RIVAL} are on ${Math.round(S.opp)}%. ${lead()>=0?"You lead":"You trail"} by ${Math.abs(Math.round(S.apv)-Math.round(S.opp))}.`:"");
+  txt($("day"),oppOn()?`${RIVAL} are on ${Math.round(S.opp)}%. ${lead()>=0?"You lead":"You trail"} by ${Math.abs(Math.round(S.apv)-Math.round(S.opp))}.${lineNow()?` ${lineNow().n}.`:""}`:"");
   const cf=confShown();hid($("conf"),!cf);if(cf){$("conf").querySelectorAll("i").forEach((e,k)=>cls(e,"on",k<S.conf));txt($("confS"),` ${confOf(S.conf)}. `)}
   const on=oppOn();$("oppMark").hidden=!on;if(on)css($("oppMark"),"left",Math.round(S.opp)+"%");
   const seat=slots()>S.cab.length,due1=budgetDue();hid($("cabN"),!seat);hid($("budN"),!due1);hid($("govN"),!seat&&!due1);
@@ -2840,7 +3005,7 @@ function paint(){
     txt($("goalT"),S.gsets?`Goals, set ${S.gsets+1}`:"Goals this term");
     txt($("goalP"),S.gsets?"You've earned the extra seat for this term. Each goal still pays 5 minutes of papers, and finishing the set lifts approval by 5.":"Each goal pays 10 minutes of papers. Finish all three for an extra seat at the next election, and three new goals."+(promise()?` Keep your promise and the next election wins ${VOW_UP*100}% more seats, at least one. Break it, or don't finish it, and voters take ${MARK.vow*MARK.each*100}% off. They used to forget.`:""));
     const vowRow=promise()&&!S.goals.some(g=>g.k==="vow"),VOW='<em class="tag">Promise</em> '; // still running after its set is finished, or made in an older version
-    html($("goals"),(vowRow?`<div class="goal${promise().kept(S)?" got":""}"><p><span>${VOW}${promise().d.replace(/\.$/,"")}</span><b>${vowSays()}</b></p></div>`:"")+S.goals.map(g=>{const G=GOALS[g.k],at=Math.min(g.n,G.now(S,g)),vow=g.k==="vow";return `<div class="goal${g.done?" got":""}"><p><span>${vow?VOW:""}${G.t(g)}</span><b>${g.done?"Done":vow&&!promise().at?"Holding":g.n===1?"Not yet":`${GROUPED.format(at)} of ${GROUPED.format(g.n)}`}</b></p><div class="gbar"><i style="transform:scaleX(${g.done?1:(at/g.n).toFixed(2)})"></i></div></div>`}).join(""));
+    html($("goals"),(vowRow?`<div class="goal${promise().kept(S)?" got":""}"><p><span>${VOW}${promise().d.replace(/\.$/,"")}</span><b>${vowSays()}</b></p></div>`:"")+S.goals.map(g=>{const G=GOALS[g.k],at=Math.min(g.n,G.now(S,g)),vow=g.k==="vow";return `<div class="goal${g.done?" got":""}"><p><span>${vow?VOW:""}${G.t(g)}</span><b>${g.done?"Done":vow&&!promise().at?"Holding":g.k==="bill"&&billLive()?S.bill.at==="first"?"In committee":"Vote to come":g.n===1?"Not yet":`${GROUPED.format(at)} of ${GROUPED.format(g.n)}`}</b></p><div class="gbar"><i style="transform:scaleX(${g.done?1:(at/g.n).toFixed(2)})"></i></div></div>`}).join(""));
     html($("goalX"),(S.ch?`<h3>This term's challenge</h3><p>${CHALLENGES.find(c=>c.id===S.ch).n}. Win ${seatsOf(dareNeeds())} to complete it.</p>`:"")+(season?`<h3>${season.n}</h3><p>Until the season ends, ${season.d}.</p>`:""));
   }
   let rows=0;if(tab==="hire")DEPTS.forEach((D,i)=>{
@@ -2908,7 +3073,7 @@ function paint(){
     hid($("memoBox"),S.terms<2);const mem=memories();txt($("memoT"),mem.length?"It counts at your next election. Then they forget.":"Nothing yet. It won't last.");
     html($("memo"),mem.map(x=>`<li class="${x[3]?"up1":""}"><span><b>${x[0]}</b>${x[1]?`<small>${x[1]}</small>`:""}</span><strong>${x[2]}</strong></li>`).join(""));
     txt($("elRule"),`After your first term, you can call one from ${TERM.call/60} minutes in, and a ${TERM.camp/60} minute campaign comes first.`);
-    const p=partner();txt($("elPartner"),S.talks?"None yet. Coalition talks are under way.":p.n?`${p.n}. ${S.deal?p.dd:p.d}${S.deal?.length?` You agreed to: ${S.deal.map(i=>`${p.wants[i].n.replace(/^./,x=>x.toLowerCase())} (${p.wants[i].d.toLowerCase().replace(/\.$/,"")})`).join("; ")}.`:""}`:"None. You are running a caretaker government until your next election.");
+    const p=partner();txt($("elPartner"),S.talks?"None yet. Coalition talks are under way.":walked()?`${p.n} walked out. You get nothing from them until the next election.`:p.n?`${p.n}. ${S.deal?p.dd:p.d}${S.deal?.length?` You agreed to: ${S.deal.map(i=>`${p.wants[i].n.replace(/^./,x=>x.toLowerCase())} (${p.wants[i].d.toLowerCase().replace(/\.$/,"")})`).join("; ")}.`:""}${S.give?.how==="gave"&&S.give.who===p.id?` This term they also got: ${favour().n.replace(/^./,x=>x.toLowerCase())} (${favour().d.toLowerCase().replace(/\.$/,"")}).`:""}`:"None. You are running a caretaker government until your next election.");
   }
   if(tab==="reg")paintRegions();
   if(tab==="hon"){txt($("honTitle"),`${S.hon.length} of ${HONOURS.length} honours`);[...$("hons").children].forEach((d,i)=>d.classList.toggle("no",!S.hon.includes(i)))}
@@ -3022,6 +3187,7 @@ function nextUp(){
   if(lawsDue())return {t:"Write a clause",n:`Your seats will buy clause ${S.laws.length+1}`+(S.done?"":` of ${FINISHED}`),tab:"elect",at:()=>tab==="elect"?$("conB"):$("t-elect"),x:1,ready:true};
   if(slots()>S.cab.length)return {t:"Appoint a minister",n:"You have a free cabinet seat",tab:"cab",at:()=>tab==="cab"?$("cabs").querySelector(".can"):way("cab"),x:1,ready:true};
   if(budgetDue())return {t:"Pick a Budget",n:"Treasury has three on the table",tab:"bud",at:()=>tab==="bud"?$("budB"):way("bud"),x:1,ready:true};
+  if(S.brief==="bill"&&S.bill.at==="draft")return {t:"Pick a bill",n:"Philippa Buster has written three",tab:"home",at:()=>$("tray"),x:1,ready:true};
   const ref=noReforms()?[]:mults().left.filter(u=>u.show(S)).sort((a,b)=>a.c-b.c)[0];
   const rc=ref&&upCost(ref),pass=ref&&ref.c?()=>buy(rc,`Pass a reform: ${ref.n}`,{tab:"ups",at:()=>tab==="ups"?document.querySelector(`[data-u="${ref.id}"]`):$("t-ups")}):null;
   if(pass&&rc<=F)return pass();
@@ -3163,6 +3329,7 @@ function step(dt){
   if(S.tut<0&&shown("day")&&(S.nextNews-=dt)<=0){S.nextNews=GAP.news+Math.random()*180;breaking()}
   termTick(dt);campaign(dt);regionsTick(dt);
   if(!S.talks&&!document.hidden)for(const x of S.tales)x.w=Math.max(0,x.w-dt); // only time you spend playing counts
+  if(billLive()&&S.brief!=="bill"&&!S.talks&&!document.hidden&&(S.bill.w=Math.max(0,S.bill.w-dt))<=0&&S.camp===null)S.nextBrief=Math.min(S.nextBrief,3);
   S.tlow=Math.min(S.tlow,S.apv);
   S.wait+=dt;for(let i=S.best+1;i<DEPTS.length;i++)if(S.own[i]>0){S.best=i;S.wait=0}
   if(!S.goals.length)setGoals();checkGoals();
@@ -3171,7 +3338,7 @@ function step(dt){
     let k=S.follow;const held=S.follow;
     if(k===null){const pool=BRIEFS.map((_,i)=>i).filter(i=>!BRIEFS[i].id&&!BRIEFS[i].old&&!S.seen.includes(i));k=pool[Math.floor(Math.random()*pool.length)]}
     S.follow=null;S.briefAge=0;
-    if(!S.gaffe&&!S.scandal&&!(oppOn()&&S.nextAsk<=0)&&!S.camp){const own=taleNext(false)?"tale":held!==null?null:clueDue()&&!clueAsked()?"clue":inviteDue()?"invite":taleNext()?"tale":null;if(own){S.follow=held;k=own}else if(held===null&&regOn()&&Math.random()<REG.briefs)k=localBrief()}
+    if(!S.gaffe&&!S.scandal&&!(oppOn()&&S.nextAsk<=0)&&!S.camp){const own=billNext()?"bill":favourNext()?"favour":taleNext(false)?"tale":held!==null?null:clueDue()&&!clueAsked()?"clue":inviteDue()?"invite":taleNext()?"tale":null;if(own){S.follow=held;k=own}else if(held===null&&regOn()&&Math.random()<REG.briefs)k=localBrief()}
     if(S.gaffe){S.follow=held;k="gaffe"}else if(S.scandal){S.follow=held;k="scandal"}else if(S.camp>0){S.follow=held;k="trail";S.trail=nextStop()}else if(oppOn()&&S.nextAsk<=0){S.follow=held;k="ask";S.askT=GAP.bell;$("sr").textContent="Question time is at 2:00pm. You have 45 seconds to go in."}
     if(early()&&!S.briefs)k=BRIEFS.findIndex(b=>b.t===FIRST_BRIEF); // an easy one to start with
     S.brief=k;tray();$("sr").textContent="New briefing: "+brief().t;
@@ -3181,6 +3348,7 @@ function step(dt){
 }
 const stops=[]; // don't repeat recent campaign stops
 function nextStop(){
+  const mine=meetStop();if(mine)return mine;
   const pool=TRAIL.map((_,i)=>i).filter(i=>!stops.includes(i)&&(oppOn()||!TRAIL[i].opp)),i=pool[Math.floor(Math.random()*pool.length)];
   stops.push(i);if(stops.length>5)stops.shift();return i;
 }
@@ -3293,14 +3461,14 @@ function paintWhy(){const n=why&&$("dlg").open&&$("dlg").querySelector(".why-in"
   const b=$("dlg").querySelector("[data-x=ann] span");if(b)txt(b,annReady())}}
 $("dlg").addEventListener("close",()=>{why=null;annOpen=false});
 function formSteps(){ // from staff alone to the full rate, one thing at a time, so the steps always multiply out exactly
-  const none={ups:[],apv:50,laws:[],seats:0,hon:[],chDone:[],partner:null,cab:[],works:S.works.map(()=>0),budget:null},sn=season,o=[];
+  const none={ups:[],apv:50,laws:[],seats:0,hon:[],chDone:[],partner:null,cab:[],works:S.works.map(()=>0),budget:null,bill:null,give:null},sn=season,o=[];
   const at=()=>whatIf(none,baseFps);season=null;
   try{
     let was=at();o.push(["Your staff",`${fmt(S.own.reduce((a,b)=>a+b,0))} people, before anything else`,was]);
-    const put=(k,n,t)=>{if(k==="season")season=sn;else delete none[k];const now=at(),x=was?now/was:1;was=now;if(Math.abs(x-1)>.0005)o.push([n,t,x])};
+    const put=(k,n,t,always)=>{if(k==="season")season=sn;else delete none[k];const now=at(),x=was?now/was:1;was=now;if(always||Math.abs(x-1)>.0005)o.push([n,t,x])};
     put("ups","Reforms",`${S.ups.length} passed`);put("apv","Approval",`${Math.round(S.apv)}%. Halfway is normal speed`);put("laws","The constitution",`${S.laws.length} written`);
     put("seats","Seats",`${fmt(S.seats)} in the House`);put("hon","Honours",`${S.hon.length} awarded`);put("chDone","Challenges",`${S.chDone.length} complete`);
-    put("partner","Coalition",partner().n);put("cab","Cabinet","Ministers who speed up the floors");put("budget",budgetName(),"Until the next election");put("works","Regional projects",`${built()} built`);put("season","The season",sn?.n);
+    put("partner","Coalition",partner().n);if(["gave","walked"].includes(S.give?.how)){const out=walked();if(out||S.give.how==="gave")put("give",out?`${asker().n} walked out`:favour().n,out?"What they gave you is gone until the election":`What you agreed with ${asker().n.replace(/^The/,"the")}. ${favour().d}`,true);else delete none.give}else delete none.give;put("cab","Cabinet","Ministers who speed up the floors");put("budget",budgetName(),"Until the next election");put("bill",billOf()?.n,"Law until the next election");put("works","Regional projects",`${built()} built`);put("season","The season",sn?.n);
     return o;
   }finally{season=sn}
 }
