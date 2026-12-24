@@ -621,6 +621,7 @@ const FORM={url:"https://docs.google.com/forms/d/e/1FAIpQLSf7CXhbALP9frjocFkzS1T
 // ver is major.minor.fix, which players do see. A release whose ver doesn't end in .0 is a fix, and doesn't open the screen by itself.
 // A new major or minor release replaces everything in this list. A fix goes on top. CHANGELOG.md keeps the older ones
 const CHANGES=[
+ {v:33,ver:"1.0.1",fix:["\"See your legacy\" closes again. The front page was so good it wouldn't let you leave.","On the welcome, Escape no longer means \"I know how to play\", and Space doesn't stamp anything behind it."]},
  {v:32,ver:"1.0.0",n:"Matters Arising",add:["Some briefings now remember what you did. They come back when you've forgotten.","Lose the confidence of the House and there's a snap election. You can win it back. You can also not.","Election night, region by region. You can skip it. You won't.","Every clause starts a new part of the game, with someone new to disappoint. There's a new ending, too."],
   better:["Terms are fewer and longer. The country has asked for a rest.","Breaking a promise now costs you votes. We said it wouldn't. We've broken that one."]}
 ];

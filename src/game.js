@@ -1538,6 +1538,11 @@ const help=()=>show(`<h2>Keyboard shortcuts</h2>${keyList()}<button class="opt" 
 document.addEventListener("keydown",e=>{
   if(annOpen&&$("dlg").open&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&/^[1-3]$/.test(e.key)){$("dlg").querySelectorAll(".topic")[e.key-1]?.click();return}
   if(e.ctrlKey||e.metaKey||e.altKey||$("dlg").open||e.target.matches("textarea,input"))return;
+  if(S.tut===0&&!$("coach").hidden){ // the welcome covers the game as a box does, so the game's keys wait. Escape isn't an answer to it: only its two buttons are
+    if(e.key===" "&&!e.target.closest("button,summary"))e.preventDefault();
+    if(e.key==="Enter"&&!e.repeat&&!$("coGo").hidden&&!e.target.closest("button"))$("coGo").click();
+    return;
+  }
   if(e.key===" "){if(e.target.closest("button,summary"))return;e.preventDefault();if(!e.repeat)stamp(e);return}
   const d=/^Digit(\d)$/.exec(e.code);
   if(d){const n=+d[1];if(e.shiftKey){if(n>=1&&n<=4)hire(9+n)}else hire(n?n-1:9);return}
@@ -1563,7 +1568,7 @@ $("passAll").onclick=()=>passAll();$("cabs").onclick=e=>{const b=e.target.closes
 const pickOne=(id,f)=>$(id).onclick=e=>{const b=e.target.closest("button");if(b){f([...$(id).children].indexOf(b));save();paint()}},flip=(id,f)=>$(id).onclick=()=>{f();save();paint()};
 pickOne("bigB",i=>{S.big=i;looks()});pickOne("numB",i=>S.num=i?"sci":"words");flip("hcB",()=>{S.contrast=!S.contrast;looks()});flip("skyB",()=>{S.sky=!S.sky;weather()});flip("papB",()=>S.paper=!S.paper);flip("barB",()=>S.bar=!S.bar);flip("nitB",()=>S.quick=!S.quick);
 flip("relB",()=>{S.relaxed=!S.relaxed;if(S.brief==="ask")tray()});
-$("conB").onclick=convene;$("legB").onclick=legacy;$("dares").onclick=e=>{const b=e.target.closest("[data-c]");if(b){S.nextCh=S.nextCh===b.dataset.c?null:b.dataset.c;save();paint()}};$("dareQ").onclick=()=>{S.ch=null;toast("Challenge dropped. No harm done.");save();paint()};$("keyB").onclick=help;$("tourB").onclick=startTour;
+$("conB").onclick=convene;$("legB").onclick=()=>legacy();$("dares").onclick=e=>{const b=e.target.closest("[data-c]");if(b){S.nextCh=S.nextCh===b.dataset.c?null:b.dataset.c;save();paint()}};$("dareQ").onclick=()=>{S.ch=null;toast("Challenge dropped. No harm done.");save();paint()};$("keyB").onclick=help;$("tourB").onclick=startTour;
 const rename=e=>{S.pm=tidyName(e.target.value);save()};
 $("pmNew").oninput=$("pmSet").oninput=rename;$("pmNew").onblur=()=>{if(pinned!==null)scrollTo(0,pinned)}; // the keyboard may have pushed the page up
 $("pmNew").onkeydown=e=>{if(e.key==="Enter"&&!e.isComposing){e.preventDefault();e.target.blur();nextStep()}};
