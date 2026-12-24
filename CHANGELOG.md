@@ -7,6 +7,7 @@ Every release from version 22, newest first. "What's new" in the game shows only
 ## Version 1.6.0: Bring Your Own Chair
 
 - Coalition partners may now want a minister of their own in your cabinet. You can say no. They've already brought the chair.
+- Announcements can now go wrong. You choose what to say and where. The rest is out of your hands.
 - Every floor now has its own steps to grow through. Policy analysts can reach the PM's office. Working groups can reach a talkfest.
 - Reforms now says which floor gets faster. The clever name comes second, as it should.
 - The game has stopped telling you what to do next. After your first election, it only speaks up when something needs a decision.

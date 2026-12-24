@@ -23,6 +23,7 @@ Nothing to download, and it saves as you go. Click the Beehive. You're the Prime
 **Version 1.6.0: Bring Your Own Chair**
 
 - Coalition partners may now want a minister of their own in your cabinet. You can say no. They've already brought the chair.
+- Announcements can now go wrong. You choose what to say and where. The rest is out of your hands.
 - On most phones held upright, the Beehive sits lower, closer to your thumb, and the in-tray pops up over it. The thumb was consulted.
 
 Earlier releases are in the [change log](CHANGELOG.md).
