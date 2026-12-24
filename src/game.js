@@ -1327,7 +1327,11 @@ function placeCoach(el,dim){
   const fitX=x=>Math.min(W-w-m,Math.max(m,x)),fitY=y=>Math.min(H-h-m,Math.max(m,y)),cx=(q.l+q.r)/2-w/2,cy=(q.t+q.b)/2-h/2;
   let x,y;
   if(!b){x=(W-w)/2;y=dim&&!el?(H-h)/2:H-h-84}
-  else if(q.b+g+h+m<=H){x=fitX(cx);y=q.b+g}
+  else if(q.b+g+h+m<=H){x=fitX(cx);y=q.b+g;
+    // under the approval panel are the Next bar and the tabs. A card about that panel goes below them, not over them, when there's room
+    const keep=["nx","tabs","subs"].map(k=>$(k).getBoundingClientRect()).filter(r=>r.height);
+    if(keep.some(r=>r.top<y+h&&r.bottom>y&&r.left<x+w&&r.right>x)){const low=Math.max(...keep.map(r=>r.bottom))+g;if(low+h+m<=H)y=low}
+  }
   else if(q.r+g+w+m<=W){x=q.r+g;y=fitY(cy)}
   else if(q.l-g-w-m>=0){x=q.l-g-w;y=fitY(cy)}
   else if(q.t-g-h-m>=0){x=fitX(cx);y=q.t-g-h}

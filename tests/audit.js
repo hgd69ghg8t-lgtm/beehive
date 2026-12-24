@@ -86,6 +86,14 @@ jobs.push(async()=>{const bad=[];for(const [w,h] of [[1280,800],[1366,768],[1024
      return o});
    r.forEach(t=>bad.push(`${w} by ${h}, text ${big}: ${t}`))}await p.context().close()}
  T('on a computer a message covers neither the news nor the paper counter',!bad.length,bad.slice(0,6))});
+/* 9b: on a computer a tip about the approval panel sits below the Next bar and the tabs, not over them */
+const tipUp=(p,id,x,t)=>p.evaluate(([id,x,t])=>{Object.assign(S,{bar:true,guide:1,nextBird:1e9,nextMove:1e9,nextAsk:1e9,nextBrief:1e9},x||{});S.tips=TIPS.map(t=>t.id).filter(t=>t!==id);tip=TIPS.find(t=>t.id===id);tipGap=0;if($('dlg').open)$('dlg').close();setTab(t||(phone?'home':'hire'));tray();paint();tour()},[id,x,t]);
+jobs.push(async()=>{const bad=[];for(const [w,h] of [[1280,800],[1366,768],[1024,700]]){const p=await open({pending:false,partner:'farm',cab:['stat','pop','news','bird']},{viewport:{width:w,height:h}}),keep=await p.evaluate(()=>JSON.stringify(S));
+  for(const [id,x,t] of [['apv',{terms:1}],['opp'],['term'],['term',{},'cab']]){await tipUp(p,id,x,t);await p.waitForTimeout(450);
+   const r=await p.evaluate(()=>{const c=$('coach').getBoundingClientRect(),o=[tip?.id,!$('coach').hidden&&c.top>=0&&c.bottom<=innerHeight&&c.left>=0&&c.right<=innerWidth];
+     for(const k of ['nx','tabs','subs']){const r=$(k).getBoundingClientRect(),a=Math.min(c.right,r.right)-Math.max(c.left,r.left),b=Math.min(c.bottom,r.bottom)-Math.max(c.top,r.top);if(r.height&&a>1&&b>1)o.push(`over ${k} by ${Math.round(b)}`)}return o});
+   if(r[0]!==id||!r[1]||r.length>2)bad.push(`${w} by ${h}, ${id}${t?' on '+t:''}: ${r.slice(1)}`);await p.evaluate(k=>{S=clean(JSON.parse(k));tip=null;tray();paint();tour()},keep)}await p.context().close()}
+ T('on a computer a tip about approval, your rivals or the term covers neither the Next bar nor the tabs',!bad.length,bad.slice(0,6))});
 /* 9c: with three boosts at once the banner needs two lines in a narrow window. All of it can be read: nothing of the building lies over it */
 jobs.push(async()=>{const p=await open(),bad=[];for(const w of [901,960,1040,1080,1280])for(const big of [0,1,2]){await p.setViewportSize({width:w,height:800});
   const r=await p.evaluate(big=>{Object.assign(S,{big,fever:20,urg:30,plan:299,nextBird:1e9});looks();paint();const b=$('boost'),r=b.getBoundingClientRect(),o=[];
