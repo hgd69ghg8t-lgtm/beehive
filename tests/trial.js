@@ -30,10 +30,11 @@ r=await ev(()=>{setTab('elect');paint();return [S.laws.join(),onTrial(),sources(
 r=await ev(()=>{load({seats:90});const plain=(convene(),/on trial/.test($('dlg').textContent));$('dlg').close();runConvention();const marks=/had the draft/.test($('dlg').textContent);return [plain,marks]});T('someone who never had one sees none of that',!r.some(Boolean),r);await ev(()=>{S.picks=0;$('dlg').close()});
 
 /* ---- saves ---- */
-r=await ev(old=>Object.keys(old).filter(v=>!['v40','v42'].includes(v)).flatMap(v=>{const g=S=clean(old[v]);step(1);S.pending=false;S.picks=0;paint();return g.trial===null&&g.seats===old[v].seats&&!onTrial()?[]:[v]}),OLD);T('older saves open, with nothing on trial',!r.length,r);
+r=await ev(old=>Object.keys(old).filter(v=>!['v40','v42','v43'].includes(v)).flatMap(v=>{const g=S=clean(old[v]);step(1);S.pending=false;S.picks=0;paint();return g.trial===null&&g.seats===old[v].seats&&!onTrial()?[]:[v]}),OLD);T('older saves open, with nothing on trial',!r.length,r);
 r=await ev(old=>['v38','v39'].map(v=>{S=clean(old[v]);S.brief=null;return [S.seats,trialDue()].join()}),OLD);T('and a game between 40 and 80 seats is offered one',r.join()==='53,true,72,true',r);
-r=await ev(old=>['v40','v42'].map(v=>{S=clean(old[v]);return [S.trial,!!onTrial(S),trialDue()].join()}).join(' '),OLD);T('saves from 1.4.0 and 1.4.2 keep their draft on trial',r==='round,true,false round,true,false',r);
+r=await ev(old=>['v40','v42','v43'].map(v=>{S=clean(old[v]);return [S.trial,!!onTrial(S),trialDue()].join()}).join(' '),OLD);T('saves from 1.4.0, 1.4.2 and 1.5.0 keep their draft on trial',r==='round,true,false round,true,false bird,true,false',r);
 r=await ev(old=>{S=clean(old.v42);return JSON.stringify([S.vacant,S.subs])===JSON.stringify([old.v42.vacant,old.v42.subs])&&S.subs.length===1},OLD);T('and one from 1.4.2 keeps the minister who was brought in',r);
+r=await ev(old=>{const o=old.v43,keep=g=>JSON.stringify(['seats','terms','cab','subs','vacant','partner','deal','trial'].map(k=>g[k])),was=keep(o);S=clean(o);const a=keep(S)===was,b=[o.seats,o.terms,o.cab.length,o.subs.length].join();step(1);setTab('cab');paint();return [b,a,keep(S)===was,onTrial()?.id,sources().some(x=>/ on trial$/.test(x[0])),$('cabTitle').textContent]},OLD);T('and one from 1.5.0 opens with its seats, terms, cabinet and draft as they were',r.join('|')==='44,7,3,1|true|true|bird|true|Cabinet: 3 of 3 seats filled',r);
 r=await ev(()=>['stamp','nope',7,{},['pencil'],'bird'].map(trial=>clean({...JSON.parse(JSON.stringify(fresh())),trial}).trial));T('only a real draft is kept from a save',r.slice(0,5).every(x=>x===null)&&r[5]==='bird',r);
 
 /* ---- by hand, on each kind of screen ---- */
