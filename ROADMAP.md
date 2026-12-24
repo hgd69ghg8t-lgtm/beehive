@@ -123,7 +123,7 @@ To run them again: `node tests/pacing.js`, or `node tests/habits.js` for five st
 | Where | What |
 |---|---|
 | Chromium | Every test, on every pull request |
-| Firefox and WebKit | 56 checks each, on version 1.1.0. WebKit is the engine inside Safari, but it isn't Safari |
+| Firefox and WebKit | 56 checks each, on version 1.2.0. WebKit is the engine inside Safari, but it isn't Safari |
 | A real iPhone | Versions 29 and 30, and the 1.0.0 beta on an iPhone 17 Pro, by the owner |
 | A real Android phone | Version 30, by the owner, and the 1.0.0 beta |
 | A real Mac | The 1.0.0 beta |
@@ -151,6 +151,8 @@ The browser holds four more things beside the save, each named after it: `-last`
 **People have titles, not names.** Write the Backbencher or the Other Leader, never an invented name. Headlines drop “The”. The ids and names in the code, such as `BUSTER` and `HUGH`, stay as they are.
 
 **Bills, the partner and the Other Leader.** The words are in `BILLS`, `BUSTER` and `LINES` in `src/tales.js`, and the numbers in `BILL`, `FAVOUR` and `HUGH`. They're saved as `S.bill`, `S.give` and `S.line`, and all three are cleared by an election. `S.card` is the last part whose card has been read. The Diary Secretary never answers a bill or a partner.
+
+**The building.** `drawHive()` in `src/game.js` draws it, measured from a photo taken on the forecourt. Every level keeps 16 windows, because the lights count them. The legacy picture copies the same shapes, so use only plain fills, lines and the `round` shading. `tests/building.js` checks both.
 
 **Topical headlines,** in `TOPICAL` in `src/content.js`. A situation can be familiar, but change every name, number and object. Balance the government with The Other Lot. Leave out anything where people were hurt, lost work or were singled out for who they are.
 
@@ -188,8 +190,7 @@ The browser holds four more things beside the save, each named after it: `-last`
 ## What's next
 
 1. **Feedback on version 1.0.0.** Fix anything broken as it turns up. After two weeks, read all of it and choose what to change.
-2. **A squarer Beehive.** Redraw the building with the ridged, square edges of the real one, in the same style and colours. There's a draft, not yet approved. It gets its own release.
-3. **Ideas not yet agreed,** below.
+2. **Ideas not yet agreed,** below.
 
 For later play tests, [PLAYTEST.pdf](PLAYTEST.pdf) is the guide. It passes if a new player can say what to do next, and why, without help.
 

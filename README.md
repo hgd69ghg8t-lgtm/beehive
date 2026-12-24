@@ -25,10 +25,15 @@ It's free, and it saves as you go here too. The two versions keep separate saves
 
 ## Hot off the photocopier
 
-**Version 1.1.0: Change of Address**
+**Version 1.2.1**
 
-- On an iPhone or iPad, Beehive can live on your Home Screen, with an icon of its own. Safari can delete a game that's been left alone for a week, so the game now warns you, and helps you move out.
-- The small Beehives, in Settings and on the tabs, now look like the Beehive. Nobody was consulted.
+- On phones, the welcome shows all of its last picture, and the box for your name has its bottom edge back. Both had been cut to find savings.
+- Everyday news now has a green label. Red is kept for news that's breaking, or says it is.
+
+**Version 1.2.0: Building Consent**
+
+- The Beehive has been redrawn from a photo of the real one, with square ledges, fins and a proper roof. It's still round.
+- The balcony has gone. Nobody can say who approved it.
 
 Earlier releases are in the [change log](CHANGELOG.md).
 
