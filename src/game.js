@@ -196,6 +196,12 @@ const boostX=()=>(S.urg>0?3:1)*(S.fever>0?7:1)*(S.plan>0?ANN.planX:1);
 function clickVal(){
   const m=mults();return (m.cm+m.cp*baseFps())*m.fx.click*boostX();
 }
+// The Minister for Automatic Doors stamps five times a second. Whatever multiplies your own stamping multiplies theirs, but only up to five times over.
+// With no limit, Farmers, Stationery, the DIY Budget and the stamp clause stacked to 225 times, and one minister out-stamped all fourteen floors by hundreds to one
+const DOORS={n:5,most:5};
+function doorsVal(){
+  const m=mults();return (m.cm+m.cp*baseFps())*Math.min(m.fx.click,DOORS.most)*boostX()*DOORS.n;
+}
 // Waited half an hour for a floor you have never opened? The Treasury starts to chip in, up to 99%,
 // and helps you reopen the three floors on the way to it
 const topUp=()=>S.wait<TOPUP.after?0:Math.min(.99,Math.floor(100*(1-10**(-(S.wait-TOPUP.after)/TOPUP.tenfold)))/100);
@@ -216,7 +222,7 @@ function result(patch,o){ // "+12 a second", or whatever else changes
   return Math.abs(d)>f*1e-9&&d?`${d<0?"\u2212":"+"}${rateFmt(Math.abs(d),true)} a second`:Math.abs(e)>c*1e-9&&e?`${e<0?"\u2212":"+"}${rateFmt(Math.abs(e),true)} per stamp`:fxShort(o);
 }
 const reformGives=u=>result({ups:[...S.ups,u.id]},u.fx);
-const ministerGives=m=>m.id==="auto"?`+${rateFmt(clickVal()*5,true)} a second`:m.fx?result({cab:[...S.cab,m.id]},m.fx):"Works by itself";
+const ministerGives=m=>m.id==="auto"?`+${rateFmt(doorsVal(),true)} a second`:m.fx?result({cab:[...S.cab,m.id]},m.fx):"Works by itself";
 const projectGives=i=>result({works:S.works.map((w,k)=>k===i?w+1:w),moods:S.moods.map((m,k)=>Math.min(100,Math.max(0,m+(k===i?REG.thanks:-REG.envy))))},REGIONS[i].fx);
 function canPass(list){let left=S.forms,n=0;for(const u of list){const c=upCost(u);if(c>left)break;left-=c;n++}return list.slice(0,n)} // all together, cheapest first
 function electionDeal(g,snap=false){ // [what, now, after]
@@ -1375,7 +1381,7 @@ function nextStop(){
 let work=0;
 function staffWork(dt){ // ministers who do things for you
   const has=id=>S.cab.includes(id)&&here(id);if(!S.cab.length||S.ch==="chairs")return;
-  if(has("auto"))earn(clickVal()*5*skill("auto")*dt);
+  if(has("auto"))earn(doorsVal()*skill("auto")*dt);
   if(S.brief!==null&&S.brief!=="talks"){S.briefAge+=dt;if(has("diary")&&!OWN.includes(S.brief)&&(S.brief==="ask"?!S.relaxed&&S.askT<=2:S.briefAge>=10)){const v=o=>o.g?(o.g[0].a||0)/2+(o.g[1].a||0)/2:o.a||0,o=brief().o,k=S.brief==="ask"?1:typeof S.brief==="string"||v(o[0][1])>=v(o[1][1])?0:1;if(priceOf(o[k][1])<=S.forms)answer(k)}} // waits, without a word, until you can afford the answer. Its button says how much more it needs
   if((work+=dt)<1)return;work=0;
   if(has("deleg"))passAll(true);
