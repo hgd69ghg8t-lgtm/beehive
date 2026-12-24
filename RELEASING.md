@@ -52,7 +52,7 @@ Versions are **major.minor.fix**. When a release fits two rows, use the higher o
 5. **Owner plays it,** then merges.
 6. **Check the live game** once it has published: it loads, shows the new version, and an existing save still opens.
 
-That's the whole release. GitHub Pages publishes `main`, so there are no tags or GitHub releases. Offline players download `index.html` from the readme.
+That's the whole release. GitHub Pages publishes `main`, so there are no tags or GitHub releases. Players only get the online game: there's no download to offer or keep up to date.
 
 ## Beta
 
