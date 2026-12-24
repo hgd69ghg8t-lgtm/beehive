@@ -4,7 +4,7 @@ How the game works now, why it works that way, and what's next. What changed in 
 
 ## How it works now
 
-One HTML file that needs no internet. It's on GitHub Pages, and players can download it to play offline. The only other file players get is `apple-touch-icon.png`, the Home Screen icon, and the game works without it.
+One HTML file, played online on GitHub Pages. There's no version to download. The only other file players get is `apple-touch-icon.png`, the Home Screen icon, and the game works without it.
 
 | What's in it | How many |
 |---|---|
@@ -217,7 +217,7 @@ None of these is agreed. The owner picks. Each should replace something, not add
 | **A reason to keep governing** | In simulated games, active players finish soonest by calling every election the moment they can. Staying past 11 minutes should sometimes pay | Not sized |
 | **A choice when you catch a kererū** | Now it's a sack of papers or a productive mood, by luck. You'd pick | Not sized |
 | **Dress the Beehive** | Flags, lights and seasonal decorations, earned through honours | Medium |
-| **Today's order paper** | One small challenge a day, picked from the date, so it works offline. Missing a day costs nothing | Small |
+| **Today's order paper** | One small challenge a day, picked from the date, so it needs no server. Missing a day costs nothing | Small |
 | **The scrapbook** | Headlines, quotes and incidents you've seen, with gaps for the ones you haven't | Small |
 | **Personal bests** | Fastest first election, biggest win, longest government, kept on the device | Small |
 | **An app store version, or leaderboards** | It can already go on a Home Screen. Leaderboards would need a server | Not sized |
