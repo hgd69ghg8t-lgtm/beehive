@@ -4,6 +4,10 @@ Every release from version 22, newest first. "What's new" in the game shows only
 
 **We've changed how we number releases.** They used to be counted, up to version 31. The release after that is 1.0.0. The first number goes up when the game plays differently, the second when there's something new, and the third for fixes.
 
+## Version 1.4.1
+
+- On an iPhone's Home Screen, turning the phone or popping out of the game could leave only the Beehive working. Everyone else is back at their desks.
+
 ## Version 1.4.0: Consultation Draft
 
 - At 40 seats, halfway to your first clause, you can put one on trial. Pick one of three. Submissions have closed.

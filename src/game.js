@@ -796,7 +796,7 @@ function show(html,cb,forced=false,o={}){
 let pinned=null,swipeY=0;
 function keepStill(){
   const on=$("dlg").open||S.tut===0&&!$("coach").hidden;if(on===(pinned!==null))return;
-  if(on)pinned=scrollY;
+  if(on)pinned=phone?0:scrollY; // see level()
   document.documentElement.classList.toggle("held",on);
   if(!on){const y=pinned;pinned=null;if(scrollY!==y)scrollTo({top:y,behavior:"instant"})}
 }
@@ -1638,7 +1638,7 @@ let broken=null,stumbles=0; // broken: what went wrong, once the game has stoppe
 const stopped=()=>show(`<h2>The game has stopped</h2><p>Something went wrong, and it isn't your fault. The game has stopped, so it can't save over the game you had. ${savedText()}</p><p style="margin-top:8px">Loading the page again usually puts it right. If it keeps happening, please tell us what you were doing, with Tell the Beehive in Settings.</p><p style="margin-top:8px">What went wrong: ${esc(broken)}</p>
  <button class="opt" data-x="r"><b>Load the page again</b></button><button class="opt" data-x="copy"><b>Save a copy first</b>A file of your game as it is now.</button>`,x=>{if(x==="copy"){download(JSON.stringify(S),"beehive-save");toast(COPIED)}else location.reload()},true);
 function loop(){
-  if(paused||broken||asleep())return;
+  level();if(paused||broken||asleep())return;
   try{
     const now=Date.now(),dt=Math.max(0,(now-last)/1000);last=now;
     if(dt>120)away(dt);else if(dt>0&&(!eve||eve.done))step(dt); // the new term starts once every region is in
@@ -1718,6 +1718,12 @@ function shape(){
 const reshape=()=>{const was=phone+""+side;shape();if(was!==phone+""+side){paint();tour()}};
 addEventListener("resize",reshape);for(const q of [PHONE,SIDE])q.addEventListener("change",reshape); // Firefox and Safari can send "resize" before the queries above have caught up
 for(const ev of ["resize","scroll"])addEventListener(ev,()=>{if(!$("coach").hidden)tour()},{passive:true});
+// A phone's page never scrolls, but an iPhone can leave it scrolled by the height of the clock: after it's turned and turned back, or when you come back to a game on the Home Screen.
+// It looks right, but every tap lands that far from the finger, so only something as big as the Beehive still works. This puts it back, unless it moved to make room for the keyboard or for a zoom
+function level(){
+  const v=window.visualViewport;if(!phone||!(scrollX||scrollY||v?.offsetLeft||v?.offsetTop)||(v?.scale||1)>1.01||document.activeElement?.matches("#pmNew,#pmSet"))return;
+  scrollTo({left:0,top:0,behavior:"instant"});
+}
 const groundWatch=new ResizeObserver(ground);groundWatch.observe($("scene"));groundWatch.observe($("hive")); // the buttons below can change height too
 $("vol").oninput=e=>{S.vol=e.target.value/100;paint()};$("vol").onchange=()=>{if(S.vol)S.loud=S.vol;sound("ribbon");save()};
 flip("spk",()=>{S.vol=S.vol?0:S.loud;sound("ribbon")});

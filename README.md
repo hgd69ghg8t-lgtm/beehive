@@ -20,6 +20,10 @@ Nothing to download, and it saves as you go. Click the Beehive. You're the Prime
 
 ## Hot off the photocopier
 
+**Version 1.4.1**
+
+- On an iPhone's Home Screen, turning the phone or popping out of the game could leave only the Beehive working. Everyone else is back at their desks.
+
 **Version 1.4.0: Consultation Draft**
 
 - At 40 seats, halfway to your first clause, you can put one on trial. Pick one of three. Submissions have closed.
