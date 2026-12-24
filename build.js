@@ -8,6 +8,7 @@ function page(beta=false){
   if(beta){
     js=put(js,"const BETA=false,","const BETA=true,");
     html=put(put(html,"<title>",'<meta name="robots" content="noindex">\n<title>Beta: '),'<div class="tally">','<div class="tally"><b class="beta">Beta</b>');
+    html=put(put(html,'href="apple-touch-icon.png"','href="../apple-touch-icon.png"'),'content="Beehive"','content="Beehive Beta"'); // it shares the live game's icon, but not its name
   }
   new Function(js); // stop here if the script doesn't parse
   return put(put(html,"/*STYLE*/",css),"/*SCRIPT*/",js);

@@ -4,7 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Beehive: an idle game of government</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M4 29h24v-4H4zM7 23h18l-1-6H8zM9 15h14l-2-6H11zM13 7h6l-1-4h-4z' fill='%231E5A49'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M10 3h12v2h4l2 6H4l2-6h4zM5 13h22l2 5.5H3zM3 20.5h26V29h-6v-6h-5v6H3z' fill='%231E5A49'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Beehive">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <style>
 /*STYLE*/</style>
 </head>
@@ -17,6 +20,7 @@
     <li><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="11" cy="10" r="5"/><path d="M2 27c0-7 4-10 9-10s9 3 9 10z"/><path d="M24 10v4h-4v4h4v4h4v-4h4v-4h-4v-4z" transform="translate(-2 0)"/></svg><span><b>Hire staff</b> who stamp for you</span></li>
     <li><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 14h22v14H5zM9 17v2h14v-2zM11 3h10v9H11z"/></svg><span><b>Win elections</b> with your papers</span></li>
   </ol>
+  <button class="bring" id="coBring" hidden><b>Bring your government with you</b><span>Open the copy you saved in Safari.</span></button>
   <div class="cobar" id="coBar" hidden><div><i id="coFill"></i></div><b id="coBarT"></b></div>
   <div class="named" id="coName" hidden><label for="pmNew">What's your name, Prime Minister?</label><input id="pmNew" maxlength="24" autocomplete="off" spellcheck="false" enterkeyhint="done" placeholder="Leave blank to stay anonymous"></div>
   <div class="cofoot"><span id="coN"></span><button id="coSkip"></button><button id="coGo"></button></div>
@@ -64,7 +68,7 @@
     <button class="nx" id="nx" hidden><span class="nxl">Next</span><span class="nxm"><b id="nxT"></b><span id="nxN"></span></span><i id="nxB"></i></button>
     <button class="stampb" id="stampB" aria-label="Stamp a paper"><svg class="ti" viewBox="0 0 32 32" aria-hidden="true"><path d="M12 4h8v7l-2 5h7v6H7v-6h7l-2-5zM7 25h18v3H7z"/></svg></button>
     <div class="tabs" id="tabs" role="tablist" aria-label="Main">
-      <button role="tab" id="t-home" data-tab="home" aria-controls="p-home" hidden><svg class="ti" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 29h24v-4H4zM7 23h18l-1-6H8zM9 15h14l-2-6H11zM13 7h6l-1-4h-4z"/></svg>Beehive<em class="dot" id="homeN" hidden><b id="homeS"></b><span class="sr">, a briefing is waiting</span></em></button>
+      <button role="tab" id="t-home" data-tab="home" aria-controls="p-home" hidden><svg class="ti" viewBox="0 0 32 32" aria-hidden="true"><path d="M10 3h12v2h4l2 6H4l2-6h4zM5 13h22l2 5.5H3zM3 20.5h26V29h-6v-6h-5v6H3z"/></svg>Beehive<em class="dot" id="homeN" hidden><b id="homeS"></b><span class="sr">, a briefing is waiting</span></em></button>
       <button role="tab" id="t-hire" data-tab="hire" aria-controls="p-hire"><svg class="ti" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 5h24v6H4zM4 13h24v6H4zM4 21h24v6H4z"/></svg>Floors</button>
       <button role="tab" id="t-ups" data-tab="ups" aria-controls="p-ups"><svg class="ti" viewBox="0 0 32 32" aria-hidden="true"><path fill-rule="evenodd" d="M7 3h13l6 6v20H7zm4 10v3h11v-3zm0 6v3h11v-3z"/></svg>Reforms<em class="dot" id="upsN" hidden><span class="sr">, some ready to pass</span></em></button>
       <button role="tab" id="t-gov" data-tab="gov" aria-controls="subs"><svg class="ti" viewBox="0 0 32 32" aria-hidden="true"><circle cx="10" cy="11" r="5"/><circle cx="22" cy="11" r="5"/><path d="M1 28c0-7 4-10 9-10s9 3 9 10zM21 28c0-4-1-7-3-9 1-1 3-1 4-1 5 0 9 3 9 10z"/></svg>Government<em class="dot" id="govN" hidden><span class="sr">, something is waiting</span></em></button>
@@ -134,7 +138,7 @@
       <div class="plate">
         <label for="pmSet">Prime Minister <svg class="pen" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 14l1-4 8-8 3 3-8 8z" fill="currentColor"/></svg></label>
         <input id="pmSet" aria-label="Prime Minister's name" maxlength="24" autocomplete="off" spellcheck="false" enterkeyhint="done" placeholder="Your name">
-        <svg viewBox="0 0 54 46" aria-hidden="true"><path d="M26 1v6" stroke="#10292B" stroke-width="1.5"/><path d="M18 7h18l5 9H13z" fill="#8C4A33"/><path d="M13 18h28l1.5 5h-31zM11 25h32l1.5 5h-35zM9 32h36l1 4H8z" fill="#C9C3B4"/><path d="M5 38h44v7H5z" fill="#1E5A49"/><path d="M9 40h5v5H9zM20 40h5v5h-5zM36 40h5v5h-5z" fill="#F5BE1E"/></svg>
+        <svg viewBox="82 180 860 672" aria-hidden="true"><path d="M244 392A331.3 72.8 0 0 1 780 392L904 650A484.5 72.8 0 0 0 120 650zM108 656A499.4 77.6 0 0 1 916 656L916 836L108 836z" fill="#10292B"/><path d="M592.7 625A499.4 77.6 0 0 1 750.3 633.4L750.3 836L592.7 836z" fill="#F5BE1E"/><path d="M108 634h25.7v202h-25.7zM257.3 634h32.8v202h-32.8zM413.5 634h35.6v202h-35.6zM574.9 634h35.6v202h-35.6zM733.9 634h32.8v202h-32.8zM890.3 634h25.7v202h-25.7zM200 462A385.7 72.8 0 0 1 824 462L856 546A425.2 72.8 0 0 0 168 546zM128 584A474.7 72.8 0 0 1 896 584L936 670A524.1 72.8 0 0 0 88 670z" fill="#C9C3B4"/><path d="M322 212A234.9 38.8 0 0 1 702 212L722 260A259.6 38.8 0 0 0 302 260z" fill="#743B29"/><path d="M236 256A341.2 63.1 0 0 1 788 256L830 372A393.1 63.1 0 0 0 194 372z" fill="#8C4A33"/><path d="M194 371A393.1 65.5 0 0 1 830 371L804 407A360.9 65.5 0 0 0 220 407z" fill="#5E2F20"/></svg>
       </div>
       <div class="snd">
         <button class="spk" id="spk" role="switch" aria-label="Sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="f" d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="o" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="x" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
@@ -143,7 +147,7 @@
       <div class="keep" id="keep">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h13l3 3v13H4z"/><path d="M8 4v5h7V4M7 20v-7h10v7"/></svg>
         <div><b id="keepT"></b><small id="keepS"></small></div>
-        <div class="kb"><button id="exp">Save a copy</button><button id="imp">Open a copy</button></div>
+        <div class="kb"><button id="exp">Save a copy</button><button id="imp">Open a copy</button><button id="homeB" hidden>Keep it on your Home Screen</button></div>
       </div>
       <input type="file" id="file" accept=".json,.txt,application/json,text/plain" aria-label="Saved copy" hidden>
       <a class="tell" id="formB" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v12H11l-5 4v-4H3z"/><path d="M8 9.5h8M8 13h5"/></svg><span><b>Tell the Beehive</b><small id="formT">Bugs, ideas, feedback or a better joke. We read it all.</small><span class="sr">Opens in a new tab.</span></span></a>
