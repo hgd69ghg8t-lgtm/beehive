@@ -64,6 +64,13 @@ jobs.push(async()=>{const p=await open({},{},c=>c.clock.install()),ev=f=>p.evalu
  T('a question waits while the tab is hidden, and so does its bar',was[0]==='Question 1 of'&&r[0]===was[0]&&r[1]==='paused',[was,r]);
  await hide(p,false);await p.clock.runFor(9000);r=[await now()];await p.clock.runFor(1500);r.push(await now());
  T('back on screen it has the ten seconds that were left',r[0][0]===was[0]&&r[0][1]==='running'&&r[1][0]==='Out of time',r);await p.context().close()});
+/* 7: however much shortens it, urgency takes 30 seconds to be ready again, and its bar counts them down */
+jobs.push(async()=>{const p=await open(),r=await p.evaluate(()=>{Object.assign(S,{cab:['house'],exp:{house:5},laws:['pencil','mind'],talks:null,ch:null,trip:[],urg:0,urgCd:0,apv:60,nextMove:1e9});setTab('hire');paint();
+  const o={cd:fx().urgCd,sum:FX0.urgCd+seasoned('house').urgCd+CLAUSES.find(c=>c.id==='mind').fx.urgCd},a=S.apv;$('urgency').click();o.wait=S.urgCd;o.cost=a-S.apv>0;const b=S.apv;$('urgency').click();paint();
+  Object.assign(o,{again:b-S.apv,off:$('urgency').disabled,bar:URG_BAR.style.transform,says:$('urgencyT').textContent});for(let i=0;i<150;i++)step(.1);paint();o.half=[URG_BAR.style.transform,$('urgencyT').textContent];
+  for(let i=0;i<151;i++)step(.1);paint();o.end=[URG_BAR.style.transform,$('urgency').disabled];return o});
+ T('a Leader of the House of five terms and the clause would make it ready at once: it takes 30 seconds',r.sum<=0&&r.cd===30&&r.wait===30&&r.cost&&r.again===0&&r.off,r);
+ T('and the bar counts them down',r.bar==='scaleX(1)'&&r.says==='Ready in 30s'&&r.half.join()==='scaleX(0.5),Ready in 15s'&&r.end.join()==='scaleX(0),false',r);await p.context().close()});
 /* 5: every box you can leave shows its way out without scrolling, at every phone size, sideways too, and on a desktop, at every text size */
 const SIZES=[[320,568],[360,640],[390,664],[390,844],[430,932]],ALL=[...SIZES,...SIZES.map(([w,h])=>[h,w-(w>=390?48:0)]),[1280,800],[1366,600]];
 const BOXES={'Why? papers':()=>whyForms(),'Why? approval':()=>whyApv(),'Announce something':()=>annMenu(),'Call an election?':()=>{S.age=TERM.call;S.term=1e14;S.camp=null;callElection()},'Go to the polls?':()=>{S.camp=0;callElection()},
