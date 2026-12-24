@@ -3529,13 +3529,16 @@ function mine(){
 }
 // Nothing runs or saves in a paused tab, so this box has to stay. A browser lets a second or third Escape close any box, and carryOn() puts it straight back
 const elsewhere=()=>show('<h2>Playing in another tab</h2><p>This tab is paused so the two do not overwrite each other. Your progress is safe.</p><button class="opt" data-x="r"><b>Play here instead</b></button>',()=>location.reload(),true);
+// A tab left hidden for two minutes counts as away, just as a closed one does. Its clock stops there, and the gap is settled when you come back.
+// It used to carry on at full speed for as long as the tab stayed open, which made every reform for time away pointless on a computer
+let last=Date.now(),hidAt=last;
+const asleep=()=>document.hidden&&Date.now()-hidAt>120000;
 function save(){
-  if(!mine())return;S.t=Date.now();
-  try{localStorage.setItem(KEY,JSON.stringify(S));canSave=true;savedAt=S.t}catch{canSave=false;if(!warned){warned=true;toast("This browser is blocking saves. Save a copy from Settings.")}}
+  if(!mine())return;const now=Date.now();S.t=asleep()?last:now; // an idle tab's clock has stopped, and the save says when, in case the tab is closed before you come back
+  try{localStorage.setItem(KEY,JSON.stringify(S));canSave=true;savedAt=now}catch{canSave=false;if(!warned){warned=true;toast("This browser is blocking saves. Save a copy from Settings.")}}
 }
-let last=Date.now();
 function loop(){
-  if(paused)return;
+  if(paused||asleep())return;
   const now=Date.now(),dt=Math.max(0,(now-last)/1000);last=now;
   if(dt>120)away(dt);else if(dt>0&&(!eve||eve.done))step(dt); // the new term starts once every region is in
   if(!document.hidden){fall();weather(dt);paint();tour();mentionForm()}
@@ -3637,7 +3640,7 @@ $("file").onchange=async e=>{
 };
 $("wipe").onclick=()=>show(`<h2>Start over?</h2><p>This erases your seats, honours and papers in this browser. It can't be undone.</p><button class="opt" data-x="y"><b>Erase and start over</b></button><button class="opt" data-x="n"><b>Keep my game</b></button>`,x=>{
   $("dlg").close();if(x==="y"){const {vol,loud,big,contrast,sky,relaxed,paper,num,told,quick}=S;S=Object.assign(fresh(),{vol,loud,big,contrast,sky,relaxed,paper,num,told,quick});toasts.length=0;tourAt=tip=back=null;replay=naming=false;lights();tray();setTab(phone?"home":"hire");save();toast("New government sworn in.")}},false,{sure:true});
-addEventListener("pagehide",save);document.addEventListener("visibilitychange",()=>{if(document.hidden)save();else mine()});
+addEventListener("pagehide",save);document.addEventListener("visibilitychange",()=>{if(document.hidden){hidAt=Date.now();save()}else mine()});
 
 try{localStorage.setItem(TAB,ME)}catch{}
 drawHive();drawChamber();buildLists();drawMap();drawWeather();
