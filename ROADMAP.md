@@ -114,9 +114,9 @@ To run them again: `node tests/pacing.js`, or `node tests/habits.js` for five st
 | Chromium | Every test, on every pull request |
 | Firefox and WebKit | 56 checks each, on version 1.0.0. WebKit is the engine inside Safari, but it isn't Safari |
 | A real iPhone | Versions 29 and 30, and the 1.0.0 beta on an iPhone 17 Pro, by the owner |
-| A real Android phone | Version 30, by the owner |
-| A real Mac | Not recorded yet |
-| The 1.0.0 beta | The owner said testing was finished on 24 December 2026. Still to record: which devices, how many new players, and what they found |
+| A real Android phone | Version 30, by the owner, and the 1.0.0 beta |
+| A real Mac | The 1.0.0 beta |
+| New players | Three tried the 1.0.0 beta. No problems, the owner said on 24 December 2026 |
 
 ## Rules that are easy to break
 
@@ -170,7 +170,7 @@ They hold these by id, so never rename or reuse one: reforms, ministers, partner
 
 1. **Version 1.0.0, “Matters Arising”.** Governments that can fall, briefings that come back, results region by region, and a second half with its own ideas. It's finished on the branch `next` and in beta. Before it goes to `main`:
    - The beta runs for seven days with only fixes, until about 2 pm on 31 December 2026.
-   - What testing found is written into [What's been checked](#whats-been-checked).
+   - Testing is done: an iPhone, an Android phone, a Mac and three new players, with no problems.
    - The owner plays it, merges it, tags it `v1.0.0` and publishes the GitHub release.
 2. **Two weeks after that,** read the feedback and choose what to fix.
 3. **A squarer Beehive.** Redraw the building with the ridged, square edges of the real one, in the same style and colours. There's a draft, not yet approved. It gets its own release.
