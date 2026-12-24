@@ -80,6 +80,20 @@ jobs.push(async()=>{let r;const c=await b.newContext({viewport:{width:1280,heigh
 jobs.push(async()=>{let r;const c=await b.newContext({viewport:{width:1280,height:800}});await c.addInitScript(browser);await c.addInitScript(()=>{ASK.kept=true});const p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));await p.goto(GAME);
  await p.evaluate(([k,s])=>{Storage.prototype.setItem.call(localStorage,k,JSON.stringify({...s,t:Date.now()}));Storage.prototype.setItem=()=>{}},[SAVE,{...OLD['v28-promise'],card:5}]);await p.reload();await p.waitForTimeout(300);
  r=await vote(p);T('a browser that already keeps it is not asked at all',r[0]===1&&r[1]===0&&r[2]===null,r);await c.close()});
+/* when the game itself goes wrong */
+jobs.push(async()=>{let r;const c=await b.newContext({viewport:{width:1280,height:800},acceptDownloads:true}),p=await c.newPage(),ev=f=>p.evaluate(f),oops=[];p.on('pageerror',e=>oops.push(e.message));await p.goto(GAME);
+ await p.evaluate(([k,s])=>{Storage.prototype.setItem.call(localStorage,k,JSON.stringify({...s,t:Date.now()}));Storage.prototype.setItem=()=>{}},[SAVE,{...OLD['v28-promise'],card:5,pm:'Aroha'}]);await p.reload();await p.waitForTimeout(300);
+ const box=()=>ev(()=>$('dlg').open?[...$('dlg').children].map(e=>e.innerHTML.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim()).join(' | '):''),kept=()=>ev(()=>JSON.parse(localStorage.getItem('beehive-save-v1')).pm);
+ r=await ev(async()=>{const st=step,all=S.all;let n=0;step=dt=>{if(!n++)throw Error('a stumble');st(dt)};await new Promise(r=>setTimeout(r,700));step=st;return [n>3,S.all>all,$('dlg').open,broken]});
+ T('one stumble in the game is let go, and it carries on',r[0]&&r[1]&&!r[2]&&r[3]===null,r);
+ await ev(async()=>{save();step=()=>{throw Error('the floor <b>gave</b> way')};await new Promise(r=>setTimeout(r,700))});r=await box();
+ T('if it keeps going wrong the game stops and says so, with what went wrong',/^The game has stopped \| Something went wrong, and it isn't your fault\. The game has stopped, so it can't save over the game you had\. Saved (just now|\d+ seconds ago), in this browser\. \| Loading the page again usually puts it right\. If it keeps happening, please tell us what you were doing, with Tell the Beehive in Settings\. \| What went wrong: the floor &lt;b&gt;gave&lt;\/b&gt; way \| Load the page again \| Save a copy first A file of your game as it is now\.$/.test(r),r);
+ r=await ev(()=>{S.pm='Changed since';save();dispatchEvent(new Event('pagehide'));return JSON.parse(localStorage.getItem('beehive-save-v1')).pm});T('it stops saving, so the game you had is not written over',r==='Aroha',r);
+ for(let i=0;i<4;i++)await p.keyboard.press('Escape');await p.waitForTimeout(200);T('the box cannot be closed, because nothing behind it is running',/^The game has stopped/.test(await box()));
+ const [d]=await Promise.all([p.waitForEvent('download'),p.click('dialog [data-x=copy]')]);await d.saveAs('stopped.json');r=[d.suggestedFilename(),JSON.parse(require('fs').readFileSync('stopped.json','utf8')).pm];
+ T('"Save a copy first" gives you the game as it is now, and the box stays',/^beehive-save-\d{4}-\d\d-\d\d\.json$/.test(r[0])&&r[1]==='Changed since'&&/^The game has stopped/.test(await box()),r);
+ await Promise.all([p.waitForEvent('load'),p.click('dialog [data-x=r]')]);await p.waitForTimeout(300);r=await ev(()=>{const all=S.all;for(let i=0;i<5;i++)loop();return [S.pm,$('dlg').open,broken,S.all>=all]});
+ T('"Load the page again" brings back the game you had, running',r[0]==='Aroha'&&!r[1]&&r[2]===null&&r[3]&&await kept()==='Aroha',r);T('and none of it reaches the browser as an error',!oops.length,oops.slice(0,3));await c.close()});
 /* on a phone */
 for(const [w,h] of [[320,568],[390,844],[568,320]])jobs.push(async()=>{let r;const p=await open({},{viewport:{width:w,height:h},isMobile:true,hasTouch:true});await p.tap('#wipe');await p.tap('dialog [data-x=y]');
  r=await p.evaluate(()=>[0,1,2].map(big=>{S.big=big;looks();setTab('set');paint();const e=$('lastB'),c=e.getBoundingClientRect(),k=e.closest('.keep').getBoundingClientRect(),s=$('lastS').getBoundingClientRect();

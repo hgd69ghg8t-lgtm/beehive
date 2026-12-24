@@ -676,7 +676,7 @@ function pickLaw(){
 // Five clauses finish the game, and it ends once. Saves from when it took eight get their ending the next time they open
 function finish(){if(S.p1||S.picks||!S.done&&S.laws.length<FINISHED)return false;S.done=true;save();paint();ending();return true}
 // Whatever has to happen before play goes on: after opening a save, and after closing a box
-function carryOn(){if(paused){if(!$("dlg").open)elsewhere();return}if(S.picks)pickLaw();else if(S.pending)coalition();else if(!finish()&&!partCard()){fall();backNote()}}
+function carryOn(){if(broken){if(!$("dlg").open)stopped();return}if(paused){if(!$("dlg").open)elsewhere();return}if(S.picks)pickLaw();else if(S.pending)coalition();else if(!finish()&&!partCard()){fall();backNote()}}
 /* ---- legacy page ---- */
 const headlines=()=>LEGACY.filter(l=>l[0](S)).slice(0,5).map(l=>l[1](S));
 function drawLegacy(){
@@ -1564,14 +1564,22 @@ const elsewhere=()=>show('<h2>Playing in another tab</h2><p>This tab is paused s
 let last=Date.now(),hidAt=last;
 const asleep=()=>document.hidden&&Date.now()-hidAt>120000;
 function save(){
-  if(!mine())return;const now=Date.now();S.t=asleep()?last:now; // an idle tab's clock has stopped, and the save says when, in case the tab is closed before you come back
+  if(broken||!mine())return;const now=Date.now();S.t=asleep()?last:now; // an idle tab's clock has stopped, and the save says when, in case the tab is closed before you come back
   try{localStorage.setItem(KEY,JSON.stringify(S));canSave=true;savedAt=now}catch{canSave=false;if(!warned){warned=true;toast("This browser is blocking saves. Save a copy from Settings.")}}
 }
+// Nothing used to catch a mistake in the game's clock. It would go wrong ten times a second, half-finished each time, and keep saving the result over a good save.
+// Now three in a row stop the game and its saving, and a box says so. It can't be closed, because nothing behind it is running. One stumble is let go
+let broken=null,stumbles=0; // broken: what went wrong, once the game has stopped
+const stopped=()=>show(`<h2>The game has stopped</h2><p>Something went wrong, and it isn't your fault. The game has stopped, so it can't save over the game you had. ${savedText()}</p><p style="margin-top:8px">Loading the page again usually puts it right. If it keeps happening, please tell us what you were doing, with Tell the Beehive in Settings.</p><p style="margin-top:8px">What went wrong: ${esc(broken)}</p>
+ <button class="opt" data-x="r"><b>Load the page again</b></button><button class="opt" data-x="copy"><b>Save a copy first</b>A file of your game as it is now.</button>`,x=>{if(x==="copy")download(JSON.stringify(S),"beehive-save");else location.reload()},true);
 function loop(){
-  if(paused||asleep())return;
-  const now=Date.now(),dt=Math.max(0,(now-last)/1000);last=now;
-  if(dt>120)away(dt);else if(dt>0&&(!eve||eve.done))step(dt); // the new term starts once every region is in
-  if(!document.hidden){fall();weather(dt);paint();tour();mentionForm()}
+  if(paused||broken||asleep())return;
+  try{
+    const now=Date.now(),dt=Math.max(0,(now-last)/1000);last=now;
+    if(dt>120)away(dt);else if(dt>0&&(!eve||eve.done))step(dt); // the new term starts once every region is in
+    if(!document.hidden){fall();weather(dt);paint();tour();mentionForm()}
+    stumbles=0;
+  }catch(e){console.error(e);if(++stumbles>=3){broken=String(e&&e.message||e).slice(0,120);stopped()}}
 }
 
 /* ============ wiring ============ */
