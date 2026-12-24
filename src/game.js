@@ -377,9 +377,10 @@ const opinion=x=>{S.apv=Math.min(S.ch==="grump"?40:100,Math.max(5,S.apv+x))};
 
 let sheets=0,queued=false;
 function stamp(e){
+  if(phone&&!side&&tab!=="home")return; // the Beehive is on its own tab here, and that is where stamping is done
   if(S.ch==="hands"){if(!toasts.length&&!toasting)toast("No stamping by hand this term. That's the challenge.");return}
   const v=clickVal();earn(v);S.clicks++;S.tc++;sound("stamp");stampedAt=performance.now();
-  const far=phone&&!side&&tab!=="home",h=$("hive"),on=far?$("game"):$("scene"),r=on.getBoundingClientRect(),hr=(far?$("stampB"):h).getBoundingClientRect(),key=!e.clientX&&!e.clientY;
+  const h=$("hive"),on=$("scene"),r=on.getBoundingClientRect(),hr=h.getBoundingClientRect(),key=!e.clientX&&!e.clientY;
   h.classList.add("hit");clearTimeout(stamp.t);stamp.t=setTimeout(()=>h.classList.remove("hit"),70);
   const paper1=S.clicks===1; // the very first one, even with flying paper turned off
   if(paper1||S.paper&&sheets<24){
@@ -1086,7 +1087,6 @@ function paint(){
     const big=fmt(S.forms),r=rateFmt(rateWas||0),n=$("mhR");txt($("mhC"),big.length>13?fmt(S.forms,true):big);txt(n,rateWas?r.length>8?rateFmt(rateWas||0,true)+" a second":r+" papers a second":papers+" to spend");cls(n,"fast",bs.length); // yellow while something is speeding you up
     hid($("mhA"),!shown("apv"));txt($("mhV"),Math.round(S.apv)+"%");
     const ask=S.brief==="ask"&&!S.relaxed;hid($("homeN"),S.brief===null||tab==="home");txt($("homeS"),ask?Math.ceil(S.askT)+"s":"");cls($("homeN"),"secs",ask);
-    hid($("stampB"),S.tut>=0||side||tab==="home");
   }
   hid($("campN"),!phone||S.camp===null||S.tut>=0||!!S.talks);if(!$("campN").hidden)txt($("campN"),S.camp>0?`Campaign: polls open in ${clock(S.camp)}`:"It's polling day. Go when you're ready");
   hid($("boost"),!bs.length);txt($("boost"),bs.join(" and "));
@@ -1722,7 +1722,7 @@ function hold(el,fn,ms){el.addEventListener("pointerdown",e=>{
   holdT=setTimeout(()=>{held=true;holdI=setInterval(()=>fn(e),ms)},400);
 })}
 for(const ev of ["pointerup","pointercancel","blur"])addEventListener(ev,()=>{clearTimeout(holdT);clearInterval(holdI);if(held)holdT=setTimeout(()=>{held=false},300)}); // the click that ends a hold comes straight after letting go. Then the hold is over
-hold($("hive"),stamp,180);hold($("stampB"),stamp,180);$("stampB").onclick=e=>{if(!held||!e.detail)stamp(e)};
+hold($("hive"),stamp,180);
 $("hive").addEventListener("click",e=>{if(!held||!e.detail)stamp(e)});
 // after a mouse click, let go of the button so Space goes back to stamping
 document.addEventListener("click",e=>{if(e.detail&&!$("dlg").open)e.target.closest("button,summary,a")?.blur()});
@@ -1781,8 +1781,8 @@ function shape(){
   const p=PHONE.matches,s=p&&SIDE.matches;if(shapedW&&p===phone&&s===side)return;
   if(shapedW===innerWidth&&TOUCH)return; // a phone that keeps its width hasn't turned: that's only the keyboard
   shapedW=innerWidth;phone=p;side=s;const c=document.documentElement.classList;c.toggle("ph",p);c.toggle("side",s);
-  if(p){$("game").append($("campN"),$("nx"),$("stampB"),$("tabs"));$("mhI").append($("t-prog"),$("t-set"));$("mhA").append($("apvM"));$("elTerm").append($("term"),$("day"))}
-  else{$("top").append($("campN"),$("nx"),$("stampB"),$("tabs"));$("tabs").append($("t-prog"),$("t-set"));$("mrow").prepend($("apvM"));document.querySelector(".approval").append($("term"),$("day"))}
+  if(p){$("game").append($("campN"),$("nx"),$("tabs"));$("mhI").append($("t-prog"),$("t-set"));$("mhA").append($("apvM"));$("elTerm").append($("term"),$("day"))}
+  else{$("top").append($("campN"),$("nx"),$("tabs"));$("tabs").append($("t-prog"),$("t-set"));$("mrow").prepend($("apvM"));document.querySelector(".approval").append($("term"),$("day"))}
   (s?$("p-home"):$("scene")).append(document.querySelector(".desk"));
   $("t-home").hidden=!p;css($("coach"),"width","");fitSig="";tourEl=null;
   if(!p&&tab==="home")setTab("hire");

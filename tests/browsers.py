@@ -91,7 +91,7 @@ try:
     T('phone: the in-tray is over the Beehive, and clear of the buttons',J('(r=>r("tray").top<r("hive").bottom&&r("tray").bottom<=r("announce").top&&r("tray").top>r("aim").bottom)(i=>$(i).getBoundingClientRect())'))
     d.save_screenshot(k+'_phone_home.png')
     q('#mhA').click();time.sleep(.3);T('phone: boxes come up from the bottom',J('$("dlg").open&&Math.abs($("dlg").getBoundingClientRect().bottom-innerHeight)<2'));J('($("dlg").close(),0)')
-    q('#t-elect').click();n=J('S.clicks');q('#stampB').click();T('phone: stamp button',J('S.clicks')==n+1)
+    q('#t-elect').click();n=J('S.clicks');J('(document.activeElement.blur(),0)');q('body').send_keys(' ');T('phone: no stamping away from the Beehive',J('S.clicks')==n and J('![...document.querySelectorAll("button")].some(e=>e.id!=="hive"&&e.offsetParent&&/stamp a paper/i.test(e.getAttribute("aria-label")||""))'))
     d.set_window_size(844,470);time.sleep(.5);T('phone: sideways keeps the tab',J('phone&&side&&tab')=='elect' and J('$("scene").getBoundingClientRect().right<=$("p-elect").getBoundingClientRect().left+1&&Math.abs($("tabs").getBoundingClientRect().right-innerWidth)<2'));d.save_screenshot(k+'_phone_side.png')
     T('no script errors '+str(J('ERR')),J('ERR.length')==0)
 finally:

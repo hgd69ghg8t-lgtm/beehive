@@ -8,6 +8,7 @@ Every release from version 22, newest first. "What's new" in the game shows only
 
 - Coalition partners may now want a minister of their own in your cabinet. You can say no. They've already brought the chair.
 - On most phones held upright, the Beehive sits lower, closer to your thumb, and the in-tray pops up over it. The thumb was consulted.
+- On phones held upright, you now stamp on the Beehive and nowhere else. The spare stamp has gone back to Stationery.
 
 ## Version 1.5.0: Unnamed Sources
 

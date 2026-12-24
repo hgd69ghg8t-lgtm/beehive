@@ -87,6 +87,7 @@ Used when the screen is up to 900px wide or 500px tall. `shape()` in `src/game.j
 - **The page never moves.** Only lists and boxes scroll, and two fingers can always zoom.
 - **The Beehive is a tab,** called `home`, which computers don't have.
 - **Held upright, the in-tray pops up over the foot of the Beehive,** so the building can sit lower, within reach of a thumb. `popTray()` in `src/game.js` does it only when at least `PEEK` pixels of the building still show, or a little less during a campaign. Otherwise the in-tray stays where it was. The longest briefings scroll, so there's always some building to stamp. A press there only answers if it began on the in-tray, half a second after the last stamp and a second after the briefing landed, so one that lands under a busy thumb isn't answered by accident. After three seconds any press does.
+- **Held upright, stamping is done on the Beehive and nowhere else.** The other tabs had a stamp button of their own until 1.6.0. The space bar follows the same rule there. On a computer, or sideways, the Beehive is always in view, so nothing changes.
 - **The first screen shows the Beehive at dusk.** It's the building already on the page, with one window lit. Words go below it, or beside it sideways and on a computer.
 - **The walkthrough has three steps, not five.** Tips marked `dup` repeat the Next bar, so phones skip them.
 - **A shorter screen of the same width is the keyboard opening,** not the phone turning.
