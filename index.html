@@ -103,7 +103,7 @@ dialog h2,dialog p,.coach h2,.toast{overflow-wrap:anywhere}
 .choices span{display:block;font-weight:500;font-size:14px}
 .news{flex:none;background:var(--paper);color:var(--ink);font-weight:600;padding:9px 20px 6px;font-size:15px;min-height:52px;display:flex;align-items:center}
 .news span{transition:opacity .35s}
-.news b{flex:none;margin-right:11px;padding:4px 9px 1px;background:#A32A16;color:var(--paper);border-radius:2px;font-weight:900}
+.news b{flex:none;margin-right:11px;padding:4px 9px 1px;background:var(--leather);color:var(--paper);border-radius:2px;font-weight:900}
 .news.breaking{background:#A32A16;color:var(--paper)}.news.breaking b{background:var(--paper);color:#A32A16}
 
 .bird{position:absolute!important;z-index:5;width:96px;height:74px;padding:0;left:-110px;top:26%;animation:cross 15s linear forwards}
@@ -473,7 +473,7 @@ html:not(.ph) .toast{left:28%}
 .ph .coach{--foot:9px;transition:none;padding:13px 16px 9px;max-width:none;max-height:calc(100% - 16px)}.ph .ring{transition:none}.ph .ring.arrow::after{animation:none}.ph :is(.new,.wave){animation:none}
 .ph .coach :is(#coGo,#coSkip){min-height:44px}.ph .cofoot{margin-top:8px}.ph .coach .cobar{margin-top:10px}
 .ph .coach.first:not([hidden]){inset:0;width:auto;max-width:none;max-height:none;border-radius:0;z-index:30;display:flex;flex-direction:column;padding:calc(24px + env(safe-area-inset-top)) calc(22px + env(safe-area-inset-right)) calc(18px + env(safe-area-inset-bottom)) calc(22px + env(safe-area-inset-left))}
-.ph .first h2{font-size:29px}.ph .first p{font-size:18px;line-height:1.4}.ph .first .how{margin-top:22px;gap:16px;font-size:18px}.ph .first .cofoot{margin-top:auto;padding-top:16px;flex:none}.ph .first #coGo{padding:15px 30px 12px;font-size:18px}
+.ph .first h2{font-size:29px}.ph .first p{font-size:18px;line-height:1.4}.ph .first .how{margin-top:22px;gap:16px;font-size:18px}.ph .first .cofoot{margin-top:auto;padding-top:16px;flex:none;box-shadow:0 var(--foot) var(--paper)}.ph .first #coGo{padding:15px 30px 12px;font-size:18px}
 /* opened from the Home Screen, there's one more button to fit. With large text or little room, it's just the title */
 .ph .bringing .how{margin-top:16px;gap:11px}.ph .bringing .bring{margin:16px 0 8px}.ph .welcome .first.bringing .cofoot{padding-top:4px}.ph:is(.big1,.big2) .bringing .bring{margin:4px 0 6px;padding:9px 12px 6px}.ph:is(.big1,.big2) .bringing .bring b{font-size:14.5px}.ph:is(.big1,.big2) .bringing .bring span{display:none}
 .side .bringing .how{margin-top:8px;gap:6px}.side .bringing .bring{margin-top:10px}
@@ -481,7 +481,7 @@ html:not(.ph) .toast{left:28%}
 .ph .bringing .bring{padding:9px 12px 6px;margin-top:10px}.ph .welcome .first.bringing .cofoot{padding-top:0}.ph:not(.side) .bringing h2{font-size:24px}.ph:not(.side) .bringing :is(p,.how){font-size:16px;line-height:1.3}.ph:not(.side) .bringing .how{margin-top:10px;gap:7px}.ph:not(.side) .bringing .how svg{width:32px;height:32px;padding:5px}}
 @media (max-width:345px){.ph.big2 .bringing .bring b{font-size:13px}}
 @media (max-height:340px){.side .bringing .bring span{display:none}.side .bringing h2{font-size:20px}.side .welcome .bringing :is(p,.how){font-size:14px;line-height:1.25}.side .welcome .bringing .how{margin-top:6px;gap:4px}.side .welcome .bringing .how svg{width:24px;height:24px;padding:4px}.side .bringing .bring{margin-top:6px}.side .bringing .bring b{font-size:14.5px}.side .bringing #coGo{padding:9px 18px 6px;font-size:15px}}
-.ph .name .named{margin-top:12px}.ph .name .named label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.ph .name .named input{font-size:20px;padding:13px}.ph .name .cofoot{margin-top:0}
+.ph .name .named{margin-top:12px}.ph .name .named label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.ph .name .named input{font-size:20px;padding:13px}.ph .name .cofoot{margin-top:7px;padding-top:9px}
 .ph .welcome .scene{position:fixed;inset:0 0 var(--sheet,50%);z-index:29;padding:calc(14px + env(safe-area-inset-top)) 0 0}.ph .welcome .news{display:none}.ph .welcome .tally{position:absolute;inset:0 0 auto;height:0}.ph .welcome .beta{margin-top:calc(12px + env(safe-area-inset-top))}.ph .welcome .lobby>*{visibility:visible}
 .ph .welcome .coach.first:not([hidden]){top:auto;max-height:calc(100% - 128px);padding-top:18px}
 .side .welcome .scene{inset:0 56% 0 0}.side .welcome .coach.first:not([hidden]){inset:0 0 0 44%;max-height:none}
@@ -1318,6 +1318,7 @@ const FORM={url:"https://docs.google.com/forms/d/e/1FAIpQLSf7CXhbALP9frjocFkzS1T
 // ver is major.minor.fix, which players do see. A release whose ver doesn't end in .0 is a fix, and doesn't open the screen by itself.
 // A new major or minor release replaces everything in this list. A fix goes on top. CHANGELOG.md keeps the older ones
 const CHANGES=[
+ {v:37,ver:"1.2.1",fix:["On phones, the welcome shows all of its last picture, and the box for your name has its bottom edge back. Both had been cut to find savings.","Everyday news now has a green label. Red is kept for news that's breaking, or says it is."]},
  {v:36,ver:"1.2.0",n:"Building Consent",better:["The Beehive has been redrawn from a photo of the real one, with square ledges, fins and a proper roof. It's still round.","The balcony has gone. Nobody can say who approved it."]}
 ];
 

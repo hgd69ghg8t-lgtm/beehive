@@ -4,6 +4,11 @@ Every release from version 22, newest first. "What's new" in the game shows only
 
 **We've changed how we number releases.** They used to be counted, up to version 31. The release after that is 1.0.0. The first number goes up when the game plays differently, the second when there's something new, and the third for fixes.
 
+## Version 1.2.1
+
+- On phones, the welcome shows all of its last picture, and the box for your name has its bottom edge back. Both had been cut to find savings.
+- Everyday news now has a green label. Red is kept for news that's breaking, or says it is.
+
 ## Version 1.2.0: Building Consent
 
 - The Beehive has been redrawn from a photo of the real one, with square ledges, fins and a proper roof. It's still round.

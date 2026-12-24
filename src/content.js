@@ -621,5 +621,6 @@ const FORM={url:"https://docs.google.com/forms/d/e/1FAIpQLSf7CXhbALP9frjocFkzS1T
 // ver is major.minor.fix, which players do see. A release whose ver doesn't end in .0 is a fix, and doesn't open the screen by itself.
 // A new major or minor release replaces everything in this list. A fix goes on top. CHANGELOG.md keeps the older ones
 const CHANGES=[
+ {v:37,ver:"1.2.1",fix:["On phones, the welcome shows all of its last picture, and the box for your name has its bottom edge back. Both had been cut to find savings.","Everyday news now has a green label. Red is kept for news that's breaking, or says it is."]},
  {v:36,ver:"1.2.0",n:"Building Consent",better:["The Beehive has been redrawn from a photo of the real one, with square ledges, fins and a proper roof. It's still round.","The balcony has gone. Nobody can say who approved it."]}
 ];
