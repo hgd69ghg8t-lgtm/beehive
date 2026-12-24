@@ -8,8 +8,8 @@ const SEASONS=[
  {n:"Heater season",d:"nobody leaves their desk, so everything processes 8% faster",from:[7,1],to:[7,31],fx:{all:1.08}},
  {n:"Lambing season",d:"approval settles 3 points higher",from:[8,15],to:[9,15],fx:{base:3}},
  {n:"Bird voting season",d:"kererū visit 30% more often, to campaign",from:[9,16],to:[10,10],fx:{bird:.7}},
- {n:"Hoarding season",d:"announcements lift approval by 2 more points",from:[10,11],to:[11,10],fx:{ann:2}},
- {n:"Office party season",d:"announcements lift approval by 2 more points",from:[12,1],to:[12,25],fx:{ann:2}}
+ {n:"Hoarding season",d:"announcements lift approval by 4 more points",from:[10,11],to:[11,10],fx:{ann:4}},
+ {n:"Office party season",d:"announcements lift approval by 4 more points",from:[12,1],to:[12,25],fx:{ann:4}}
 ];
 function seasonOn(d){
   const at=(d.getMonth()+1)*100+d.getDate(),k=([m,x])=>m*100+x;

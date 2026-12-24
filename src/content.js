@@ -37,7 +37,7 @@ const STAMPS=[
 const HOUSE=[
  {id:"h0",n:"Open-plan offices",c:5e4,d:"All floors process 10% more.",fx:{all:1.1}},
  {id:"h1",n:"Hot-desking",c:4e5,d:"Hiring costs 5% less.",fx:{cost:.95}},
- {id:"h2",n:"Regional roadshow",c:2e6,d:"Announcements lift approval by 2 more points.",fx:{ann:2}},
+ {id:"h2",n:"Regional roadshow",c:2e6,d:"Announcements lift approval by 4 more points.",fx:{ann:4}},
  {id:"h3",n:"Revised standing orders",c:3e7,d:"Urgency lasts a minute longer.",fx:{urgLen:60}},
  {id:"h4",n:"Miro tree on the forecourt",c:5e7,d:"Kererū visit more often.",fx:{bird:.75}},
  {id:"h5",n:"Talkback line",c:2e8,d:"Approval settles 5 points higher when left alone.",fx:{base:5}},
@@ -113,10 +113,10 @@ const PARTNERS=[
    {n:"Worms on every floor",d:"Hiring costs 5% more.",fx:{cost:1.05}},{n:"The ministerial car becomes a bicycle",d:"Urgency takes 30 minutes longer to be ready.",b:"urgency 30 min slower",fx:{urgCd:1800}},{n:"Cabinet meets by candlelight",d:"Level 6 and up process 5% less.",fx:{hi:.95}}]},
  {id:"handshake",n:"The Handshake Party",d:"Everything processes 25% more. Kererū visit half as often.",all:1.25,bird:2,
   dd:"Everything processes 40% more. Kererū visit half as often.",deal:{all:1.4},wants:[
-   {n:"A morning tea for every decision",d:"Everything processes 5% less.",fx:{all:.95}},{n:"A ministry for handshakes",d:"Hiring costs 5% more.",fx:{cost:1.05}},{n:"A say in every announcement",d:"Announcements lift approval by 1 point less.",b:"−1 on announcements",fx:{ann:-1}}]},
+   {n:"A morning tea for every decision",d:"Everything processes 5% less.",fx:{all:.95}},{n:"A ministry for handshakes",d:"Hiring costs 5% more.",fx:{cost:1.05}},{n:"A say in every announcement",d:"Announcements lift approval by 2 points less.",b:"−2 on announcements",fx:{ann:-2}}]},
  {id:"tunnel",n:"Tunnels First",d:"Level 6 and up, and the basements, process 40% more. Levels 1 to 5 process 20% less.",hi:1.4,lo:.8,
   dd:"Level 6 and up, and the basements, process 60% more. Levels 1 to 5 process 20% less.",deal:{hi:1.6},wants:[
-   {n:"A tunnel to the café",d:"Hiring costs 5% more.",fx:{cost:1.05}},{n:"Windows replaced with pictures of tunnels",d:"Approval settles 4 points lower.",fx:{base:-4}},{n:"A tunnel mentioned in every announcement",d:"Announcements lift approval by 1 point less.",b:"−1 on announcements",fx:{ann:-1}}]}
+   {n:"A tunnel to the café",d:"Hiring costs 5% more.",fx:{cost:1.05}},{n:"Windows replaced with pictures of tunnels",d:"Approval settles 4 points lower.",fx:{base:-4}},{n:"A tunnel mentioned in every announcement",d:"Announcements lift approval by 2 points less.",b:"−2 on announcements",fx:{ann:-2}}]}
 ];
 const ALONE={id:"alone",n:"Govern alone",d:"You have the numbers. Everything processes 50% more, and there is nobody else to blame.",all:1.5};
 // Cabinet: one minister per seat threshold. They stay on through elections.
@@ -125,7 +125,7 @@ const MINISTERS=[
  {id:"stat",n:"Minister of Stationery",d:"Stamping by hand counts five times over.",fx:{click:5}},
  {id:"auto",n:"Minister for Automatic Doors",d:"Stamps five papers a second on your behalf. Each counts up to five times over."},
  {id:"freeze",n:"Minister for Hiring Freezes",d:"Hiring costs 10% less. The freeze has exceptions.",fx:{cost:.9}},
- {id:"news",n:"Minister of Good News",d:"Announcements lift approval by 3 more points.",fx:{ann:3}},
+ {id:"news",n:"Minister of Good News",d:"Announcements lift approval by 6 more points.",fx:{ann:6}},
  {id:"pop",n:"Minister for Kissing Babies",d:"Approval settles 10 points higher when left alone.",fx:{base:10}},
  {id:"bird",n:"Minister for Birds",d:"Kererū visit far more often and their fever lasts 10 seconds longer.",fx:{bird:.6,fever:10}},
  {id:"whip",n:"Chief Whip",d:"Urgency costs 8 approval, not 15.",fx:{urgA:-7}},
@@ -139,7 +139,7 @@ const MINISTERS=[
 // The three parts of a term, in seconds. Starts with term 2: a first term stays simple. An election can be called at `call`,
 // then the campaign runs. fx works as it does for reforms, and `off` is the share taken off the price of a reform
 const TERM={from:2,first:180,call:660,camp:180,stop:35};
-const PHASES={care:{n:"Caretaker",s:"Caretaker",fx:{all:.75}},first:{n:"First 100 days",s:"100 days",off:.25,fx:{base:10}},gov:{n:"Governing",s:"Governing"},camp:{n:"Campaign",s:"Campaign",fx:{ann:2}},poll:{n:"Polling day",s:"Polling day"}};
+const PHASES={care:{n:"Caretaker",s:"Caretaker",fx:{all:.75}},first:{n:"First 100 days",s:"100 days",off:.25,fx:{base:10}},gov:{n:"Governing",s:"Governing"},camp:{n:"Campaign",s:"Campaign",fx:{ann:4}},poll:{n:"Polling day",s:"Polling day"}};
 // Campaign stops take the place of briefings while the House is up. One choice in each must be free. opp = needs a rival
 const TRAIL=[
  {t:"The sausage sizzle",p:"Four stops, four sausages, and a camera at every one.",o:[["Eat all four",{a:3,f:-60}],["Explain your policy on onions",{f:90,a:-3}]]},
@@ -169,7 +169,7 @@ const BUDGET={from:2,kinds:["speed","approval","style"]};
 const BUDGETS=[
  {id:"roads",kind:"speed",n:"The Roads Budget",q:"Cones for all.",up:"Floors 40% faster",dn:"Approval settles 10 lower",fx:{all:1.4,base:-10},
   h:["Big Budget for roads. Cones to get own ministry","New rail line to connect two car parks"]},
- {id:"belt",kind:"speed",n:"The Belt-Tightening Budget",q:"The belt was over budget.",up:"Hiring costs 40% less",dn:"Announcements lift approval by 2 less",about:"dn",fx:{cost:.6,ann:-2},
+ {id:"belt",kind:"speed",n:"The Belt-Tightening Budget",q:"The belt was over budget.",up:"Hiring costs 40% less",dn:"Announcements lift approval by 4 less",about:"dn",fx:{cost:.6,ann:-4},
   h:["Belts tightened across government. Belt supplier delighted","Bold Budget has one page","Public service grows. Second kettle confirmed"]},
  {id:"top",kind:"speed",n:"The Top-Heavy Budget",q:"It trickles down. Eventually.",up:"Level 6 and up 60% faster",dn:"Levels 1 to 5 at half speed",fx:{hi:1.6,lo:.5},can:s=>s.best>(s.ch==="lean"?5:4),
   h:["Upper floors do well in Budget written on upper floor","Lower floors to receive a trickle, subject to plumbing"]},
@@ -177,7 +177,7 @@ const BUDGETS=[
   h:["Lolly scramble goes well. Economists hit by several","Economists agree to disagree, for a lolly"]},
  {id:"feel",kind:"approval",n:"The Feelings Budget",q:"Measured in smiles, audited yearly.",up:"Approval settles 15 higher",dn:"Hiring costs 15% more",fx:{base:15,cost:1.15},can:s=>s.ch!=="grump",
   h:["Budget measured in smiles. Treasury buys a very small ruler","Budget pleases everyone equally, which is not very much"]},
- {id:"ribbon",kind:"approval",n:"The Ribbon Budget",q:"Open everything. Build it later.",up:"Announcements lift approval by 3 more",dn:"Floors 10% slower",about:"up",fx:{ann:3,all:.9},
+ {id:"ribbon",kind:"approval",n:"The Ribbon Budget",q:"Open everything. Build it later.",up:"Announcements lift approval by 6 more",dn:"Floors 10% slower",about:"up",fx:{ann:6,all:.9},
   h:["Ribbon opened by ribbon. Bridge to follow","Hospital to get new wing, and possibly the rest of the bird"]},
  {id:"diy",kind:"style",n:"The DIY Budget",q:"Bring your own stamp.",up:"Your stamps count triple",dn:"Floors 15% slower",fx:{click:3,all:.85},can:s=>s.ch!=="hands",
   h:["Nation asked to bring own stamp","Public service asked to do more with a pen"]},
@@ -415,7 +415,7 @@ const GUESTS={
   {id:"buckets",n:"Minister for Buckets",d:"saving the shower water, and telling people about it",fx:{base:3},does:"Approval settles 3 points higher",oops:"cut every shower in the Beehive to a trickle. Cabinet now meets with the windows open",h:"Beehive showers cut to a trickle. Ministers asked to sit further apart",bye:"Minister for Buckets let go. Dripping sound continues"}],
  handshake:[
   {id:"firm",n:"Minister for Firm Handshakes",d:"the first four seconds of every meeting",fx:{all:1.05},does:"Everything processes 5% more",oops:"shook on four deals at once, for the same boat ramp",h:"Boat ramp promised to four mayors. All four have shaken on it",bye:"Minister for Firm Handshakes let go, eventually"},
-  {id:"scones",n:"Minister for Morning Tea",d:"scones, and who got one",fx:{ann:1},does:"Announcements lift approval by 1 more point",oops:"spent $11,000 on a scone. In fairness, it came with jam",h:"Scone costs nation $11,000. Minister for Morning Tea points to jam",bye:"Minister for Morning Tea let go. Scone kept as evidence"},
+  {id:"scones",n:"Minister for Morning Tea",d:"scones, and who got one",fx:{ann:2},does:"Announcements lift approval by 2 more points",oops:"spent $11,000 on a scone. In fairness, it came with jam",h:"Scone costs nation $11,000. Minister for Morning Tea points to jam",bye:"Minister for Morning Tea let go. Scone kept as evidence"},
   {id:"both",n:"Minister for Both Sides",d:"agreeing with you, and also with them",fx:{urgA:-4},does:"Urgency costs 4 less approval",oops:"voted for a bill and against it, then asked for a recount",h:"Minister for Both Sides votes both ways, loses",bye:"Minister for Both Sides is going, and also staying, says minister"}],
  tunnel:[
   {id:"holes",n:"Minister for Holes",d:"holes, and whatever is at the bottom of them",fx:{hi:1.1},does:"Level 6 and up process 10% more",oops:"started a tunnel in the wrong place. It has come up in the library",h:"New tunnel comes up in library. Librarian asks it to keep noise down",bye:"Minister for Holes let go, leaves large gap"},
@@ -527,15 +527,62 @@ const BREAKING=[
 // Breaking news set off by something you did. {R} is a region, {N} a number
 // Seconds between things: briefings, a random bit more, question times. bell: how long you have to get to the House
 const GAP={bell:45,brief:110,more:70,ask:330,news:300};
-// Announcements. One becomes ready each minute and up to `max` wait. a = share of the usual approval lift, c = seconds of papers it costs
-const ANN={max:5,every:60,stale:45,plan:60,planX:1.5,planMax:300,swipe:10};
-// old: no longer offered, but kept in its place for the saves that remember it
-const TOPICS=[
- {id:"good",n:"Good news",a:1,c:0,h:["Government announces plan to announce plan","Minister unveils sign. Sign says “coming soon”","New bus lane opened by ute","Prime Minister pleased with things, says Prime Minister","Hard hats worn at site with nothing overhead","Good news confirmed good by independent panel of staff"]},
- {id:"plan",n:"A new strategy",a:.4,c:15,h:["Ten-year strategy to be ready in eleven years","Strategy has four pillars. Roof to follow","New roadmap launched. Road not included","Strategy praised for its font","Framework to guide framework, says framework","Action plan promises action, and a plan"]},
- {id:"review",old:true,n:"A review of the last review",a:.2,c:0,h:["Review finds need for review","Review of the last review to be reviewed","Terms of reference agreed. Biscuits still contested","Independent reviewer asks where the door is","Working group welcomes its own findings","Review late. Reviewers to review why"]},
- {id:"swipe",n:"A swipe at The Other Lot",a:0,c:30,h:["The Other Lot can't count, says Minister, holding up four fingers for five","Rival plan “just our plan in a hat”","The Other Lot accused of having a go","Minister brings prop to debate. Prop wins","Rival costings found on back of a pie bag","The Other Lot “reject the premise” of Tuesday"]}
+// Announcements. One becomes ready every 3 minutes and up to `max` wait. You see what it's about and where you'd say it, never what it will do.
+// Seconds: every, plan, planMax, sulk, turn, quick (how much sooner the next one comes after an email). Points: swipe, rival, sorry. One can't take approval below
+// floor, lift it by more than most or drop it by more than worst
+const ANN={max:3,every:180,plan:180,planX:1.5,planMax:540,swipe:12,rival:8,sorry:5,sulk:180,turn:60,quick:90,floor:20,most:30,worst:20};
+// What kind of thing it is. The Other Leader's lines are answered by one of these, so the ids are used in src/tales.js
+const TOPICS=[{id:"good",n:"Good news",a:1},{id:"plan",n:"A new strategy",a:.4},{id:"swipe",n:"A swipe at The Other Lot",a:.3}];
+// Where you say it. good: how often it goes well. lift: how much that counts for. The place is the only hint players get, so it has to be a fair one
+const PLACES=[
+ {id:"press",n:"At the post-cabinet press conference. Everybody has been told.",good:.85,lift:1},
+ {id:"radio",n:"On talkback radio. Nobody has been told.",good:.65,lift:1.8},
+ {id:"email",n:"By email, at 4.55pm on a Friday.",good:.8,lift:.5}
 ];
+// The announcements. S.cards and S.said keep the ids, so don't change those. at: a place. k: a kind. up: the headline when it goes well.
+// down: when it doesn't. Nobody notices, or callers don't like it, or a reporter reads it. back: for radio, when you take it back a minute later
+const SAYS=[
+ {id:"tunnel",at:"press",k:"good",n:"A new harbour tunnel",up:"Harbour tunnel announced. Harbour surprised",down:"Harbour tunnel announced again. Harbour didn't look up"},
+ {id:"hospital",at:"press",k:"good",n:"A new hospital",up:"New hospital announced. Same hospital as last time, new sign",down:"Hospital announced for the third time. It has fewer beds each time"},
+ {id:"ferries",at:"press",k:"good",n:"Two new ferries",up:"Two new ferries ordered. Somebody has measured the wharf",down:"New ferries announced. Reporters ask about the last new ferries"},
+ {id:"butter",at:"press",k:"good",n:"Cheaper butter",up:"Minister has words with the butter people. Butter comes down",down:"Minister has words with the butter people. Butter unmoved"},
+ {id:"lunch",at:"press",k:"good",n:"A better school lunch",up:"School lunch arrives hot, and on time. Principal sits down",down:"New school lunch announced. Pupils ask what it is"},
+ {id:"quarter",at:"press",k:"plan",n:"An action plan for the quarter",up:"Action plan has 38 actions. Six of them are verbs",down:"Action plan launched. First action is to write the next one"},
+ {id:"lane",at:"press",k:"good",n:"A new bus lane",up:"New bus lane opened by ute",down:"New bus lane announced. Bus running late"},
+ {id:"ten",at:"press",k:"plan",n:"A ten-year strategy",up:"Ten-year strategy to be ready in eleven years",down:"Strategy has four pillars. Roof to follow"},
+ {id:"thirty",at:"press",k:"plan",n:"A 30-year infrastructure plan",up:"Thirty-year plan announced. Pipes to be told",down:"Thirty-year plan launched. It's good until the election"},
+ {id:"tape",at:"press",k:"plan",n:"A ministry to cut red tape",up:"Ministry to cut red tape opens. Ribbon was red",down:"Ministry to cut red tape held up by a form"},
+ {id:"hole",at:"press",k:"swipe",n:"A hole in The Other Lot's sums",up:"Minister finds hole in rival sums. Economists peer in",down:"Minister finds hole in rival sums. Economists can't find the hole"},
+ {id:"count",at:"press",k:"swipe",n:"The Other Lot's maths",up:"Minister brings prop to debate. Prop wins",down:"The Other Lot can't count, says Minister, holding up four fingers for five"},
+ {id:"mess",at:"press",k:"swipe",n:"The mess we inherited",up:"Prime Minister blames the last lot. Nation nods",down:"Prime Minister blames the last lot. That was us, says staffer"},
+ {id:"graph",at:"press",k:"swipe",n:"A graph about The Other Lot",up:"Minister brings graph. The Other Lot are the line going down",down:"Minister brings graph. Graph was upside down"},
+ {id:"vote",at:"radio",k:"good",n:"A referendum on how we vote",up:"Callers love the referendum. Caucus finds out from the callers",down:"Referendum floated on talkback. It sinks",back:"Referendum was “thinking out loud”, says Prime Minister"},
+ {id:"tax",at:"radio",k:"good",n:"No new tax, ever",up:"Prime Minister rules out new tax. Callers ask for that in writing",down:"New tax ruled out. Minister had just finished writing it",back:"New tax ruled out, then in, then “on the table”"},
+ {id:"fish",at:"radio",k:"good",n:"The world's biggest fish sanctuary",up:"Giant fish sanctuary announced. Fish delighted",down:"Fish sanctuary announced. The people who fish there weren't told",back:"Fish sanctuary put on ice. Fish have questions"},
+ {id:"flag",at:"radio",k:"good",n:"A new flag",up:"New flag idea a hit. One caller has drawn a kiwi with lasers",down:"New flag floated. Callers are fond of the old one",back:"New flag dropped after $26 million. Old flag gracious in victory"},
+ {id:"screens",at:"radio",k:"good",n:"Nobody under 16 online",up:"Under-16s to go offline. Parents cheer, and ask them how",down:"Under-16s to go offline. Under-16s already around it",back:"Under-16s back online. They hadn't noticed leaving"},
+ {id:"houses",at:"radio",k:"plan",n:"100,000 new houses",up:"100,000 houses promised on air. Builder drops hammer",down:"100,000 houses promised. First 47 look very nice",back:"100,000 houses was “more of a feeling”, says Minister"},
+ {id:"rail",at:"radio",k:"plan",n:"Light rail to the airport",up:"Light rail promised by next term. Callers pack their bags",down:"Light rail announced. Caller has been at the stop since 2017",back:"Light rail scrapped. $228 million of drawings to be framed"},
+ {id:"speed",at:"radio",k:"plan",n:"New speed limits, again",up:"Speed limits to change back. Sign writer buys boat",down:"Speed limits to change again. Callers stuck behind the sign truck",back:"Speed limits to go back to what they went back from"},
+ {id:"mic",at:"radio",k:"swipe",n:"What you really think of The Other Leader",up:"Microphone was on. Transcript raises $100,000 for charity",down:"Microphone was on. Prime Minister's mum rings in",back:"Prime Minister sorry for remark. Station plays it again"},
+ {id:"dare",at:"radio",k:"swipe",n:"A debate, any time, any place",up:"Other Leader dared to debate. Other Leader's phone on silent",down:"Other Leader dared to ring in. Other Leader is on line two",back:"Debate offer withdrawn. Prime Minister washing hair"},
+ {id:"bill",at:"radio",k:"swipe",n:"What The Other Lot would cost you",up:"The Other Lot would cost $90 a week, says Prime Minister. Callers gasp",down:"Rival costings read out on air. Callers think they sound quite good",back:"Rival costings withdrawn. Decimal point has been spoken to"},
+ {id:"travel",at:"email",k:"good",n:"The ministers' travel bill",up:"Travel bill out at 4.55pm. Reporters out at 4.50pm",down:"Reporter stays late. Reporter finds the helicopter"},
+ {id:"oia",at:"email",k:"good",n:"An official information request",up:"Official information released. It says “the”",down:"Reporter holds blacked-out page up to the light. It works"},
+ {id:"review",at:"email",k:"good",n:"A review of the last review",up:"Review of the last review to be reviewed",down:"Reporter reads the review. Reporter finds the invoice"},
+ {id:"record",at:"email",k:"good",n:"A correction to the record",up:"Minister corrects the record. Nobody was playing it",down:"Minister corrects the record. Record was right the first time"},
+ {id:"advice",at:"email",k:"plan",n:"Fewer consultants",up:"Consultants cut. Consultants brought in to help",down:"Advice on fewer consultants cost $2 million. It said “fewer”"},
+ {id:"target",at:"email",k:"plan",n:"New targets, to replace the old targets",up:"Old targets thanked for their service",down:"Reporter finds old targets in the recycling, still missed"},
+ {id:"frame",at:"email",k:"plan",n:"A strategy for the last strategy",up:"Framework to guide framework, says framework",down:"New strategy is the old strategy. Reporter kept a copy"},
+ {id:"list",at:"email",k:"swipe",n:"A list of The Other Lot's mistakes",up:"List of rival mistakes sent out. It has a contents page",down:"Reporter reads list of rival mistakes. Number 14 was yours"},
+ {id:"pie",at:"email",k:"swipe",n:"A question about their costings",up:"Rival costings found on back of a pie bag",down:"Minister emails out rival costings. Own costings attached"},
+ {id:"promise",at:"email",k:"swipe",n:"A promise The Other Lot forgot",up:"The Other Lot forgot a promise. They'd rather not say which",down:"Reporter checks forgotten promise. You'd forgotten it as well"}
+];
+// Radio again: your partner heard it with everybody else, or The Other Lot did better out of it. {P}: your partner
+const ON_AIR={
+ sulk:["{P} heard the news on the radio, like everybody else","{P} pull over to listen","{P} ask which government that was","{P} ring in. They're caller number nine"],
+ rival:["The Other Lot like the idea. They say it was theirs","The Other Lot ring the same show, and are very good on it","Other Leader asked for a comment. Listeners ask for another"]
+};
 const FLASH={
   shaky:["Government down to its last bit of confidence. It's in a drawer","House nearly out of confidence. More on order"],
   fell:["Government falls. It had been leaning for some time","House loses confidence. Search of House under way"],
@@ -598,7 +645,7 @@ const GOALS={
  loved:{t:g=>`Reach ${g.n}% approval`,now:s=>Math.floor(s.apv)},
  talk:{t:g=>`Make ${g.n} announcements`,now:s=>s.ta}
 };
-const SIDE_GOALS=[{k:"brief",n:5},{k:"stamp",n:300},{k:"loved",n:80},{k:"bird",n:3},{k:"talk",n:8}];
+const SIDE_GOALS=[{k:"brief",n:5},{k:"stamp",n:300},{k:"loved",n:80},{k:"bird",n:3},{k:"talk",n:3}];
 
 /* ============ tour ============ */
 // at = element to point at, done(state) = the player did it, so move on
@@ -623,7 +670,7 @@ const TOUR=[
 // One-off tips, each shown the first time it matters. over = no longer relevant. dup = the Next bar says it too, so phones leave it to that
 const TIPS=[
  {id:"apv",t:"Voters have opinions",at:()=>phone?$("mhA"):document.querySelector(".approval"),when:()=>early()&&(S.own[1]>0||S.own[0]>=8),over:()=>!early(),p:"This is your approval. The higher it is, the faster everyone works. It slowly slips if you do nothing."},
- {id:"ann",t:"Lift your approval",go:"Later",at:()=>$("announce"),when:()=>early()&&S.tips.includes("apv")&&!S.ta&&!annStop(),over:()=>S.ta>0||!early(),p:()=>TAP+" Announce something, then choose what to say. A new one is ready every minute, and up to five can wait."},
+ {id:"ann",t:"Lift your approval",go:"Later",at:()=>$("announce"),when:()=>early()&&S.tips.includes("apv")&&!S.ta&&!annStop(),over:()=>S.ta>0||!early(),p:()=>TAP+" Announce something, then choose what to say. A new one is ready every 3 minutes, and up to three can wait."},
  {id:"brief",t:"Your first briefing",go:"Later",at:()=>$("tray"),when:()=>early()&&S.brief!==null&&!S.briefs,over:()=>S.brief===null||!early(),p:"Someone needs a decision. The small print on each button shows what you gain and lose. There's no wrong answer."},
  {id:"house",t:"This is how you win",at:()=>$("t-elect"),when:()=>early()&&shown("elect")&&seatGain()<1&&tab!=="elect",over:()=>tab==="elect"||!early(),p:()=>`Win elections to collect seats. Hold 61 of the 120 and you govern alone. At ${clauseNeeds()} you can start on the constitution. Your first election opens at about a million papers, so keep growing.`},
  {id:"goal",t:"Three things to aim for",at:()=>way("goals"),when:()=>early()&&shown("goals")&&tab!=="goals",over:()=>tab==="goals"||!early(),p:"Your goals are under Progress. Each one pays papers, and finishing all three wins you an extra seat."},

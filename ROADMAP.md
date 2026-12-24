@@ -59,7 +59,7 @@ A first term has no parts. From term 2 it has three:
 |---|---|---|
 | **First 100 days** | 3 minutes | Reforms cost 25% less, and approval settles 10 points higher |
 | **Governing** | Until you call an election, 11 minutes into the term at the earliest | Briefings, question time and scandals |
-| **Campaign** | 3 minutes | Campaign stops replace briefings, announcements win 2 points more, and rivals launch policies twice as often. Polling day then waits for you |
+| **Campaign** | 3 minutes | Campaign stops replace briefings, announcements win 4 points more, and rivals launch policies twice as often. Polling day then waits for you |
 
 New things arrive a term at a time for new players: Cabinet in term 2, the Budget in 3, the rival and question time in 4, regions (with 10 seats) and hung Parliaments in 5, and promises in 6.
 
@@ -76,7 +76,11 @@ New things arrive a term at a time for new players: Cabinet in term 2, the Budge
 - **Budget day.** Once a term, pick one of three: one for speed, one for approval, one for style of play. Each has a cost and lasts until the next election.
 - **Regions.** Each has a mood, three projects and its own briefing. The average mood moves where your approval settles. Under 40, a region's projects close until it cheers up.
 - **Goals** come in threes, for as long as the term lasts. The first set earns an extra seat. A promise can be one of them. Keeping it wins 20% more seats. Breaking it, or not finishing it, loses 15%. In a snap election a kept one earns nothing, an unfinished one is let go, and only a broken one counts.
-- **Announcements.** One is ready every minute, and up to five can wait. Repeats within 45 seconds are half strength.
+- **Announcements can go wrong.** You pick what to announce and see where you'd say it, never what it will do, because real ones don't come with a number. The place is the only hint, so it's a fair one. The post-cabinet press conference goes well 85% of the time, and otherwise nobody notices. Talkback radio lifts approval 1.8 times as much, but goes wrong 35% of the time. An email at 4.55pm on a Friday counts for half and the next announcement is ready 90 seconds sooner, but one time in five a reporter reads it.
+  - **On radio it goes wrong four ways:** callers don't like it, you take it back a minute later, your partner heard it with everybody else, or The Other Lot do better out of it. An annoyed partner stops helping for three minutes, or until you say sorry for 5 approval. What they cost you stays.
+  - **It's fair.** One is ready every three minutes and three can wait. Nothing goes badly wrong in a first term. One can't lift approval by more than 30, drop it by more than 20 or take it below 20, and it never touches confidence.
+  - **Each is one of three kinds:** good news, a strategy that speeds every floor up for three minutes, or a swipe at The Other Lot. There's always one of each on offer. The kind only shows when the Other Leader has a line to answer.
+  - **It used to be one a minute, five waiting, with what each gave on its button.** Active players made about 220 a game and knew every answer. The words are in `SAYS` in `src/content.js`.
 - **Treasury help.** After half an hour without a new floor, the Treasury pays part of the next one, up to 99%.
 - **Feedback.** “Tell the Beehive” in Settings opens a form with the version, term and type of device filled in, and nothing else from the save.
 
@@ -241,7 +245,6 @@ None of these is agreed. The owner picks. Each should replace something, not add
 | Option | What it is | Size |
 |---|---|---|
 | **A campaign you run** | Send a bus to five regions, in place of random stops. There's a mockup, not yet signed off. [More below](#a-campaign-you-run) | Large |
-| **Livelier announcements** | Ones that come back later (“on track”), topics that suit the moment, and the Friday afternoon release. Perhaps fewer of them, and bigger | Small |
 | **A reason to keep governing** | In simulated games, active players finish soonest by calling every election the moment they can. Staying past 11 minutes should sometimes pay | Not sized |
 | **A choice when you catch a kererū** | Now it's a sack of papers or a productive mood, by luck. You'd pick | Not sized |
 | **Dress the Beehive** | Flags, lights and seasonal decorations, earned through honours | Medium |

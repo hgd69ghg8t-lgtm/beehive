@@ -20,7 +20,7 @@ sw('([smart,W,plan,seed,leaves])=>{',`([smart,W,plan,seed,leaves,way])=>{const X
 sw("(smart||t%60<1)){if(S.brief==='bill'&&S.bill.at==='draft')pick();else answer(S.brief==='tale'&&S.beat.flip?1:0)}","(smart||t%60<1))reply();");
 sw("runElection(snap);","const kept=promise()?.kept(S);runElection(snap);X.terms.push(+(t/60).toFixed(1));if(snap)X.falls++;else if(kept)X.kept++;else if(kept!==undefined)X.broke++;");
 sw("&&performance.now()-T0<50000",""); // a slow computer mustn't change the answer
-sw("while(S.annN>0){","while(S.annN>0){const was=S.line;if(way==='ignore')S.line=null;");sw("[0];if(!best||!announce(best[1]))break}","[0];S.line=was;if(!best||!announce(best[1]))break}");
+sw("best=lineNow()&&C.find(c=>c.k===lineNow().works)","best=way!=='ignore'&&lineNow()&&C.find(c=>c.k===lineNow().works)");
 sw("log.push(['CON'","X.first||=+(t/60).toFixed(1);log.push(['CON'");
 sw("return [log,","X.told=Object.keys(S.past).length;X.ends=Object.values(S.past);return [X,");
 const run=async(jobs,at=2)=>{
