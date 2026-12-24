@@ -1389,18 +1389,17 @@ function mentionForm(){ // once, after the first election, when nothing else is 
 // What's new: once per release, to everyone. Kept outside the save, so starting over doesn't bring it back
 const SEEN=STORE+"seen";
 // Older entries had no version, so they count as 0.x
-const verOf=c=>c.ver||`0.${c.v}.0`,isFix=c=>!verOf(c).endsWith(".0"),shownVer=c=>SHOW_VER?verOf(c):String(c.v),VERSION=shownVer(CHANGES[0]);
-function whatsNew(seen=0){
-  const part=(h,a)=>a?`<h3>${h}</h3><ul>${a.map(t=>`<li>${t}</li>`).join("")}</ul>`:"",body=c=>part("New",c.add)+part("Better",c.better)+part("Fixed",c.fix);
-  const since=seen||CHANGES.find(c=>!isFix(c)).v-1,fresh1=CHANGES.filter((c,i)=>!i||c.v>since),old=CHANGES.filter(c=>!fresh1.includes(c)),ver=c=>`<p class="ver">Version ${shownVer(c)}${c.n?`: ${c.n}`:""}</p>`;
-  show(`<div class="log"><h2>What's new in Beehive</h2>${fresh1.map(c=>ver(c)+body(c)).join("")}${old.length?`<details><summary>Earlier updates</summary>${old.map(c=>ver(c)+body(c)).join("")}</details>`:""}</div><button class="opt" data-x="ok" autofocus style="margin-top:18px"><b>Back to the game</b></button>`,()=>$("dlg").close());
+const isFix=c=>!c.ver.endsWith(".0"),VERSION=CHANGES[0].ver;
+function whatsNew(){ // the latest release, under any fixes to it
+  const part=(h,a)=>a?`<h3>${h}</h3><ul>${a.map(t=>`<li>${t}</li>`).join("")}</ul>`:"",list=CHANGES.slice(0,CHANGES.findIndex(c=>!isFix(c))+1);
+  show(`<div class="log"><h2>What's new in Beehive</h2>${list.map(c=>`<p class="ver">Version ${c.ver}${c.n?`: ${c.n}`:""}</p>`+part("New",c.add)+part("Better",c.better)+part("Fixed",c.fix)).join("")}</div><button class="opt" data-x="ok" autofocus style="margin-top:18px"><b>Back to the game</b></button>`,()=>$("dlg").close());
 }
 function newsOnce(){ // waits its turn behind any other box
   let seen=0;try{seen=+localStorage.getItem(SEEN)||0}catch{}
   if(!CHANGES.some(c=>c.v>seen&&!isFix(c)))return; // fixes wait, and are listed with the next release that isn't one
   if($("dlg").open){$("dlg").addEventListener("close",()=>newsOnce(),{once:true});return}
   try{localStorage.setItem(SEEN,CHANGES[0].v)}catch{}
-  whatsNew(seen);
+  whatsNew();
 }
 /* ---- Budget day ---- */
 const budgetFrom=()=>S.gentle?OPENS.bud:BUDGET.from;
