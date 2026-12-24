@@ -158,7 +158,7 @@ The browser holds four more things beside the save, each named after it: `-last`
 
 **The feedback form** accepts only `Computer`, `Tablet` or `Mobile`, spelt exactly like that. `device()` sends nothing when it isn't sure. The game doesn't say where the form is kept, which is the owner's choice.
 
-**The visitor count.** `VISITS` in `src/content.js` holds the key, and `report()` in `src/game.js` sends it. It sends `opened`, then each of `MILES` the first time a player gets there. Don't send anything else without changing what Settings and the README tell players. Aptabase's free plan stops counting at 20,000 a month, so count steps, not presses. Only the live address counts: never the beta, a downloaded copy or a test.
+**The visitor count.** `VISITS` in `src/content.js` holds the key, and `report()` in `src/game.js` sends it. It sends `opened`, then each of `MILES` the first time a player gets there. Don't send anything else without changing what `about()` and the README tell players. Aptabase's free plan stops counting at 20,000 a month, so count steps, not presses. Only the live address counts: never the beta, a downloaded copy or a test.
 
 **Budgets.** One that can't help is never offered, using its `can` rule. A new challenge that switches something off may need one too. The three on offer are saved, so reloading doesn't change them.
 
@@ -171,7 +171,7 @@ The browser holds four more things beside the save, each named after it: `-last`
 ## Why it works this way
 
 - **One file, no server.** Anyone can keep a copy. The live game counts visits and how far players get. Nothing else about a player leaves their device unless they send it.
-- **The visitor count says how far, not who.** The owner chose [Aptabase](https://aptabase.com) on 24 December 2026, to see how many people play and where they stop. It never gets the prime minister's name or the save. It's always on, which was also the owner's choice, and a note under More options in Settings says what it counts.
+- **The visitor count says how far, not who.** The owner chose [Aptabase](https://aptabase.com) on 24 December 2026, to see how many people play and where they stop. It never gets the prime minister's name or the save. It's always on, which was also the owner's choice, and the info button in Settings says what it counts.
 - **One thing at a time.** Players said it was overcrowded. So there are five tabs, briefings and incidents take turns, and new things arrive a term at a time.
 - **Say it before you press it.** Most early feedback was that people couldn't tell what something did. Buttons show their result first, and “Why?” explains papers and approval.
 - **An election can be called after 11 minutes,** so a term is at least 14 with the campaign. Terms had once shrunk to about 3 minutes, too short for a Budget, a promise or a debate to matter. Fewer, longer terms make each one count, and clauses at 80 seats keep the whole game about as long.

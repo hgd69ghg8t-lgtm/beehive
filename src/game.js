@@ -1147,7 +1147,6 @@ function paintSettings(){
   hid($("homeB"),APPLE!=="safari");cls($("keep"),"bad",!canSave);txt($("keepT"),canSave?"Your game is saved":"Your game isn't being saved");txt($("keepS"),savedText());
   hid($("lastB"),!lastGame);if(lastGame)txt($("lastS"),`${gameIs(lastGame.g)}. Put away ${ago(lastGame.at)}, when ${WHY[lastGame.why]}.`);
   [...$("bigB").children].forEach((b,i)=>attr(b,"aria-pressed",S.big===i));[...$("numB").children].forEach((b,i)=>attr(b,"aria-pressed",(S.num==="sci")===!!i));
-  hid($("cntP"),!COUNTING);
   for(const id in SWITCHES){const [on,yes,no]=SWITCHES[id],o=on();attr($(id),"aria-checked",o);txt($(id).querySelector("small span"),o?"On. ":"Off. ");txt($(id+"D"),o?yes:no)}
 }
 // Two of the tabs hold several sections. `tab` is always the section on screen
@@ -1447,7 +1446,7 @@ function mentionForm(){ // once, after the first election, when nothing else is 
 /* ---- the visitor count ---- */
 // Only the live game counts: not the beta, a downloaded copy, or a browser that a test is driving.
 // It says that the game was opened, by someone new or not, and from which site. After that, only the first time a player gets each of the MILES.
-// Never the prime minister's name, or anything else from the save. Settings and the README tell players all of this, so change them if this changes.
+// Never the prime minister's name, or anything else from the save. about() and the README tell players all of this, so change them if this changes.
 const COUNTING=!BETA&&!!VISITS.key&&location.hostname===VISITS.site&&!navigator.webdriver;
 let visitNo="",visitAt=0; // a visit's number is made up, is never stored, and changes after an hour with nothing to count
 function report(eventName,more){
@@ -1459,6 +1458,10 @@ function report(eventName,more){
 }
 function reportMiles(){for(const s of MILES)if(!S.miles.includes(s.id)&&s.at(S)){S.miles=[...S.miles,s.id];report(s.id)}} // noted even when nobody's counting, so a copy opened in the live game isn't counted for old news
 function reportOpen(){let from="";try{from=new URL(document.referrer).hostname}catch{}report("opened",{who:newcomer?"new":"back",...from&&from!==VISITS.site?{from}:{}})}
+function about(){ // behind the version, in Settings
+  show(`<div class="log"><h2>About Beehive</h2><p class="ver">Version ${VERSION}${BETA?" Beta":""}</p>${COUNTING?`<h3>What we count</h3><p>So we know what to fix, we can see:</p><ul><li>when the game is opened, whether you're new, and which site you came from</li><li>your country and region, and your kind of device and browser</li><li>how far you've got</li></ul><p>Never your name, and no cookies. Aptabase adds it up for us.</p>`:""}
+   <h3>The small print</h3><p>A work of satire. The parties, projects, headlines and briefings are invented, and nothing here is connected to the New Zealand Government. The kererū is real and does behave like that.</p></div><button class="opt" data-x="ok" autofocus><b>Back to the game</b></button>`,()=>$("dlg").close());
+}
 /* ---- iPhones and iPads ---- */
 // Safari can delete a game that hasn't been opened for a week, but not one that's opened from the Home Screen. That one starts empty, so a copy has to come along.
 // "safari": a tab in Safari, not another browser or an app's own. "home": opened from the Home Screen. Anything else is "", including Safari on a Mac, which has no Home Screen
@@ -1772,5 +1775,5 @@ if(damaged)tellDamaged();
 if(!$("dlg").open)carryOn(); // if it is, closing it does this
 $("verS").textContent=`Version ${VERSION}${BETA?" Beta":""}`;if(newcomer){try{localStorage.setItem(SEEN,CHANGES[0].v)}catch{}}else newsOnce(); // nothing is news to a new player
 reportOpen();
-$("newB").onclick=()=>whatsNew();
+$("newB").onclick=()=>whatsNew();$("infoB").onclick=()=>about();
 setInterval(loop,100);setInterval(save,10000);setInterval(news,11000);
