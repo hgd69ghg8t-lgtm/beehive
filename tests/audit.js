@@ -78,6 +78,13 @@ jobs.push(async()=>{const p=await open(),ev=f=>p.evaluate(f);await ev(()=>{Objec
  T('holding a floor keeps hiring, and letting go hires no more',during[0]>=2&&during[1]&&during[2]&&after[1]&&after[2]-was===after[0],[was,during,after]);
  await b.focus();await p.keyboard.press('Enter');let n=await own();T('Enter on a floor straight afterwards hires one',n===after[2]+1,[after[2],n]);
  await p.waitForTimeout(350);T('and the hold is over',await ev(()=>held)===false);await p.context().close()});
+/* 9c: with three boosts at once the banner needs two lines in a narrow window. All of it can be read: nothing of the building lies over it */
+jobs.push(async()=>{const p=await open(),bad=[];for(const w of [901,960,1040,1080,1280])for(const big of [0,1,2]){await p.setViewportSize({width:w,height:800});
+  const r=await p.evaluate(big=>{Object.assign(S,{big,fever:20,urg:30,plan:299,nextBird:1e9});looks();paint();const b=$('boost'),r=b.getBoundingClientRect(),o=[];
+   for(let y=r.top+3;y<r.bottom-1;y+=4)for(let x=r.left+4;x<r.right-2;x+=12)if(document.elementFromPoint(x,y)!==b){o.push(Math.round(r.bottom-y));break}
+   return [b.textContent.split(' and ').length,Math.round(r.height),o.length?Math.max(...o):0]},big);
+  if(r[0]!==3||r[2])bad.push(`${w} wide, text ${big}: the lowest ${r[2]} of ${r[1]} is covered`)}
+ T('three boosts at once can all be read, in a window of any width',!bad.length,bad.slice(0,6));await p.context().close()});
 /* 5: every box you can leave shows its way out without scrolling, at every phone size, sideways too, and on a desktop, at every text size */
 const SIZES=[[320,568],[360,640],[390,664],[390,844],[430,932]],ALL=[...SIZES,...SIZES.map(([w,h])=>[h,w-(w>=390?48:0)]),[1280,800],[1366,600]];
 const BOXES={'Why? papers':()=>whyForms(),'Why? approval':()=>whyApv(),'Announce something':()=>annMenu(),'Call an election?':()=>{S.age=TERM.call;S.term=1e14;S.camp=null;callElection()},'Go to the polls?':()=>{S.camp=0;callElection()},
