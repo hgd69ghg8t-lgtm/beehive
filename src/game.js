@@ -1292,7 +1292,7 @@ const early=()=>S.guide===1&&S.terms===1,guided=()=>S.bar;
 // In a new player's first term, each part of the screen turns up when it starts to matter
 const SHOW={
   ups:()=>S.tut<0||S.tut>=3||S.ups.length>0,apv:()=>S.tips.includes("apv")||tip?.id==="apv"||S.ta>0,desk:()=>S.tips.includes("apv")||S.ta>0||S.briefs>0,
-  bulk:()=>S.own[0]>=10,goals:()=>S.own[2]>0,day:()=>S.own[2]>0,urg:()=>S.own[2]>=3||S.tu>0,hon:()=>S.own[1]>0,elect:()=>S.own[3]>0||seatGain()>0
+  bulk:()=>S.own[0]>=10,goals:()=>S.own[2]>0,day:()=>S.own[2]>0,urg:()=>SHOW.desk(),hon:()=>S.own[1]>0,elect:()=>S.own[3]>0||seatGain()>0
 };
 const shown=k=>!early()||SHOW[k]();
 let booted=false;
@@ -1324,7 +1324,7 @@ function nextUp(){
   const rc=ref&&upCost(ref),pass=ref&&ref.c?()=>buy(rc,`Pass a reform: ${ref.n}`,{tab:"ups",at:()=>tab==="ups"?document.querySelector(`[data-u="${ref.id}"]`):$("t-ups")}):null;
   if(pass&&rc<=F)return pass();
   if(regOn()){const left=S.works.map((n,i)=>i).filter(i=>S.works[i]<3),i=left.length?left.reduce((a,b)=>workCost(b)<workCost(a)?b:a):-1; // the cheapest one, once you can pay for it
-    if(i>=0&&workCost(i)<=F)return {t:"Fund a regional project",n:`In ${REGIONS[i].n}. The bonus is for good`,tab:"reg",go:()=>{regSel=i;paint()},at:()=>tab==="reg"?$("regFund"):way("reg"),x:1,ready:true}}
+    if(i>=0&&workCost(i)<=F)return {t:"Fund a regional project",n:`In ${REGIONS[i].n}. The bonus is for good`,tab:"reg",go:()=>{regSel=i;paint()},on:()=>regSel===i,at:()=>tab==="reg"?$("regFund"):way("reg"),x:1,ready:true}}
   const g=seatGain(),wary=S.seats>=clauseNeeds()&&S.conf<CONF.need,back=wary?" and 1 confidence":"";if(g>0&&S.camp===0)return {t:"Open the polls",n:`Worth ${seatsOf(g)}${back} now`,tab:"elect",at:()=>tab==="elect"?$("callEl"):$("t-elect"),x:1,ready:true};
   if(g>=(S.terms<=2||wary?1:Math.max(3,Math.ceil(S.seats*.2)))&&S.camp===null&&canCall())return {t:"Call an election",n:`Worth ${seatsOf(g)}${back} now. Waiting wins more`,tab:"elect",at:()=>tab==="elect"?$("callEl"):$("t-elect"),x:1,ready:true};
   if(S.apv<45&&shown("desk")&&S.annN>0)return {t:"Announce something",n:"Approval is low, so work is slow",tab:"home",at:()=>$("announce"),x:1,ready:true};
@@ -1337,7 +1337,10 @@ function nextUp(){
   }
   return list.length?list.reduce((a,b)=>b[0]<a[0]?b:a)[1]():{t:S.done?"Keep governing":"Win more seats",n:aimText(),tab:"elect",at:()=>tab==="elect"?$("callEl"):$("t-elect"),x:0,ready:false};
 }
-let nxNow=null,nxEl=null;
+let nxNow=null,nxEl=null,nxAt=0;
+// Once you're on the right page with the thing itself in view, the Next bar has nowhere to take you. Then it's a label, and nothing about it says press me
+const inView=el=>{const r=el.getBoundingClientRect(),box=phone&&el.closest(".pane")?.getBoundingClientRect();return box?r.top>=box.top-1&&r.bottom<=box.bottom+1:phone||r.top>=130&&r.bottom<=innerHeight-80};
+const nextGoes=q=>{if(q.tab!==tab&&(phone||q.tab!=="home")||q.on&&!q.on())return true;const el=q.at();return !!el&&!inView(el)};
 function paintNext(){
   const hide=!guided()||(S.tut>=0&&S.tut<TOUR.length-1)||!phone&&$("dlg").open;
   nxNow=hide?null:nextUp();const q=nxNow;
@@ -1346,12 +1349,13 @@ function paintNext(){
   const el=q&&S.tut<0?q.at():null;if(el!==nxEl){nxEl?.classList.remove("aim");nxEl=el}if(el&&!el.classList.contains("aim"))el.classList.add("aim");
   if(!q)return;
   txt($("nxT"),q.t);txt($("nxN"),q.n);css($("nxB"),"transform",`scaleX(${Math.min(1,q.x).toFixed(3)})`);cls($("nx"),"ready",q.ready);
+  const now=Date.now();if(now>=nxAt||q.t+tab!==$("nx")._for){nxAt=now+250;$("nx")._for=q.t+tab;const go=nextGoes(q);cls($("nx"),"flat",!go);attr($("nx"),"aria-disabled",!go)}
 }
 const smooth=()=>matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth";
 function goNext(){
-  const q=nxNow;if(!q)return;if(q.tab&&q.tab!==tab)setTab(q.tab);q.go?.();
+  const q=nxNow;if(!q||!nextGoes(q))return;if(q.tab&&q.tab!==tab)setTab(q.tab);q.go?.();
   const el=q.at();if(!el)return;
-  const r=el.getBoundingClientRect(),box=phone&&el.closest(".pane")?.getBoundingClientRect();if(box?r.top<box.top||r.bottom>box.bottom:!phone&&(r.top<130||r.bottom>innerHeight-80))el.scrollIntoView({block:"center",behavior:smooth()});
+  if(!inView(el))el.scrollIntoView({block:"center",behavior:smooth()});
   el.classList.remove("wave");void el.offsetWidth;el.classList.add("wave");
 }
 
