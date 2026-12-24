@@ -523,3 +523,23 @@ html:not(.ph) .toast{left:28%}
 @media (min-width:601px){.side:is(.big1,.big2) .tabs button{font-size:12px;letter-spacing:-.03em}}
 @media (min-width:901px) and (max-height:790px){.big2 .nx{padding-top:4px;padding-bottom:5px}.big2 .tabs button{padding-top:6px;padding-bottom:4px}.big2 .approval{padding-top:8px;padding-bottom:6px}}
 :is(.slim,.mini) .dept .price{padding-left:1px;padding-right:1px;letter-spacing:-.02em}
+/* All three choices in the hire switch always fit, beside "Hire all", which stays in line with the prices. Where it's tight they share the space evenly, and the edges of the page give them a little more */
+.ph:is(.big1,.big2) .sw button{padding-left:10px;padding-right:10px}
+.ph .mini .sw{flex:1}.ph .mini .sw button{flex:1;min-width:0;padding-left:2px;padding-right:2px}
+@media (max-width:345px){.ph.big2:not(.side) #p-hire{padding-left:10px;padding-right:10px}}
+@media (max-width:719px){.side #p-hire{padding-left:8px;padding-right:8px}.side:is(.big1,.big2) #p-hire{padding-left:5px;padding-right:5px}.side:is(.big1,.big2) .bulk{gap:3px}.side.big1 :is(.bulk,#depts){--bw:121px}.side.big1 .mini :is(.price,.all,.price small,.all small){font-size:10px}.side.big2 :is(.bulk,#depts){--bw:108px}.side.big2 .mini :is(.price,.all,.price small,.all small){font-size:8.9px}}
+
+/* ============ Windows' high contrast mode ============ */
+/* It takes away background colours and shadows, so anything drawn with them needs an outline or one of the player's own colours. :where() adds no weight, so the outline on whatever has focus still wins */
+@media (forced-colors:active){
+  :where(button:not(.hive,.hex,.dept,.up),.btn,.price,.goals,.region,.tray,.toast,.coach){outline:1px solid CanvasText;outline-offset:-1px}:where(#mhP,#mhA){outline-offset:3px}dialog{border-right:1px solid;border-bottom:1px solid;border-left:1px solid}
+  :where(:disabled,:disabled .price){outline-color:GrayText}
+  .ring{outline:3px solid Highlight}
+  :is([role=tab][aria-selected=true],.sw [aria-pressed=true],.seg [aria-pressed=true]){forced-color-adjust:none;background:Highlight!important;color:HighlightText!important}
+  :is(.meter,.poll div,.clock,.share i){forced-color-adjust:none;background:Canvas;border:1px solid CanvasText}:is(.meter,.poll,.clock) i,.share u{background:CanvasText!important}
+  .meter::after{background:GrayText}.meter u{background:Highlight;box-shadow:0 0 0 1.5px Canvas}
+  .term span{outline:1px solid CanvasText;outline-offset:-1px}.term i{top:auto;height:4px}:is(.term,.act,.nx) i{forced-color-adjust:none;background:Highlight}
+  :is(.conf,.pips) i{forced-color-adjust:none;background:Canvas;box-shadow:inset 0 0 0 2px CanvasText}:is(.conf,.pips) i.on{background:CanvasText}
+  .dot{forced-color-adjust:none;background:Highlight;color:HighlightText!important;box-shadow:0 0 0 1px Canvas}
+  .hex{forced-color-adjust:none;background:CanvasText;color:CanvasText}.hex::before{background:Canvas!important}.hex.sel{background:Highlight}.hex em i{border-color:CanvasText}.hex em i.on{background:CanvasText}
+}

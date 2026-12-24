@@ -20,6 +20,15 @@ Nothing to download, and it saves as you go. Click the Beehive. You're the Prime
 
 ## Hot off the photocopier
 
+**Version 1.4.2**
+
+- “Take me to the best next step” no longer stops the game during coalition talks. The best next step was the talks.
+- New games start by hiring one person at a time. Some had been asking for ten, with 15 papers.
+- Papers a second now counts the Minister for Automatic Doors, who had noticed.
+- The Diary Secretary takes the more popular choice on the campaign trail too, and a double click no longer answers the next question for you.
+- Max is back in the hire switch on small phones with bigger text. Windows' high contrast mode shows the approval bar, the edges of buttons and the tab you're on.
+- An empty Reforms tab says what brings the next one. Several sentences have learnt to count to one.
+
 **Version 1.4.1**
 
 - On an iPhone's Home Screen, turning the phone or popping out of the game could leave only the Beehive working. Everyone else is back at their desks.

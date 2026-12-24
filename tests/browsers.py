@@ -44,7 +44,7 @@ try:
     J('(breaking(),0)');T('breaking news',J('$("newsbar").classList.contains("breaking")'));J('(S.big=1,looks(),0)');time.sleep(.2);T('large text fits',J('document.documentElement.scrollWidth<=innerWidth'));J('(S.big=0,looks(),S.brief=null,S.forms=1e9,setTab("hire"),0)')
     J('(S.opp=40,S.nextMove=1e9,S.scandal=null,S.brief="ask",S.askT=45,tray(),paint(),0)');time.sleep(.2);q('.choices button').click();time.sleep(.2)
     for i in range(3):
-        k2=J('QUESTIONS[round.pick[round.n]].k');q('[data-x=%s]'%k2).click();time.sleep(.1);q('[data-x=next]').click();time.sleep(.2)
+        k2=J('QUESTIONS[round.pick[round.n]].k');time.sleep(.35);q('[data-x=%s]'%k2).click();time.sleep(.4);q('[data-x=next]').click();time.sleep(.2)
     T('question time',J('S.aces')==1 and J('S.opp')<30)
     J('(S.scandal={i:0,at:0},S.brief="scandal",tray(),0)');q('.choices button').click();time.sleep(.1);T('scandal ended',J('S.scandal')is None)
     J('(globalThis.TRIED=JSON.stringify(S),Object.assign(S,{laws:[],trial:null,seats:44,talks:null,pending:false,picks:0,done:false}),setTab("elect"),paint(),0)');f0=J('baseFps()');q('#conB').click();time.sleep(.5);T('three clauses to put on trial',len(d.find_elements(By.CSS_SELECTOR,'.bud'))==3);d.save_screenshot(k+'_trial.png');q('dialog [data-x=pencil]').click();time.sleep(.3);T('and one goes on trial, and works',J('S.trial')=='pencil' and abs(J('baseFps()')/f0-1.5)<.01 and 'On trial' in J('getComputedStyle(document.querySelector("#conL .try"),"::after").content'))

@@ -4,10 +4,19 @@ Every release from version 22, newest first. "What's new" in the game shows only
 
 **We've changed how we number releases.** They used to be counted, up to version 31. The release after that is 1.0.0. The first number goes up when the game plays differently, the second when there's something new, and the third for fixes.
 
-## Version 1.5.0: Bring Your Own Chair
+## Version 1.6.0: Bring Your Own Chair
 
 - Coalition partners may now want a minister of their own in your cabinet. You can say no. They've already brought the chair.
 - On a phone held upright, the in-tray pops up over the foot of the Beehive, closer to your thumb. The thumb was consulted.
+
+## Version 1.4.2
+
+- “Take me to the best next step” no longer stops the game during coalition talks. The best next step was the talks.
+- New games start by hiring one person at a time. Some had been asking for ten, with 15 papers.
+- Papers a second now counts the Minister for Automatic Doors, who had noticed.
+- The Diary Secretary takes the more popular choice on the campaign trail too, and a double click no longer answers the next question for you.
+- Max is back in the hire switch on small phones with bigger text. Windows' high contrast mode shows the approval bar, the edges of buttons and the tab you're on.
+- An empty Reforms tab says what brings the next one. Several sentences have learnt to count to one.
 
 ## Version 1.4.1
 
