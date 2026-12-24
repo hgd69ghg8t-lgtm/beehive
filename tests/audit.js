@@ -35,5 +35,14 @@ jobs.push(async()=>{const p=await open(),ev=f=>p.evaluate(f),state=()=>ev(()=>[S
  T('each of those boxes opens on its heading, and Enter there chooses nothing',!bad.length,bad);
  await ev(()=>{S.picks=0;S.pending=false;S.talks=null;S.partner='farm';$('dlg').close();setTab('set')});await p.setInputFiles('#file',{name:'copy.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(OLD.v26))});await p.waitForFunction(()=>$('dlg').open);
  was=await state();await hold(p,200);await p.waitForTimeout(350);await hold(p,200);r=await ev(()=>[document.activeElement.tagName,$('dlg').querySelector('h2').textContent]);T('and so does Open this copy',await state()===was&&r.join()==='H2,Open this copy?',r);await p.context().close()});
+/* 3: back after hours away with "Form a government" still to answer: the report comes once you've chosen */
+jobs.push(async()=>{const p=await open({pending:true,partner:null,age:0,ago:6*36e5}),ev=f=>p.evaluate(f);
+ let r=await ev(()=>[$('dlg').querySelector('h2').textContent.slice(0,17),S.forms>1e6,S.pending]);T('back after six hours, the choice comes first',r.join()==='Form a government,true,true',r);
+ await p.click('dialog [data-x=farm]');await p.waitForFunction(()=>$('dlg').open||S.partner==='farm');await p.waitForTimeout(150);
+ r=await ev(()=>[S.partner,$('dlg').open&&$('dlg').querySelector('h2').textContent,/processed .*\d.* papers/.test($('dlg').textContent)]);T('then what happened while you were away',r.join()==='farm,Back from the bach,true',r);
+ await p.click('dialog [data-x=ok]');await p.waitForTimeout(150);T('once',await ev(()=>!$('dlg').open));
+ // the same when a box was open at the time
+ r=await ev(()=>{help();const f=S.forms;away(3600);return [$('dlg').querySelector('h2').textContent,S.forms>f]});await p.click('dialog [data-x=ok]');await p.waitForTimeout(150);
+ r.push(await ev(()=>$('dlg').open&&$('dlg').querySelector('h2').textContent));T('a box that was open at the time keeps its place, and the report follows it',r.join()==='Keyboard shortcuts,true,Back from the bach',r);await p.context().close()});
 for(let i=0;i<jobs.length;i+=4)await Promise.all(jobs.slice(i,i+4).map(j=>j()));
 T('no errors',!errs.length,errs.slice(0,3));console.log('FAILED',bad);await b.close();process.exit(bad?1:0)})().catch(e=>{console.log('CRASH',e.message);process.exit(1)});
