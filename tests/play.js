@@ -13,6 +13,6 @@ const chromium={async launch(){
 // In the page: straight past election night to whatever comes next
 const dawn=()=>{globalThis.dawn=()=>{if(eve){const n=eve.next;hush();n()}}};
 // Walks through the last scene and out the other side. upTo: stop with that heading on screen
-const SCREENS=[[/^The constitution is finished/,"go"],[/^It's already stamped/,"go"],[/^Paper 1/,"no"],[/says Archie Vist/,"go"],[/^It has been law/,"go"],[/^Your legacy/,"x"],[/^There's a new paper/,"stamp"],[/^Filed\.|You stamp it\.$/,"stay"]];
+const SCREENS=[[/^The constitution is finished/,"go"],[/^It's already stamped/,"go"],[/^Paper 1/,"no"],[/says the Archivist/,"go"],[/^It has been law/,"go"],[/^Your legacy/,"x"],[/^There's a new paper/,"stamp"],[/^Filed\.|You stamp it\.$/,"stay"]];
 const finale=async(p,picks={},upTo=99)=>{for(const [i,[h,x]] of SCREENS.entries()){await p.waitForFunction(s=>$("dlg").open&&new RegExp(s).test($("dlg").querySelector("h2")?.textContent||""),h.source);if(i===upTo)return;await p.click(`dialog button[data-x=${picks[i]||x}]`)}};
 module.exports={chromium,GAME,finale,SCREENS,OLD:require("./old-saves.json")};

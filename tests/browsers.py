@@ -52,12 +52,12 @@ try:
     time.sleep(1);T('and reaches your legacy',H()=='Your legacy')
     T('legacy picture',J("(()=>{const i=document.querySelector('.legacy');return i&&i.complete&&i.naturalWidth===1080&&i.src.length>30000})()")is True);d.save_screenshot('leg_'+sys.argv[1]+'.png')
     q('button[data-x=x]').click();time.sleep(.4);q('[data-x=stamp]').click();time.sleep(1.6);q('[data-x=stay]').click();time.sleep(.4);T('the scene ends, and stays seen',J('S.p1')>0 and not J('$("dlg").open'))
-    # the five parts: a card, a bill, the partner and Hugh Turn
+    # the five parts: a card, a bill, the partner and the Other Leader
     J('(S.laws=["pencil","team","kettle","bolt"],S.done=false,S.p1=0,S.clue=6,S.card=4,S.seats=70,S.terms=9,S.partner="handshake",S.camp=null,S.age=300,S.talks=null,S.own=DEPTS.map(()=>20),S.forms=1e12,S.apv=60,S.annN=3,S.nextBrief=S.nextAsk=S.nextMove=S.nextGaffe=S.nextBird=1e9,S.scandal=S.gaffe=S.follow=S.brief=null,S.memo=[],S.bill=S.give=null,S.line="attack",carryOn(),0)');time.sleep(.3);T('a new part has its card',H()=='Part 5: The last stretch');d.save_screenshot(k+'_card.png');q('[data-x=ok]').click();time.sleep(.3)
     J('(S.bill={id:null,at:"draft",w:0,odds:0,of:["cones","lids","names"]},S.brief="bill",tray(),paint(),0)');q('.choices button').click();time.sleep(.6);T('three bills to pick from',len(d.find_elements(By.CSS_SELECTOR,'.bud'))==3);d.save_screenshot(k+'_bills.png');q('dialog [data-x=cones]').click();time.sleep(.3);T('and one goes to committee',J('S.bill.at')=='first')
     J('(S.bill={id:"cones",at:"third",w:0,odds:.55},S.brief="bill",Math.random=(R=>(globalThis.RND=R,()=>0))(Math.random),tray(),paint(),0)');q('.choices button').click();time.sleep(.2);J('(Math.random=RND,0)');T('a bill passes',J('S.bill.at')=='law')
     J('(S.give={who:"handshake",i:0,how:"ask"},S.brief="favour",tray(),paint(),0)');q('.choices button').click();time.sleep(.2);T('agreeing with the partner',J('S.give.how')=='gave')
-    q('#announce').click();time.sleep(.3);T('Hugh Turn, and what works on him','Hugh Turn is attacking you' in q('#hugh').text and J('document.activeElement.dataset.x')=='good');d.save_screenshot(k+'_hugh.png');J('($("dlg").close(),0)');time.sleep(.3)
+    q('#announce').click();time.sleep(.3);T('the Other Leader, and what works on him','The Other Leader is attacking you' in q('#hugh').text and J('document.activeElement.dataset.x')=='good');d.save_screenshot(k+'_hugh.png');J('($("dlg").close(),0)');time.sleep(.3)
     J('(S=clean(JSON.parse(KEEP)),setTab("hire"),lights(),tray(),paint(),0)')
     J('(S.pm="H\u0113mi",S.seats=33,window.BL=null,window.OU=URL.createObjectURL,URL.createObjectURL=b=>(window.BL=b,OU.call(URL,b)),HTMLAnchorElement.prototype.click=function(){},$("exp").click(),S.pm="",S.seats=1,0)')
     J('((x=new DataTransfer())=>{x.items.add(new File([BL],"s.json"));$("file").files=x.files;$("file").dispatchEvent(new Event("change"))})()');time.sleep(.5);q('[data-x=y]').click();time.sleep(.2)
