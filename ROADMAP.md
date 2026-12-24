@@ -104,8 +104,10 @@ Used when the screen is up to 900px wide or 500px tall. `shape()` in `src/game.j
 - **Shortcuts catch up with you.** Taking every one makes an active game about 24% longer, and the government falls in most of them. Honest and coin-tossing players never fell in 15 games each. The table is for the honest way.
 - **Ignoring bills, partners and the Other Leader costs about 10%.** Active games are 8 to 9% longer and casual ones 9 to 11%, a little under the 10% aimed for. Making elections harder shrank the gap.
 - **Watch the Top-Heavy Budget.** Taken every term, it's the fastest or second fastest for everyone. The rules don't allow that, because last term's Budget isn't offered.
+- **The Automatic Doors build is no longer a different game.** Farmers, Stationery, the DIY Budget and the stamp clause behind the Minister for Automatic Doors. Over five games each it finishes in 188 minutes of active play against 204 the usual way, and 454 of casual play against 439. The minister makes three to five times what the floors do. Before their stamps had a limit it was about 240 times.
+- **Leaving the tab open is the same as closing it.** A casual player who leaves for 12 hours after every half hour finishes in about 5 h 25 min at the screen either way. With the tab left open it used to be about 5 h.
 
-To run them again: `node tests/pacing.js`, or `node tests/habits.js` for five styles of play.
+To run them again: `node tests/pacing.js`, or `node tests/habits.js` for five styles of play. `node tests/pacing.js 1 1 diy 1 doors` plays the Automatic Doors build.
 
 ### What's been checked
 
@@ -128,6 +130,10 @@ To run them again: `node tests/pacing.js`, or `node tests/habits.js` for five st
 - the walkthrough's steps
 
 They hold these by id, so never rename or reuse one: reforms, ministers, partners, clauses, challenges, promises, Budgets, tips, stories and their parts, bills, the Other Leader's lines, and the kinds of goal. Never change the save name, `beehive-save-v1`.
+
+The browser holds four more things beside the save, each named after it: `-last` is the game put away when you start over or open a copy, `-unreadable` is a save that couldn't be opened, `-kept` counts how often the browser has been asked to keep the game's storage, and `-tab` says which tab is playing. The beta has its own of each. A game put away is a whole save, so everything above applies to it too.
+
+**Anything that replaces the game puts it away first,** with `makeRoom()` in `src/game.js`. Only one is kept, so the box must say which one goes. Don't add a third way to replace a game without it.
 
 **Briefings.** At least one choice must be free, so nobody gets stuck. A test checks it.
 
@@ -157,6 +163,10 @@ They hold these by id, so never rename or reuse one: reforms, ministers, partner
 - **An election can be called after 11 minutes,** so a term is at least 14 with the campaign. Terms had once shrunk to about 3 minutes, too short for a Budget, a promise or a debate to matter. Fewer, longer terms make each one count, and clauses at 80 seats keep the whole game about as long.
 - **A government falls in front of you.** The box waits until you're there and nothing else is open, and any choice that can cost confidence says so first.
 - **Question time waits for you.** You get 45 seconds to go in, and the clock stops while a box is open or the game is in the background.
+- **A hidden tab is time away.** After two minutes out of sight a tab's clock stops, and coming back counts the gap as a closed tab's would be: slower, and for a limited time. It used to run at full speed for as long as it stayed open, so on a computer the reforms for time away did nothing.
+- **One minister can't replace the building.** The Minister for Automatic Doors' stamps count up to five times over. Five is what the Minister of Stationery gives, so the pair still works. With no limit, everything that multiplies stamping stacked to 225 times.
+- **Replacing a game keeps it.** Starting over and opening a copy both said they couldn't be undone, and they couldn't. The game being replaced is now put away, and Settings brings it back by swapping the two.
+- **A game that goes wrong stops.** Three failures in a row and it stops running and saving, and says so. A game that quietly freezes keeps saving whatever it has.
 - **Five clauses, not thirteen.** Casual games took nearly 14 hours. The other eight are there to carry on with.
 - **Pick one Budget of three.** It began as five sliders, and every split we simulated finished in about the same time.
 - **Treasury help stays gentle.** Stronger help hardly shortened casual waits, and let active players finish about an hour sooner.

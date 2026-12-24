@@ -395,6 +395,7 @@ html:not(.ph) .toast{left:28%}
 .keep b{display:block;font-size:21px;font-weight:900;letter-spacing:-.01em;line-height:1.15;padding-top:2px}.keep small{font-size:14.5px;font-weight:600}
 .keep.bad{background:var(--kowhai)}
 .kb{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px}.kb button{background:var(--leather);color:var(--paper);border-radius:4px;padding:13px 6px 10px;font-weight:800;font-size:17px;line-height:1.2}.kb button:hover{background:var(--leather-deep)}
+.kb .last{grid-column:1/-1}.kb .last small{display:block;font-weight:600;font-size:14px;line-height:1.35;margin-top:2px;opacity:.9}
 .kb button:focus-visible{outline-color:var(--copper)}
 .tell{position:relative;display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;align-items:center;text-decoration:none;color:var(--ink);background:var(--kowhai);border-radius:4px;padding:9px 16px 7px;margin-top:8px;line-height:1.3}
 .tell:hover{background:#FFD04A}.tell b{display:block;font-weight:900;font-size:18px}.tell small{font-size:14px;font-weight:600}.tell svg{width:36px;height:36px;margin-left:4px}
@@ -656,7 +657,7 @@ html:not(.ph) .toast{left:28%}
       <div class="keep" id="keep">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h13l3 3v13H4z"/><path d="M8 4v5h7V4M7 20v-7h10v7"/></svg>
         <div><b id="keepT"></b><small id="keepS"></small></div>
-        <div class="kb"><button id="exp">Save a copy</button><button id="imp">Open a copy</button></div>
+        <div class="kb"><button id="exp">Save a copy</button><button id="imp">Open a copy</button><button id="lastB" class="last" hidden>Bring back my last game<small id="lastS"></small></button></div>
       </div>
       <input type="file" id="file" accept=".json,.txt,application/json,text/plain" aria-label="Saved copy" hidden>
       <a class="tell" id="formB" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v12H11l-5 4v-4H3z"/><path d="M8 9.5h8M8 13h5"/></svg><span><b>Tell the Beehive</b><small id="formT">Bugs, ideas, feedback or a better joke. We read it all.</small><span class="sr">Opens in a new tab.</span></span></a>
@@ -809,7 +810,7 @@ const ALONE={id:"alone",n:"Govern alone",d:"You have the numbers. Everything pro
 const SLOTS=[1,10,25,45,61,90];
 const MINISTERS=[
  {id:"stat",n:"Minister of Stationery",d:"Stamping by hand counts five times over.",fx:{click:5}},
- {id:"auto",n:"Minister for Automatic Doors",d:"Stamps five papers a second on your behalf."},
+ {id:"auto",n:"Minister for Automatic Doors",d:"Stamps five papers a second on your behalf. Each counts up to five times over."},
  {id:"freeze",n:"Minister for Hiring Freezes",d:"Hiring costs 10% less. The freeze has exceptions.",fx:{cost:.9}},
  {id:"news",n:"Minister of Good News",d:"Announcements lift approval by 3 more points.",fx:{ann:3}},
  {id:"pop",n:"Minister for Kissing Babies",d:"Approval settles 10 points higher when left alone.",fx:{base:10}},
@@ -1881,6 +1882,7 @@ function sound(kind,k=1){ // k: how much higher to play it
   if(!S.vol)return;
   try{
     ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+    if(ac.state!=="running")ac.resume().catch(()=>{}); // a phone call, a locked screen or a long spell in the background can pause it, and it never came back by itself
     for(const [a,b,d,v,wait=0,shape="sine"] of SOUNDS[kind]){
       const t=ac.currentTime+wait,o=ac.createOscillator(),g=ac.createGain();
       o.type=shape;o.frequency.setValueAtTime(a*k,t);o.frequency.exponentialRampToValueAtTime(b*k,t+d);
@@ -2181,6 +2183,12 @@ const boostX=()=>(S.urg>0?3:1)*(S.fever>0?7:1)*(S.plan>0?ANN.planX:1);
 function clickVal(){
   const m=mults();return (m.cm+m.cp*baseFps())*m.fx.click*boostX();
 }
+// The Minister for Automatic Doors stamps five times a second. Whatever multiplies your own stamping multiplies theirs, but only up to five times over.
+// With no limit, Farmers, Stationery, the DIY Budget and the stamp clause stacked to 225 times, and one minister out-stamped all fourteen floors by hundreds to one
+const DOORS={n:5,most:5};
+function doorsVal(){
+  const m=mults();return (m.cm+m.cp*baseFps())*Math.min(m.fx.click,DOORS.most)*boostX()*DOORS.n;
+}
 // Waited half an hour for a floor you have never opened? The Treasury starts to chip in, up to 99%,
 // and helps you reopen the three floors on the way to it
 const topUp=()=>S.wait<TOPUP.after?0:Math.min(.99,Math.floor(100*(1-10**(-(S.wait-TOPUP.after)/TOPUP.tenfold)))/100);
@@ -2201,7 +2209,7 @@ function result(patch,o){ // "+12 a second", or whatever else changes
   return Math.abs(d)>f*1e-9&&d?`${d<0?"\u2212":"+"}${rateFmt(Math.abs(d),true)} a second`:Math.abs(e)>c*1e-9&&e?`${e<0?"\u2212":"+"}${rateFmt(Math.abs(e),true)} per stamp`:fxShort(o);
 }
 const reformGives=u=>result({ups:[...S.ups,u.id]},u.fx);
-const ministerGives=m=>m.id==="auto"?`+${rateFmt(clickVal()*5,true)} a second`:m.fx?result({cab:[...S.cab,m.id]},m.fx):"Works by itself";
+const ministerGives=m=>m.id==="auto"?`+${rateFmt(doorsVal(),true)} a second`:m.fx?result({cab:[...S.cab,m.id]},m.fx):"Works by itself";
 const projectGives=i=>result({works:S.works.map((w,k)=>k===i?w+1:w),moods:S.moods.map((m,k)=>Math.min(100,Math.max(0,m+(k===i?REG.thanks:-REG.envy))))},REGIONS[i].fx);
 function canPass(list){let left=S.forms,n=0;for(const u of list){const c=upCost(u);if(c>left)break;left-=c;n++}return list.slice(0,n)} // all together, cheapest first
 function electionDeal(g,snap=false){ // [what, now, after]
@@ -2655,7 +2663,7 @@ function pickLaw(){
 // Five clauses finish the game, and it ends once. Saves from when it took eight get their ending the next time they open
 function finish(){if(S.p1||S.picks||!S.done&&S.laws.length<FINISHED)return false;S.done=true;save();paint();ending();return true}
 // Whatever has to happen before play goes on: after opening a save, and after closing a box
-function carryOn(){if(paused){if(!$("dlg").open)elsewhere();return}if(S.picks)pickLaw();else if(S.pending)coalition();else if(!finish()&&!partCard()){fall();backNote()}}
+function carryOn(){if(broken){if(!$("dlg").open)stopped();return}if(paused){if(!$("dlg").open)elsewhere();return}if(S.picks)pickLaw();else if(S.pending)coalition();else if(!finish()&&!partCard()){fall();backNote()}}
 /* ---- legacy page ---- */
 const headlines=()=>LEGACY.filter(l=>l[0](S)).slice(0,5).map(l=>l[1](S));
 function drawLegacy(){
@@ -2703,6 +2711,14 @@ function fall(){
    ${line(`The House can't do this again before term ${S.terms+1+CONF.spare}.`)}
    <button class="opt" data-x="go"><b>Go to the polls</b>Smile. There are cameras.</button>`,()=>runElection(true),true,{sure:true}); // it arrives by itself, perhaps while Enter is held on a floor
 }
+// A browser that runs short of room may clear what a site has stored, saved games included. Once there's an election's worth to lose, ask it not to.
+// Firefox puts the question to the player, which is why this waits for an election, asks once a visit and stops after three. The others decide by themselves
+const ASKED=KEY+"-kept";let askedNow=false;
+function keepStorage(){
+  if(askedNow||!navigator.storage?.persist)return;askedNow=true;
+  let n=0;try{n=+localStorage.getItem(ASKED)||0}catch{}if(n>=3)return;
+  navigator.storage.persisted().then(ok=>{if(ok)return;try{localStorage.setItem(ASKED,n+1)}catch{}return navigator.storage.persist()}).catch(()=>{});
+}
 function runElection(snap=false){
   if(snap&&!fallDue())return;
   const g=snap?snapGain():seatGain(),before=S.seats;if(g<1&&!snap)return;const why=madeBy(snap),lost=snap?Math.floor(seatGain(true)*CONF.half)-g:0;
@@ -2715,7 +2731,7 @@ function runElection(snap=false){
   S.cab=S.cab.slice(0,slots()); // some ministers have lost their seats too
   if(hung){S.talks={t:0};S.brief="talks"}
   setGoals();
-  lights();tray();save();paint();night(g,before,()=>{if(hung)hangs(g);else coalition(before);flash(how)},lost,why);
+  lights();tray();save();keepStorage();paint();night(g,before,()=>{if(hung)hangs(g);else coalition(before);flash(how)},lost,why);
 }
 const outcome=g=>!g?"You won no new seats":g<0?`You lost ${seatsOf(-g)}`:`You won ${moreSeats(g)}`;
 function hangs(g){
@@ -3107,6 +3123,7 @@ function paintSettings(){
   if(document.activeElement!==$("pmSet")&&$("pmSet").value!==S.pm)$("pmSet").value=S.pm;
   if(+$("vol").value!==v)$("vol").value=v;css($("vol"),"--v",v+"%");attr($("vol"),"aria-valuetext",v?v+"%":"Off");attr($("spk"),"aria-checked",v>0);
   cls($("keep"),"bad",!canSave);txt($("keepT"),canSave?"Your game is saved":"Your game isn't being saved");txt($("keepS"),savedText());
+  hid($("lastB"),!lastGame);if(lastGame)txt($("lastS"),`${gameIs(lastGame.g)}. Put away ${ago(lastGame.at)}, when ${WHY[lastGame.why]}.`);
   [...$("bigB").children].forEach((b,i)=>attr(b,"aria-pressed",S.big===i));[...$("numB").children].forEach((b,i)=>attr(b,"aria-pressed",(S.num==="sci")===!!i));
   for(const id in SWITCHES){const [on,yes,no]=SWITCHES[id],o=on();attr($(id),"aria-checked",o);txt($(id).querySelector("small span"),o?"On. ":"Off. ");txt($(id+"D"),o?yes:no)}
 }
@@ -3360,7 +3377,7 @@ function nextStop(){
 let work=0;
 function staffWork(dt){ // ministers who do things for you
   const has=id=>S.cab.includes(id)&&here(id);if(!S.cab.length||S.ch==="chairs")return;
-  if(has("auto"))earn(clickVal()*5*skill("auto")*dt);
+  if(has("auto"))earn(doorsVal()*skill("auto")*dt);
   if(S.brief!==null&&S.brief!=="talks"){S.briefAge+=dt;if(has("diary")&&!OWN.includes(S.brief)&&(S.brief==="ask"?!S.relaxed&&S.askT<=2:S.briefAge>=10)){const v=o=>o.g?(o.g[0].a||0)/2+(o.g[1].a||0)/2:o.a||0,o=brief().o,k=S.brief==="ask"?1:typeof S.brief==="string"||v(o[0][1])>=v(o[1][1])?0:1;if(priceOf(o[k][1])<=S.forms)answer(k)}} // waits, without a word, until you can afford the answer. Its button says how much more it needs
   if((work+=dt)<1)return;work=0;
   if(has("deleg"))passAll(true);
@@ -3529,16 +3546,27 @@ function mine(){
 }
 // Nothing runs or saves in a paused tab, so this box has to stay. A browser lets a second or third Escape close any box, and carryOn() puts it straight back
 const elsewhere=()=>show('<h2>Playing in another tab</h2><p>This tab is paused so the two do not overwrite each other. Your progress is safe.</p><button class="opt" data-x="r"><b>Play here instead</b></button>',()=>location.reload(),true);
+// A tab left hidden for two minutes counts as away, just as a closed one does. Its clock stops there, and the gap is settled when you come back.
+// It used to carry on at full speed for as long as the tab stayed open, which made every reform for time away pointless on a computer
+let last=Date.now(),hidAt=last;
+const asleep=()=>document.hidden&&Date.now()-hidAt>120000;
 function save(){
-  if(!mine())return;S.t=Date.now();
-  try{localStorage.setItem(KEY,JSON.stringify(S));canSave=true;savedAt=S.t}catch{canSave=false;if(!warned){warned=true;toast("This browser is blocking saves. Save a copy from Settings.")}}
+  if(broken||!mine())return;const now=Date.now();S.t=asleep()?last:now; // an idle tab's clock has stopped, and the save says when, in case the tab is closed before you come back
+  try{localStorage.setItem(KEY,JSON.stringify(S));canSave=true;savedAt=now}catch{canSave=false;if(!warned){warned=true;toast("This browser is blocking saves. Save a copy from Settings.")}}
 }
-let last=Date.now();
+// Nothing used to catch a mistake in the game's clock. It would go wrong ten times a second, half-finished each time, and keep saving the result over a good save.
+// Now three in a row stop the game and its saving, and a box says so. It can't be closed, because nothing behind it is running. One stumble is let go
+let broken=null,stumbles=0; // broken: what went wrong, once the game has stopped
+const stopped=()=>show(`<h2>The game has stopped</h2><p>Something went wrong, and it isn't your fault. The game has stopped, so it can't save over the game you had. ${savedText()}</p><p style="margin-top:8px">Loading the page again usually puts it right. If it keeps happening, please tell us what you were doing, with Tell the Beehive in Settings.</p><p style="margin-top:8px">What went wrong: ${esc(broken)}</p>
+ <button class="opt" data-x="r"><b>Load the page again</b></button><button class="opt" data-x="copy"><b>Save a copy first</b>A file of your game as it is now.</button>`,x=>{if(x==="copy")download(JSON.stringify(S),"beehive-save");else location.reload()},true);
 function loop(){
-  if(paused)return;
-  const now=Date.now(),dt=Math.max(0,(now-last)/1000);last=now;
-  if(dt>120)away(dt);else if(dt>0&&(!eve||eve.done))step(dt); // the new term starts once every region is in
-  if(!document.hidden){fall();weather(dt);paint();tour();mentionForm()}
+  if(paused||broken||asleep())return;
+  try{
+    const now=Date.now(),dt=Math.max(0,(now-last)/1000);last=now;
+    if(dt>120)away(dt);else if(dt>0&&(!eve||eve.done))step(dt); // the new term starts once every region is in
+    if(!document.hidden){fall();weather(dt);paint();tour();mentionForm()}
+    stumbles=0;
+  }catch(e){console.error(e);if(++stumbles>=3){broken=String(e&&e.message||e).slice(0,120);stopped()}}
 }
 
 /* ============ wiring ============ */
@@ -3616,13 +3644,40 @@ const groundWatch=new ResizeObserver(ground);groundWatch.observe($("scene"));gro
 $("vol").oninput=e=>{S.vol=e.target.value/100;paint()};$("vol").onchange=()=>{if(S.vol)S.loud=S.vol;sound("ribbon");save()};
 flip("spk",()=>{S.vol=S.vol?0:S.loud;sound("ribbon")});
 function looks(){const c=document.documentElement.classList;c.toggle("big1",S.big===1);c.toggle("big2",S.big===2);c.toggle("hc",S.contrast)}
-$("exp").onclick=()=>{
-  save();const u=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:"application/json"})),a=document.createElement("a"),d=new Date(),two=n=>String(n).padStart(2,"0");
-  a.href=u;a.download=`beehive-save-${d.getFullYear()}-${two(d.getMonth()+1)}-${two(d.getDate())}.json`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);toast("Copy saved. Check your downloads.");
+function download(text,name,type="application/json"){ // name: without the date and the ending
+  const u=URL.createObjectURL(new Blob([text],{type})),a=document.createElement("a"),d=new Date(),two=n=>String(n).padStart(2,"0");
+  a.href=u;a.download=`${name}-${d.getFullYear()}-${two(d.getMonth()+1)}-${two(d.getDate())}.${type==="application/json"?"json":"txt"}`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);toast("Copy saved. Check your downloads.");
+}
+$("exp").onclick=()=>{save();download(JSON.stringify(S),"beehive-save")};
+/* ---- your last game ---- */
+// Starting over, or opening a copy, used to erase the game being played, with no way back. It's now put away in the browser, and Settings can bring it back.
+// Only one is kept, the latest, so a box says when another will be pushed out. Bringing one back swaps the two, so that loses nothing
+const LAST=KEY+"-last",WHY={over:"you started over",copy:"you opened a copy",swap:"you brought the other one back"};
+let lastGame=null; // {at, why, g}: when it was put away, what for, and the game
+function readLast(){lastGame=null;try{const o=JSON.parse(localStorage.getItem(LAST));if(o&&WHY[o.why])lastGame={at:+o.at||0,why:o.why,g:clean(o.s)}}catch{}}
+const hasGame=g=>g.all>0||g.terms>1, // a game with nothing in it isn't worth keeping, or asking about
+  willKeep=()=>hasGame(S)&&canSave; // will the game being played be put away?
+// In plain words, for Settings. A box needs esc(), because the name is the player's own
+const gameIs=(g,papers)=>`${g.pm?g.pm+", ":""}term ${fmt(g.terms)}, ${fmt(g.seats)} ${g.seats===1?"seat":"seats"}${papers?`, ${fmt(g.all)} papers processed`:""}`;
+const ago=t=>{const m=Math.floor((Date.now()-t)/60000),h=Math.floor(m/60),d=Math.floor(h/24),n=(x,w)=>`${x} ${w}${x===1?"":"s"} ago`;return m<1?"just now":h<1?n(m,"minute"):d<1?n(h,"hour"):n(d,"day")};
+const putAway=why=>{try{localStorage.setItem(LAST,JSON.stringify({at:Date.now(),why,s:S}));readLast()}catch{return false}return !!lastGame};
+// Before a game is replaced: put it away if it's worth it. False if the browser wouldn't take it, and then nothing must be replaced.
+// must: the box promised to keep it whatever happens, so a browser that's blocking saves stops it too
+function makeRoom(why,must){
+  if(!must&&!willKeep()||putAway(why))return true;
+  toast("This browser wouldn't keep the game you're playing, so nothing has changed.");return false;
+}
+const pushedOut=()=>lastGame?`<p style="margin-top:8px"><b>Only one is kept.</b> The one there now goes for good: ${esc(gameIs(lastGame.g))}.</p>`:"";
+$("lastB").onclick=()=>{
+  if(!lastGame||$("dlg").open||paused)return;const {g}=lastGame;
+  const go=()=>{if(!hasGame(S)){try{localStorage.removeItem(LAST)}catch{}lastGame=null}else if(!makeRoom("swap",true))return;useSave(g,"Your last game is back.")};
+  if(!hasGame(S)){go();return} // nothing to lose
+  show(`<h2>Bring back your last game?</h2><p>It replaces the game in this browser. That one is kept as your last game instead, so you can swap back.</p><p style="margin-top:8px"><b>Your last game:</b> ${esc(gameIs(g,true))}<br><b>In this browser:</b> ${esc(gameIs(S,true))}</p>
+   <button class="opt" data-x="y"><b>Bring it back</b></button><button class="opt" data-x="n"><b>Keep playing this one</b></button>`,x=>{$("dlg").close();if(x==="y")go()},false,{sure:true});
 };
 const readSave=t=>{t=t.replace(/^\uFEFF/,"").trim();return clean(JSON.parse(t[0]==="{"?t:atob(t)))}; // older versions gave out codes; one pasted into a text file still opens
-function useSave(game){
-  S=game;booted=false;looks();tourAt=tip=back=null;replay=false;last=Date.now();toasts.length=0;lights();tray();save();paint();toast("Copy opened.");
+function useSave(game,said="Copy opened."){
+  S=game;booted=false;looks();tourAt=tip=back=null;replay=false;last=Date.now();toasts.length=0;lights();tray();save();paint();toast(said);
   carryOn();
 }
 $("imp").onclick=()=>$("file").click();
@@ -3630,24 +3685,28 @@ $("file").onchange=async e=>{
   const f=e.target.files[0];if(!f)return;let game;
   try{if(f.size>1e6)throw Error("too big");game=readSave(await f.text())}catch{toast("That isn't a copy of a Beehive game. Your game hasn't changed.");return}finally{e.target.value=""}
   if($("dlg").open||paused)return;
-  if(!S.all&&S.terms===1){useSave(game);return} // nothing to lose
-  const sum=g=>`term ${fmt(g.terms)}, ${fmt(g.seats)} ${g.seats===1?"seat":"seats"}, ${fmt(g.all)} papers processed`;
-  show(`<h2>Open this copy?</h2><p>It replaces the game in this browser.</p><p style="margin-top:8px"><b>In the copy:</b> ${game.pm?esc(game.pm)+", ":""}${sum(game)}<br><b>In this browser:</b> ${S.pm?esc(S.pm)+", ":""}${sum(S)}</p>
-   <button class="opt" data-x="y"><b>Open the copy</b></button><button class="opt" data-x="n"><b>Keep playing this one</b></button>`,x=>{$("dlg").close();if(x==="y")useSave(game)},false,{sure:true});
+  if(!hasGame(S)){useSave(game);return} // nothing to lose
+  const k=willKeep();
+  show(`<h2>Open this copy?</h2><p>It replaces the game in this browser${k?", which is kept as your last game. Settings can bring it back":""}.</p>${k?pushedOut():""}<p style="margin-top:8px"><b>In the copy:</b> ${esc(gameIs(game,true))}<br><b>In this browser:</b> ${esc(gameIs(S,true))}</p>
+   <button class="opt" data-x="y"><b>Open the copy</b></button><button class="opt" data-x="n"><b>Keep playing this one</b></button>`,x=>{$("dlg").close();if(x==="y"&&makeRoom("copy"))useSave(game)},false,{sure:true});
 };
-$("wipe").onclick=()=>show(`<h2>Start over?</h2><p>This erases your seats, honours and papers in this browser. It can't be undone.</p><button class="opt" data-x="y"><b>Erase and start over</b></button><button class="opt" data-x="n"><b>Keep my game</b></button>`,x=>{
-  $("dlg").close();if(x==="y"){const {vol,loud,big,contrast,sky,relaxed,paper,num,told,quick}=S;S=Object.assign(fresh(),{vol,loud,big,contrast,sky,relaxed,paper,num,told,quick});toasts.length=0;tourAt=tip=back=null;replay=naming=false;lights();tray();setTab(phone?"home":"hire");save();toast("New government sworn in.")}},false,{sure:true});
-addEventListener("pagehide",save);document.addEventListener("visibilitychange",()=>{if(document.hidden)save();else mine()});
+$("wipe").onclick=()=>show(`<h2>Start over?</h2>${willKeep()?`<p>You'll begin again with no seats, honours or papers. This game is kept as your last game, and Settings can bring it back.</p>${pushedOut()}<button class="opt" data-x="y"><b>Start over</b></button>`:`<p>This erases your seats, honours and papers in this browser. It can't be undone.</p><button class="opt" data-x="y"><b>Erase and start over</b></button>`}<button class="opt" data-x="n"><b>Keep my game</b></button>`,x=>{
+  $("dlg").close();if(x==="y"&&makeRoom("over")){const {vol,loud,big,contrast,sky,relaxed,paper,num,told,quick}=S;S=Object.assign(fresh(),{vol,loud,big,contrast,sky,relaxed,paper,num,told,quick});toasts.length=0;tourAt=tip=back=null;replay=naming=false;lights();tray();setTab(phone?"home":"hire");save();toast("New government sworn in.")}},false,{sure:true});
+addEventListener("pagehide",save);document.addEventListener("visibilitychange",()=>{if(document.hidden){hidAt=Date.now();save()}else mine()});
 
 try{localStorage.setItem(TAB,ME)}catch{}
 drawHive();drawChamber();buildLists();drawMap();drawWeather();
-let gone=0,newcomer=true;
+let gone=0,newcomer=true,damaged=null; // damaged: a save that couldn't be opened, just as it was found
 try{const raw=localStorage.getItem(KEY);if(raw){newcomer=false;S=clean(JSON.parse(raw));gone=(Date.now()-S.t)/1000}}catch{
-  S=fresh();try{const bad=localStorage.getItem(KEY);if(bad)localStorage.setItem(KEY+"-unreadable",bad)}catch{} // keep a copy rather than overwrite it
+  S=fresh();try{damaged=localStorage.getItem(KEY);if(damaged)localStorage.setItem(KEY+"-unreadable",damaged)}catch{} // keep a copy rather than overwrite it
 }
-looks();shape();weather();setInterval(()=>{season=seasonOn(new Date())},600000);
+// It used to be set aside without a word, and a new game started as if nothing had happened
+const tellDamaged=()=>show(`<h2>Your saved game couldn't be opened</h2><p>Something damaged it, and it isn't your fault. The damaged copy has been kept, and a new game has started.</p><p style="margin-top:8px">If you saved a copy earlier, Settings can open it.${lastGame?" Your last game is there too.":""} Please tell us this happened, with Tell the Beehive in Settings, so we can stop it.</p>
+ <button class="opt" data-x="file"><b>Save the damaged copy as a file</b>In case it can be mended later.</button><button class="opt" data-x="ok"><b>Start the new game</b></button>`,x=>{$("dlg").close();if(x==="file")download(damaged,"beehive-save-damaged","text/plain")});
+readLast();looks();shape();weather();setInterval(()=>{season=seasonOn(new Date())},600000);
 lights();tray();setBulk(1);setTab(phone?"home":"hire");news();
 if(gone>60)away(gone);
+if(damaged)tellDamaged();
 if(!$("dlg").open)carryOn(); // if it is, closing it does this
 $("verS").textContent=`Version ${VERSION}${BETA?" Beta":""}`;if(newcomer){try{localStorage.setItem(SEEN,CHANGES[0].v)}catch{}}else newsOnce(); // nothing is news to a new player
 $("newB").onclick=()=>whatsNew();

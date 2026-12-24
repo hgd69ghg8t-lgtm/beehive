@@ -387,6 +387,7 @@ html:not(.ph) .toast{left:28%}
 .keep b{display:block;font-size:21px;font-weight:900;letter-spacing:-.01em;line-height:1.15;padding-top:2px}.keep small{font-size:14.5px;font-weight:600}
 .keep.bad{background:var(--kowhai)}
 .kb{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px}.kb button{background:var(--leather);color:var(--paper);border-radius:4px;padding:13px 6px 10px;font-weight:800;font-size:17px;line-height:1.2}.kb button:hover{background:var(--leather-deep)}
+.kb .last{grid-column:1/-1}.kb .last small{display:block;font-weight:600;font-size:14px;line-height:1.35;margin-top:2px;opacity:.9}
 .kb button:focus-visible{outline-color:var(--copper)}
 .tell{position:relative;display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;align-items:center;text-decoration:none;color:var(--ink);background:var(--kowhai);border-radius:4px;padding:9px 16px 7px;margin-top:8px;line-height:1.3}
 .tell:hover{background:#FFD04A}.tell b{display:block;font-weight:900;font-size:18px}.tell small{font-size:14px;font-weight:600}.tell svg{width:36px;height:36px;margin-left:4px}
