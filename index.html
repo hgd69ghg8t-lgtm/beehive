@@ -2636,7 +2636,7 @@ function pickLaw(){
 // Five clauses finish the game, and it ends once. Saves from when it took eight get their ending the next time they open
 function finish(){if(S.p1||S.picks||!S.done&&S.laws.length<FINISHED)return false;S.done=true;save();paint();ending();return true}
 // Whatever has to happen before play goes on: after opening a save, and after closing a box
-function carryOn(){if(paused)return;if(S.picks)pickLaw();else if(S.pending)coalition();else if(!finish()&&!partCard()){fall();backNote()}}
+function carryOn(){if(paused){if(!$("dlg").open)elsewhere();return}if(S.picks)pickLaw();else if(S.pending)coalition();else if(!finish()&&!partCard()){fall();backNote()}}
 /* ---- legacy page ---- */
 const headlines=()=>LEGACY.filter(l=>l[0](S)).slice(0,5).map(l=>l[1](S));
 function drawLegacy(){
@@ -3493,9 +3493,11 @@ let canSave=true,savedAt=Date.now(),warned=false,paused=false;
 const ME=Math.random().toString(36).slice(2),TAB=KEY+"-tab";
 function mine(){
   let o=ME;try{o=localStorage.getItem(TAB)||ME}catch{}
-  if(o!==ME&&!paused){paused=true;S.pending=false;S.picks=0;show('<h2>Playing in another tab</h2><p>This tab is paused so the two do not overwrite each other. Your progress is safe.</p><button class="opt" data-x="r"><b>Play here instead</b></button>',()=>location.reload(),true)}
+  if(o!==ME&&!paused){paused=true;S.pending=false;S.picks=0;if(round){clearTimeout(round.timer);round=null}elsewhere()}
   return !paused;
 }
+// Nothing runs or saves in a paused tab, so this box has to stay. A browser lets a second or third Escape close any box, and carryOn() puts it straight back
+const elsewhere=()=>show('<h2>Playing in another tab</h2><p>This tab is paused so the two do not overwrite each other. Your progress is safe.</p><button class="opt" data-x="r"><b>Play here instead</b></button>',()=>location.reload(),true);
 function save(){
   if(!mine())return;S.t=Date.now();
   try{localStorage.setItem(KEY,JSON.stringify(S));canSave=true;savedAt=S.t}catch{canSave=false;if(!warned){warned=true;toast("This browser is blocking saves. Save a copy from Settings.")}}

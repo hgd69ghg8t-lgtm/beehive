@@ -44,5 +44,11 @@ jobs.push(async()=>{const p=await open({pending:true,partner:null,age:0,ago:6*36
  // the same when a box was open at the time
  r=await ev(()=>{help();const f=S.forms;away(3600);return [$('dlg').querySelector('h2').textContent,S.forms>f]});await p.click('dialog [data-x=ok]');await p.waitForTimeout(150);
  r.push(await ev(()=>$('dlg').open&&$('dlg').querySelector('h2').textContent));T('a box that was open at the time keeps its place, and the report follows it',r.join()==='Keyboard shortcuts,true,Back from the bach',r);await p.context().close()});
+/* 4: a box with no way out but a choice can't be closed with Escape, however often it's pressed */
+jobs.push(async()=>{const p=await open(),ev=f=>p.evaluate(f),esc=async n=>{const o=[];for(let i=0;i<n;i++){await p.keyboard.press('Escape');await p.waitForTimeout(120);o.push(await ev(()=>$('dlg').open&&$('dlg').querySelector('h2').textContent))}return o};
+ let r=[];for(const [k,f] of [['Add a clause',()=>{S.picks=1;pickLaw()}],['Form a government',()=>{S.picks=0;S.pending=true;coalition(0)}]]){await ev(f);const o=await esc(5);if(!o.every(t=>t&&t.startsWith(k)))r.push(o)}
+ T('Escape five times leaves a clause or a partner still to choose',!r.length&&await ev(()=>S.pending),r);await ev(()=>{S.pending=false;$('dlg').close()});
+ await ev(()=>{localStorage.setItem(TAB,'another');mine()});/* what a second tab leaves for this one to find. A real second tab isn't always heard of in time here */r=await esc(5);const n=await ev(()=>{const c=S.clicks;$('hive').click();return [paused,S.clicks-c]});
+ T('and "Playing in another tab" stays, so nothing is played that would not be saved',r.every(t=>t==='Playing in another tab')&&n[0],[r,n]);await p.context().close()});
 for(let i=0;i<jobs.length;i+=4)await Promise.all(jobs.slice(i,i+4).map(j=>j()));
 T('no errors',!errs.length,errs.slice(0,3));console.log('FAILED',bad);await b.close();process.exit(bad?1:0)})().catch(e=>{console.log('CRASH',e.message);process.exit(1)});
