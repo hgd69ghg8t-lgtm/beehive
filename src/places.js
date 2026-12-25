@@ -53,7 +53,8 @@ const regOn=()=>S.seats>=REG.from&&opens("reg")||S.laws.length>0||S.works.some(n
 const built=()=>S.works.reduce((a,b)=>a+b,0);
 const workCost=i=>REG.cost*REG.grow**built()*REG.stage**S.works[i];
 const avgMood=()=>S.moods.reduce((a,b)=>a+b,0)/REGIONS.length;
-const moodWord=m=>m<REG.grumpy?"grumpy":m>=REG.happy?"happy":"content";
+const moodWord=m=>m<REG.grumpy?"grumpy":m>=REG.happy?"happy":"content"; // goes by the mood itself, never the number shown
+const moodShown=m=>Math.floor(m); // rounded down, so a region just short of 40 or 70 doesn't read as there
 const cheer=(i,x)=>{S.moods[i]=Math.min(100,Math.max(0,S.moods[i]+x))};
 // What the regions add up to. Worked out again only when a project, or a mood that matters, changes.
 let regBag=null,regSig="",regFor=null;
@@ -62,7 +63,7 @@ function regFx(){
   return regSum();
 }
 function regSum(){
-  const lift=regOn()?Math.round((avgMood()-REG.rest)/4*2)/2:0,on=S.works.map((n,i)=>S.moods[i]<REG.grumpy?0:n),sig=lift+"|"+on;
+  const lift=regOn()?Math.round((avgMood()-REG.rest)/4*2)/2:0,on=S.works.map((n,i)=>moodWord(S.moods[i])==="grumpy"?0:n),sig=lift+"|"+on;
   if(regFor===S&&sig===regSig&&regBag&&regBag.works===S.works)return regBag;
   const b={base:lift};
   REGIONS.forEach((R,i)=>{for(const k in R.fx)if(on[i])b[k]=TIMES.has(k)?(b[k]??1)*R.fx[k]**on[i]:(b[k]||0)+R.fx[k]*on[i]});
@@ -106,17 +107,17 @@ function drawMap(){
 }
 function paintRegions(){
   const av=avgMood(),lift=regFx().lift;
-  txt($("regText"),`Average mood ${Math.round(av)}. ${lift?`Your approval settles ${Math.abs(lift)} ${Math.abs(lift)===1?"point":"points"} ${lift>0?"higher":"lower"} because of it.`:"Cheer the regions up and your approval settles higher."} ${built()} of ${REGIONS.length*3} projects built.`);
+  txt($("regText"),`Average mood ${moodShown(av)}. ${lift?`Your approval settles ${Math.abs(lift)} ${Math.abs(lift)===1?"point":"points"} ${lift>0?"higher":"lower"} because of it.`:"Cheer the regions up and your approval settles higher."} ${built()} of ${REGIONS.length*3} projects built.`);
   const wide=hexes[0].b.getBoundingClientRect().width/[1,1.12,1.26][S.big];if(wide)css($("map"),"--hx",Math.round(wide)+"px"); // Safari measures "a share of the map" differently once text is enlarged, so the numbers go by this
   hexes.forEach((h,i)=>{
-    const m=Math.round(S.moods[i]),w=moodWord(m),c=`hex ${w}${i===regSel?" sel":""}${m>99?" full":""}${visitor(i)?" visit":""}`;if(h.b.className!==c)h.b.className=c;
+    const m=moodShown(S.moods[i]),w=moodWord(S.moods[i]),c=`hex ${w}${i===regSel?" sel":""}${m>99?" full":""}${visitor(i)?" visit":""}`;if(h.b.className!==c)h.b.className=c;
     attr(h.a,"d",w==="happy"?ARROW.up:w==="grumpy"?ARROW.dn:"");txt(h.n,String(m)); // not by colour alone
     h.p.forEach((p,k)=>p.classList.toggle("on",k<S.works[i]));
     const l=`${REGIONS[i].n}, mood ${m}, ${w}, ${S.works[i]} of 3 projects${visitor(i)?`, ${wt(visitor(i).m)} visiting`:""}`;if(h.b.title!==l){h.b.title=l;h.b.setAttribute("aria-label",l)}{const on=String(i===regSel);if(h.b._on!==on){h.b._on=on;h.b.setAttribute("aria-pressed",on)}}
   });
   const R=REGIONS[regSel],n=S.works[regSel],m=S.moods[regSel],c=workCost(regSel);
-  txt($("regName"),R.n);txt($("regMood"),`Mood ${Math.round(m)}, ${moodWord(m)}`);css($("regBar"),"transform",`scaleX(${(m/100).toFixed(2)})`);
-  txt($("regWhat"),`Each project here means ${R.d}.${n&&m<REG.grumpy?" The projects are closed while the region is grumpy. Get its mood to 40 to reopen them.":""}`);
+  txt($("regName"),R.n);txt($("regMood"),`Mood ${moodShown(m)}, ${moodWord(m)}`);css($("regBar"),"transform",`scaleX(${(m/100).toFixed(2)})`);
+  txt($("regWhat"),`Each project here means ${R.d}.${n&&moodWord(m)==="grumpy"?` The projects are closed while the region is grumpy. Get its mood to ${REG.grumpy} to reopen them.`:""}`);
   html($("regList"),R.w.map((w,k)=>`<li class="${k<n?"got":""}"><span>${w}</span><b>${k<n?"Built":k===n?"Next":"Later"}</b></li>`).join(""));
   $("regFund").hidden=n>=3;$("regFund").disabled=S.forms<c;txt($("regFund"),`Fund ${n<3?R.w[n].replace(/^(A|An|The|Seats|Insulation|Night|Joining) /,x=>x.toLowerCase()):""}: ${fmt(c,true)} papers`);txt($("regGives"),n<3?`${projectGives(regSel)||"Built"}, and this region's mood up ${REG.thanks}`:"");
   const v=visitor(regSel),free=S.cab.filter(here),left=v=>wait(Math.max(1,v.t));

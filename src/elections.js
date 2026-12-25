@@ -58,6 +58,7 @@ function pickLaw(){
   show(`<p class="kick">${S.picks} ${S.picks===1?"clause":"clauses"} to write. ${S.laws.length} of ${S.laws.length<FINISHED?FINISHED:CLAUSES.length} done.</p><h2>Add a clause</h2>${left.map(c=>`<button class="opt" data-x="${c.id}"><b>${c.n}</b>${c.d}${onTrial()===c?" You've had the draft. This is the whole thing.":""}</button>`).join("")}`,id=>{
     if(law(id))return;S.laws=[...S.laws,id];S.picks--;
     if(S.picks){save();pickLaw();$("dlg").scrollTop=0;return}
+    if(S.brief==="bill"||S.brief==="favour")S.brief=null;S.promise=S.bill=S.give=null;S.goals=[];S.gsets=0; // the new part starts here, once. A save from when the game didn't wait may have the old part's goals, promise or bill in it
     const h=headStart(0);S.own=h.own;S.ups=h.ups;S.hs=h.hs;S.hr=h.hr;setGoals(!(S.gentle&&part()===3));lights();setTab("hire"); // a new player may not have had a promise yet, and the partner is enough for one term
     save();paint();
     if(!finish()&&!partCard())$("dlg").close();
