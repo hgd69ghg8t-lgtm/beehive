@@ -148,7 +148,7 @@ function taleNew(){ // a story to start, or nothing. Once every one has been tol
   S.begun++;return {id:T.id,b:"start",r:T.warn?Math.floor(Math.random()*REGIONS.length):-1};
 }
 function taleNext(fresh=true){ // puts a story on the desk if there's one to tell. One that's due comes first. fresh: a new one may start
-  if(!taleOn()||S.talks)return false;
+  if(!taleOn()||S.talks||choosing())return false;
   const due=S.tales.find(x=>x.w<=0),x=due||fresh&&taleNew();if(!x)return false;
   if(due)S.tales=S.tales.filter(y=>y!==due);
   S.beat={id:x.id,b:x.b,r:x.r,flip:Math.random()<.5};
@@ -230,10 +230,11 @@ const BILLS=[
 ];
 const LOST_BILL=["{B} fails by one vote. Vote was in the café","House rejects {B}, keeps the folder","{B} voted down. Backbencher wasn't finished"],PULLED="{B} pulled. Government says it was only showing people";
 // S.bill is null until this term's bill is offered. at: draft (three to pick from, in `of`), first (on its way to the committee), third (on its way to the vote), then law, failed, pulled, none or gone. w: seconds to go
-const billOf=()=>BILLS.find(b=>b.id===S.bill?.id),billOn=()=>inPart(2)&&S.ch!=="quo"&&S.terms>=TERM.from&&S.tut<0;
+// billTerm: this term can have a bill at all. billOn: and one can be put in front of you now. The walkthrough only stops the second, so replaying it doesn't cost you the goal
+const billOf=()=>BILLS.find(b=>b.id===S.bill?.id),billTerm=()=>inPart(2)&&S.ch!=="quo"&&S.terms>=TERM.from,billOn=()=>billTerm()&&S.tut<0;
 const billLive=()=>["first","third"].includes(S.bill?.at),billShort=()=>billOf().n.replace(/^The /,"");
 const billOdds=()=>Math.min(BILL.most,S.bill.odds+(oppOn()&&lead()>=BILL.lead?BILL.more:0)),pcOdds=x=>Math.round(x*100)+"%";
-const billDue=()=>billOn()&&!S.talks&&S.camp===null&&(!S.bill||S.bill.at==="draft"||billLive()&&S.bill.w<=0);
+const billDue=()=>billOn()&&!choosing()&&!S.talks&&S.camp===null&&(!S.bill||S.bill.at==="draft"||billLive()&&S.bill.w<=0);
 function billNext(){ // puts the bill on the desk, wherever it's up to
   if(!billDue())return false;
   if(!S.bill){const p=[...BILLS],of=[];while(of.length<3)of.push(p.splice(Math.floor(Math.random()*p.length),1)[0].id);S.bill={id:null,at:"draft",w:0,odds:0,of}}
@@ -246,6 +247,8 @@ function billBrief(){
   return {t:`The ${B.s} bill, third reading`,p:B.r,o:[[`Call the vote: ${pcOdds(billOdds())}`,{note:`${effect({v:BILL.won})} if it passes${canLose()?", \u22121 confidence if not":""}`},null,billVote],["Pull the bill",{v:BILL.pulled},null,()=>{recall("pulled",BILL.pulled);strip(PULLED.replace("{B}",billShort())+".");billTo("pulled")}]]};
 }
 const billTo=(at,w=0,odds=0)=>{S.bill={id:S.bill.id,at,w,odds}};
+// The bill this term's goal asks for can't pass any more: it's failed, pulled, turned down or lost, or the campaign started before there was one
+const billLost=()=>!billTerm()||(S.camp!==null?!S.bill||S.bill.at!=="law":!!S.bill&&S.bill.at!=="draft"&&S.bill.at!=="law"&&!billLive());
 function billVote(){
   const n=billShort(),B=billOf();
   if(Math.random()<billOdds()){billTo("law");recall("passed",BILL.won);sound("vote");strip(B.h+".");toast(`${B.n} is law. ${B.e}, until the election.`)}
@@ -269,7 +272,7 @@ const FAVOUR_NEWS={gave:["{P} thank government, ask what else there is","Backben
 // A want's b is a shorter d, for the button. S.give: {who, i, how}. how is ask while it's in the in-tray, then gave, bluff or walked. It's kept apart from S.deal, which has its own terms
 const asker=(id=S.give?.who)=>PARTNERS.find(p=>p.id===id)||BUSTER,walked=()=>S.give?.how==="walked"&&S.give.who===S.partner;
 const favour=()=>S.give?asker().wants[S.give.i]:null;
-const favourDue=()=>inPart(3)&&!S.give&&S.terms>=TERM.from&&S.tut<0&&phase()==="gov"&&S.age>=TERM.first+FAVOUR.after;
+const favourDue=()=>inPart(3)&&!choosing()&&!S.give&&S.terms>=TERM.from&&S.tut<0&&phase()==="gov"&&S.age>=TERM.first+FAVOUR.after;
 function favourNext(){
   if(!favourDue())return false;const p=PARTNERS.find(p=>p.id===S.partner)||BUSTER; // with no partner, it's your own backbencher
   const free=p.wants.map((_,i)=>i).filter(i=>!(p!==BUSTER&&S.deal?.includes(i)));S.give={who:p.id,i:free.length?free[Math.floor(Math.random()*free.length)]:Math.floor(Math.random()*p.wants.length),how:"ask"};return true;
@@ -312,7 +315,7 @@ function cleanParts(o,f,num){ // after cleanTales. Anything odd is left out, and
   if(at(2)&&B&&typeof B==="object"){
     if(B.at==="draft"&&Array.isArray(B.of)){const of=[...new Set(B.of)].filter(has);if(of.length===3)f.bill={id:null,at:"draft",w:0,odds:0,of}}
     else if(["first","third","law","failed","pulled","gone"].includes(B.at)&&has(B.id))f.bill={id:B.id,at:B.at,w:num(B.w,0,0,BILL.vote),odds:B.at!=="third"?0:B.odds===BILL.advice?BILL.advice:BILL.own};
-    else if(B.at==="none")f.bill={id:null,at:"none",w:0,odds:0};
+    else if(B.at==="none"||B.at==="gone"&&B.id==null)f.bill={id:null,at:B.at,w:0,odds:0}; // gone with no id: the campaign started before one of the three was picked
   }
   if(at(3)&&G&&typeof G==="object"&&["ask","gave","bluff","walked"].includes(G.how)&&(G.who===BUSTER.id||G.who===f.partner&&PARTNERS.some(p=>p.id===G.who))&&Number.isInteger(G.i)&&asker(G.who).wants[G.i])f.give={who:G.who,i:G.i,how:G.how};
   if(at(4)&&LINES.some(l=>l.id===o.line))f.line=o.line;
