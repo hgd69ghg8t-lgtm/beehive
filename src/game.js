@@ -1338,7 +1338,7 @@ const SWITCHES={ // what each one says when it's on and off
   nitB:[()=>!S.quick,"Every region, one by one","Straight to the result"],
   kbdB:[()=>S.keys,"One key does one thing","Letters do nothing"]};
 function savedText(){ // how long ago the browser last kept the game
-  if(!canSave)return "This browser is blocking it. Save a copy to keep your game.";
+  if(!canSave)return damaged&&!rescued?"A damaged save is still here, and this game won't be saved over it. Load the page again to save the damaged one as a file.":"This browser is blocking it. Save a copy to keep your game.";
   const s=Math.max(0,Math.round((Date.now()-savedAt)/1000)),m=Math.floor(s/60);
   return `Saved ${s<5?"just now":m?`${m} ${m===1?"minute":"minutes"} ago`:`${s} seconds ago`}, in ${APPLE==="safari"?"Safari. It can delete this if you're away for a week":"this browser"}.`;
 }
@@ -1892,9 +1892,32 @@ const elsewhere=()=>show('<h2>Playing in another tab</h2><p>This tab is paused s
 // It used to carry on at full speed for as long as the tab stayed open, which made every reform for time away pointless on a computer
 let last=Date.now(),hidAt=last;
 const asleep=()=>document.hidden&&Date.now()-hidAt>120000;
-function save(){
-  if(broken||!mine())return;const now=Date.now();S.t=asleep()?last:now; // an idle tab's clock has stopped, and the save says when, in case the tab is closed before you come back
-  try{localStorage.setItem(KEY,JSON.stringify(S));canSave=true;savedAt=now}catch{canSave=false;if(!warned){warned=true;toast("This browser is blocking saves. Save a copy from Settings.")}}
+// A browser can refuse a write, or take one and keep nothing. So each is read back, and nothing counts as kept until it is.
+// peek: what's there, or undefined when the browser won't say. stow and bin: true once the browser shows it's there, or gone
+const peek=k=>{try{return localStorage.getItem(k)}catch{}},stow=(k,v)=>{try{localStorage.setItem(k,v)}catch{}return peek(k)===v},bin=k=>{try{localStorage.removeItem(k)}catch{}return peek(k)===null};
+// A game changing places is two writes: the save, and the last game. A browser could refuse the second, or the page close in between, and then one government was in neither.
+// So both are written down first, in one go, under MOVE. Until that's there nothing has changed. Once it is, the change will happen: now, at the next save,
+// or when the page next opens, however often it's cut short. The two games are written from it, in whichever order fits, and MOVE goes last. It is never a game to play
+const MOVE=KEY+"-move";let jammed=false,myMove=null; // jammed: the browser won't say what's under MOVE, so this tab writes no more games. myMove: the change this tab made or opened with, word for word
+function midMove(){ // the change that was cut short, as {main, last}. null: there isn't one. false: the browser won't say
+  const raw=peek(MOVE);if(raw==null)return raw===null?null:false;
+  try{const j=JSON.parse(raw),o=JSON.parse(j.last);clean(JSON.parse(j.main));clean(o.s);if(WHY[o.why])return j}catch{}
+  return bin(MOVE)?null:false; // not one of ours
+}
+function endMove(){ // finishes it. True when nothing is left half done
+  if(jammed)return false;const j=midMove();if(!j)return j===null;
+  if(peek(MOVE)!==myMove){paused=true;elsewhere();return false} // somebody else's change: the game in this tab isn't the one it brings in, so saving here would write over it
+  for(let i=0,l,m;i<2;i++){l=l||stow(LAST,j.last);m=m||stow(KEY,j.main);if(l&&m){if(!bin(MOVE))return false;myMove=null;return true}} // twice: a browser that's nearly full takes the smaller game first, and then has room for the other
+  return false;
+}
+// damaged: a save that couldn't be opened, just as it was found. rescued: there's a copy of it, in the browser or in a file the player was given
+let damaged=null,rescued=false;
+// May the save be written over? Not while it's a damaged one that nobody has a copy of, and not while a change of games is half done
+const canWrite=()=>(!damaged||rescued||(rescued=stow(KEY+"-unreadable",damaged)))&&endMove();
+function wrote(ok){if(ok){canSave=true;savedAt=Date.now()}else{canSave=false;if(!warned){warned=true;toast("This browser is blocking saves. Save a copy from Settings.")}}return ok}
+function save(){ // true once the browser has the game
+  if(broken||!mine())return false;S.t=asleep()?last:Date.now(); // an idle tab's clock has stopped, and the save says when, in case the tab is closed before you come back
+  return wrote(canWrite()&&stow(KEY,JSON.stringify(S)));
 }
 // Nothing used to catch a mistake in the game's clock. It would go wrong ten times a second, half-finished each time, and keep saving the result over a good save.
 // Now three in a row stop the game and its saving, and a box says so. It can't be closed, because nothing behind it is running. One stumble is let go
@@ -2034,31 +2057,44 @@ $("exp").onclick=()=>{saveCopy();toast(COPIED)};$("homeB").onclick=()=>keepBox()
 // Only one is kept, the latest, so a box says when another will be pushed out. Bringing one back swaps the two, so that loses nothing
 const LAST=KEY+"-last",WHY={over:"you started over",copy:"you opened a copy",swap:"you brought the other one back"};
 let lastGame=null; // {at, why, g}: when it was put away, what for, and the game
-function readLast(){lastGame=null;try{const o=JSON.parse(localStorage.getItem(LAST));if(o&&WHY[o.why])lastGame={at:+o.at||0,why:o.why,g:clean(o.s)}}catch{}}
+function readLast(raw=peek(LAST)){lastGame=null;try{const o=JSON.parse(raw);if(o&&WHY[o.why])lastGame={at:+o.at||0,why:o.why,g:clean(o.s)}}catch{}}
 const hasGame=g=>g.all>0||g.terms>1, // a game with nothing in it isn't worth keeping, or asking about
   willKeep=()=>hasGame(S)&&canSave; // will the game being played be put away?
 // In plain words, for Settings. A box needs esc(), because the name is the player's own
 const gameIs=(g,papers)=>`${g.pm?g.pm+", ":""}term ${fmt(g.terms)}, ${fmt(g.seats)} ${g.seats===1?"seat":"seats"}${papers?`, ${fmt(g.all)} papers processed`:""}`;
 const ago=t=>{const m=Math.floor((Date.now()-t)/60000),h=Math.floor(m/60),d=Math.floor(h/24),n=(x,w)=>`${x} ${w}${x===1?"":"s"} ago`;return m<1?"just now":h<1?n(m,"minute"):d<1?n(h,"hour"):n(d,"day")};
-const putAway=why=>{try{localStorage.setItem(LAST,JSON.stringify({at:Date.now(),why,s:S}));readLast()}catch{return false}return !!lastGame};
-// Before a game is replaced: put it away if it's worth it. False if the browser wouldn't take it, and then nothing must be replaced.
-// must: the box promised to keep it whatever happens, so a browser that's blocking saves stops it too
-function makeRoom(why,must){
-  if(!must&&!willKeep()||putAway(why))return true;
-  toast("This browser wouldn't keep the game you're playing, so nothing has changed.");return false;
+// Puts another game in play. Nothing is touched until the new one is ready to write.
+// why: the box promised to keep the game being played, so it's put away as the last game ("over", "copy" or "swap"). The two change places under MOVE, or not at all.
+// Without it the game being played just goes. lone: the new one is the last game itself, and that copy goes only once the browser has this one.
+// Says "kept" when the browser has all of it, "loose" when the new game is only in this tab, and "" when nothing has changed
+const BLOCKED=", but this browser is blocking saves.";
+function bringIn(game,why,lone){
+  if(broken||!mine())return "";
+  const at=Date.now();game.t=at;const main=JSON.stringify(game);let ok;
+  if(why){
+    S.t=asleep()?last:at;const old=JSON.stringify({at,why,s:S}),j=JSON.stringify({main,last:old});
+    // It goes in first with room to spare, as much as both games, so a browser that takes it has room to finish the job. Then the spare room is given back
+    const big=j+" ".repeat(main.length+old.length),on=canWrite()&&(stow(MOVE,big)||!bin(MOVE)&&(peek(MOVE)===big||(jammed=true)&&false)); // not taken, and not seen to be gone either: unless it's there after all, stop writing
+    if(!on){if(jammed)wrote(false);else toast("This browser wouldn't keep the game you're playing, so nothing has changed.");return ""}
+    stow(MOVE,j);myMove=peek(MOVE);if(myMove!==j&&myMove!==big)jammed=true;
+    readLast(old);S=game;ok=endMove();
+  }else{S=game;ok=canWrite()&&stow(KEY,main);if(ok&&lone&&bin(LAST))lastGame=null}
+  canSave=ok;if(ok)savedAt=at;else warned=true; // the message that follows says so
+  return ok?"kept":"loose";
 }
 const pushedOut=()=>lastGame?`<p style="margin-top:8px"><b>Only one is kept.</b> The one there now goes for good: ${esc(gameIs(lastGame.g))}.</p>`:"";
 $("lastB").onclick=()=>{
   if(!lastGame||$("dlg").open||paused)return;const {g}=lastGame;
-  const go=()=>{if(!hasGame(S)){try{localStorage.removeItem(LAST)}catch{}lastGame=null}else if(!makeRoom("swap",true))return;useSave(g,"Your last game is back.")};
+  const go=()=>useSave(g,"Your last game is back.",hasGame(S)&&"swap",true);
   if(!hasGame(S)){go();return} // nothing to lose
   show(`<h2>Bring back your last game?</h2><p>It replaces the game in this browser. That one is kept as your last game instead, so you can swap back.</p><p style="margin-top:8px"><b>Your last game:</b> ${esc(gameIs(g,true))}<br><b>In this browser:</b> ${esc(gameIs(S,true))}</p>
    <button class="opt" data-x="y"><b>Bring it back</b></button><button class="opt" data-x="n"><b>Keep playing this one</b></button>`,x=>{$("dlg").close();if(x==="y")go()},false,{sure:true});
 };
 const readSave=t=>{t=t.replace(/^\uFEFF/,"").trim();return clean(JSON.parse(t[0]==="{"?t:atob(t)))}; // older versions gave out codes; one pasted into a text file still opens
-function useSave(game,said="Copy opened."){
+function useSave(game,said="Copy opened.",why,lone){
   game.miles=MILES.map(s=>s.id).filter(id=>game.miles.includes(id)||S.miles.includes(id)); // so nothing is counted twice
-  S=game;booted=false;looks();tourAt=tip=back=null;replay=false;last=Date.now();toasts.length=0;lights();tray();save();setBulk(1);toast(said);
+  const how=bringIn(game,why,lone);if(!how)return;
+  booted=false;looks();tourAt=tip=back=null;replay=false;last=Date.now();toasts.length=0;lights();tray();setBulk(1);toast(how==="kept"?said:said.replace(/\.$/,BLOCKED));
   carryOn();
 }
 $("imp").onclick=$("coBring").onclick=()=>$("file").click();
@@ -2069,22 +2105,26 @@ $("file").onchange=async e=>{
   if(!hasGame(S)){useSave(game);return} // nothing to lose
   const k=willKeep();
   show(`<h2>Open this copy?</h2><p>It replaces the game in this browser${k?", which is kept as your last game. Settings can bring it back":""}.</p>${k?pushedOut():""}<p style="margin-top:8px"><b>In the copy:</b> ${esc(gameIs(game,true))}<br><b>In this browser:</b> ${esc(gameIs(S,true))}</p>
-   <button class="opt" data-x="y"><b>Open the copy</b></button><button class="opt" data-x="n"><b>Keep playing this one</b></button>`,x=>{$("dlg").close();if(x==="y"&&makeRoom("copy"))useSave(game)},false,{sure:true});
+   <button class="opt" data-x="y"><b>Open the copy</b></button><button class="opt" data-x="n"><b>Keep playing this one</b></button>`,x=>{$("dlg").close();if(x==="y")useSave(game,"Copy opened.",k&&"copy")},false,{sure:true});
 };
-$("wipe").onclick=()=>show(`<h2>Start over?</h2>${willKeep()?`<p>You'll begin again with no seats, honours or papers. This game is kept as your last game, and Settings can bring it back.</p>${pushedOut()}<button class="opt" data-x="y"><b>Start over</b></button>`:`<p>This erases your seats, honours and papers in this browser. It can't be undone.</p><button class="opt" data-x="y"><b>Erase and start over</b></button>`}<button class="opt" data-x="n"><b>Keep my game</b></button>`,x=>{
-  $("dlg").close();if(x==="y"&&makeRoom("over")){const {vol,loud,big,contrast,hcSet,keys,sky,relaxed,paper,num,told,quick,miles}=S;S=Object.assign(fresh(),{vol,loud,big,contrast,hcSet,keys,sky,relaxed,paper,num,told,quick,miles});toasts.length=0;tourAt=tip=back=null;replay=naming=false;lights();tray();setBulk(1);setTab(phone?"home":"hire");save();toast("New government sworn in.")}},false,{sure:true});
+$("wipe").onclick=()=>{const k=willKeep();show(`<h2>Start over?</h2>${k?`<p>You'll begin again with no seats, honours or papers. This game is kept as your last game, and Settings can bring it back.</p>${pushedOut()}<button class="opt" data-x="y"><b>Start over</b></button>`:`<p>This erases your seats, honours and papers in this browser. It can't be undone.</p><button class="opt" data-x="y"><b>Erase and start over</b></button>`}<button class="opt" data-x="n"><b>Keep my game</b></button>`,x=>{
+  $("dlg").close();if(x!=="y")return;const {vol,loud,big,contrast,hcSet,keys,sky,relaxed,paper,num,told,quick,miles}=S,how=bringIn(Object.assign(fresh(),{vol,loud,big,contrast,hcSet,keys,sky,relaxed,paper,num,told,quick,miles}),k&&"over");
+  if(how){toasts.length=0;tourAt=tip=back=null;replay=naming=false;lights();tray();setBulk(1);setTab(phone?"home":"hire");toast("New government sworn in"+(how==="kept"?".":BLOCKED))}},false,{sure:true})};
 addEventListener("pagehide",save);document.addEventListener("visibilitychange",()=>{if(document.hidden){hidAt=Date.now();save()}else mine();tabSays()});
 
 try{localStorage.setItem(TAB,ME)}catch{}
 drawHive();drawChamber();buildLists();drawMap();drawWeather();
-let gone=0,newcomer=true,damaged=null; // damaged: a save that couldn't be opened, just as it was found
-try{const raw=localStorage.getItem(KEY);if(raw){newcomer=false;S=clean(JSON.parse(raw));gone=(Date.now()-S.t)/1000}}catch{
-  S=fresh();try{damaged=localStorage.getItem(KEY);if(damaged)localStorage.setItem(KEY+"-unreadable",damaged)}catch{} // keep a copy rather than overwrite it
+let gone=0,newcomer=true;
+// A change of games that was cut short comes first, before anything is read, credited or saved. The game to open is the one it was bringing in, whether or not the browser can finish the writing yet
+const pend=midMove();jammed=pend===false;if(pend)myMove=peek(MOVE);
+try{const raw=pend?pend.main:localStorage.getItem(KEY);if(raw){newcomer=false;S=clean(JSON.parse(raw));gone=(Date.now()-S.t)/1000}}catch{
+  S=fresh();damaged=peek(KEY)||null;if(damaged)rescued=stow(KEY+"-unreadable",damaged); // keep a copy rather than overwrite it. Without one, canWrite() leaves the damaged save where it is
 }
+if(pend)canSave=endMove();
 // It used to be set aside without a word, and a new game started as if nothing had happened
-const tellDamaged=()=>show(`<h2>Your saved game couldn't be opened</h2><p>Something damaged it, and it isn't your fault. The damaged copy has been kept, and a new game has started.</p><p style="margin-top:8px">If you saved a copy earlier, Settings can open it.${lastGame?" Your last game is there too.":""} Please tell us this happened, with Tell the Beehive in Settings, so we can stop it.</p>
- <button class="opt" data-x="file"><b>Save the damaged copy as a file</b>In case it can be mended later.</button><button class="opt" data-x="ok"><b>Start the new game</b></button>`,x=>{$("dlg").close();if(x==="file"){download(damaged,"beehive-save-damaged","text/plain");toast(COPIED)}});
-readLast();looks();shape();weather();setInterval(()=>{season=seasonOn(new Date())},600000);
+const tellDamaged=()=>show(`<h2>Your saved game couldn't be opened</h2><p>Something damaged it, and it isn't your fault. ${rescued||!damaged?"The damaged copy has been kept, and a new game has started.":"This browser wouldn't keep a spare copy, so the damaged one is still here. A new game has started, but it won't be saved over it."}</p><p style="margin-top:8px">If you saved a copy earlier, Settings can open it.${lastGame?" Your last game is there too.":""} Please tell us this happened, with Tell the Beehive in Settings, so we can stop it.</p>
+ <button class="opt" data-x="file"><b>Save the damaged copy as a file</b>${rescued||!damaged?"In case it can be mended later.":"Then the new game can be saved in its place."}</button><button class="opt" data-x="ok"><b>Start the new game</b></button>`,x=>{$("dlg").close();if(x==="file"){download(damaged,"beehive-save-damaged","text/plain");rescued=true;toast(COPIED)}});
+readLast(pend?pend.last:undefined);looks();shape();weather();setInterval(()=>{season=seasonOn(new Date())},600000);
 lights();tray();setBulk(1);setTab(phone?"home":"hire");news();
 if(gone>60)away(gone);
 if(damaged)tellDamaged();
