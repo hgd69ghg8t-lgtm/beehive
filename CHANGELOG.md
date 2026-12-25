@@ -8,6 +8,12 @@ Every release from version 22, newest first. "What's new" in the game shows only
 
 - With no announcements left, the choices stay grey when you press them. They used to light up as if something had been said. Nothing had, which was at least realistic.
 - The choice that answers the Other Leader waits in grey with the rest, and goes yellow again once you can use it.
+- Announcements you can make are green, like the Announce button, and the ones you can't are grey. Telling them apart no longer takes a select committee. In High contrast, ready ones are dark green and the rest are white.
+- On small phones held upright, a briefing's answers sat below the edge of the screen. The in-tray there is now one line over the foot of the Beehive, with an Open button, and the briefing opens in a box with every answer in reach. The answers come to you, for once.
+- The box says what each answer does, greys out one you can't pay for, and has Decide later if you'd rather not. Question time counts down on the Open button.
+- An empty in-tray no longer takes up room on those phones, so the Beehive is bigger. It was always that size. You can just see more of it.
+- On the smallest phone, at the largest text, in a campaign, the two buttons under the Beehive scroll instead of being cut off. It's a lot to ask of four inches.
+- Sideways on a small phone, long headlines were cut off. They now run the whole width under the top bar, which is more than most stories deserve. On wider phones they stay over the Beehive, in a slightly taller strip.
 
 ## Version 1.7.0: Back from the Bach
 
