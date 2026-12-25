@@ -13,6 +13,8 @@ Every release from version 22, newest first. "What's new" in the game shows only
 - The box says what each answer does, greys out one you can't pay for, and has Decide later if you'd rather not. Question time counts down on the Open button.
 - An empty in-tray no longer takes up room on those phones, so the Beehive is bigger. It was always that size. You can just see more of it.
 - On the smallest phone, at the largest text, in a campaign, the two buttons under the Beehive scroll instead of being cut off. It's a lot to ask of four inches.
+- Held sideways, the same thing happened off the foot of the page. A briefing that won't fit there is now that one line too, and its box runs across the screen with the two answers side by side. Larger phones get it at the largest text.
+- The box is a little tighter, so on the smallest phone at the largest text it shows every answer even when one says how many papers you're short.
 - Sideways on a small phone, long headlines were cut off. They now run the whole width under the top bar, which is more than most stories deserve. On wider phones they stay over the Beehive, in a slightly taller strip.
 
 ## Version 1.7.0: Back from the Bach

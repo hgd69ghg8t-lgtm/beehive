@@ -471,15 +471,20 @@ html:not(.ph) .toast{left:28%}
 .pop .desk{flex:none!important;overflow:visible!important}
 .pop .traybox{position:absolute;z-index:3;left:12px;right:12px;bottom:calc(100% + 8px);display:flex;align-items:flex-end;pointer-events:none}
 .pop .tray{flex:1;min-width:0;height:auto;pointer-events:auto;box-shadow:0 2px 0 rgba(0,0,0,.25),0 10px 28px rgba(0,0,0,.45)}.pop .tray .choices{margin-top:0}.pop .tray.empty{pointer-events:none}.pop .tray.empty:not(.note){display:none}
-/* a phone with no room for a whole briefing there: the in-tray is one line, and it opens the briefing in a box (openBrief). popTray() sets .slim. The button is 44px at any text size */
-.slim:not(.side) .tray:not(.empty){flex-direction:row;align-items:center;gap:10px;padding:5px 5px 5px 12px;overflow:visible}.slim .tray.hot{border-top:0;border-left:6px solid #D9482B}
-.slim .tray h2{flex:1;min-width:0;font-size:16px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}@media (max-height:600px){.slim .tray h2{-webkit-line-clamp:2}}
+/* a phone with no room for a whole briefing there: the in-tray is one line (.line), and it opens the briefing in a box (openBrief). popTray() sets .thin. The button is 44px at any text size.
+   Sideways the in-tray is in the page beside the Beehive, and drawTray() makes it that line when the briefing would run off the bottom of the page */
+#tray.line{flex-direction:row;align-items:center;gap:10px;height:auto;min-height:0;padding:5px 5px 5px 12px;overflow:visible}#tray.line.hot{border-top:0;border-left:6px solid #D9482B}.side .traybox:has(#tray.line){min-height:0}
+#tray.line h2{flex:1;min-width:0;font-size:16px}.thin #tray.line h2{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}@media (max-height:600px){.thin #tray.line h2{-webkit-line-clamp:2}}
 .slip{flex:none;min-width:72px;min-height:44px;padding:9px 14px 6px;line-height:1.2;background:var(--mint);border-radius:3px;font-weight:800;font-size:15px}.slip:hover{background:#B4D3C4}.big1 .slip{min-height:40px}.big2 .slip{min-height:35px}.slip:has(.bell){padding:6px 12px 3px}.slip .bell{display:block;font-size:12.5px;line-height:1.1;white-space:nowrap;margin-top:0!important}dialog h2 .bell{display:block;margin-top:5px!important}
 dialog .opt.off:not(.topic){opacity:.78;cursor:not-allowed}
 /* If even the line leaves no room (the smallest phone at the largest text, in a campaign), the row of two buttons scrolls. The Beehive keeps its height, and the line stays where it is */
-.slim .desk{flex:0 1 auto!important;display:flex;flex-direction:column}.slim .acts{flex:0 1 auto;min-height:0;grid-auto-rows:max-content;overflow:auto;overscroll-behavior:contain}.slim .act:focus-visible{outline-offset:-3px}
+.thin .desk{flex:0 1 auto!important;display:flex;flex-direction:column}.thin .acts{flex:0 1 auto;min-height:0;grid-auto-rows:max-content;overflow:auto;overscroll-behavior:contain}.thin .act:focus-visible{outline-offset:-3px}
 /* the briefing in that box is the in-tray, so it is as compact: on the smallest phone at the largest text, every answer still shows without scrolling */
-.ph dialog.brief h2{font-size:21px;line-height:1.15}.ph dialog.brief .opt{margin-top:10px}
+.ph dialog.brief{padding-top:14px}.ph dialog.brief h2{font-size:21px;line-height:1.15}.ph dialog.brief .opt{margin-top:8px;line-height:1.2}.ph dialog.brief .later{min-height:calc(44px/var(--zoom,1))}
+/* sideways it is the game's panel on the right, as wide as it takes for the two answers to sit side by side, so that they show without scrolling. On a small phone that is the whole width */
+.side dialog.brief{--w:max(58%,min(100%,600px));--foot:calc(10px + env(safe-area-inset-bottom));width:var(--w);border-top-width:6px;padding-top:8px;padding-bottom:var(--foot);padding-left:max(20px,calc(env(safe-area-inset-left) + var(--w) - 100% + 6px))}
+.side dialog.brief h2{margin-bottom:4px}.side dialog.brief p{margin-bottom:0;line-height:1.3}.side dialog.brief .pair{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.side dialog.brief .opt{margin-top:0;padding:8px 12px 6px}.side dialog.brief .later{margin-top:8px}.side #tray.line h2{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}.side.big2 #tray.line h2{-webkit-line-clamp:2}
 .anew :is(.mh,.news,.desk,.nx,.campn,.tabs,.subs,.pane){display:none!important} /* for a moment that is never drawn: see remeasure() */
 /* the other tabs */
 .ph .pane{overflow:auto;overscroll-behavior:contain;padding:12px 14px 20px}.ph .subs{margin:10px 14px;flex:none}.ph .subs button{min-height:44px;padding:9px 4px 6px}.ph .subs:not([hidden])~.pane{padding-top:12px;border-top:1px solid #34705D}

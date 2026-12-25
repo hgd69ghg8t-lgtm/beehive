@@ -482,15 +482,20 @@ html:not(.ph) .toast{left:28%}
 .pop .desk{flex:none!important;overflow:visible!important}
 .pop .traybox{position:absolute;z-index:3;left:12px;right:12px;bottom:calc(100% + 8px);display:flex;align-items:flex-end;pointer-events:none}
 .pop .tray{flex:1;min-width:0;height:auto;pointer-events:auto;box-shadow:0 2px 0 rgba(0,0,0,.25),0 10px 28px rgba(0,0,0,.45)}.pop .tray .choices{margin-top:0}.pop .tray.empty{pointer-events:none}.pop .tray.empty:not(.note){display:none}
-/* a phone with no room for a whole briefing there: the in-tray is one line, and it opens the briefing in a box (openBrief). popTray() sets .slim. The button is 44px at any text size */
-.slim:not(.side) .tray:not(.empty){flex-direction:row;align-items:center;gap:10px;padding:5px 5px 5px 12px;overflow:visible}.slim .tray.hot{border-top:0;border-left:6px solid #D9482B}
-.slim .tray h2{flex:1;min-width:0;font-size:16px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}@media (max-height:600px){.slim .tray h2{-webkit-line-clamp:2}}
+/* a phone with no room for a whole briefing there: the in-tray is one line (.line), and it opens the briefing in a box (openBrief). popTray() sets .thin. The button is 44px at any text size.
+   Sideways the in-tray is in the page beside the Beehive, and drawTray() makes it that line when the briefing would run off the bottom of the page */
+#tray.line{flex-direction:row;align-items:center;gap:10px;height:auto;min-height:0;padding:5px 5px 5px 12px;overflow:visible}#tray.line.hot{border-top:0;border-left:6px solid #D9482B}.side .traybox:has(#tray.line){min-height:0}
+#tray.line h2{flex:1;min-width:0;font-size:16px}.thin #tray.line h2{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}@media (max-height:600px){.thin #tray.line h2{-webkit-line-clamp:2}}
 .slip{flex:none;min-width:72px;min-height:44px;padding:9px 14px 6px;line-height:1.2;background:var(--mint);border-radius:3px;font-weight:800;font-size:15px}.slip:hover{background:#B4D3C4}.big1 .slip{min-height:40px}.big2 .slip{min-height:35px}.slip:has(.bell){padding:6px 12px 3px}.slip .bell{display:block;font-size:12.5px;line-height:1.1;white-space:nowrap;margin-top:0!important}dialog h2 .bell{display:block;margin-top:5px!important}
 dialog .opt.off:not(.topic){opacity:.78;cursor:not-allowed}
 /* If even the line leaves no room (the smallest phone at the largest text, in a campaign), the row of two buttons scrolls. The Beehive keeps its height, and the line stays where it is */
-.slim .desk{flex:0 1 auto!important;display:flex;flex-direction:column}.slim .acts{flex:0 1 auto;min-height:0;grid-auto-rows:max-content;overflow:auto;overscroll-behavior:contain}.slim .act:focus-visible{outline-offset:-3px}
+.thin .desk{flex:0 1 auto!important;display:flex;flex-direction:column}.thin .acts{flex:0 1 auto;min-height:0;grid-auto-rows:max-content;overflow:auto;overscroll-behavior:contain}.thin .act:focus-visible{outline-offset:-3px}
 /* the briefing in that box is the in-tray, so it is as compact: on the smallest phone at the largest text, every answer still shows without scrolling */
-.ph dialog.brief h2{font-size:21px;line-height:1.15}.ph dialog.brief .opt{margin-top:10px}
+.ph dialog.brief{padding-top:14px}.ph dialog.brief h2{font-size:21px;line-height:1.15}.ph dialog.brief .opt{margin-top:8px;line-height:1.2}.ph dialog.brief .later{min-height:calc(44px/var(--zoom,1))}
+/* sideways it is the game's panel on the right, as wide as it takes for the two answers to sit side by side, so that they show without scrolling. On a small phone that is the whole width */
+.side dialog.brief{--w:max(58%,min(100%,600px));--foot:calc(10px + env(safe-area-inset-bottom));width:var(--w);border-top-width:6px;padding-top:8px;padding-bottom:var(--foot);padding-left:max(20px,calc(env(safe-area-inset-left) + var(--w) - 100% + 6px))}
+.side dialog.brief h2{margin-bottom:4px}.side dialog.brief p{margin-bottom:0;line-height:1.3}.side dialog.brief .pair{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.side dialog.brief .opt{margin-top:0;padding:8px 12px 6px}.side dialog.brief .later{margin-top:8px}.side #tray.line h2{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}.side.big2 #tray.line h2{-webkit-line-clamp:2}
 .anew :is(.mh,.news,.desk,.nx,.campn,.tabs,.subs,.pane){display:none!important} /* for a moment that is never drawn: see remeasure() */
 /* the other tabs */
 .ph .pane{overflow:auto;overscroll-behavior:contain;padding:12px 14px 20px}.ph .subs{margin:10px 14px;flex:none}.ph .subs button{min-height:44px;padding:9px 4px 6px}.ph .subs:not([hidden])~.pane{padding-top:12px;border-top:1px solid #34705D}
@@ -3014,7 +3019,7 @@ let must=false,sureAt=0;
 // A box's last button is its way out, and stays at the foot of the box while a long one scrolls behind it (.wayout in style.css). o.out:false when the last button is just another choice
 const titled=()=>{const h=$("dlg").querySelector("h2");if(h){h.id=h.id||"dlgH";attr($("dlg"),"aria-labelledby",h.id)}else $("dlg").removeAttribute("aria-labelledby")}; // a screen reader calls a box by its own heading
 function show(html,cb,forced=false,o={}){
-  const d=$("dlg");hush();annOpen=false;briefBox="";boxEls=[];must=forced;sureAt=o.sure?Date.now():0;d.innerHTML=html;cls(d,"wide3",!!d.querySelector(".buds"));cls(d,"house",!!d.querySelector(".eve"));cls(d,"brief",!!d.querySelector(".later"));
+  const d=$("dlg");hush();annOpen=false;briefBox="";boxEls=[];must=forced;sureAt=o.sure?Date.now():0;d.innerHTML=html;cls(d,"wide3",!!d.querySelector(".buds"));cls(d,"house",!!d.querySelector(".eve"));cls(d,"brief",!!o.brief);
   titled();
   if(!forced&&o.out!==false&&d.lastElementChild?.matches("button.opt"))d.lastElementChild.classList.add("wayout");
   d.onclick=e=>{const b=e.target.closest("[data-x]");if(b&&!(sureAt&&e.isTrusted&&Date.now()-sureAt<=300))cb(b.dataset.x)};
@@ -3165,16 +3170,17 @@ function lights(){ // only touch floors whose number of lit windows has changed
 }
 let dug=-1;
 // On a phone held upright, the in-tray stands on the two buttons, over the foot of the Beehive. Is there room for a whole briefing there, with enough of the building left to stamp?
-// If not it's slim: one line, which opens the briefing in a box (openBrief). Under the buttons, where it used to go, its answers were below the edge of a small phone
+// If not it's thin: one line, which opens the briefing in a box (openBrief). Under the buttons, where it used to go, its answers were below the edge of a small phone
 const PEEK=72,STAMPABLE=44; // and at larger text, the longest briefings stop short of the last STAMPABLE pixels and scroll
-let slim=false,drawnSlim=false;
+let thin=false,slim=false,drawnFor=""; // slim: the in-tray is drawn as that one line, upright because it's thin, or sideways because the briefing would run off the page (drawTray)
+const trayRoom=()=>[thin,phone&&side?[$("p-home").clientWidth,$("p-home").clientHeight,document.querySelector(".acts").offsetHeight,S.big]:0].join(); // what decides it. When this changes, the in-tray is drawn again
 function popTray(){
-  let on=false,thin=false,room=0;
-  if(phone&&!side&&!squat){const h=e=>e.getBoundingClientRect(),s=h($("scene")),t=h(document.querySelector(".tally")),a=Math.max(58,h(document.querySelector(".acts")).height);if(!s.height)return;room=Math.floor(s.bottom-t.bottom-a-16);on=!document.body.classList.contains("welcome");thin=on&&room+$("campN").offsetHeight/* so it doesn't change for a campaign */-parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--tray"))<PEEK}
-  slim=thin;cls(document.documentElement,"pop",on);cls(document.documentElement,"slim",thin);css($("tray"),"maxHeight",on&&!thin?room-STAMPABLE+"px":"");const at=on?"xMidYMax meet":"xMidYMid meet",v=$("hiveSvg");if(v.getAttribute("preserveAspectRatio")!==at)v.setAttribute("preserveAspectRatio",at); // it stands on the buttons, not in the middle of the sky
+  let on=false,tight=false,room=0;
+  if(phone&&!side&&!squat){const h=e=>e.getBoundingClientRect(),s=h($("scene")),t=h(document.querySelector(".tally")),a=Math.max(58,h(document.querySelector(".acts")).height);if(!s.height)return;room=Math.floor(s.bottom-t.bottom-a-16);on=!document.body.classList.contains("welcome");tight=on&&room+$("campN").offsetHeight/* so it doesn't change for a campaign */-parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--tray"))<PEEK}
+  thin=tight;cls(document.documentElement,"pop",on);cls(document.documentElement,"thin",thin);css($("tray"),"maxHeight",on&&!thin?room-STAMPABLE+"px":"");const at=on?"xMidYMax meet":"xMidYMid meet",v=$("hiveSvg");if(v.getAttribute("preserveAspectRatio")!==at)v.setAttribute("preserveAspectRatio",at); // it stands on the buttons, not in the middle of the sky
 }
 function ground(){ // show dug-out basements, then line the lawn and hills up with the foot of the building
-  popTray();if(slim!==drawnSlim)drawTray(); // the text size or the window has changed what there's room for
+  popTray();if(trayRoom()!==drawnFor)drawTray(); // the text size or the window has changed what there's room for
   let n=0;for(let i=0;i<4;i++)if(S.own[10+i]>0)n=i+1;
   if(n!==dug){dug=n;for(let i=0;i<4;i++)$("b"+i).style.display=i<n?"":"none";$("hiveSvg").setAttribute("viewBox",`-22 0 444 ${392+n*21}`)}
   const sc=$("scene").getBoundingClientRect();if(!sc.height)return;const y=sc.bottom-$("base").getBoundingClientRect().bottom;
@@ -3239,11 +3245,15 @@ function tray(){
   if(inside&&!(was&&was===trayWas&&landOn($("tray").querySelector(`[data-k="${k}"]`))))landTray(); // the same paper drawn again, or the next one
 }
 function drawTray(){
-  popTray();drawnSlim=slim;const t=$("tray");t.classList.toggle("empty",S.brief===null);t.classList.toggle("note",!!S.scandal);
-  if(S.brief===null){trayWas="";shutBrief();t.innerHTML="<p style='margin:0'>"+(S.scandal?`${SCANDALS[S.scandal.i].n} is in the news, and costing you approval.`:S.sulk?`${partner().n} aren't speaking to you. They'll get over it.`:"In-tray empty. Enjoy it while it lasts.")+"</p>";return}
+  popTray();drawnFor=trayRoom();slim=thin;const t=$("tray");t.classList.toggle("empty",S.brief===null);t.classList.toggle("note",!!S.scandal);
+  if(S.brief===null){trayWas="";shutBrief();t.classList.remove("line");t.innerHTML="<p style='margin:0'>"+(S.scandal?`${SCANDALS[S.scandal.i].n} is in the news, and costing you approval.`:S.sulk?`${partner().n} aren't speaking to you. They'll get over it.`:"In-tray empty. Enjoy it while it lasts.")+"</p>";return}
   const B=brief();if(trayWas!==B.t+B.p){trayWas=B.t+B.p;landedAt=performance.now();shutBrief()}t.classList.toggle("hot",typeof S.brief==="string"&&S.brief!=="place"&&S.brief!=="ask"&&!OWN.includes(S.brief));
   const bell=S.brief==="ask"&&!S.relaxed?'<em class="bell"></em>':""; // counting down to question time
-  t.innerHTML=slim?`<h2>${B.t}</h2><button class="slip">Open<span class="sr"> this briefing. </span>${bell}</button>`:`<h2>${B.t}${bell}</h2><p>${B.p}</p><div class="choices">${B.o.map((o,k)=>`<button data-k="${k}"${B.o.length<2?' class="wide"':""}>${o[0]}<span></span></button>`).join("")}</div>`;
+  const whole=`<h2>${B.t}${bell}</h2><p>${B.p}</p><div class="choices">${B.o.map((o,k)=>`<button data-k="${k}"${B.o.length<2?' class="wide"':""}>${o[0]}<span></span></button>`).join("")}</div>`;
+  if(!thin&&phone&&side&&!$("p-home").hidden){ // sideways it's in the page beside the Beehive. A briefing that would run off the bottom of that page is one line too. It's measured with the bells counting and every answer saying what you're short of, so it doesn't change as papers come and go
+    t.classList.remove("line");t.innerHTML=whole;t.querySelector(".bell")?.append("30s to go");t.querySelectorAll(".choices span").forEach((n,k)=>{const e=B.o[k][1],cost=priceOf(e);n.textContent=effect(e)+(cost>0?`. You need ${fmt(Math.ceil(cost),true)} more`:"")});
+    const page=$("p-home");slim=page.scrollHeight>page.clientHeight+1}
+  t.classList.toggle("line",slim);t.innerHTML=slim?`<h2>${B.t}</h2><button class="slip">Open<span class="sr"> this briefing. </span>${bell}</button>`:whole;
   trayEls=[...t.querySelectorAll(".choices span")];trayFx();
 }
 // The briefing in a box, for a phone whose in-tray is one line: the same words and the same answers. briefBox: which briefing it shows (as trayWas), or "" when it's shut
@@ -3251,11 +3261,11 @@ let briefBox="",boxEls=[],afterBox=null; // afterBox: the answer pressed in it, 
 const shutBrief=()=>{if(briefBox&&briefBox!==trayWas&&$("dlg").open)$("dlg").close()}; // the briefing it was showing has gone, or another has taken its place
 function openBrief(){
   if(S.brief===null||$("dlg").open)return;const B=brief();
-  show(`<h2>${B.t}${S.brief==="ask"&&!S.relaxed?'<em class="bell"></em>':""}</h2><p>${B.p}</p>${B.o.map((o,k)=>`<button class="opt" data-x="${k}"><b>${o[0]}</b><span></span></button>`).join("")}<button class="opt later" data-x="later"><b>Decide later</b></button>`,x=>{
+  show(`<h2>${B.t}${S.brief==="ask"&&!S.relaxed?'<em class="bell"></em>':""}</h2><p>${B.p}</p><div class="pair">${B.o.map((o,k)=>`<button class="opt" data-x="${k}"><b>${o[0]}</b><span></span></button>`).join("")}</div><button class="opt later" data-x="later"><b>Decide later</b></button>`,x=>{
     const d=$("dlg"),k=+x,was=briefBox,o=was===trayWas&&S.brief!==null&&brief().o[k];if(!o){d.close();return} // "Decide later", or it has gone
     if(priceOf(o[1])>S.forms){answer(k);return} // it says what you're short of, and the box stays
     afterBox=()=>{if(S.brief!==null&&trayWas===was)answer(k)};d.close(); // it counts once the box has shut, as if pressed in the in-tray: some answers open a box of their own, and those do nothing while one is open
-  },false,{sure:true});
+  },false,{sure:true,brief:true});
   briefBox=trayWas;boxEls=[...$("dlg").querySelectorAll(".opt:not(.later) span")];trayFx();
 }
 function trayFx(){if(S.brief==="ask")for(const bell of document.querySelectorAll(briefBox?"#tray .bell,#dlg .bell":"#tray .bell")){txt(bell,`${Math.ceil(S.askT)}s to go`);cls(bell,"soon",S.askT<=10)}
@@ -3501,7 +3511,8 @@ function setTab(t){
   tab=t;const g=mainOf(t);if(g!==t)lastSub[g]=t;
   tabs.forEach(b=>{const on=b.dataset.tab===g;b.setAttribute("aria-selected",on);b.tabIndex=on?0:-1});
   subs.forEach(b=>{const on=b.dataset.sub===t;b.classList.toggle("away",mainOf(b.dataset.sub)!==g);b.setAttribute("aria-selected",on);b.tabIndex=on?0:-1});
-  if(g!==t)attr($("subs"),"aria-label",g==="gov"?"Government":"Progress");$("subs").hidden=g===t;$("game").classList.toggle("at-home",t==="home");PANES.forEach(k=>$("p-"+k).hidden=k!==t);if(t==="set")save();paint(); // so what Settings says about saving is true
+  if(g!==t)attr($("subs"),"aria-label",g==="gov"?"Government":"Progress");$("subs").hidden=g===t;$("game").classList.toggle("at-home",t==="home");PANES.forEach(k=>$("p-"+k).hidden=k!==t);if(t==="home"&&side&&trayRoom()!==drawnFor)tray(); // sideways, the in-tray is measured against this page, which was hidden
+  if(t==="set")save();paint(); // so what Settings says about saving is true
 }
 function setBulk(n){bulk=n;document.querySelectorAll("#bulk [data-n]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.n===String(n)));paint()}
 function paintTerm(){ // where you are in the term
@@ -4136,7 +4147,8 @@ function remeasure(){
 }
 addEventListener("scroll",()=>{slid=Date.now()},{capture:true,passive:true});
 addEventListener("resize",()=>{settling.forEach(clearTimeout);settling=[60,350,1000].map(t=>setTimeout(remeasure,t))}); // a slow phone can still be turning after the first
-const groundWatch=new ResizeObserver(ground);groundWatch.observe($("scene"));groundWatch.observe($("hive")); // the buttons below can change height too
+const groundWatch=new ResizeObserver(ground);for(const e of [$("scene"),$("hive"),$("p-home"),document.querySelector(".acts")])groundWatch.observe(e); // the buttons below can change height too. Sideways, they and the in-tray share the Beehive's page
+document.fonts?.ready.then(()=>{drawnFor="";ground()}); // letters of another width change what fits
 $("vol").oninput=e=>{S.vol=e.target.value/100;paint()};$("vol").onchange=()=>{if(S.vol)S.loud=S.vol;sound("ribbon");save()};
 flip("spk",()=>{S.vol=S.vol?0:S.loud;sound("ribbon")});
 function looks(){const c=document.documentElement.classList;c.toggle("big1",S.big===1);c.toggle("big2",S.big===2);c.toggle("hc",highC())}

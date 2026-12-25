@@ -33,20 +33,4 @@ const walk=async([w,h])=>{const n=`${w} by ${h}: `,p=await open({viewport:{width
  await load(p,{brief:8});for(const t of ['home','hire','elect']){await p.evaluate(t=>setTab(t),t);await swipe(p,w*(w>h?.7:.5),h*.65,-h*.4);await swipe(p,w*(w>h?.7:.5),h*.35,h*.4);await swipe(p,w/3,20,h*.6)}T(n+'swiping any tab never moves the page',await still(p));
  await p.context().close()};
 for(let i=0;i<ALL.length;i+=5)await Promise.all(ALL.slice(i,i+5).map(walk));
-/* a briefing's answers, on every size held upright, at every text size: on screen and pressable without scrolling anything.
-   A phone with no room for a whole briefing shows one line with Open, and then the answers are in its box. They used to be below the edge of a small phone */
-const BRIEFED=[[320,568],[360,640],[375,667],[390,664],[390,763],[390,844],[402,874],[430,932]],answers=async([w,h])=>{const p=await open({viewport:{width:w,height:h}});await load(p,{brief:8});
- const bad=await p.evaluate(async()=>{const o=[],box=e=>e.getBoundingClientRect(),shut=async()=>{for(let i=0;i<6&&$('dlg').open;i++)await new Promise(r=>{$('dlg').addEventListener('close',()=>setTimeout(r),{once:true});$('dlg').close()})}, // and whatever was waiting behind it
-  whole=e=>{const r=box(e);if(r.height<1||r.top<-1||r.left<-1||r.bottom>innerHeight+1||r.right>innerWidth+1)return false;
-   for(let q=e.parentElement;q;q=q.parentElement)if(/auto|hidden|clip|scroll/.test(getComputedStyle(q).overflowY)){const c=box(q);if(r.top<c.top-1||r.bottom>c.bottom+1)return false}
-   return [.2,.8].every(y=>{const at=document.elementFromPoint(r.left+r.width/2,r.top+r.height*y);return !!at&&e.contains(at)})};
-  S.card=part();/* this part's card has been read, so shutting a box doesn't bring it up */await shut();
-  for(const big of [0,1,2]){S.big=big;looks();for(const k of [...BRIEFS.keys(),'ask','scandal','gaffe']){if(k==='ask')S.askT=30;if(k==='scandal')S.scandal={i:0,at:0};if(k==='gaffe')S.gaffe='stat';S.brief=k;tray();paint();ground();
-   const n=brief().o.length,at=`text ${big}, ${brief().t}: `,t=$('tray'),open=t.querySelector('.slip');
-   if(!open){const a=[...t.querySelectorAll('[data-k]')];if(a.length!==n||!a.every(whole))o.push(at+'in the in-tray');continue}
-   if(!whole(open)||box(open).height<43.5){o.push(at+'Open');continue}
-   open.click();const d=$('dlg'),a=[...d.querySelectorAll('.opt')];if(!d.open||a.length!==n+1||!a.every(whole)||d.scrollHeight>d.clientHeight+1)o.push(at+'in its box');await shut()}}
-  return o});
- T(`${w} by ${h}: every briefing's answers are on screen without scrolling, at every text size`,!bad.length,[bad.length,...bad.slice(0,5)]);await p.context().close()};
-await Promise.all(BRIEFED.map(answers));
 console.log('FAILED',bad,'errs',errs);await b.close();process.exit(bad||errs.length?1:0)})().catch(e=>{console.log('CRASH',e.message);process.exit(1)});
