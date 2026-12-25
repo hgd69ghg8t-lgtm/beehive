@@ -1880,9 +1880,9 @@ function apvPanel(){
 function whyApv(){if(!shown("apv")||$("dlg").open)return;panel(apvPanel,`<button class="opt" data-x="ann"><b>Announce something</b><span></span></button>`,()=>annMenu())}
 let canSave=true,savedAt=Date.now(),warned=false,paused=false;
 // Only one tab may play at a time, otherwise two tabs would overwrite each other's save.
-const ME=Math.random().toString(36).slice(2),TAB=KEY+"-tab";
+const ME=Math.random().toString(36).slice(2),TAB=KEY+"-tab";let named=true; // named: the browser took this tab's name
 function mine(){
-  let o=ME;try{o=localStorage.getItem(TAB)||ME}catch{}
+  let o=ME;if(named)try{o=localStorage.getItem(TAB)||ME}catch{}
   if(o!==ME&&!paused){paused=true;S.pending=false;S.picks=0;if(round){clearTimeout(round.timer);round=null}elsewhere()}
   return !paused;
 }
@@ -1898,16 +1898,16 @@ const peek=k=>{try{return localStorage.getItem(k)}catch{}},stow=(k,v)=>{try{loca
 // A game changing places is two writes: the save, and the last game. A browser could refuse the second, or the page close in between, and then one government was in neither.
 // So both are written down first, in one go, under MOVE. Until that's there nothing has changed. Once it is, the change will happen: now, at the next save,
 // or when the page next opens, however often it's cut short. The two games are written from it, in whichever order fits, and MOVE goes last. It is never a game to play
-const MOVE=KEY+"-move";let jammed=false,myMove=null; // jammed: the browser won't say what's under MOVE, so this tab writes no more games. myMove: the change this tab made or opened with, word for word
+const MOVE=KEY+"-move";let jammed=false,myMove=[]; // jammed: the browser won't say what's under MOVE, so this tab writes no more games. myMove: the change this tab made or opened with, word for word, with and without its spare room
 function midMove(){ // the change that was cut short, as {main, last}. null: there isn't one. false: the browser won't say
   const raw=peek(MOVE);if(raw==null)return raw===null?null:false;
-  try{const j=JSON.parse(raw),o=JSON.parse(j.last);clean(JSON.parse(j.main));clean(o.s);if(WHY[o.why])return j}catch{}
+  try{const j=JSON.parse(raw),o=JSON.parse(j.last);clean(JSON.parse(j.main));clean(o.s);if(WHY[o.why]){j.raw=raw;return j}}catch{}
   return bin(MOVE)?null:false; // not one of ours
 }
 function endMove(){ // finishes it. True when nothing is left half done
   if(jammed)return false;const j=midMove();if(!j)return j===null;
-  if(peek(MOVE)!==myMove){paused=true;elsewhere();return false} // somebody else's change: the game in this tab isn't the one it brings in, so saving here would write over it
-  for(let i=0,l,m;i<2;i++){l=l||stow(LAST,j.last);m=m||stow(KEY,j.main);if(l&&m){if(!bin(MOVE))return false;myMove=null;return true}} // twice: a browser that's nearly full takes the smaller game first, and then has room for the other
+  if(!myMove.includes(j.raw)){paused=true;elsewhere();return false} // somebody else's change: the game in this tab isn't the one it brings in, so saving here would write over it
+  for(let i=0,l,m;i<2;i++){l=l||stow(LAST,j.last);m=m||stow(KEY,j.main);if(l&&m){if(!bin(MOVE))return false;myMove=[];return true}} // twice: a browser that's nearly full takes the smaller game first, and then has room for the other
   return false;
 }
 // damaged: a save that couldn't be opened, just as it was found. rescued: there's a copy of it, in the browser or in a file the player was given
@@ -2076,7 +2076,7 @@ function bringIn(game,why,lone){
     // It goes in first with room to spare, as much as both games, so a browser that takes it has room to finish the job. Then the spare room is given back
     const big=j+" ".repeat(main.length+old.length),on=canWrite()&&(stow(MOVE,big)||!bin(MOVE)&&(peek(MOVE)===big||(jammed=true)&&false)); // not taken, and not seen to be gone either: unless it's there after all, stop writing
     if(!on){if(jammed)wrote(false);else toast("This browser wouldn't keep the game you're playing, so nothing has changed.");return ""}
-    stow(MOVE,j);myMove=peek(MOVE);if(myMove!==j&&myMove!==big)jammed=true;
+    myMove=[j,big];stow(MOVE,j);
     readLast(old);S=game;ok=endMove();
   }else{S=game;ok=canWrite()&&stow(KEY,main);if(ok&&lone&&bin(LAST))lastGame=null}
   canSave=ok;if(ok)savedAt=at;else warned=true; // the message that follows says so
@@ -2112,11 +2112,11 @@ $("wipe").onclick=()=>{const k=willKeep();show(`<h2>Start over?</h2>${k?`<p>You'
   if(how){toasts.length=0;tourAt=tip=back=null;replay=naming=false;lights();tray();setBulk(1);setTab(phone?"home":"hire");toast("New government sworn in"+(how==="kept"?".":BLOCKED))}},false,{sure:true})};
 addEventListener("pagehide",save);document.addEventListener("visibilitychange",()=>{if(document.hidden){hidAt=Date.now();save()}else mine();tabSays()});
 
-try{localStorage.setItem(TAB,ME)}catch{}
+named=stow(TAB,ME); // a browser that kept an older tab's name and won't take this one would say "Playing in another tab" for good. It can't save either, so there's nothing to protect
 drawHive();drawChamber();buildLists();drawMap();drawWeather();
 let gone=0,newcomer=true;
 // A change of games that was cut short comes first, before anything is read, credited or saved. The game to open is the one it was bringing in, whether or not the browser can finish the writing yet
-const pend=midMove();jammed=pend===false;if(pend)myMove=peek(MOVE);
+const pend=midMove();jammed=pend===false;if(pend)myMove=[pend.raw];
 try{const raw=pend?pend.main:localStorage.getItem(KEY);if(raw){newcomer=false;S=clean(JSON.parse(raw));gone=(Date.now()-S.t)/1000}}catch{
   S=fresh();damaged=peek(KEY)||null;if(damaged)rescued=stow(KEY+"-unreadable",damaged); // keep a copy rather than overwrite it. Without one, canWrite() leaves the damaged save where it is
 }

@@ -12,6 +12,7 @@ Every release from version 22, newest first. "What's new" in the game shows only
 - A saved game that can't be opened is never written over unless there's a spare copy of it. If the browser won't keep one, the box says so, and saving the damaged copy as a file lets the new game be saved.
 - A box that promised to keep your game keeps that promise, even if saving stopped working while the box was open.
 - A tab that has just been taken over by another tab can no longer change the saved games in the moment before it notices.
+- A browser that kept the game on an earlier visit and keeps nothing now no longer says "Playing in another tab" for good.
 
 ## Version 1.7.2
 
