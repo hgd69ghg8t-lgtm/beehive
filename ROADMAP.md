@@ -143,7 +143,7 @@ To run them again: `node tests/pacing.js`, or `node tests/habits.js` for five st
 |---|---|
 | Chromium | Every test, on every pull request |
 | Firefox and WebKit | 72 checks each, on version 1.7.0. WebKit is the engine inside Safari, but it isn't Safari |
-| A real iPhone | Versions 29 and 30, and the 1.0.0 beta on an iPhone 17 Pro, by the owner |
+| A real iPhone | Versions 29 and 30, the 1.0.0 beta on an iPhone 17 Pro, and the 1.7.0 beta, by the owner |
 | A real Android phone | Version 30, by the owner, and the 1.0.0 beta |
 | A real Mac | The 1.0.0 beta |
 | New players | Three tried the 1.0.0 beta. No problems, the owner said on 24 December 2026 |
