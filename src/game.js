@@ -7,23 +7,36 @@ function step(dt){
   if(shown("apv"))S.apv+=(F.base-S.apv)*(1-Math.exp(-.002*F.decay*dt));opinion(F.rise*dt); // even at 0, this keeps approval inside its limits
   if(S.tut<0&&shown("day")&&(S.nextNews-=dt)<=0){S.nextNews=GAP.news+Math.random()*180;breaking()}
   termTick(dt);campaign(dt);guestTick(dt);regionsTick(dt);
-  if(!S.talks&&!document.hidden)for(const x of S.tales)x.w=Math.max(0,x.w-dt); // only time you spend playing counts
+  if(!S.talks&&!choosing()&&!document.hidden)for(const x of S.tales)x.w=Math.max(0,x.w-dt); // only time you spend playing counts
   if(billLive()&&S.brief!=="bill"&&!S.talks&&!document.hidden&&(S.bill.w=Math.max(0,S.bill.w-dt))<=0&&S.camp===null)S.nextBrief=Math.min(S.nextBrief,3);
   S.tlow=Math.min(S.tlow,S.apv);
   S.wait+=dt;for(let i=S.best+1;i<DEPTS.length;i++)if(S.own[i]>0){S.best=i;S.wait=0}
   if(!S.goals.length)setGoals();checkGoals();
   staffWork(dt);
-  if(S.brief===null&&S.camp!==0&&shown("desk")&&(S.nextBrief-=dt)<=0){
-    let k=S.follow;const held=S.follow;
-    if(k===null){const pool=BRIEFS.map((_,i)=>i).filter(i=>!BRIEFS[i].id&&!BRIEFS[i].old&&!S.seen.includes(i));k=pool[Math.floor(Math.random()*pool.length)]}
-    S.follow=null;S.briefAge=0;
-    if(!S.gaffe&&!S.scandal&&!(oppOn()&&S.nextAsk<=0)&&!S.camp){const own=billNext()?"bill":favourNext()?"favour":taleNext(false)?"tale":held!==null?null:clueDue()&&!clueAsked()?"clue":inviteDue()?"invite":taleNext()?"tale":null;if(own){S.follow=held;k=own}else if(held===null&&regOn()&&Math.random()<REG.briefs)k=localBrief()}
-    if(S.sulk?.ask&&!S.camp){S.follow=held;k="sulk"}else if(S.gaffe){S.follow=held;k="gaffe"}else if(S.scandal){S.follow=held;k="scandal"}else if(S.camp>0){S.follow=held;k="trail";S.trail=nextStop()}else if(oppOn()&&S.nextAsk<=0){S.follow=held;k="ask";S.askT=GAP.bell;$("sr").textContent="Question time is at 2:00pm. You have 45 seconds to go in."}
-    if(early()&&!S.briefs)k=BRIEFS.findIndex(b=>b.t===FIRST_BRIEF); // an easy one to start with
-    S.brief=k;tray();$("sr").textContent="New briefing: "+brief().t;if(k==="gaffe"&&S.gaffe==="guest")strip(guest().h+"."); // the news has it as you do
+  if(S.brief===null&&!choosing()&&S.camp!==0&&shown("desk")&&(S.nextBrief-=dt)<=0){ // nothing lands, and no wait runs down, while a clause is being chosen: it would belong to the part that's ending
+    const k=S.brief=deskNext();S.briefAge=0;tray();
+    $("sr").textContent="New briefing: "+brief().t+(k==="ask"&&!S.relaxed?`. You have ${GAP.bell} seconds to go in.`:""); // said once, and the bells only when they're ringing
+    if(k==="gaffe"&&S.gaffe==="guest")strip(guest().h+"."); // the news has it as you do
   }
   if((S.tut<0||!early())&&(S.nextBird-=dt)<=0){S.nextBird=(90+Math.random()*90)*F.bird;if(!document.hidden)releaseBird()}
   HONOURS.forEach((h,i)=>{if(!S.hon.includes(i)&&h[2](S)){S.hon.push(i);if(S.tut<0)toast(`Honour awarded: ${h[0]}`)}});
+}
+// What gets the desk next, the most pressing first. Each line only looks, and takes nothing from where it waits unless it's the one that wins.
+// So a story, a bill, a favour or a follow-up that loses its turn is still there, once, for the next opening. Nothing above a line may be put below it without checking that
+function deskNext(){
+  if(early()&&!S.briefs)return BRIEFS.findIndex(b=>b.t===FIRST_BRIEF); // an easy one to start with
+  if(S.sulk?.ask&&!S.camp)return "sulk";
+  if(S.gaffe)return "gaffe";
+  if(S.scandal)return "scandal";
+  if(S.camp>0){S.trail=nextStop();return "trail"}
+  if(oppOn()&&S.nextAsk<=0){S.askT=GAP.bell;return "ask"}
+  if(billNext())return "bill";if(favourNext())return "favour";if(taleNext(false))return "tale"; // each of these says no before it touches anything
+  if(S.follow!==null){const k=S.follow;S.follow=null;return k} // what your last answer led to
+  if(clueDue()&&!clueAsked())return "clue";
+  if(inviteDue())return "invite";
+  if(taleNext())return "tale"; // a new story uses its turn for the term only here, where it's sure of the desk
+  if(regOn()&&Math.random()<REG.briefs)return localBrief();
+  const pool=BRIEFS.map((_,i)=>i).filter(i=>!BRIEFS[i].id&&!BRIEFS[i].old&&!S.seen.includes(i));return pool[Math.floor(Math.random()*pool.length)];
 }
 const stops=[]; // don't repeat recent campaign stops
 function nextStop(){
