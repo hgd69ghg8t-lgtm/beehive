@@ -161,9 +161,9 @@ To run them again: `node tests/pacing.js`, or `node tests/habits.js` for five st
 
 They hold these by id, so never rename or reuse one: reforms, ministers, partners, the ministers partners bring, clauses, challenges, promises, Budgets, tips, stories and their parts, bills, the Other Leader's lines, the kinds of goal, and the steps in the visitor count (`MILES`). Never change the save name, `beehive-save-v1`.
 
-The browser holds four more things beside the save, each named after it: `-last` is the game put away when you start over or open a copy, `-unreadable` is a save that couldn't be opened, `-kept` counts how often the browser has been asked to keep the game's storage, and `-tab` says which tab is playing. The beta has its own of each. A game put away is a whole save, so everything above applies to it too.
+The browser holds five more things beside the save, each named after it: `-last` is the game put away when you start over or open a copy, `-unreadable` is a save that couldn't be opened, `-kept` counts how often the browser has been asked to keep the game's storage, `-tab` says which tab is playing, and `-move` is there only while two games change places. The beta has its own of each. A game put away is a whole save, so everything above applies to it too.
 
-**Anything that replaces the game puts it away first,** with `makeRoom()` in `src/game.js`. Only one is kept, so the box must say which one goes. Don't add a third way to replace a game without it.
+**Anything that replaces the game goes through `bringIn()`** in `src/game.js`, which puts the game being played away first. Both games are written under `-move` before either slot changes, and `endMove()` finishes the change from it, so a refused write or a closed page can't leave a game in neither. Every write is read back, and a damaged save is never written over without a spare copy (`canWrite()`). Only one game is kept, so the box must say which one goes. Don't add another way to replace a game, or to write the save, around these.
 
 **Briefings.** At least one choice must be free, so nobody gets stuck. A test checks it.
 

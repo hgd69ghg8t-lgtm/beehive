@@ -4,6 +4,16 @@ Every release from version 22, newest first. "What's new" in the game shows only
 
 **We've changed how we number releases.** They used to be counted, up to version 31. The release after that is 1.0.0. The first number goes up when the game plays differently, the second when there's something new, and the third for fixes.
 
+## Version 1.7.3
+
+- Bringing back your last game used to take the old copy away before the browser had taken the new one. If the browser refused that save, a government was left in neither place and was gone when the page closed. Now both games are written down together first, and the change is finished from that note, straight away or the next time the game opens.
+- Starting over and opening a copy are done the same way. If the browser won't keep the game you're playing, nothing changes, and the last game already kept is left alone.
+- The game says a game is kept, opened or back only once the browser has confirmed it. When it hasn't, the message says the browser is blocking saves. Every save is now read back.
+- A saved game that can't be opened is never written over unless there's a spare copy of it. If the browser won't keep one, the box says so, and saving the damaged copy as a file lets the new game be saved.
+- A box that promised to keep your game keeps that promise, even if saving stopped working while the box was open.
+- A tab that has just been taken over by another tab can no longer change the saved games in the moment before it notices.
+- A browser that kept the game on an earlier visit and keeps nothing now no longer says "Playing in another tab" for good.
+
 ## Version 1.7.2
 
 - Sideways on the smallest phones, at the larger text sizes, some briefings still made you scroll for the answers. Those are now one line with an Open button, as on small phones held upright, and the two buttons stay where they are.
