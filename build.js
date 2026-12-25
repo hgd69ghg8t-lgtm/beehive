@@ -1,12 +1,14 @@
 // Joins the files in src/ into the single page that players open.
 // node build.js        writes index.html, the live game
 // node build.js beta   writes beta/index.html, which says Beta and keeps its own saves
-const fs=require("fs"),path=require("path"),at=f=>fs.readFileSync(path.join(__dirname,"src",f),"utf8");
+const fs=require("fs"),path=require("path"),crypto=require("crypto"),at=f=>fs.readFileSync(path.join(__dirname,"src",f),"utf8");
 const put=(t,mark,v)=>{if(t.split(mark).length!==2)throw Error("Expected one "+mark);return t.replace(mark,()=>v)};
 function page(beta=false){
   const css=put(at("style.css"),"/*FONT*/\n",at("font.css"));let js=["content.js","places.js","tales.js","scenery.js","night.js","game.js"].map(at).join(""),html=at("page.html");
   if(beta){
-    js=put(js,"const BETA=false,","const BETA=true,");
+    // Each beta carries its own mark, made from everything in it. The game shows What's new again when the mark isn't the one it last saw
+    const mark=crypto.createHash("sha256").update(css+html+js).digest("hex").slice(0,8);
+    js=put(js,"const BETA=false,",`const BETA="${mark}",`);
     html=put(put(html,"<title>",'<meta name="robots" content="noindex">\n<title>Beta: '),'<div class="tally">','<div class="tally"><b class="beta">Beta</b>');
     html=put(put(html,'href="apple-touch-icon.png"','href="../apple-touch-icon.png"'),'content="Beehive"','content="Beehive Beta"'); // it shares the live game's icon, but not its name
   }

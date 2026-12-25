@@ -1431,8 +1431,9 @@ const VISITS={key:"A-EU-6433739578",site:"hgd69ghg8t-lgtm.github.io"};
 // v is the build count, up by one each release. Players never see it, but it decides who gets the screen.
 // ver is major.minor.fix, which players do see. A release whose ver doesn't end in .0 is a fix, and doesn't open the screen by itself.
 // A new major or minor release replaces everything in this list. A fix goes on top. CHANGELOG.md keeps the older ones
+// It's a summary: five lines at most for a release. When more than that changed, group them and keep the jokes. CHANGELOG.md has every line
 const CHANGES=[
- {v:45,ver:"1.6.0",n:"Bring Your Own Chair",add:["Coalition partners may now want a minister of their own in your cabinet. You can say no. They've already brought the chair."],better:["Announcements can now go wrong. You choose what to say and where. The rest is out of your hands.","Every floor now has its own steps to grow through. Policy analysts can reach the PM's office. Working groups can reach a talkfest.","Reforms now says which floor gets faster. The clever name comes second, as it should.","The game has stopped telling you what to do next. After your first election, it only speaks up when something needs a decision.","On most phones held upright, the Beehive sits lower, closer to your thumb, and the in-tray pops up over it. The thumb was consulted.","On phones held upright, you now stamp on the Beehive and nowhere else. The spare stamp has gone back to Stationery.","Urgency is rarer but stronger: triple speed for 3 minutes, for 15 approval, then three hours until the next one. Members need the sleep.","The Government tab now arrives with your first seat. Before that, it was just furniture.","On phones held upright, messages now appear at the bottom. They've stopped standing in front of Hire all."]}
+ {v:45,ver:"1.6.0",n:"Bring Your Own Chair",add:["Coalition partners may now want a minister of their own in your cabinet. You can say no. They've already brought the chair."],better:["Announcements can now go wrong. You choose what to say and where. The rest is out of your hands.","Every floor has its own steps to grow through, and Reforms says which floor gets faster. The clever name comes second, as it should.","The game has stopped telling you what to do next, and Urgency is rarer but stronger. Members need the sleep.","On most phones held upright, the Beehive sits closer to your thumb, the in-tray pops up over it and messages appear at the bottom. The thumb was consulted."]}
 ];
 
 /* ============ the regions ============ */
@@ -2106,7 +2107,8 @@ function settle(e){ // the final screen, however you got here
   E("eveG").classList.add("sign");E("eveG").innerHTML=`<b>${maj?"Form a government":S.talks?"Nobody has 61 seats":"Choose a partner"}</b>`;
   const h=E("eveT");h.tabIndex=-1;h.focus({preventScroll:true});
 }
-// Beta shares a web address with the live game, so everything it stores goes under its own names. build.js switches this on
+// Beta shares a web address with the live game, so everything it stores goes under its own names. build.js switches this on,
+// by putting that beta's own mark here: a few letters that are different in every beta
 const BETA=false,STORE=BETA?"beehive-beta-":"beehive-";
 const KEY=STORE+"save-v1",els={},$=id=>els[id]||(els[id]=document.getElementById(id));
 const SEAT_CURVE=.25,HOUSE_SEATS=120,FIRST_SEAT=1e6;
@@ -3717,20 +3719,21 @@ function mentionHome(){ // once, in Safari on an iPhone or iPad, after the first
   if(APPLE!=="safari"||S.terms<2||S.age<60||Date.now()-OPENED<60000||S.told.includes("home")||S.tut>=0||tip||toasting||held||$("dlg").open||document.hidden)return;
   keepBox();
 }
-// What's new: once per release, to everyone. Kept outside the save, so starting over doesn't bring it back
+// What's new: once per release, to everyone who has played before. Kept outside the save, so starting over doesn't bring it back.
+// A beta is there to be tried, so it also shows it to new players, and again to everyone each time the beta is updated
 const SEEN=STORE+"seen";
 // Older entries had no version, so they count as 0.x
 const isFix=c=>!c.ver.endsWith(".0"),VERSION=CHANGES[0].ver;
-function whatsNew(){ // the latest release, under any fixes to it
+function whatsNew(first=false){ // the latest release, under any fixes to it. first: it opened by itself, ahead of the welcome
   const part=(h,a)=>a?`<h3>${h}</h3><ul>${a.map(t=>`<li>${t}</li>`).join("")}</ul>`:"",list=CHANGES.slice(0,CHANGES.findIndex(c=>!isFix(c))+1);
-  show(`<div class="log"><h2>What's new in Beehive</h2>${list.map(c=>`<p class="ver">Version ${c.ver}${c.n?`: ${c.n}`:""}</p>`+part("New",c.add)+part("Better",c.better)+part("Fixed",c.fix)).join("")}</div><button class="opt" data-x="ok" autofocus><b>Back to the game</b></button>`,()=>$("dlg").close());
+  show(`<div class="log"><h2>What's new in Beehive</h2>${first?"<p>First time here? Close this and a short walkthrough will show you how to play.</p>":""}${list.map(c=>`<p class="ver">Version ${c.ver}${c.n?`: ${c.n}`:""}</p>`+part("New",c.add)+part("Better",c.better)+part("Fixed",c.fix)).join("")}</div><button class="opt" data-x="ok" autofocus><b>${first?"Start playing":"Back to the game"}</b></button>`,()=>$("dlg").close());
 }
 function newsOnce(){ // waits its turn behind any other box
-  let seen=0;try{seen=+localStorage.getItem(SEEN)||0}catch{}
-  if(!CHANGES.some(c=>c.v>seen&&!isFix(c)))return; // fixes wait, and are listed with the next release that isn't one
+  let seen="";try{seen=localStorage.getItem(SEEN)||""}catch{}
+  if(BETA?seen===BETA:!CHANGES.some(c=>c.v>(+seen||0)&&!isFix(c)))return; // fixes wait, and are listed with the next release that isn't one. A beta remembers its mark instead of the build count
   if($("dlg").open){$("dlg").addEventListener("close",()=>newsOnce(),{once:true});return}
-  try{localStorage.setItem(SEEN,CHANGES[0].v)}catch{}
-  whatsNew();
+  try{localStorage.setItem(SEEN,BETA||CHANGES[0].v)}catch{}
+  whatsNew(BETA&&S.tut===0);
 }
 /* ---- Budget day ---- */
 const budgetFrom=()=>S.gentle?OPENS.bud:BUDGET.from;
@@ -4033,7 +4036,7 @@ lights();tray();setBulk(1);setTab(phone?"home":"hire");news();
 if(gone>60)away(gone);
 if(damaged)tellDamaged();
 if(!$("dlg").open)carryOn(); // if it is, closing it does this
-$("verS").textContent=`Version ${VERSION}${BETA?" Beta":""}`;if(newcomer){try{localStorage.setItem(SEEN,CHANGES[0].v)}catch{}}else newsOnce(); // nothing is news to a new player
+$("verS").textContent=`Version ${VERSION}${BETA?" Beta":""}`;if(newcomer&&!BETA){try{localStorage.setItem(SEEN,CHANGES[0].v)}catch{}}else newsOnce(); // nothing is news to a new player, unless they've come to try the beta
 reportOpen();
 $("newB").onclick=()=>whatsNew();$("infoB").onclick=()=>about();
 setInterval(loop,100);setInterval(save,10000);setInterval(news,11000);readWeek();setInterval(readWeek,3600000);

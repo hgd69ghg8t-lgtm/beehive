@@ -12,7 +12,8 @@ const c=await world(),live=await go(c,LIVE);await play(live,'Live',44);const nam
 T('the live game keeps the names it has always used',names.join()==='beehive-save-v1,beehive-save-v1-tab,beehive-seen',names);
 // A game saves as it closes, and other tabs can be slow to see that. So take before and after in one tab, moving from page to page
 let p=live;await p.goto(BETA);const before=pick(await stored(p),false);
-r=await p.evaluate(()=>[S.seats,S.pm,S.all,$('dlg').open]);T('beta starts fresh beside a live save, at the welcome',r[0]===0&&r[1]===''&&r[2]===0&&!r[3]&&await p.waitForSelector('#coName',{timeout:3000}).then(()=>true,()=>false),r);
+r=await p.evaluate(()=>[S.seats,S.pm,S.all,$('dlg').open&&$('dlg').querySelector('h2').textContent]);T("beta starts fresh beside a live save, with What's new",r[0]===0&&r[1]===''&&r[2]===0&&r[3]==="What's new in Beehive",r);
+await p.click('dialog button.opt');T('and then the welcome',await p.waitForSelector('#coName',{timeout:3000}).then(()=>true,()=>false)&&await p.evaluate(()=>!$('dlg').open&&S.tut===0));
 // everything that stores something: play, save, reload, start over, a broken save, what's new
 const asked=new Set(),note=async()=>(await p.evaluate(()=>asked)).forEach(k=>asked.add(k));
 await play(p,'Beta',7);await note();await p.reload();r=await p.evaluate(()=>[S.pm,S.seats]);T('beta keeps its own save',r.join()==='Beta,7',r);
@@ -30,6 +31,21 @@ const js=page(true),odd=js.match(/sessionStorage|indexedDB|document\.cookie|serv
 // a live game can be brought across by file
 r=await p.evaluate(()=>JSON.stringify(S));const p3=await go(c,BETA);await p3.evaluate(()=>{$('dlg').open&&$('dlg').close()});await p3.setInputFiles('#file',{name:'beehive.json',mimeType:'application/json',buffer:Buffer.from(r)});await p3.click('[data-x=y]');T('a saved file from the live game opens in beta',await p3.evaluate(()=>S.pm==='Live'&&S.seats===45));
 T('and still leaves the live save alone',JSON.parse((await stored(p3))['beehive-save-v1']).pm==='Live');
+// who sees What's new in the beta: new players, and everybody again each time the beta is updated. The live game's rules are in version.js and controls.js
+{const read=fs.readFileSync;fs.readFileSync=(f,...a)=>read(f,...a)+(String(f).endsWith('tales.js')?'\n// one more line\n':'');const next=page(true);fs.readFileSync=read; // a later beta: the same game with something changed
+ const mark=t=>t.match(/const BETA="([0-9a-f]{8})",/)?.[1],m=[mark(page(true)),mark(next),mark(page(true))];T('every beta has a mark of its own, and building one again gives the same mark',m[0]&&m[1]&&m[0]!==m[1]&&m[0]===m[2]&&page().includes('const BETA=false,'),m);
+ let now=page(true);const w=await b.newContext({viewport:{width:1366,height:768},news:true});await w.route('**/*',q=>q.fulfill({contentType:'text/html; charset=utf-8',body:q.request().url()===BETA?now:''}));
+ const q=await go(w,BETA),box=async()=>{await q.waitForTimeout(250);return q.evaluate(()=>$('dlg').open?$('dlg').textContent:'')},again=async()=>{await q.goto(LIVE+'blank');await q.goto(BETA);return box()};
+ r=await box();T("a new player in the beta sees What's new, and is told a walkthrough comes next",/^What's new in Beehive/.test(r)&&/First time here\? Close this and a short walkthrough will show you how to play\./.test(r)&&/Start playing$/.test(r),r.slice(0,200));
+ await q.click('dialog button.opt');T('closing it leaves the welcome, ready to start',await q.waitForSelector('#coGo',{timeout:3000}).then(()=>true,()=>false)&&await q.evaluate(()=>!$('dlg').open&&S.tut===0&&!$('coach').hidden&&$('coT').textContent==='Kia ora, Prime Minister'));
+ T('and it has remembered this beta, under a beta name',await q.evaluate(()=>SEEN==='beehive-beta-seen'&&localStorage.getItem(SEEN)===BETA&&BETA.length===8));
+ T('the next visit goes straight to the welcome',!await again()&&await q.isVisible('#coGo'));
+ await play(q,'Beta',7);T('someone who has played sees nothing while the beta is the same',!await again());
+ now=next;r=await again();T("an updated beta shows What's new to someone who has played before",/^What's new in Beehive/.test(r)&&!/First time here/.test(r)&&/Back to the game$/.test(r),r.slice(0,200));
+ await q.keyboard.press('Escape');T('once',!await again()&&await q.evaluate(()=>localStorage.getItem(SEEN)===BETA)&&await q.evaluate(()=>BETA)===m[1]);
+ T('and their game is still there',(await q.evaluate(()=>[S.pm,S.seats])).join()==='Beta,7');
+ await q.evaluate(()=>localStorage.setItem(SEEN,CHANGES[0].v));r=await again();T('so does one that last saw a beta from before betas had marks',/^What's new in Beehive/.test(r)&&/Back to the game$/.test(r),r.slice(0,200));await q.keyboard.press('Escape');
+ await q.evaluate(()=>{setTab('set');$('newB').click()});r=await box();T("What's new from Settings is the same list, with nothing about a walkthrough",/^What's new in Beehive/.test(r)&&!/First time here/.test(r)&&/Back to the game$/.test(r));await w.close()}
 // it says so
 for(const [n,o] of [['desktop',{}],['phone',{viewport:{width:360,height:640},isMobile:true,hasTouch:true}]]){const w=await world(o),q=await go(w,BETA),z=await go(w,LIVE);
  for(const big of [0,2]){r=await q.evaluate(big=>{$('dlg').open&&$('dlg').close();Object.assign(S,{tut:-1,guide:0,big,forms:2.6e14,fever:20,urg:20,seats:88,terms:8,laws:['team','calm']});looks();if(phone)setTab('home');paint();const e=document.querySelector('.beta'),a=e.getBoundingClientRect(),hit=i=>{const r=document.createRange();r.selectNodeContents($(i));const q=r.getBoundingClientRect();return a.left<q.right&&q.left<a.right&&a.top<q.bottom&&q.top<a.bottom};return [e.textContent,a.left>=0&&a.top>=0&&a.bottom<innerHeight&&a.width>20,['count','rate','boost','news','aimT'].filter(i=>$(i).getClientRects().length).some(hit),/^Beta/.test(document.title),$('verS').textContent]},big);T(`${n} text ${big}: says Beta, clear of everything else`,r[0]==='Beta'&&r[1]&&!r[2]&&r[3]&&/ Beta$/.test(r[4]),r);await q.screenshot({path:`beta ${n} ${big}.png`})}
