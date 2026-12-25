@@ -1722,6 +1722,7 @@ const TALES=[
   bang:"Snow taskforce seeks plough, finds sheds",
   end:{open:"{R} was ready for the snow. It has kept the jersey on.",own:"The plough was in the shed. {R} has forgiven the shed.",blow:"{R} has four sheds and no plough.",quiet:"It was blossom."}},
  // One for each part after the first, in part order. act is the clauses written when it can start. soon: it comes back in minutes, because there may be only two terms left
+// duo: it's about your partners, so it only begins while you have some. Once begun it runs to its end, whoever is left
  {id:"speech",act:1,n:"The long speech",
   start:{t:"The Backbencher has the floor",p:"It has been six hours. She'd like to know what the bill is about.",straight:"Let her finish",short:"Hold the vote while she talks"},
   good:{t:"She has finished",p:"It took nine days. She thanked you, and now she votes for things.",credit:"Thank her in the House",share:"Give her a committee"},
@@ -1730,7 +1731,7 @@ const TALES=[
   quiet:"Speech ends. Nobody can say when",
   bang:"Backbencher starts again from page one. Gallery sends for blankets",
   end:{good:"The Backbencher still speaks for hours. Now it's in your favour.",own:"You held the vote twice. It came out the same, but everyone felt better.",blow:"The Backbencher is still speaking. There's a gift shop.",quiet:"The speech was never minuted. It may not have happened."}},
- {id:"van",act:2,n:"The good van",
+ {id:"van",act:2,duo:1,n:"The good van",
   start:{t:"Your partners want the good van",p:"There is only one good van. It has a heater.",straight:"Give them the van",short:"Paint it in your colours"},
   good:{t:"The van is back",p:"It has been washed. There's a thank-you card, and most of a quiche.",credit:"Drive it through town",share:"Share the quiche"},
   caught:{t:"Someone has painted over it",p:"The van is now three colours, and booked for two rallies at once.",own:"Buy a second van",dig:"Take the wheels home"},
@@ -1761,9 +1762,11 @@ const ENDS={credit:"good",share:"good",own:"own",fix:"own",open:"open",blame:"bl
 const taleOf=id=>TALES.find(T=>T.id===id),taleKeys=()=>STEPS[S.beat.b==="start"&&taleOf(S.beat.id).warn?"warn":S.beat.b];
 const inR=(s,r)=>s.replaceAll("{R}",REGIONS[r]?.n||"the regions"),between=([a,b])=>a+Math.random()*(b-a);
 const taleOn=()=>S.terms>=TALE.from&&S.tut<0;
+// Governing alone, before a partner is chosen, or after they've walked out, there is nobody to want the van
+const allied=(s=S)=>PARTNERS.some(p=>p.id===s.partner)&&!(s.give?.how==="walked"&&s.give.who===s.partner),taleFits=(T,s=S)=>!T.duo||allied(s);
 function taleNew(){ // a story to start, or nothing. Once every one has been told they come round again, longest ago first
   if(S.begun>=TALE.term||S.tales.length>=TALE.most||Math.random()>=TALE.share)return null;
-  const all=TALES.filter(T=>T.act<=S.laws.length),told=Object.keys(S.past),again=all.every(T=>told.includes(T.id));
+  const all=TALES.filter(T=>T.act<=S.laws.length&&taleFits(T)),told=Object.keys(S.past),again=all.every(T=>told.includes(T.id));
   let pool=all.filter(T=>(!T.warn||regOn()&&confOn())&&!S.tales.some(x=>x.id===T.id)&&(again||!told.includes(T.id)));
   if(again)pool=pool.sort((a,b)=>told.indexOf(a.id)-told.indexOf(b.id)).slice(0,3);
   const own=pool.find(T=>T.act&&T.act===S.laws.length&&!told.includes(T.id)),T=own||pool[Math.floor(Math.random()*pool.length)];if(!T)return null; // the story that belongs to this part goes first
@@ -1771,6 +1774,7 @@ function taleNew(){ // a story to start, or nothing. Once every one has been tol
 }
 function taleNext(fresh=true){ // puts a story on the desk if there's one to tell. One that's due comes first. fresh: a new one may start
   if(!taleOn()||S.talks||choosing())return false;
+  if(S.tales.some(x=>x.b==="start"&&!taleFits(taleOf(x.id))))S.tales=S.tales.filter(x=>x.b!=="start"||taleFits(taleOf(x.id))); // an election sent it back before it began, and now there's nobody in it
   const due=S.tales.find(x=>x.w<=0),x=due||fresh&&taleNew();if(!x)return false;
   if(due)S.tales=S.tales.filter(y=>y!==due);
   S.beat={id:x.id,b:x.b,r:x.r,flip:Math.random()<.5};
@@ -1815,7 +1819,8 @@ const ended=(s,how)=>Object.values(s.past).filter(x=>x===how).length;
 function cleanTales(o,f,num){ // what a save says about stories, with anything odd left out
   const has=(x,k)=>x&&typeof x==="object"&&Object.hasOwn(x,k),part=x=>{const T=x&&taleOf(x.id);return T&&typeof x.b==="string"&&has(STEPS,x.b)&&x.b!=="warn"&&has(T,x.b)?T:null};
   const at=(T,r)=>!T.warn?-1:Number.isInteger(r)&&REGIONS[r]?r:0;
-  const B=o.brief==="tale"&&!f.talks?part(o.beat):null;f.beat=B?{id:B.id,b:o.beat.b,r:at(B,o.beat.r),flip:!!o.beat.flip}:null;if(B)f.brief="tale";
+  const on=o.brief==="tale"&&!f.talks?part(o.beat):null,B=on&&(o.beat.b!=="start"||taleFits(on,f))?on:null; // after f.partner. One on the desk that hasn't begun, with nobody in it, is left out. One that's waiting is for taleNext, once a partner has been chosen or not
+  f.beat=B?{id:B.id,b:o.beat.b,r:at(B,o.beat.r),flip:!!o.beat.flip}:null;if(B)f.brief="tale";
   f.tales=[];for(const x of Array.isArray(o.tales)?o.tales:[]){const T=part(x);if(T&&T!==B&&!f.tales.some(y=>y.id===T.id))f.tales.push({id:T.id,b:x.b,r:at(T,x.r),w:num(x.w,0,0,TALE.wait[1])})}
   f.past={};f.spot={};if(o.past&&typeof o.past==="object")for(const id of Object.keys(o.past)){const T=taleOf(id),end=o.past[id];if(!T||typeof end!=="string"||!has(T.end,end))continue;f.past[id]=end;if(T.warn)f.spot[id]=at(T,o.spot?.[id])} // in the order they ended
 }
@@ -1894,10 +1899,12 @@ const FAVOUR_NEWS={gave:["{P} thank government, ask what else there is","Backben
 // A want's b is a shorter d, for the button. S.give: {who, i, how}. how is ask while it's in the in-tray, then gave, bluff or walked. It's kept apart from S.deal, which has its own terms
 const asker=(id=S.give?.who)=>PARTNERS.find(p=>p.id===id)||BUSTER,walked=()=>S.give?.how==="walked"&&S.give.who===S.partner;
 const favour=()=>S.give?asker().wants[S.give.i]:null;
-const favourDue=()=>inPart(3)&&!choosing()&&!S.give&&S.terms>=TERM.from&&S.tut<0&&phase()==="gov"&&S.age>=TERM.first+FAVOUR.after;
+// What they could still ask for. A partner who signed for all three has nothing left, so nobody asks this term: asking again would charge for it twice
+const suitor=()=>PARTNERS.find(p=>p.id===S.partner)||BUSTER,agreed=(p,i,deal=S.deal)=>p!==BUSTER&&!!deal?.includes(i),unasked=(p=suitor())=>p.wants.map((_,i)=>i).filter(i=>!agreed(p,i)); // with no partner, it's your own backbencher
+const favourDue=()=>inPart(3)&&!choosing()&&!S.give&&S.terms>=TERM.from&&S.tut<0&&phase()==="gov"&&S.age>=TERM.first+FAVOUR.after&&unasked().length>0;
 function favourNext(){
-  if(!favourDue())return false;const p=PARTNERS.find(p=>p.id===S.partner)||BUSTER; // with no partner, it's your own backbencher
-  const free=p.wants.map((_,i)=>i).filter(i=>!(p!==BUSTER&&S.deal?.includes(i)));S.give={who:p.id,i:free.length?free[Math.floor(Math.random()*free.length)]:Math.floor(Math.random()*p.wants.length),how:"ask"};return true;
+  if(!favourDue())return false;const p=suitor(),free=unasked(p);
+  S.give={who:p.id,i:free[Math.floor(Math.random()*free.length)],how:"ask"};return true;
 }
 function favourBrief(){
   const p=asker(),W=favour(),own=p===BUSTER,done=how=>{const mark=FAVOUR[how];S.give={...S.give,how};if(mark)recall(how,mark);strip(FAVOUR_NEWS[how][own?1:0].replace("{P}",p.n)+".")};
@@ -1926,10 +1933,13 @@ const MEET={
  good:[["Shake hands",{a:4}]],blow:[["Face it",{a:-4,v:1}],["Take the back door",{o:4}]],
  quiet:[["Say nothing",{note:"nothing happens"}],["Tell them",{g:[{a:8},{a:-8}]}]]};MEET.open=MEET.own=MEET.good;
 const trailTale=(k=S.trail,past=S.past)=>{const T=typeof k==="string"&&k.startsWith("tale:")?taleOf(k.slice(5)):null;return T&&Object.hasOwn(past,T.id)?T:null};
-const met=[]; // stories met on the trail lately
+// Stories met on the trail, the latest last. It isn't saved, and it belongs to one game: S is only replaced when another game is opened, so that's when it starts again. S.met is something else, the visiting ministers
+let met=[],metIn=null;
 function meetStop(){
-  if(part()<5||Math.random()<.5)return null;const pool=Object.keys(S.past).filter(id=>taleOf(id)&&!met.includes(id));if(!pool.length)return null;
-  const id=pool[Math.floor(Math.random()*pool.length)];met.push(id);if(met.length>4)met.shift();return "tale:"+id;
+  if(part()<5||Math.random()<.5)return null;if(metIn!==S){metIn=S;met=[]}
+  const all=Object.keys(S.past).filter(id=>taleOf(id));if(!all.length)return null;
+  const n=Math.min(4,all.length-1),late=n?met.filter(id=>all.includes(id)).slice(-n):[]; // always leaves one to meet. slice(-0) would be all of them
+  const pool=all.filter(id=>!late.includes(id)),id=pool[Math.floor(Math.random()*pool.length)];met=[...met.filter(x=>x!==id),id];return "tale:"+id;
 }
 const meetBrief=T=>({t:T.n,p:taleLast(T),o:MEET[S.past[T.id]].map(([t,e])=>[t,e,null,()=>{S.trail=null;recall("tale:"+T.id,e.v||0)}])});
 function cleanParts(o,f,num){ // after cleanTales. Anything odd is left out, and is offered again
@@ -1939,7 +1949,7 @@ function cleanParts(o,f,num){ // after cleanTales. Anything odd is left out, and
     else if(["first","third","law","failed","pulled","gone"].includes(B.at)&&has(B.id))f.bill={id:B.id,at:B.at,w:num(B.w,0,0,BILL.vote),odds:B.at!=="third"?0:B.odds===BILL.advice?BILL.advice:BILL.own};
     else if(B.at==="none"||B.at==="gone"&&B.id==null)f.bill={id:null,at:B.at,w:0,odds:0}; // gone with no id: the campaign started before one of the three was picked
   }
-  if(at(3)&&G&&typeof G==="object"&&["ask","gave","bluff","walked"].includes(G.how)&&(G.who===BUSTER.id||G.who===f.partner&&PARTNERS.some(p=>p.id===G.who))&&Number.isInteger(G.i)&&asker(G.who).wants[G.i])f.give={who:G.who,i:G.i,how:G.how};
+  if(at(3)&&G&&typeof G==="object"&&["ask","gave","bluff","walked"].includes(G.how)&&(G.who===BUSTER.id||G.who===f.partner&&PARTNERS.some(p=>p.id===G.who))&&Number.isInteger(G.i)&&asker(G.who).wants[G.i]&&!(["ask","gave"].includes(G.how)&&agreed(asker(G.who),G.i,f.deal)))f.give={who:G.who,i:G.i,how:G.how}; // one that was signed for already isn't asked for, or charged for, a second time
   if(at(4)&&LINES.some(l=>l.id===o.line))f.line=o.line;
   if(f.camp===null&&!f.talks&&(o.brief==="bill"&&f.bill&&(f.bill.at==="draft"||["first","third"].includes(f.bill.at)&&f.bill.w<=0)||o.brief==="favour"&&f.give?.how==="ask"))f.brief=o.brief;
   else if(f.give?.how==="ask")f.give=null;
