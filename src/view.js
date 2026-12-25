@@ -374,6 +374,7 @@ function paint(){
 
   const ready=noReforms()?[]:mults().left.filter(u=>u.show(S)),able=canPass(ready),can=able.length;
   hid($("upsN"),!can);
+  if(Date.now()>=allAt||allFor!==S){allAt=Date.now()+500;allFor=S;allPlan=planAll()}hid($("hireN"),S.tut>=0||!worthHiring(allPlan)); // worked out twice a second, and at once for another game. The walkthrough does its own pointing
   const rg=regOn();cls($("p-reg"),"shut",!rg);hid($("regK"),rg);if(!rg)txt($("regLock"),S.seats<REG.from?`The map opens when you hold ${REG.from} seats. You have ${fmt(S.seats)} so far, and every election adds more.`:`You have the seats. The map opens in term ${OPENS.reg}.`);
   if($("t-"+tab).hidden)setTab(mainOf(tab)===tab?"hire":mainOf(tab));
   const g=seatGain();hid($("electN"),!lawsDue()&&!trialDue()&&!(g>0&&S.camp===0)&&!(S.camp===null&&canCall()&&g>=(S.seats?Math.max(3,Math.ceil(S.seats*.2)):1)));paintTerm(); // only when it's worth going
@@ -400,7 +401,6 @@ function paint(){
     dis(el.b,!ok);cls(el.b,"can",ok);
   });
   if(rows){
-    if(!$("bulk").hidden&&Date.now()>=allAt){allAt=Date.now()+500;allPlan=planAll()}
     html($("hireAll"),`Hire all${allPlan.n?` ${GROUPED.format(allPlan.n)}`:""}<small>${allPlan.n?`+${rateFmt(allPlan.gain,true)} a second`:"Not enough papers yet"}</small>`);cls($("hireAll"),"ready",allPlan.n);cls($("hireAll"),"lots",$("hireAll").lastChild.textContent.length>21);
     fit(rows);
   }
