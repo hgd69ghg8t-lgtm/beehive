@@ -4,6 +4,13 @@ Every release from version 22, newest first. "What's new" in the game shows only
 
 **We've changed how we number releases.** They used to be counted, up to version 31. The release after that is 1.0.0. The first number goes up when the game plays differently, the second when there's something new, and the third for fixes.
 
+## Version 1.7.2
+
+- Sideways on the smallest phones, at the larger text sizes, some briefings still made you scroll for the answers. Those are now one line with an Open button, as on small phones held upright, and the two buttons stay where they are.
+- Sideways, a briefing's box runs across the screen, with the two answers side by side and Decide later under them, like a joint press conference. Nothing in it scrolls.
+- The briefing's box is a little tighter. On the smallest phone at the largest text, two of them scrolled when an answer said how many papers you were short.
+- Other boxes with Decide later, like choosing a bill, have their full-size headings back. The briefing box had lent them its smaller one without asking.
+
 ## Version 1.7.1
 
 - With no announcements left, the choices stay grey when you press them. They used to light up as if something had been said. Nothing had, which was at least realistic.
