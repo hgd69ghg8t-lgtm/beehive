@@ -39,10 +39,10 @@
     </svg>
     <div class="lawn"></div>
     <div class="wx" id="wx" aria-hidden="true"><svg id="stars" viewBox="0 0 800 260" preserveAspectRatio="xMidYMin slice"></svg><div class="night" id="night"></div><div class="rainfall"><i></i></div><div class="gusts" id="gusts"></div></div>
-    <div class="news" id="newsbar"><b id="newsTag">News</b><span id="news"></span></div>
+    <div class="news" id="newsbar" role="group" aria-labelledby="newsTag news" tabindex="0"><b id="newsTag">News</b><span id="news"></span></div>
     <div class="tally">
       <h1 class="count"><span id="count">0</span><small id="countL">papers to spend</small></h1>
-      <p class="rate"><span id="rate"></span> <button class="why" id="whyF" aria-label="See where your papers come from" hidden>Why?</button></p>
+      <p class="rate"><span id="rate"></span> <button class="why" id="whyF" aria-label="Why? See where your papers come from" hidden>Why?</button></p>
       <button class="aim-line" id="aim" hidden><span class="sr">Your goal: </span><span id="aimT"></span></button>
       <div class="boostrow"><span class="boost" id="boost" hidden></span></div>
     </div>
@@ -60,8 +60,8 @@
     <div class="top" id="top">
     <div class="approval">
       <div class="line"><b class="bal" id="bal"></b><b>Approval <span id="apv"></span></b><span id="apvx"></span></div>
-      <div class="mrow" id="mrow"><div class="apvw" id="apvM"><div class="meter"><i id="apvbar"></i><u id="oppMark" hidden></u></div><span class="conf" id="conf" hidden><span id="confL">Confidence</span><i></i><i></i><i></i><span class="sr" id="confS"></span></span></div><button class="why" id="whyA" aria-label="See why approval is moving" hidden>Why?</button></div>
-      <div class="term" id="term" aria-label="Parts of this term" hidden><span><i></i><b></b></span><span><i></i><b></b></span><span><i></i><b></b></span></div>
+      <div class="mrow" id="mrow"><div class="apvw" id="apvM"><div class="meter"><i id="apvbar"></i><u id="oppMark" hidden></u></div><span class="conf" id="conf" hidden><span id="confL">Confidence</span><i></i><i></i><i></i><span class="sr" id="confS"></span></span></div><button class="why" id="whyA" aria-label="Why? See why approval is moving" hidden>Why?</button></div>
+      <div class="term" id="term" role="list" aria-label="Parts of this term" hidden><span role="listitem"><i></i><b></b></span><span role="listitem"><i></i><b></b></span><span role="listitem"><i></i><b></b></span></div>
       <p class="day" id="day"></p>
     </div>
     <div class="campn" id="campN" hidden></div>
