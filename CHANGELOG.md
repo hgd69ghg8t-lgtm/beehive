@@ -4,6 +4,13 @@ Every release from version 22, newest first. "What's new" in the game shows only
 
 **We've changed how we number releases.** They used to be counted, up to version 31. The release after that is 1.0.0. The first number goes up when the game plays differently, the second when there's something new, and the third for fixes.
 
+## Version 1.7.0: Back from the Bach
+
+- Come back from the bach to a list of what's ready, instead of one very large number.
+- On a computer, the browser tab now says when a briefing, question time or the polls are waiting. You can pretend not to see it.
+- Your legacy now has a Share button, where your browser allows one. Choose your group chat carefully.
+- Hire all and Pass all now arrive with your first election win. If you already have them, you keep them.
+
 ## Version 1.6.0: Bring Your Own Chair
 
 - Coalition partners may now want a minister of their own in your cabinet. You can say no. They've already brought the chair.

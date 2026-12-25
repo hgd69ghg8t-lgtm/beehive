@@ -20,11 +20,12 @@ Nothing to download, and it saves as you go. Click the Beehive. You're the Prime
 
 ## Hot off the photocopier
 
-**Version 1.6.0: Bring Your Own Chair**
+**Version 1.7.0: Back from the Bach**
 
-- Coalition partners may now want a minister of their own in your cabinet. You can say no. They've already brought the chair.
-- Announcements can now go wrong. You choose what to say and where. The rest is out of your hands.
-- On most phones held upright, the Beehive sits lower, closer to your thumb, and the in-tray pops up over it. The thumb was consulted.
+- Come back from the bach to a list of what's ready, instead of one very large number.
+- On a computer, the browser tab now says when a briefing, question time or the polls are waiting. You can pretend not to see it.
+- Your legacy now has a Share button, where your browser allows one. Choose your group chat carefully.
+- Hire all and Pass all now arrive with your first election win. If you already have them, you keep them.
 
 Earlier releases are in the [change log](CHANGELOG.md).
 
