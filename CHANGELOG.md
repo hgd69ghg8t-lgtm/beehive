@@ -4,6 +4,18 @@ Every release from version 22, newest first. "What's new" in the game shows only
 
 **We've changed how we number releases.** They used to be counted, up to version 31. The release after that is 1.0.0. The first number goes up when the game plays differently, the second when there's something new, and the third for fixes.
 
+## Version 1.6.1
+
+- Zoom a long way in on a computer and you can now read everything and reach every button. The numbers at the top had been sharing a seat, and election night was mostly a button.
+- With a keyboard, answering a briefing, passing a reform or appointing a minister keeps your place. It used to send you back to the top of the page to reflect.
+- Holding Enter down passes one reform, not the whole programme.
+- Screen readers now hear when a kererū lands, and so does everyone else, if the sound is on. The kererū has been asked to knock.
+- Screen readers now say what each box is about, which part of the term you're in, and what the second row of tabs is for.
+- Voice control can find both “Why?” buttons by asking “Why?”.
+- Honours and Goals can be scrolled with a keyboard in Safari. It turns out they go on for some time.
+- Headlines wait while your mouse or keyboard is on them. Breaking news can wait too.
+- Messages stay up for at least four seconds, and longer when there's more to read. When several turn up at once, they share.
+
 ## Version 1.6.0: Bring Your Own Chair
 
 - Coalition partners may now want a minister of their own in your cabinet. You can say no. They've already brought the chair.
