@@ -634,5 +634,6 @@ const VISITS={key:"A-EU-6433739578",site:"hgd69ghg8t-lgtm.github.io"};
 // ver is major.minor.fix, which players do see. A release whose ver doesn't end in .0 is a fix, and doesn't open the screen by itself.
 // A new major or minor release replaces everything in this list. A fix goes on top. CHANGELOG.md keeps the older ones
 const CHANGES=[
+ {v:44,ver:"1.5.1",fix:["The Diary Secretary can now cope with a campaign stop that has only one answer. It used to stop the game.","In High contrast, you can read the buttons on Reforms and Cabinet again."]},
  {v:43,ver:"1.5.0",n:"Unnamed Sources",add:["Fresh headlines every week, inspired by the real news. Names are withheld, mostly out of kindness."]}
 ];
