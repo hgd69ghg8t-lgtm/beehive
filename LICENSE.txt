@@ -2,23 +2,14 @@ Beehive
 
 Copyright 2026 Beehive Game. All rights reserved.
 
-This repository is public so that people can play the game and see how
-it is made. It is not open source.
-
-You are welcome to:
-
-- play the game at https://hgd69ghg8t-lgtm.github.io/beehive/
-- read the code and documents here
-- link to the game
+You are welcome to play the game at
+https://hgd69ghg8t-lgtm.github.io/beehive/ and to link to it.
 
 Without written permission from Beehive Game, you may not:
 
 - copy, republish, host or sell the game, or any part of it
 - change it, or make another game or product from its code, words,
   pictures or sounds
-
-Viewing or forking this repository with GitHub's own features, as
-GitHub's terms allow, gives you no other rights.
 
 To ask for permission, use "Tell the Beehive" in the game's Settings.
 

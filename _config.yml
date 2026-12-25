@@ -1,0 +1,13 @@
+# What the website leaves out. GitHub Pages publishes every file on `main` unless it's listed here,
+# so without this list anyone could read the source, the tests and the plans straight off the website.
+# Something new at the top of the repo goes on this list, or on the one in tests/published.js if players need it.
+exclude:
+  - src
+  - tests
+  - docs
+  - build.js
+  - CLAUDE.md
+  - README.md
+  - ROADMAP.md
+  - RELEASING.md
+  - CHANGELOG.md
