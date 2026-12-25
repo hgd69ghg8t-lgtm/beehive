@@ -6,6 +6,8 @@ How the game works now, why it works that way, and what's next. What changed in 
 
 One HTML file, played online on GitHub Pages. There's no version to download. Players get two other files: `apple-touch-icon.png`, the Home Screen icon, and `headlines.json`, this week's headlines. The game works without either.
 
+The website gives out the game, the beta and a few pages for people: `PRIVACY.md`, `PLAYTEST.pdf` and `LICENSE.txt`. It holds back everything else, source included. `_config.yml` is the list, and `tests/published.js` fails if something new at the top of the repo isn't on it.
+
 | What's in it | How many |
 |---|---|
 | Floors | 14 |
