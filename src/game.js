@@ -1098,7 +1098,8 @@ function below(){ // how many floors are still to come further down
   hid(more,false);const end=more.getBoundingClientRect().top+4,n=shownRows().filter(e=>e.b.getBoundingClientRect().bottom>end).length;
   cls(more,"end",!n);txt($("moreN"),n?`${n} more ${n===1?"floor":"floors"} below`:"Back to level 1");
 }
-const glide=(e,block)=>e.scrollIntoView({block,behavior:calm.matches?"auto":"smooth"});
+let slid=0; // when a page last scrolled, or was sent somewhere: see remeasure()
+const glide=(e,block)=>{slid=Date.now();e.scrollIntoView({block,behavior:calm.matches?"auto":"smooth"})};
 function showNew(){ // wait for a pause in hiring, so a button never moves from under someone's finger
   if(tab!=="hire"||$("dlg").open||!phone&&!$("depts").classList.contains("long"))return;
   if(held||Date.now()-lastHire<900){showT=setTimeout(showNew,400);return}
@@ -1378,7 +1379,7 @@ function paintNext(){
   txt($("nxT"),q.t);txt($("nxN"),q.n);css($("nxB"),"transform",`scaleX(${Math.min(1,q.x).toFixed(3)})`);
   const now=Date.now();if(now>=nxAt||q.t+tab!==$("nx")._for){nxAt=now+250;$("nx")._for=q.t+tab;const go=nextGoes(q);cls($("nx"),"flat",!go);attr($("nx"),"aria-disabled",!go)}
 }
-const smooth=()=>matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth";
+const smooth=()=>{slid=Date.now();return matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"};
 function goNext(){
   const q=nxNow;if(!q||!nextGoes(q))return;if(q.tab&&q.tab!==tab)setTab(q.tab);q.go?.();
   const el=q.at();if(!el)return;
@@ -1840,6 +1841,19 @@ function level(){
   const v=window.visualViewport;if(!phone||!(scrollX||scrollY||v?.offsetLeft||v?.offsetTop)||(v?.scale||1)>1.01||document.activeElement?.matches("#pmNew,#pmSet"))return;
   scrollTo({left:0,top:0,behavior:"instant"});
 }
+// Safari on an iPhone measures the page part way through a turn, while it's still wide. Then it can keep those heights when the page narrows, so a button's words wrap and hang out of the bottom.
+// Once a turn has settled, this takes away everything with words in it and puts it back before anything is drawn, so it's all measured again. Not while someone is typing, or the keyboard would close, and it waits for a page that's still scrolling, or it would stop short
+const lying=()=>innerWidth>innerHeight;
+let settling=[],lay=lying(),turnedAt=0;
+function remeasure(){
+  if(!phone||document.activeElement?.matches("#pmNew,#pmSet"))return;
+  if(lay!==lying()){lay=!lay;turnedAt=Date.now()}if(Date.now()-turnedAt>3000)return; // nothing has turned
+  if(Date.now()-slid<150){settling.push(setTimeout(remeasure,200));return}
+  const g=$("game"),at=[...g.querySelectorAll(".pane:not([hidden]),.tray")].map(n=>[n,n.scrollTop]);
+  g.classList.add("anew");g.offsetHeight;g.classList.remove("anew");for(const [n,y] of at)n.scrollTop=y;
+}
+addEventListener("scroll",()=>{slid=Date.now()},{capture:true,passive:true});
+addEventListener("resize",()=>{settling.forEach(clearTimeout);settling=[60,350,1000].map(t=>setTimeout(remeasure,t))}); // a slow phone can still be turning after the first
 const groundWatch=new ResizeObserver(ground);groundWatch.observe($("scene"));groundWatch.observe($("hive")); // the buttons below can change height too
 $("vol").oninput=e=>{S.vol=e.target.value/100;paint()};$("vol").onchange=()=>{if(S.vol)S.loud=S.vol;sound("ribbon");save()};
 flip("spk",()=>{S.vol=S.vol?0:S.loud;sound("ribbon")});
