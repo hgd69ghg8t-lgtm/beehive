@@ -47,6 +47,7 @@ function startCampaign(){
   S.camp=TERM.camp;if(S.brief==="ask"){S.brief=null;laterAsk()} // the House has risen
   if(S.brief==="bill"||S.brief==="favour")S.brief=null;if(S.give?.how==="ask")S.give=null;if(S.bill&&(billLive()||S.bill.at==="draft"))billTo("gone");
   if(S.brief===null)S.nextBrief=6;
+  billGoal(); // before the save, so a game opened from it doesn't hold a goal the campaign has ruled out
   sound("bell");flash("called");tray();save();paint();
 }
 
@@ -175,9 +176,11 @@ function buyN(i,how=bulk){
   return Math.max(1,n);
 }
 const promise=()=>PROMISES.find(x=>x.id===S.promise);
+// A convention is still writing its clause. The part it leads to hasn't begun, so nothing is set up for the old one: no goals, promise, bill, favour or story
+const choosing=()=>S.picks>0;
 // The first goal of a term is a promise, picked for you: not last term's, not one the challenge rules out, and not staying out of urgency when it won't be ready for ages anyway
 function newVow(){
-  if(S.promise||S.terms<2||!opens("vow")||billOn())return;
+  if(S.promise||S.terms<2||!opens("vow")||billTerm()||choosing())return;
   const pool=PROMISES.filter(p=>p.id!==S.lastVow&&!(S.ch==="quo"&&p.id==="build")&&!(S.ch==="grump"&&p.id==="steady")&&!(p.id==="order"&&S.urgCd>300));S.promise=pool[Math.floor(Math.random()*pool.length)].id;
 }
 const vowSays=(p=promise())=>{const k=p.kept(S);return k===false?"Not kept":p.at?k?"Kept":p.now(S):"Holding"};
@@ -227,7 +230,7 @@ function headStart(seats){
   return {own,ups,hs:own.reduce((a,b)=>a+b,0),hr:ups.length};
 }
 function setGoals(vow=true){
-  if(S.gsets)return moreGoals();
+  if(choosing())return;if(S.gsets)return moreGoals();
   const side=SIDE_GOALS.filter(g=>!(S.ch==="hands"&&g.k==="stamp")&&!(S.ch==="grump"&&g.k==="loved"));
   const first=(S.own.findIndex((n,i)=>!n&&!(S.ch==="lean"&&i===5))+DEPTS.length+1)%(DEPTS.length+1),again=S.laws.length||S.best>=DEPTS.length-1; // second time around, aim a little past the head start
   let next=Math.min(DEPTS.length-1,again?Math.max(4,first+2):Math.max(S.terms>1?S.best+1:4,first)),crew=Math.max(0,next-3);
@@ -235,7 +238,7 @@ function setGoals(vow=true){
   const n=[25,50,75,100].find(n=>n>S.own[crew])||150;
   S.goals=[{k:"open",i:next,n:1},{k:"staff",i:crew,n},{...side[(S.terms-1)%side.length]}];
   if(S.own[next])S.goals[0]={k:"staff",i:next,n:S.own[next]+25}; // every floor is open already
-  if(vow&&billOn()&&!promise())S.goals[0]={k:"bill",n:1};else if(vow){newVow();if(promise())S.goals[0]={k:"vow",n:promise().of||1}}
+  if(vow&&billTerm()&&!promise())S.goals[0]={k:"bill",n:1};else if(vow){newVow();if(promise())S.goals[0]={k:"vow",n:promise().of||1}}
 }
 // Each later set in a term starts from where you are now and asks for a bit more
 function moreGoals(){
@@ -246,10 +249,13 @@ function moreGoals(){
   const n=g.k==="loved"?Math.max(80,Math.floor(S.apv)+7):Math.floor(GOALS[g.k].now(S,g))+Math.round(g.n*(1+k*.25));
   S.goals=[open<0?more(top):{k:"open",i:open,n:1},more(open<0?DEPTS.length-5:crew),{k:g.k,n}];
 }
+const swapGoal=()=>{const was=S.goals;setGoals(false);S.goals=[S.goals[0],...was.slice(1)]}; // the first goal gives way to another. The other two stay as they are
+function billGoal(){const w=S.goals[0];if(w?.k==="bill"&&!w.done&&billLost())swapGoal()} // it can't pass any more, so something else takes its place
 function checkGoals(){
+  if(choosing())return;
   const w=S.goals[0],P=w?.k==="vow"&&promise();
-  if(P&&!w.done&&P.kept(S)===false){const was=S.goals;setGoals(false);S.goals=[S.goals[0],...was.slice(1)];toast(`Promise broken. That's ${pcMark(-MARK.vow)} at the next election.`)}
-  if(w?.k==="bill"&&!w.done&&(!billOn()||S.bill&&S.bill.at!=="draft"&&S.bill.at!=="law"&&!billLive())){const was=S.goals;setGoals(false);S.goals=[S.goals[0],...was.slice(1)]} // it can't pass any more, so something else takes its place
+  if(P&&!w.done&&P.kept(S)===false){swapGoal();toast(`Promise broken. That's ${pcMark(-MARK.vow)} at the next election.`)}
+  billGoal();
   S.goals.forEach(g=>{
     if(g.done||GOALS[g.k].now(S,g)<g.n)return;
     g.done=true;S.gdone++;sound("goal");const pay=Math.max(50,baseFps()*(S.gsets?GOAL_PAY/2:GOAL_PAY));earn(pay);

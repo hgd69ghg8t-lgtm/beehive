@@ -1486,6 +1486,7 @@ const VISITS={key:"A-EU-6433739578",site:"hgd69ghg8t-lgtm.github.io"};
 // A new major or minor release replaces everything in this list. A fix goes on top. CHANGELOG.md keeps the older ones
 // It's a summary: five lines at most for a release. When more than that changed, group them and keep the jokes. CHANGELOG.md has every line
 const CHANGES=[
+ {v:52,ver:"1.7.4",fix:["If the Other Leader changed their line while you were choosing an announcement, the one marked as best could pay half. The box now keeps up, and if the advice changes under your thumb it asks again before spending anything.","A radio complaint could push a story, a bill or a partner's request off your desk for good. Now everything waits its turn, like a proper order paper.","Choosing a clause, replaying the walkthrough or starting a campaign could leave you a goal from the wrong part, or one nobody could meet. Goals now belong to the part you're in.","A region could be content on the map and grumpy when you asked it. It has been made to pick one. Mood numbers now round down, so 39.7 is 39 and still grumpy."]},
  {v:51,ver:"1.7.3",fix:["If the browser refused a save just as you brought back your last game, a government could vanish. Now both are written down before either moves, like a proper handover.","The game only says a game is kept, opened or back once the browser confirms it. Otherwise it says the browser is blocking saves, which is more candour than most press releases manage.","A damaged save is no longer written over unless there's a spare copy of it, in the browser or in a file you've saved."]},
  {v:50,ver:"1.7.2",fix:["Sideways on the smallest phones, at the larger text sizes, some briefings still made you scroll for the answers. They get the Open button too, and the answers arrive side by side, like a joint press conference.","Boxes with Decide later, like choosing a bill, have their full-size headings back. The briefing box had lent them its smaller one without asking."]},
  {v:49,ver:"1.7.1",better:["Announcements you can make are green, and the ones you can't are grey. Telling them apart no longer takes a select committee."],fix:["With no announcements left, the choices stay grey when you press them. They used to light up as if something had been said. Nothing had, which was at least realistic.","On small phones, a briefing's answers sat below the edge of the screen. Now it has an Open button, and the answers come to you.","Sideways on a small phone, long headlines lost their first and last lines. They now turn over a few lines at a time. The press gallery asked to be quoted in full.","Sideways, a long briefing stands in front of Announce and Urgency until you've dealt with it, answers in reach. Briefings were always going to come first."]},
@@ -1546,7 +1547,8 @@ const regOn=()=>S.seats>=REG.from&&opens("reg")||S.laws.length>0||S.works.some(n
 const built=()=>S.works.reduce((a,b)=>a+b,0);
 const workCost=i=>REG.cost*REG.grow**built()*REG.stage**S.works[i];
 const avgMood=()=>S.moods.reduce((a,b)=>a+b,0)/REGIONS.length;
-const moodWord=m=>m<REG.grumpy?"grumpy":m>=REG.happy?"happy":"content";
+const moodWord=m=>m<REG.grumpy?"grumpy":m>=REG.happy?"happy":"content"; // goes by the mood itself, never the number shown
+const moodShown=m=>Math.floor(m); // rounded down, so a region just short of 40 or 70 doesn't read as there
 const cheer=(i,x)=>{S.moods[i]=Math.min(100,Math.max(0,S.moods[i]+x))};
 // What the regions add up to. Worked out again only when a project, or a mood that matters, changes.
 let regBag=null,regSig="",regFor=null;
@@ -1555,7 +1557,7 @@ function regFx(){
   return regSum();
 }
 function regSum(){
-  const lift=regOn()?Math.round((avgMood()-REG.rest)/4*2)/2:0,on=S.works.map((n,i)=>S.moods[i]<REG.grumpy?0:n),sig=lift+"|"+on;
+  const lift=regOn()?Math.round((avgMood()-REG.rest)/4*2)/2:0,on=S.works.map((n,i)=>moodWord(S.moods[i])==="grumpy"?0:n),sig=lift+"|"+on;
   if(regFor===S&&sig===regSig&&regBag&&regBag.works===S.works)return regBag;
   const b={base:lift};
   REGIONS.forEach((R,i)=>{for(const k in R.fx)if(on[i])b[k]=TIMES.has(k)?(b[k]??1)*R.fx[k]**on[i]:(b[k]||0)+R.fx[k]*on[i]});
@@ -1599,17 +1601,17 @@ function drawMap(){
 }
 function paintRegions(){
   const av=avgMood(),lift=regFx().lift;
-  txt($("regText"),`Average mood ${Math.round(av)}. ${lift?`Your approval settles ${Math.abs(lift)} ${Math.abs(lift)===1?"point":"points"} ${lift>0?"higher":"lower"} because of it.`:"Cheer the regions up and your approval settles higher."} ${built()} of ${REGIONS.length*3} projects built.`);
+  txt($("regText"),`Average mood ${moodShown(av)}. ${lift?`Your approval settles ${Math.abs(lift)} ${Math.abs(lift)===1?"point":"points"} ${lift>0?"higher":"lower"} because of it.`:"Cheer the regions up and your approval settles higher."} ${built()} of ${REGIONS.length*3} projects built.`);
   const wide=hexes[0].b.getBoundingClientRect().width/[1,1.12,1.26][S.big];if(wide)css($("map"),"--hx",Math.round(wide)+"px"); // Safari measures "a share of the map" differently once text is enlarged, so the numbers go by this
   hexes.forEach((h,i)=>{
-    const m=Math.round(S.moods[i]),w=moodWord(m),c=`hex ${w}${i===regSel?" sel":""}${m>99?" full":""}${visitor(i)?" visit":""}`;if(h.b.className!==c)h.b.className=c;
+    const m=moodShown(S.moods[i]),w=moodWord(S.moods[i]),c=`hex ${w}${i===regSel?" sel":""}${m>99?" full":""}${visitor(i)?" visit":""}`;if(h.b.className!==c)h.b.className=c;
     attr(h.a,"d",w==="happy"?ARROW.up:w==="grumpy"?ARROW.dn:"");txt(h.n,String(m)); // not by colour alone
     h.p.forEach((p,k)=>p.classList.toggle("on",k<S.works[i]));
     const l=`${REGIONS[i].n}, mood ${m}, ${w}, ${S.works[i]} of 3 projects${visitor(i)?`, ${wt(visitor(i).m)} visiting`:""}`;if(h.b.title!==l){h.b.title=l;h.b.setAttribute("aria-label",l)}{const on=String(i===regSel);if(h.b._on!==on){h.b._on=on;h.b.setAttribute("aria-pressed",on)}}
   });
   const R=REGIONS[regSel],n=S.works[regSel],m=S.moods[regSel],c=workCost(regSel);
-  txt($("regName"),R.n);txt($("regMood"),`Mood ${Math.round(m)}, ${moodWord(m)}`);css($("regBar"),"transform",`scaleX(${(m/100).toFixed(2)})`);
-  txt($("regWhat"),`Each project here means ${R.d}.${n&&m<REG.grumpy?" The projects are closed while the region is grumpy. Get its mood to 40 to reopen them.":""}`);
+  txt($("regName"),R.n);txt($("regMood"),`Mood ${moodShown(m)}, ${moodWord(m)}`);css($("regBar"),"transform",`scaleX(${(m/100).toFixed(2)})`);
+  txt($("regWhat"),`Each project here means ${R.d}.${n&&moodWord(m)==="grumpy"?` The projects are closed while the region is grumpy. Get its mood to ${REG.grumpy} to reopen them.`:""}`);
   html($("regList"),R.w.map((w,k)=>`<li class="${k<n?"got":""}"><span>${w}</span><b>${k<n?"Built":k===n?"Next":"Later"}</b></li>`).join(""));
   $("regFund").hidden=n>=3;$("regFund").disabled=S.forms<c;txt($("regFund"),`Fund ${n<3?R.w[n].replace(/^(A|An|The|Seats|Insulation|Night|Joining) /,x=>x.toLowerCase()):""}: ${fmt(c,true)} papers`);txt($("regGives"),n<3?`${projectGives(regSel)||"Built"}, and this region's mood up ${REG.thanks}`:"");
   const v=visitor(regSel),free=S.cab.filter(here),left=v=>wait(Math.max(1,v.t));
@@ -1768,7 +1770,7 @@ function taleNew(){ // a story to start, or nothing. Once every one has been tol
   S.begun++;return {id:T.id,b:"start",r:T.warn?Math.floor(Math.random()*REGIONS.length):-1};
 }
 function taleNext(fresh=true){ // puts a story on the desk if there's one to tell. One that's due comes first. fresh: a new one may start
-  if(!taleOn()||S.talks)return false;
+  if(!taleOn()||S.talks||choosing())return false;
   const due=S.tales.find(x=>x.w<=0),x=due||fresh&&taleNew();if(!x)return false;
   if(due)S.tales=S.tales.filter(y=>y!==due);
   S.beat={id:x.id,b:x.b,r:x.r,flip:Math.random()<.5};
@@ -1850,10 +1852,11 @@ const BILLS=[
 ];
 const LOST_BILL=["{B} fails by one vote. Vote was in the café","House rejects {B}, keeps the folder","{B} voted down. Backbencher wasn't finished"],PULLED="{B} pulled. Government says it was only showing people";
 // S.bill is null until this term's bill is offered. at: draft (three to pick from, in `of`), first (on its way to the committee), third (on its way to the vote), then law, failed, pulled, none or gone. w: seconds to go
-const billOf=()=>BILLS.find(b=>b.id===S.bill?.id),billOn=()=>inPart(2)&&S.ch!=="quo"&&S.terms>=TERM.from&&S.tut<0;
+// billTerm: this term can have a bill at all. billOn: and one can be put in front of you now. The walkthrough only stops the second, so replaying it doesn't cost you the goal
+const billOf=()=>BILLS.find(b=>b.id===S.bill?.id),billTerm=()=>inPart(2)&&S.ch!=="quo"&&S.terms>=TERM.from,billOn=()=>billTerm()&&S.tut<0;
 const billLive=()=>["first","third"].includes(S.bill?.at),billShort=()=>billOf().n.replace(/^The /,"");
 const billOdds=()=>Math.min(BILL.most,S.bill.odds+(oppOn()&&lead()>=BILL.lead?BILL.more:0)),pcOdds=x=>Math.round(x*100)+"%";
-const billDue=()=>billOn()&&!S.talks&&S.camp===null&&(!S.bill||S.bill.at==="draft"||billLive()&&S.bill.w<=0);
+const billDue=()=>billOn()&&!choosing()&&!S.talks&&S.camp===null&&(!S.bill||S.bill.at==="draft"||billLive()&&S.bill.w<=0);
 function billNext(){ // puts the bill on the desk, wherever it's up to
   if(!billDue())return false;
   if(!S.bill){const p=[...BILLS],of=[];while(of.length<3)of.push(p.splice(Math.floor(Math.random()*p.length),1)[0].id);S.bill={id:null,at:"draft",w:0,odds:0,of}}
@@ -1866,6 +1869,8 @@ function billBrief(){
   return {t:`The ${B.s} bill, third reading`,p:B.r,o:[[`Call the vote: ${pcOdds(billOdds())}`,{note:`${effect({v:BILL.won})} if it passes${canLose()?", \u22121 confidence if not":""}`},null,billVote],["Pull the bill",{v:BILL.pulled},null,()=>{recall("pulled",BILL.pulled);strip(PULLED.replace("{B}",billShort())+".");billTo("pulled")}]]};
 }
 const billTo=(at,w=0,odds=0)=>{S.bill={id:S.bill.id,at,w,odds}};
+// The bill this term's goal asks for can't pass any more: it's failed, pulled, turned down or lost, or the campaign started before there was one
+const billLost=()=>!billTerm()||(S.camp!==null?!S.bill||S.bill.at!=="law":!!S.bill&&S.bill.at!=="draft"&&S.bill.at!=="law"&&!billLive());
 function billVote(){
   const n=billShort(),B=billOf();
   if(Math.random()<billOdds()){billTo("law");recall("passed",BILL.won);sound("vote");strip(B.h+".");toast(`${B.n} is law. ${B.e}, until the election.`)}
@@ -1889,7 +1894,7 @@ const FAVOUR_NEWS={gave:["{P} thank government, ask what else there is","Backben
 // A want's b is a shorter d, for the button. S.give: {who, i, how}. how is ask while it's in the in-tray, then gave, bluff or walked. It's kept apart from S.deal, which has its own terms
 const asker=(id=S.give?.who)=>PARTNERS.find(p=>p.id===id)||BUSTER,walked=()=>S.give?.how==="walked"&&S.give.who===S.partner;
 const favour=()=>S.give?asker().wants[S.give.i]:null;
-const favourDue=()=>inPart(3)&&!S.give&&S.terms>=TERM.from&&S.tut<0&&phase()==="gov"&&S.age>=TERM.first+FAVOUR.after;
+const favourDue=()=>inPart(3)&&!choosing()&&!S.give&&S.terms>=TERM.from&&S.tut<0&&phase()==="gov"&&S.age>=TERM.first+FAVOUR.after;
 function favourNext(){
   if(!favourDue())return false;const p=PARTNERS.find(p=>p.id===S.partner)||BUSTER; // with no partner, it's your own backbencher
   const free=p.wants.map((_,i)=>i).filter(i=>!(p!==BUSTER&&S.deal?.includes(i)));S.give={who:p.id,i:free.length?free[Math.floor(Math.random()*free.length)]:Math.floor(Math.random()*p.wants.length),how:"ask"};return true;
@@ -1932,7 +1937,7 @@ function cleanParts(o,f,num){ // after cleanTales. Anything odd is left out, and
   if(at(2)&&B&&typeof B==="object"){
     if(B.at==="draft"&&Array.isArray(B.of)){const of=[...new Set(B.of)].filter(has);if(of.length===3)f.bill={id:null,at:"draft",w:0,odds:0,of}}
     else if(["first","third","law","failed","pulled","gone"].includes(B.at)&&has(B.id))f.bill={id:B.id,at:B.at,w:num(B.w,0,0,BILL.vote),odds:B.at!=="third"?0:B.odds===BILL.advice?BILL.advice:BILL.own};
-    else if(B.at==="none")f.bill={id:null,at:"none",w:0,odds:0};
+    else if(B.at==="none"||B.at==="gone"&&B.id==null)f.bill={id:null,at:B.at,w:0,odds:0}; // gone with no id: the campaign started before one of the three was picked
   }
   if(at(3)&&G&&typeof G==="object"&&["ask","gave","bluff","walked"].includes(G.how)&&(G.who===BUSTER.id||G.who===f.partner&&PARTNERS.some(p=>p.id===G.who))&&Number.isInteger(G.i)&&asker(G.who).wants[G.i])f.give={who:G.who,i:G.i,how:G.how};
   if(at(4)&&LINES.some(l=>l.id===o.line))f.line=o.line;
@@ -2312,6 +2317,7 @@ function startCampaign(){
   S.camp=TERM.camp;if(S.brief==="ask"){S.brief=null;laterAsk()} // the House has risen
   if(S.brief==="bill"||S.brief==="favour")S.brief=null;if(S.give?.how==="ask")S.give=null;if(S.bill&&(billLive()||S.bill.at==="draft"))billTo("gone");
   if(S.brief===null)S.nextBrief=6;
+  billGoal(); // before the save, so a game opened from it doesn't hold a goal the campaign has ruled out
   sound("bell");flash("called");tray();save();paint();
 }
 
@@ -2440,9 +2446,11 @@ function buyN(i,how=bulk){
   return Math.max(1,n);
 }
 const promise=()=>PROMISES.find(x=>x.id===S.promise);
+// A convention is still writing its clause. The part it leads to hasn't begun, so nothing is set up for the old one: no goals, promise, bill, favour or story
+const choosing=()=>S.picks>0;
 // The first goal of a term is a promise, picked for you: not last term's, not one the challenge rules out, and not staying out of urgency when it won't be ready for ages anyway
 function newVow(){
-  if(S.promise||S.terms<2||!opens("vow")||billOn())return;
+  if(S.promise||S.terms<2||!opens("vow")||billTerm()||choosing())return;
   const pool=PROMISES.filter(p=>p.id!==S.lastVow&&!(S.ch==="quo"&&p.id==="build")&&!(S.ch==="grump"&&p.id==="steady")&&!(p.id==="order"&&S.urgCd>300));S.promise=pool[Math.floor(Math.random()*pool.length)].id;
 }
 const vowSays=(p=promise())=>{const k=p.kept(S);return k===false?"Not kept":p.at?k?"Kept":p.now(S):"Holding"};
@@ -2492,7 +2500,7 @@ function headStart(seats){
   return {own,ups,hs:own.reduce((a,b)=>a+b,0),hr:ups.length};
 }
 function setGoals(vow=true){
-  if(S.gsets)return moreGoals();
+  if(choosing())return;if(S.gsets)return moreGoals();
   const side=SIDE_GOALS.filter(g=>!(S.ch==="hands"&&g.k==="stamp")&&!(S.ch==="grump"&&g.k==="loved"));
   const first=(S.own.findIndex((n,i)=>!n&&!(S.ch==="lean"&&i===5))+DEPTS.length+1)%(DEPTS.length+1),again=S.laws.length||S.best>=DEPTS.length-1; // second time around, aim a little past the head start
   let next=Math.min(DEPTS.length-1,again?Math.max(4,first+2):Math.max(S.terms>1?S.best+1:4,first)),crew=Math.max(0,next-3);
@@ -2500,7 +2508,7 @@ function setGoals(vow=true){
   const n=[25,50,75,100].find(n=>n>S.own[crew])||150;
   S.goals=[{k:"open",i:next,n:1},{k:"staff",i:crew,n},{...side[(S.terms-1)%side.length]}];
   if(S.own[next])S.goals[0]={k:"staff",i:next,n:S.own[next]+25}; // every floor is open already
-  if(vow&&billOn()&&!promise())S.goals[0]={k:"bill",n:1};else if(vow){newVow();if(promise())S.goals[0]={k:"vow",n:promise().of||1}}
+  if(vow&&billTerm()&&!promise())S.goals[0]={k:"bill",n:1};else if(vow){newVow();if(promise())S.goals[0]={k:"vow",n:promise().of||1}}
 }
 // Each later set in a term starts from where you are now and asks for a bit more
 function moreGoals(){
@@ -2511,10 +2519,13 @@ function moreGoals(){
   const n=g.k==="loved"?Math.max(80,Math.floor(S.apv)+7):Math.floor(GOALS[g.k].now(S,g))+Math.round(g.n*(1+k*.25));
   S.goals=[open<0?more(top):{k:"open",i:open,n:1},more(open<0?DEPTS.length-5:crew),{k:g.k,n}];
 }
+const swapGoal=()=>{const was=S.goals;setGoals(false);S.goals=[S.goals[0],...was.slice(1)]}; // the first goal gives way to another. The other two stay as they are
+function billGoal(){const w=S.goals[0];if(w?.k==="bill"&&!w.done&&billLost())swapGoal()} // it can't pass any more, so something else takes its place
 function checkGoals(){
+  if(choosing())return;
   const w=S.goals[0],P=w?.k==="vow"&&promise();
-  if(P&&!w.done&&P.kept(S)===false){const was=S.goals;setGoals(false);S.goals=[S.goals[0],...was.slice(1)];toast(`Promise broken. That's ${pcMark(-MARK.vow)} at the next election.`)}
-  if(w?.k==="bill"&&!w.done&&(!billOn()||S.bill&&S.bill.at!=="draft"&&S.bill.at!=="law"&&!billLive())){const was=S.goals;setGoals(false);S.goals=[S.goals[0],...was.slice(1)]} // it can't pass any more, so something else takes its place
+  if(P&&!w.done&&P.kept(S)===false){swapGoal();toast(`Promise broken. That's ${pcMark(-MARK.vow)} at the next election.`)}
+  billGoal();
   S.goals.forEach(g=>{
     if(g.done||GOALS[g.k].now(S,g)<g.n)return;
     g.done=true;S.gdone++;sound("goal");const pay=Math.max(50,baseFps()*(S.gsets?GOAL_PAY/2:GOAL_PAY));earn(pay);
@@ -2693,16 +2704,33 @@ function sulkBrief(){
     ["Say sorry",{a:-ANN.sorry,note:"they help again"},null,()=>{S.sulk=null}],
     ["Say it wasn't an announcement",{note:`no help for ${wait(S.sulk.w)}`},null,()=>{S.sulk={...S.sulk,ask:false}}]]};
 }
+// What the box advises is the Other Leader's line it would be scored on. annL: the line the open box shows. annAt: when that last changed under the player
+const ANN_AGAIN=1000,hughSays=L=>`<b>${L.n}.</b> ${topic(L.works).n} counts double. ${L.why}. Anything else counts half.`;
+let annL=null,annAt=0;
 function annMenu(){
   if(!shown("desk")||(S.tut>=0&&$("announce").hidden))return;why=null;const L=lineNow();
   show(`<h2>Announce something</h2><p class="annS"><span class="pips" aria-hidden="true">${"<i></i>".repeat(ANN.max)}</span><span id="annS"></span></p>
-   ${L?`<p class="hugh" id="hugh"><b>${L.n}.</b> ${topic(L.works).n} counts double. ${L.why}. Anything else counts half.</p>`:""}
-   ${cards().map(C=>`<button class="opt topic${L?.works===C.k?" best":""}" data-x="${C.at}"><b>${C.n}</b>${L?`<small>${topic(C.k).n}</small>`:""}<span>${placeOf(C).n}</span></button>`).join("")}
-   <button class="opt" data-x="ok"><b>Back to the game</b></button>`,x=>{if(x==="ok"||announce(x))$("dlg").close()},false,{sure:true});
-  annOpen=true;paintAnn();($("dlg").querySelector(".topic.best")||$("dlg").querySelector(".topic")).focus({preventScroll:true});
+   ${L?`<p class="hugh" id="hugh">${hughSays(L)}</p>`:""}
+   ${cards().map(C=>`<button class="opt topic${L?.works===C.k?" best":""}" data-x="${C.at}" data-k="${C.k}"><b>${C.n}</b>${L?`<small>${topic(C.k).n}</small>`:""}<span>${placeOf(C).n}</span></button>`).join("")}
+   <button class="opt" data-x="ok"><b>Back to the game</b></button>`,x=>{
+    if(x==="ok"){$("dlg").close();return}
+    // He can change his line while the box is open. A press made on the old advice, or within a moment of the new, spends nothing: the box shows the new advice and the player chooses again
+    if(!annStop()&&(annAdvice()||Date.now()-annAt<ANN_AGAIN)){toast("The advice just changed. Choose again.");return}
+    if(announce(x))$("dlg").close()},false,{sure:true});
+  annOpen=true;annL=L?L.id:null;annAt=0;paintAnn();($("dlg").querySelector(".topic.best")||$("dlg").querySelector(".topic")).focus({preventScroll:true});
+}
+function annAdvice(){ // brings the open box's advice, marked choice and labels up to the line in force, in place: the focus, the order and what's on offer stay. True if it had to
+  const d=$("dlg"),L=lineNow(),id=L?L.id:null;if(id===annL)return false;annL=id;annAt=Date.now();
+  let h=d.querySelector("#hugh");
+  if(L){if(!h){h=document.createElement("p");h.className="hugh";h.id="hugh";d.querySelector(".annS").after(h)}h.innerHTML=hughSays(L);$("sr").textContent=h.textContent}else h?.remove();
+  d.querySelectorAll(".topic").forEach(b=>{
+    cls(b,"best",L?.works===b.dataset.k);let s=b.querySelector("small");
+    if(L){if(!s){s=document.createElement("small");b.querySelector("b").after(s)}s.textContent=topic(b.dataset.k).n}else s?.remove();
+  });
+  return true;
 }
 function paintAnn(){
-  const d=$("dlg");if(!annOpen||!d.open||!d.querySelector(".annS"))return;
+  const d=$("dlg");if(!annOpen||!d.open||!d.querySelector(".annS"))return;annAdvice();
   txt(d.querySelector("#annS"),annReady());d.querySelectorAll(".pips i").forEach((e,k)=>cls(e,"on",k<S.annN));
   d.querySelectorAll(".topic").forEach(b=>{const no=!!annStop();cls(b,"off",no);if(b._off!==no){b._off=no;b.setAttribute("aria-disabled",no)}});
 }
@@ -2919,6 +2947,7 @@ function pickLaw(){
   show(`<p class="kick">${S.picks} ${S.picks===1?"clause":"clauses"} to write. ${S.laws.length} of ${S.laws.length<FINISHED?FINISHED:CLAUSES.length} done.</p><h2>Add a clause</h2>${left.map(c=>`<button class="opt" data-x="${c.id}"><b>${c.n}</b>${c.d}${onTrial()===c?" You've had the draft. This is the whole thing.":""}</button>`).join("")}`,id=>{
     if(law(id))return;S.laws=[...S.laws,id];S.picks--;
     if(S.picks){save();pickLaw();$("dlg").scrollTop=0;return}
+    if(S.brief==="bill"||S.brief==="favour")S.brief=null;S.promise=S.bill=S.give=null;S.goals=[];S.gsets=0; // the new part starts here, once. A save from when the game didn't wait may have the old part's goals, promise or bill in it
     const h=headStart(0);S.own=h.own;S.ups=h.ups;S.hs=h.hs;S.hr=h.hr;setGoals(!(S.gentle&&part()===3));lights();setTab("hire"); // a new player may not have had a promise yet, and the partner is enough for one term
     save();paint();
     if(!finish()&&!partCard())$("dlg").close();
@@ -3790,23 +3819,36 @@ function step(dt){
   if(shown("apv"))S.apv+=(F.base-S.apv)*(1-Math.exp(-.002*F.decay*dt));opinion(F.rise*dt); // even at 0, this keeps approval inside its limits
   if(S.tut<0&&shown("day")&&(S.nextNews-=dt)<=0){S.nextNews=GAP.news+Math.random()*180;breaking()}
   termTick(dt);campaign(dt);guestTick(dt);regionsTick(dt);
-  if(!S.talks&&!document.hidden)for(const x of S.tales)x.w=Math.max(0,x.w-dt); // only time you spend playing counts
+  if(!S.talks&&!choosing()&&!document.hidden)for(const x of S.tales)x.w=Math.max(0,x.w-dt); // only time you spend playing counts
   if(billLive()&&S.brief!=="bill"&&!S.talks&&!document.hidden&&(S.bill.w=Math.max(0,S.bill.w-dt))<=0&&S.camp===null)S.nextBrief=Math.min(S.nextBrief,3);
   S.tlow=Math.min(S.tlow,S.apv);
   S.wait+=dt;for(let i=S.best+1;i<DEPTS.length;i++)if(S.own[i]>0){S.best=i;S.wait=0}
   if(!S.goals.length)setGoals();checkGoals();
   staffWork(dt);
-  if(S.brief===null&&S.camp!==0&&shown("desk")&&(S.nextBrief-=dt)<=0){
-    let k=S.follow;const held=S.follow;
-    if(k===null){const pool=BRIEFS.map((_,i)=>i).filter(i=>!BRIEFS[i].id&&!BRIEFS[i].old&&!S.seen.includes(i));k=pool[Math.floor(Math.random()*pool.length)]}
-    S.follow=null;S.briefAge=0;
-    if(!S.gaffe&&!S.scandal&&!(oppOn()&&S.nextAsk<=0)&&!S.camp){const own=billNext()?"bill":favourNext()?"favour":taleNext(false)?"tale":held!==null?null:clueDue()&&!clueAsked()?"clue":inviteDue()?"invite":taleNext()?"tale":null;if(own){S.follow=held;k=own}else if(held===null&&regOn()&&Math.random()<REG.briefs)k=localBrief()}
-    if(S.sulk?.ask&&!S.camp){S.follow=held;k="sulk"}else if(S.gaffe){S.follow=held;k="gaffe"}else if(S.scandal){S.follow=held;k="scandal"}else if(S.camp>0){S.follow=held;k="trail";S.trail=nextStop()}else if(oppOn()&&S.nextAsk<=0){S.follow=held;k="ask";S.askT=GAP.bell;$("sr").textContent="Question time is at 2:00pm. You have 45 seconds to go in."}
-    if(early()&&!S.briefs)k=BRIEFS.findIndex(b=>b.t===FIRST_BRIEF); // an easy one to start with
-    S.brief=k;tray();$("sr").textContent="New briefing: "+brief().t;if(k==="gaffe"&&S.gaffe==="guest")strip(guest().h+"."); // the news has it as you do
+  if(S.brief===null&&!choosing()&&S.camp!==0&&shown("desk")&&(S.nextBrief-=dt)<=0){ // nothing lands, and this wait stands still, while a clause is being chosen: it would belong to the part that's ending
+    const k=S.brief=deskNext();S.briefAge=0;tray();
+    $("sr").textContent="New briefing: "+brief().t+(k==="ask"&&!S.relaxed?`. You have ${GAP.bell} seconds to go in.`:""); // said once, and the bells only when they're ringing
+    if(k==="gaffe"&&S.gaffe==="guest")strip(guest().h+"."); // the news has it as you do
   }
   if((S.tut<0||!early())&&(S.nextBird-=dt)<=0){S.nextBird=(90+Math.random()*90)*F.bird;if(!document.hidden)releaseBird()}
   HONOURS.forEach((h,i)=>{if(!S.hon.includes(i)&&h[2](S)){S.hon.push(i);if(S.tut<0)toast(`Honour awarded: ${h[0]}`)}});
+}
+// What gets the desk next, the most pressing first. Each line only looks, and takes nothing from where it waits unless it's the one that wins.
+// So a story, a bill, a favour or a follow-up that loses its turn is still there, once, for the next opening. Nothing above a line may be put below it without checking that
+function deskNext(){
+  if(early()&&!S.briefs)return BRIEFS.findIndex(b=>b.t===FIRST_BRIEF); // an easy one to start with
+  if(S.sulk?.ask&&!S.camp)return "sulk";
+  if(S.gaffe)return "gaffe";
+  if(S.scandal)return "scandal";
+  if(S.camp>0){S.trail=nextStop();return "trail"}
+  if(oppOn()&&S.nextAsk<=0){S.askT=GAP.bell;return "ask"}
+  if(billNext())return "bill";if(favourNext())return "favour";if(taleNext(false))return "tale"; // each of these says no before it touches anything
+  if(S.follow!==null){const k=S.follow;S.follow=null;return k} // what your last answer led to
+  if(clueDue()&&!clueAsked())return "clue";
+  if(inviteDue())return "invite";
+  if(taleNext())return "tale"; // a new story uses its turn for the term only here, where it's sure of the desk
+  if(regOn()&&Math.random()<REG.briefs)return localBrief();
+  const pool=BRIEFS.map((_,i)=>i).filter(i=>!BRIEFS[i].id&&!BRIEFS[i].old&&!S.seen.includes(i));return pool[Math.floor(Math.random()*pool.length)];
 }
 const stops=[]; // don't repeat recent campaign stops
 function nextStop(){
