@@ -4,6 +4,11 @@ Every release from version 22, newest first. "What's new" in the game shows only
 
 **We've changed how we number releases.** They used to be counted, up to version 31. The release after that is 1.0.0. The first number goes up when the game plays differently, the second when there's something new, and the third for fixes.
 
+## Version 1.7.1
+
+- With no announcements left, the choices stay grey when you press them. They used to light up as if something had been said. Nothing had, which was at least realistic.
+- The choice that answers the Other Leader waits in grey with the rest, and goes yellow again once you can use it.
+
 ## Version 1.7.0: Back from the Bach
 
 - Come back from the bach to a list of what's ready, instead of one very large number.
