@@ -13,8 +13,6 @@ Beehive is a free idle clicker game that plays in your browser, on a phone or a 
 - **Be in the House by 2:00pm.** At question time you can answer, dodge or make a joke. Two of those are traditional.
 - **Write a constitution.** Five clauses finishes the game, which is five more than most governments manage.
 
-A whole game is four to eight hours of play, spread over as many days as you like. That's still quicker than a select committee. It keeps working while you're away, like the public service.
-
 ![The Beehive with its lights on, a ferry story that has come back, two of five clauses written and a list of floors to hire for](docs/screenshot.png)
 
 ## Play
