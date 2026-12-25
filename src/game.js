@@ -1,4 +1,5 @@
-// Beta shares a web address with the live game, so everything it stores goes under its own names. build.js switches this on
+// Beta shares a web address with the live game, so everything it stores goes under its own names. build.js switches this on,
+// by putting that beta's own mark here: a few letters that are different in every beta
 const BETA=false,STORE=BETA?"beehive-beta-":"beehive-";
 const KEY=STORE+"save-v1",els={},$=id=>els[id]||(els[id]=document.getElementById(id));
 const SEAT_CURVE=.25,HOUSE_SEATS=120,FIRST_SEAT=1e6;
@@ -1609,20 +1610,21 @@ function mentionHome(){ // once, in Safari on an iPhone or iPad, after the first
   if(APPLE!=="safari"||S.terms<2||S.age<60||Date.now()-OPENED<60000||S.told.includes("home")||S.tut>=0||tip||toasting||held||$("dlg").open||document.hidden)return;
   keepBox();
 }
-// What's new: once per release, to everyone. Kept outside the save, so starting over doesn't bring it back
+// What's new: once per release, to everyone who has played before. Kept outside the save, so starting over doesn't bring it back.
+// A beta is there to be tried, so it also shows it to new players, and again to everyone each time the beta is updated
 const SEEN=STORE+"seen";
 // Older entries had no version, so they count as 0.x
 const isFix=c=>!c.ver.endsWith(".0"),VERSION=CHANGES[0].ver;
-function whatsNew(){ // the latest release, under any fixes to it
+function whatsNew(first=false){ // the latest release, under any fixes to it. first: it opened by itself, ahead of the welcome
   const part=(h,a)=>a?`<h3>${h}</h3><ul>${a.map(t=>`<li>${t}</li>`).join("")}</ul>`:"",list=CHANGES.slice(0,CHANGES.findIndex(c=>!isFix(c))+1);
-  show(`<div class="log"><h2>What's new in Beehive</h2>${list.map(c=>`<p class="ver">Version ${c.ver}${c.n?`: ${c.n}`:""}</p>`+part("New",c.add)+part("Better",c.better)+part("Fixed",c.fix)).join("")}</div><button class="opt" data-x="ok" autofocus><b>Back to the game</b></button>`,()=>$("dlg").close());
+  show(`<div class="log"><h2>What's new in Beehive</h2>${first?"<p>First time here? Close this and a short walkthrough will show you how to play.</p>":""}${list.map(c=>`<p class="ver">Version ${c.ver}${c.n?`: ${c.n}`:""}</p>`+part("New",c.add)+part("Better",c.better)+part("Fixed",c.fix)).join("")}</div><button class="opt" data-x="ok" autofocus><b>${first?"Start playing":"Back to the game"}</b></button>`,()=>$("dlg").close());
 }
 function newsOnce(){ // waits its turn behind any other box
-  let seen=0;try{seen=+localStorage.getItem(SEEN)||0}catch{}
-  if(!CHANGES.some(c=>c.v>seen&&!isFix(c)))return; // fixes wait, and are listed with the next release that isn't one
+  let seen="";try{seen=localStorage.getItem(SEEN)||""}catch{}
+  if(BETA?seen===BETA:!CHANGES.some(c=>c.v>(+seen||0)&&!isFix(c)))return; // fixes wait, and are listed with the next release that isn't one. A beta remembers its mark instead of the build count
   if($("dlg").open){$("dlg").addEventListener("close",()=>newsOnce(),{once:true});return}
-  try{localStorage.setItem(SEEN,CHANGES[0].v)}catch{}
-  whatsNew();
+  try{localStorage.setItem(SEEN,BETA||CHANGES[0].v)}catch{}
+  whatsNew(BETA&&S.tut===0);
 }
 /* ---- Budget day ---- */
 const budgetFrom=()=>S.gentle?OPENS.bud:BUDGET.from;
@@ -1925,7 +1927,7 @@ lights();tray();setBulk(1);setTab(phone?"home":"hire");news();
 if(gone>60)away(gone);
 if(damaged)tellDamaged();
 if(!$("dlg").open)carryOn(); // if it is, closing it does this
-$("verS").textContent=`Version ${VERSION}${BETA?" Beta":""}`;if(newcomer){try{localStorage.setItem(SEEN,CHANGES[0].v)}catch{}}else newsOnce(); // nothing is news to a new player
+$("verS").textContent=`Version ${VERSION}${BETA?" Beta":""}`;if(newcomer&&!BETA){try{localStorage.setItem(SEEN,CHANGES[0].v)}catch{}}else newsOnce(); // nothing is news to a new player, unless they've come to try the beta
 reportOpen();
 $("newB").onclick=()=>whatsNew();$("infoB").onclick=()=>about();
 setInterval(loop,100);setInterval(save,10000);setInterval(news,11000);readWeek();setInterval(readWeek,3600000);
