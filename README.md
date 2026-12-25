@@ -2,7 +2,7 @@
 
 **An idle game about running New Zealand from a round building.**
 
-Stamp papers. Hire people to stamp papers. Hire consultants to review the papers. Win an election, somehow. Be in the House by 2:00pm.
+Sign papers. Hire people to sign papers. Hire consultants to review the papers. Win an election, somehow. Be in the House by 2:00pm.
 
 ![The Beehive with its lights on, a ferry story that has come back, two of five clauses written and a list of floors to hire for](docs/screenshot.png)
 
