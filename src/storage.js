@@ -47,7 +47,7 @@ function useSave(game,said="Copy opened.",why,lone){
   game.miles=MILES.map(s=>s.id).filter(id=>game.miles.includes(id)||S.miles.includes(id)); // so nothing is counted twice
   const how=bringIn(game,why,lone);if(!how)return;
   booted=false;looks();tourAt=tip=back=null;replay=false;last=Date.now();toasts.length=0;lights();tray();setBulk(1);toast(how==="kept"?said:said.replace(/\.$/,BLOCKED));
-  carryOn();
+  carryOn();resumeRound(); // the game brought in may have been in the middle of question time
 }
 $("imp").onclick=$("coBring").onclick=()=>$("file").click();
 $("file").onchange=async e=>{

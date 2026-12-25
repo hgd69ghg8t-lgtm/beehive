@@ -13,7 +13,7 @@ const fresh=()=>({v:1,forms:0,term:0,all:0,clicks:0,own:DEPTS.map(()=>0),ups:[],
   works:REGIONS.map(()=>0),moods:REGIONS.map(()=>REG.rest),trip:[],trips:0,place:null,debated:false,debates:0,grudges:[],incidents:0,nextNews:200,vol:.7,loud:.7,big:0,contrast:false,hcSet:false,keys:true,sky:true,
   budget:null,lastBudget:null,offer:null,budgets:0,
   best:-1,wait:0,goals:[],gsets:0,gdone:0,sweeps:0,hs:0,hr:0,tc:0,ta:0,
-  quick:false,card:1,bill:null,give:null,line:null,gentle:false,told:[],miles:[],tut:0,guide:3,bar:true,gift:false,tips:[]}); // tut: tour step, or -1 when finished. guide: 3 and 1 show things as they matter in term 1, 2 and 0 show everything, and 0 is for people who already know the game. Games begun up to 1.6.0 have 1, which keeps Hire all and Pass all in term 1: see earned(). bar: the Next bar
+  quick:false,card:1,bill:null,give:null,line:null,gentle:false,told:[],miles:[],tut:0,guide:3,bar:true,gift:false,tips:[],round:null}); // tut: tour step, or -1 when finished. guide: 3 and 1 show things as they matter in term 1, 2 and 0 show everything, and 0 is for people who already know the game. Games begun up to 1.6.0 have 1, which keeps Hire all and Pass all in term 1: see earned(). bar: the Next bar
 let S=fresh(),bulk=1,tab="hire";
 
 function clean(o){ // only accept well-formed values, so a mangled save can't break the game
@@ -86,6 +86,7 @@ function clean(o){ // only accept well-formed values, so a mangled save can't br
   if(o.brief==="invite"&&f.p1===P1.invite&&!f.talks&&f.camp!==0)f.brief="invite";
   if(o.brief==="clue"&&!f.done&&!f.talks&&f.camp!==0&&CLUES[f.clue]?.o&&CLUES[f.clue].when(f))f.brief="clue";
   cleanParts(o,f,num);
+  f.round=cleanRound(o.round,f); // question time or the debate, cut short. See src/questions.js
   f.v=1;f.t=Math.min(f.t,Date.now());
   return f;
 }

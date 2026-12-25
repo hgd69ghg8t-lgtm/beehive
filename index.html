@@ -1486,6 +1486,7 @@ const VISITS={key:"A-EU-6433739578",site:"hgd69ghg8t-lgtm.github.io"};
 // A new major or minor release replaces everything in this list. A fix goes on top. CHANGELOG.md keeps the older ones
 // It's a summary: five lines at most for a release. When more than that changed, group them and keep the jokes. CHANGELOG.md has every line
 const CHANGES=[
+ {v:53,ver:"1.7.5",fix:["The election box could quote a result the voters had since withdrawn. It now checks again when you press it, and says so if the numbers moved. A snap election no longer counts ministers who are about to lose their seats.","Reloading the page in the middle of question time used to get you out of it. The Speaker has noticed. You come back to the same questions, the same score and the same clock.","A retracted announcement took back every strategy second you had, whoever earned them, and could cost more than 20 points of approval. It now takes back only what it gave.","A coalition partner who already had everything could ask for one of them again and bill you twice. They now ask for each demand once, like anyone with manners.","Campaign stops kept coming round only if you had five or more stories to hear. Now they come round however few there are."]},
  {v:52,ver:"1.7.4",fix:["If the Other Leader changed their line while you were choosing an announcement, the one marked as best could pay half. The box now keeps up, and if the advice changes under your thumb it asks again before spending anything.","A radio complaint could push a story, a bill or a partner's request off your desk for good. Now everything waits its turn, like a proper order paper.","Choosing a clause, replaying the walkthrough or starting a campaign could leave you a goal from the wrong part, or one nobody could meet. Goals now belong to the part you're in.","A region could be content on the map and grumpy when you asked it. It has been made to pick one. Mood numbers now round down, so 39.7 is 39 and still grumpy."]},
  {v:51,ver:"1.7.3",fix:["If the browser refused a save just as you brought back your last game, a government could vanish. Now both are written down before either moves, like a proper handover.","The game only says a game is kept, opened or back once the browser confirms it. Otherwise it says the browser is blocking saves, which is more candour than most press releases manage.","A damaged save is no longer written over unless there's a spare copy of it, in the browser or in a file you've saved."]},
  {v:50,ver:"1.7.2",fix:["Sideways on the smallest phones, at the larger text sizes, some briefings still made you scroll for the answers. They get the Open button too, and the answers arrive side by side, like a joint press conference.","Boxes with Decide later, like choosing a bill, have their full-size headings back. The briefing box had lent them its smaller one without asking."]},
@@ -2195,7 +2196,7 @@ const fresh=()=>({v:1,forms:0,term:0,all:0,clicks:0,own:DEPTS.map(()=>0),ups:[],
   works:REGIONS.map(()=>0),moods:REGIONS.map(()=>REG.rest),trip:[],trips:0,place:null,debated:false,debates:0,grudges:[],incidents:0,nextNews:200,vol:.7,loud:.7,big:0,contrast:false,hcSet:false,keys:true,sky:true,
   budget:null,lastBudget:null,offer:null,budgets:0,
   best:-1,wait:0,goals:[],gsets:0,gdone:0,sweeps:0,hs:0,hr:0,tc:0,ta:0,
-  quick:false,card:1,bill:null,give:null,line:null,gentle:false,told:[],miles:[],tut:0,guide:3,bar:true,gift:false,tips:[]}); // tut: tour step, or -1 when finished. guide: 3 and 1 show things as they matter in term 1, 2 and 0 show everything, and 0 is for people who already know the game. Games begun up to 1.6.0 have 1, which keeps Hire all and Pass all in term 1: see earned(). bar: the Next bar
+  quick:false,card:1,bill:null,give:null,line:null,gentle:false,told:[],miles:[],tut:0,guide:3,bar:true,gift:false,tips:[],round:null}); // tut: tour step, or -1 when finished. guide: 3 and 1 show things as they matter in term 1, 2 and 0 show everything, and 0 is for people who already know the game. Games begun up to 1.6.0 have 1, which keeps Hire all and Pass all in term 1: see earned(). bar: the Next bar
 let S=fresh(),bulk=1,tab="hire";
 
 function clean(o){ // only accept well-formed values, so a mangled save can't break the game
@@ -2268,6 +2269,7 @@ function clean(o){ // only accept well-formed values, so a mangled save can't br
   if(o.brief==="invite"&&f.p1===P1.invite&&!f.talks&&f.camp!==0)f.brief="invite";
   if(o.brief==="clue"&&!f.done&&!f.talks&&f.camp!==0&&CLUES[f.clue]?.o&&CLUES[f.clue].when(f))f.brief="clue";
   cleanParts(o,f,num);
+  f.round=cleanRound(o.round,f); // question time or the debate, cut short. See src/questions.js
   f.v=1;f.t=Math.min(f.t,Date.now());
   return f;
 }
@@ -2841,7 +2843,7 @@ function answer(k){
   const short=priceOf(brief().o[k][1])-S.forms;if(short>0){toast(`You need ${fmt(Math.ceil(short))} more papers for that.`);return}
   if(typeof S.brief==="string"){
     const [,o,,act]=brief().o[k],e=gamble(o);if(e.f)earn(secs(e.f));opinion(e.a||0);rival(e.o||0);act(e);
-    if(S.brief==="gaffe")S.gaffe=null;if(S.brief==="ask")laterAsk();S.brief=S.place=null;S.briefs++;S.tb++;laterBrief();tray();paint();return;
+    if(S.brief==="gaffe")S.gaffe=null;if(S.brief==="ask")laterAsk();S.brief=S.place=null;S.briefs++;S.tb++;laterBrief();tray();paint();if(round)save();return; // going in is kept at once, so loading the page again isn't a way out
   }
   const [,o,next]=brief().o[k];
   // choices that cost you popularity can come back to bite
@@ -2853,40 +2855,69 @@ function answer(k){
   laterBrief();tray();paint();
 }
 /* ---- question time ---- */
-let round=null;
+// round is the one on screen. S.round is the same one as the save keeps it, so a page that's loaded again picks it up where it was, and a browser that shuts isn't a walkout.
+// d: 1 for the leaders' debate. p: its three questions. n: how many are answered. r: how many were right. f: the reply on screen ("-" when time ran out), or null while a question waits.
+// l: milliseconds left to reply. w: the papers three from three paid. t: the term it belongs to, so it can't turn up in another
+let round=null,going=false; // going: a round's box is up, so the next box to shut is that one
+const clockLeft=()=>round.at?Math.max(1,round.left-(Date.now()-round.at)):round.left;
+const keepRound=()=>{S.round={d:round.deb?1:0,p:round.pick,n:round.n,r:round.right,f:round.f||null,l:Math.round(clockLeft()),w:round.w||0,t:S.terms}};
+// What a save says about a round, made safe. g: the rest of that game, already checked. Anything that doesn't add up is no round at all, which costs nothing
+function cleanRound(o,g){
+  if(!o||typeof o!=="object"||!Array.isArray(o.p)||g.terms<2||o.t!==g.terms)return null;
+  const d=o.d===1,pool=d?DEBATE:QUESTIONS,int=(x,lo,hi)=>Number.isInteger(x)&&x>=lo&&x<=hi,f=o.f==null?null:o.f;
+  if(d&&!g.debated||o.p.length!==3||new Set(o.p).size!==3||!o.p.every((i,k)=>Number.isInteger(i)&&pool[i]&&(d||i!==CLUE_Q||!k)))return null; // the Archivist's question only ever comes first
+  if(!int(o.n,0,3)||!int(o.r,0,o.n)||(f===null?o.n>2:o.n<1||f!=="-"&&!Object.hasOwn(d?DEBATE_REPLIES:REPLIES,f)))return null;
+  const l=typeof o.l==="number"&&o.l>=1?Math.min(15000,Math.round(o.l)):15000,w=!d&&o.n===3&&o.r===3&&typeof o.w==="number"&&isFinite(o.w)&&o.w>0?o.w:0;
+  return {d:d?1:0,p:[...o.p],n:o.n,r:o.r,f,l:f===null?l:0,w,t:o.t};
+}
+// Puts a saved round back on screen, once, when nothing else has the floor: the same questions, the same score and the seconds that were left. Nothing is paid or charged again
+function resumeRound(){
+  if(!S.round||round||paused||broken||$("dlg").open)return;
+  const o=oppOn()?cleanRound(S.round,S):null;if(!o){S.round=null;return}
+  round={pick:o.p,n:o.n,right:o.r,f:o.f,w:o.w,timer:0};if(o.d)round.deb=true;going=true;
+  if(o.f)told();else askNext(o.l);
+}
+function endRound(){if(round)clearTimeout(round.timer);round=S.round=null;going=false;save()}
+// The round's box has shut. A box that shut earlier and reports it late, with the round already up, isn't this one
+function closeRound(){if(!going||$("dlg").open)return;if(round&&!round.deb&&round.n<3)walkOut();endRound()}
+$("dlg").addEventListener("close",()=>{closeRound();setTimeout(resumeRound)}); // a saved round waits for whatever box came first, and for what that box leads to
 function askMe(){
   if($("dlg").open)return;
   const pool=QUESTIONS.map((_,i)=>i).filter(i=>!S.asked.includes(i)&&i!==CLUE_Q),pick=[];
   while(pick.length<3)pick.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]);
   if(clueAsked()){pick[0]=CLUE_Q;clueSeen()}
-  S.asked=[...S.asked,...pick].slice(-30);round={pick,n:0,right:0,timer:0};sound("bell");askNext();
+  S.asked=[...S.asked,...pick].slice(-30);round={pick,n:0,right:0,timer:0};going=true;sound("bell");askNext();
 }
-function askNext(){
-  const deb=round.deb,Q=(deb?DEBATE:QUESTIONS)[round.pick[round.n]],secs=15;
-  show(`<p class="kick">${deb?`Leaders' debate, round ${round.n+1} of 3. ${RIVAL} say:`:`Question ${round.n+1} of 3, from ${RIVAL}${S.pm?` to ${esc(S.pm)}`:""}`}</p><h2>${S.pm?Q.q.replace("the Prime Minister",()=>esc(S.pm)):Q.q}</h2>${S.relaxed?"":`<div class="clock"><i style="animation-duration:${secs}s"></i></div>`}
+function askNext(left){ // left: the milliseconds a saved round had to go
+  const deb=round.deb,Q=(deb?DEBATE:QUESTIONS)[round.pick[round.n]],secs=15;left=S.relaxed?0:left||secs*1000;
+  show(`<p class="kick">${deb?`Leaders' debate, round ${round.n+1} of 3. ${RIVAL} say:`:`Question ${round.n+1} of 3, from ${RIVAL}${S.pm?` to ${esc(S.pm)}`:""}`}</p><h2>${S.pm?Q.q.replace("the Prime Minister",()=>esc(S.pm)):Q.q}</h2>${S.relaxed?"":`<div class="clock"><i style="animation-duration:${secs}s;animation-delay:${left/1000-secs}s"></i></div>`}
    ${Object.entries(deb?DEBATE_REPLIES:REPLIES).map(([k,t])=>`<button class="opt" data-x="${k}"><b>${t}</b></button>`).join("")}`,k=>reply(k),false,{out:false,sure:true});
   $("dlg").querySelector(".opt").focus();
-  round.left=S.relaxed?0:secs*1000;round.at=0;askClock();
+  round.f=null;round.left=left;round.at=0;askClock();keepRound();
 }
 // The seconds for a reply only pass while the tab is on screen, as the bells before question time do, and the bar waits with them
 function askClock(){
   if(!round?.left)return;clearTimeout(round.timer);
   const bar=$("dlg").querySelector(".clock i");if(bar)bar.style.animationPlayState=document.hidden?"paused":"";
   if(!document.hidden){round.at=Date.now();round.timer=setTimeout(()=>round&&reply(null),round.left)}
-  else if(round.at){round.left=Math.max(1,round.left-(Date.now()-round.at));round.at=0}
+  else if(round.at){round.left=clockLeft();round.at=0}
 }
 document.addEventListener("visibilitychange",askClock);
 function reply(k){
-  clearTimeout(round.timer);round.left=0;
-  const deb=round.deb,Q=(deb?DEBATE:QUESTIONS)[round.pick[round.n]],ok=k===Q.k,up=deb?3:2,down=deb?2:1,hit=deb?-6:OPP.askRight*(law("wit")?2:1),back=deb?5:OPP.askWrong;
+  clearTimeout(round.timer);round.left=round.at=0;
+  const deb=round.deb,Q=(deb?DEBATE:QUESTIONS)[round.pick[round.n]],ok=k===Q.k,{up,down,hit,back}=stakes(deb);
   if(ok){round.right++;opinion(up);rival(hit)}else{opinion(-down);rival(back)}
-  round.n++;const last=round.n===3,right=round.right;let prize="";
+  round.n++;const last=round.n===3,right=round.right;
   if(last&&right===3&&deb)S.debates++;
-  if(last&&right===3&&!deb){const f=Math.max(50,baseFps()*300);earn(f);S.aces++;flash("aces");prize=` Three from three earns ${fmt(f)} papers.`}
-  sound(ok?"buy":"wrong");
+  if(last&&right===3&&!deb){const f=Math.max(50,baseFps()*300);earn(f);S.aces++;flash("aces");round.w=f}
+  sound(ok?"buy":"wrong");round.f=k||"-";keepRound();save();told(); // kept before it's shown, so loading the page again can't answer the same question twice
+}
+const stakes=deb=>({up:deb?3:2,down:deb?2:1,hit:deb?-6:OPP.askRight*(law("wit")?2:1),back:deb?5:OPP.askWrong});
+function told(){ // what came of the last reply. It only says so, which is why a saved round can show it again
+  const deb=round.deb,k=round.f==="-"?null:round.f,Q=(deb?DEBATE:QUESTIONS)[round.pick[round.n-1]],ok=k===Q.k,{up,down,hit,back}=stakes(deb),last=round.n===3,right=round.right,prize=round.w?` Three from three earns ${fmt(round.w)} papers.`:"";
   show(`<p class="kick">${ok?"That worked":k?"That did not land":"Out of time"}</p><h2>${ok?Q.r:k?`They wanted ${{a:"a straight answer",d:"a dodge",j:"a joke",f:"figures",v:"a vision",c:"charm"}[Q.k]}.`:deb?"The moderator moves on without you.":"The Speaker moves on without you."}</h2>
    <p>${last?`You got ${right} of 3. ${RIVAL} are on ${Math.round(S.opp)}%, and you are on ${Math.round(S.apv)}%.${prize}`:ok?`Approval up ${up}, and your rivals slip ${-hit}.`:`Approval down ${down}, and your rivals gain ${back}.`}</p>
-   <button class="opt" data-x="next"><b>${last?deb?"Back to the campaign":"Back to work":deb?"Next round":"Next question"}</b></button>`,()=>{if(!last)askNext();else if(deb){round=null;if(canVote())callElection();else $("dlg").close()}else $("dlg").close()},false,{sure:true});
+   <button class="opt" data-x="next"><b>${last?deb?"Back to the campaign":"Back to work":deb?"Next round":"Next question"}</b></button>`,()=>{if(!last)askNext();else if(deb){endRound();if(canVote())callElection();else $("dlg").close()}else $("dlg").close()},false,{sure:true});
   $("dlg").querySelector(".opt").focus();
 }
 // Closing the box before the third answer, with Escape, costs what sending a junior minister does. Otherwise a hard question has a free way out
@@ -2894,7 +2925,7 @@ function walkOut(){const e={o:OPP.skip};rival(e.o);remember("skip");sound("wrong
 function debate(){
   if(S.debated||!oppOn())return;
   S.debated=true;const pool=DEBATE.map((_,i)=>i),pick=[];while(pick.length<3)pick.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]);
-  round={deb:true,pick,n:0,right:0,timer:0};sound("bell");save();askNext();
+  round={deb:true,pick,n:0,right:0,timer:0};going=true;sound("bell");askNext();save();
 }
 function campaign(dt){ // the Opposition, question time, scandals and ministers in trouble
   if(!oppOn())return;
@@ -2909,7 +2940,8 @@ function campaign(dt){ // the Opposition, question time, scandals and ministers 
   }
   if(lineOn()&&!S.line&&S.age>=TERM.first)strip(newLine()+"."); // he takes his first line once you're governing
   if(S.scandal){opinion(-.02*(S.scandal.at+1)*dt)}
-  if(!round&&S.brief!=="ask")S.nextAsk-=dt; // once it runs out, question time is next into the in-tray
+  if(round&&S.round)S.round.l=Math.round(clockLeft()); // so a save taken at any moment has the seconds left
+  if(!round&&!S.round&&S.brief!=="ask")S.nextAsk-=dt; // once it runs out, question time is next into the in-tray
   // the clock waits while a box, a tip or the walkthrough is open, or the game is in the background
   if(S.brief==="ask"&&!S.relaxed&&!tip&&S.tut<0&&!$("dlg").open&&!document.hidden&&(S.askT-=Math.min(dt,1))<=0)late();
   if(S.cab.length&&!S.gaffe&&(S.nextGaffe-=dt)<=0){S.nextGaffe=480+Math.random()*300;S.gaffe=S.cab[Math.floor(Math.random()*S.cab.length)]}
@@ -2989,7 +3021,7 @@ function putOnTrial(id){
 }
 function newTerm(){return {budget:null,offer:null,lastBudget:budgetOf()?.id||null,forms:0,term:0,partner:null,urg:0,urgCd:S.urgCd,annCd:ANN.every,annN:1,cards:[],sulk:null,turn:null,turns:[],plan:0,fever:0,brief:null,nextBrief:45,nextBird:60,
   memo:[],begun:0,promise:null,lastVow:S.promise,gsets:0,tb:0,tk:0,tu:0,tc:0,ta:0,tlow:100,follow:null,
-  opp:OPP.start,termT:0,age:0,camp:null,trail:null,talks:null,deal:null,bill:null,give:null,line:null,nextMove:240,nextAsk:200,scandal:null,gaffe:null,nextGaffe:420,vacant:0,subs:[],guest:null,trip:[],place:null,debated:false}}
+  opp:OPP.start,termT:0,age:0,camp:null,trail:null,talks:null,deal:null,bill:null,give:null,line:null,nextMove:240,nextAsk:200,scandal:null,gaffe:null,nextGaffe:420,vacant:0,subs:[],guest:null,trip:[],place:null,debated:false,round:null}}
 function convene(){
   if(!lawsDue())return;
   if(S.laws.length===FINISHED-1&&clueDue()){cluesFirst(convene);return}
@@ -3149,7 +3181,7 @@ document.addEventListener("touchmove",e=>{
 },{passive:false});
 $("dlg").addEventListener("cancel",e=>{if(must)e.preventDefault()});
 addEventListener("keydown",e=>{if(must&&e.key==="Escape"&&$("dlg").open)e.preventDefault()},true); // browsers let a page refuse to close a box only once, then shut it anyway. Stopping the key means it never shuts, so it can't flicker
-$("dlg").addEventListener("close",()=>{if(!$("dlg").open)hush();keepStill();if(round){clearTimeout(round.timer);if(!round.deb&&round.n<3)walkOut();round=null}{const f=afterBox;afterBox=null;if(f&&!$("dlg").open){f();if($("dlg").open)return}}/* an answer from the briefing's box. If it opened a box of its own, the rest waits for that one to shut */carryOn();if(fromTray&&!$("dlg").open){fromTray=false;const on=document.activeElement;if(byKeys&&(on===document.body||$("dlg").contains(on)))landTray()}});
+$("dlg").addEventListener("close",()=>{if(!$("dlg").open)hush();keepStill();{const f=afterBox;afterBox=null;if(f&&!$("dlg").open){f();if($("dlg").open)return}}/* an answer from the briefing's box. If it opened a box of its own, the rest waits for that one to shut */carryOn();if(fromTray&&!$("dlg").open){fromTray=false;const on=document.activeElement;if(byKeys&&(on===document.body||$("dlg").contains(on)))landTray()}});
 const toasts=[],TOAST_MAX=6;let toasting=false;
 function toast(t){if(S.tut>0&&!/saves/.test(t))return; // the tour card has the floor
   if(!toasts.includes(t)){toasts.push(t);if(toasts.length>TOAST_MAX)toasts.shift()} // messages queue instead of replacing each other. Only a few wait, newest kept, so what's on screen is never long out of date
@@ -4365,7 +4397,7 @@ function useSave(game,said="Copy opened.",why,lone){
   game.miles=MILES.map(s=>s.id).filter(id=>game.miles.includes(id)||S.miles.includes(id)); // so nothing is counted twice
   const how=bringIn(game,why,lone);if(!how)return;
   booted=false;looks();tourAt=tip=back=null;replay=false;last=Date.now();toasts.length=0;lights();tray();setBulk(1);toast(how==="kept"?said:said.replace(/\.$/,BLOCKED));
-  carryOn();
+  carryOn();resumeRound(); // the game brought in may have been in the middle of question time
 }
 $("imp").onclick=$("coBring").onclick=()=>$("file").click();
 $("file").onchange=async e=>{
@@ -4399,6 +4431,7 @@ lights();tray();setBulk(1);setTab(phone?"home":"hire");news();
 if(gone>60)away(gone);
 if(damaged)tellDamaged();
 if(!$("dlg").open)carryOn(); // if it is, closing it does this
+resumeRound(); // question time or the debate, if the page shut in the middle of one. It waits for any box above
 $("verS").textContent=`Version ${VERSION}${BETA?" Beta":""}`;if(newcomer&&!BETA){try{localStorage.setItem(SEEN,CHANGES[0].v)}catch{}}else newsOnce(); // nothing is news to a new player, unless they've come to try the beta
 reportOpen();
 $("newB").onclick=()=>whatsNew();$("infoB").onclick=()=>about();

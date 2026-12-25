@@ -15,6 +15,7 @@ lights();tray();setBulk(1);setTab(phone?"home":"hire");news();
 if(gone>60)away(gone);
 if(damaged)tellDamaged();
 if(!$("dlg").open)carryOn(); // if it is, closing it does this
+resumeRound(); // question time or the debate, if the page shut in the middle of one. It waits for any box above
 $("verS").textContent=`Version ${VERSION}${BETA?" Beta":""}`;if(newcomer&&!BETA){try{localStorage.setItem(SEEN,CHANGES[0].v)}catch{}}else newsOnce(); // nothing is news to a new player, unless they've come to try the beta
 reportOpen();
 $("newB").onclick=()=>whatsNew();$("infoB").onclick=()=>about();
