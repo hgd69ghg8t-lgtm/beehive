@@ -4,6 +4,12 @@ Every release from version 22, newest first. "What's new" in the game shows only
 
 **We've changed how we number releases.** They used to be counted, up to version 31. The release after that is 1.0.0. The first number goes up when the game plays differently, the second when there's something new, and the third for fixes.
 
+## Version 1.7.6
+
+- An opened briefing fits the shortest phones held sideways. At 568 by 320 with the largest text, the answers could be cut off behind Decide later with nothing to say the box scrolled. Now the words scroll behind the answers, with a shadow where they go under. Where even that can't fit, the whole box scrolls and Decide later moves to the end.
+- The Empty chairs card says "Your ministers do nothing in the building. They can still visit regions." That was already the rule. During the challenge the Visit box no longer warns that you go without a minister's help while they're away.
+- Tests: the pacing simulations share one seeded player that can be repeated, with a second player that sends ministers on visits, waits for unlocks and takes time to read. The time-away simulation, which had crashed since 1.7.0, runs again.
+
 ## Version 1.7.5
 
 - "Go to the polls?" is worked out again when you press Open the polls. If the seats, the cabinet places, confidence, a hung Parliament or a challenge's result have moved against what the box said, it shows the new numbers and asks again. More seats than quoted, with nothing else changed, goes straight through. If your only seat has gone, a box says so and takes you back to your desk; before, the button did nothing.
