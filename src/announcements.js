@@ -21,6 +21,24 @@ function fate(C){ // how it goes: up, flat, down, back, sulk or rival
 const annStop=()=>S.annN<1?`You can announce again in ${wait(S.annCd)}.`:null;
 const moved=was=>{const d=Math.round(S.apv)-Math.round(was);return d?`Approval ${d>0?"up":"down"} ${Math.abs(d)}`:S.apv>=(S.ch==="grump"?40:100)-.5?"Approval is already full":"Approval hasn't moved"}; // as the meter shows it
 const lose=(x,most=ANN.worst)=>opinion(-Math.min(x,most,Math.max(0,S.apv-ANN.floor))); // an announcement can't sink a government
+// Taking it back. S.turn is the next one due and S.turns those waiting behind it, oldest first, so a second never writes over the first.
+// Each is {id,w,a,o,p,q}: the card, seconds to go, the approval and Opposition points to undo, and for a strategy p, the seconds it added that are still unspent, and q, the older strategy seconds that run out before its own.
+// Strategy time is used oldest first, so taking one back removes only what that one added and hasn't yet given: time from before it, and from after it, stays.
+const annList=()=>[S.turn,...(S.turns||[])].filter(Boolean),annSet=l=>{S.turn=l[0]||null;S.turns=l.slice(1)};
+// What a save holds, made safe: every one still waiting, in order. plan is the save's strategy seconds, which p and q can't add up to more than.
+// An older save has only turn, with no p. Nobody knows how much of its strategy time that card added, so it takes none back: only the approval and The Other Lot.
+function annTurns(turn,more,plan=ANN.planMax){
+  const num=(x,d,hi)=>typeof x==="number"&&isFinite(x)?Math.min(hi,Math.max(0,x)):d,out=[];
+  for(const U of [turn,...(Array.isArray(more)?more:[])]){
+    if(!U||typeof U!=="object"||!sayOf(U.id)?.back||out.length>=ANN.max*2)continue;
+    const is=sayOf(U.id).k==="plan",q=is?num(U.q,0,plan):0;
+    out.push({id:U.id,w:num(U.w,ANN.turn,ANN.turn),a:num(U.a,0,60),o:num(U.o,0,60),p:is?num(U.p,0,plan-q):0,q});
+  }
+  return out;
+}
+function annSpend(sec){ // strategy seconds just used, from step(): the oldest go first
+  for(const R of annList()){const d=Math.min(R.q||0,sec);R.q=(R.q||0)-d;R.p=Math.max(0,(R.p||0)-(sec-d))}
+}
 let annOpen=false;
 function announce(at="press",how){
   const no=annStop();if(no){toast(no);return false}
@@ -29,8 +47,8 @@ function announce(at="press",how){
   let head=C.up,say="";
   if(how==="up"||how==="back"||how==="sulk"||how==="rival"){
     const part=how==="up"?1:.5;if(how!=="rival")opinion(Math.min(ANN.most,L*T.a*P.lift*x*part));say=moved(was);
-    const opp=S.opp;if(how!=="rival"){if(C.k==="plan"){S.plan=Math.min(ANN.planMax,S.plan+ANN.plan*x);say="Every floor speeds up"}if(C.k==="swipe"){rival(-ANN.swipe*P.lift*x);const d=Math.round(opp)-Math.round(S.opp);say=d>0?`${RIVAL} drop ${d}`:"They can't go any lower"}}
-    if(how==="back")S.turn={id:C.id,w:ANN.turn,a:S.apv-was+Math.min(8,L*.4),o:opp-S.opp};
+    const opp=S.opp,had=S.plan;if(how!=="rival"){if(C.k==="plan"){S.plan=Math.min(ANN.planMax,S.plan+ANN.plan*x);say="Every floor speeds up"}if(C.k==="swipe"){rival(-ANN.swipe*P.lift*x);const d=Math.round(opp)-Math.round(S.opp);say=d>0?`${RIVAL} drop ${d}`:"They can't go any lower"}}
+    if(how==="back")annSet([...annList(),{id:C.id,w:ANN.turn,a:S.apv-was+Math.min(8,L*.4),o:opp-S.opp,p:S.plan-had,q:S.plan>had?had:0}]); // p is what it really added, which at the nine-minute limit can be nothing
     if(how==="rival"){rival(ANN.rival);head=anyOf(ON_AIR.rival);say=`${RIVAL} gain ${ANN.rival}`}
     if(how==="sulk"){S.sulk={w:ANN.sulk,ask:true};head=anyOf(ON_AIR.sulk).replace("{P}",partner().n);if(S.brief===null)S.nextBrief=Math.min(S.nextBrief,3)}
   }else{head=C.down;if(how==="down")lose(L*(at==="email"?.5:1));say=moved(was)}
@@ -39,9 +57,14 @@ function announce(at="press",how){
 function annTick(dt){ // what comes back later. Only while you're watching
   if(document.hidden)return;
   if(S.sulk&&(S.sulk.w-=dt)<=0){S.sulk=null;if(S.brief==="sulk"){S.brief=null;laterBrief()}tray();toast(`${partner().n} have got over it.`)}
-  if(S.turn&&(S.turn.w-=dt)<=0){
-    const {id,a,o}=S.turn,C=sayOf(id),was=S.apv;S.turn=null;lose(a,99);if(C.k==="plan")S.plan=0;if(o>0)rival(o);strip(`${C.back}. ${moved(was)}.`);sound("wrong");
-  }
+  const all=annList();if(!all.length)return;
+  all.forEach(R=>{R.w-=dt});annSet(all.filter(R=>R.w>0));
+  all.forEach((R,i)=>{
+    if(R.w>0)return;
+    // Approval falls by no more than any announcement can cost, and not below the floor. Only its own unspent strategy time goes, and those behind it had that much less in front of them
+    const C=sayOf(R.id),was=S.apv,p=Math.min(R.p||0,S.plan),left=S.plan-p;lose(R.a);S.plan=left<1e-6?0:left;all.slice(i+1).forEach(N=>{N.q=Math.max(0,(N.q||0)-p)});
+    if(R.o>0)rival(R.o);strip(`${C.back}. ${moved(was)}.`);sound("wrong");
+  });
 }
 function sulkBrief(){
   return {t:"Your partner heard it on the radio",p:`${partner().n} found out from talkback, like everybody else. They've stopped helping.`,o:[

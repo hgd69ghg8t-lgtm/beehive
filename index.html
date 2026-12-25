@@ -2188,7 +2188,7 @@ const SEAT_CURVE=.25,HOUSE_SEATS=120,FIRST_SEAT=1e6;
 // How far a player has got. Each is counted once, the first time. Saves hold the ids, and so does the count, so never rename or reuse one
 const MILES=[{id:"tour_over",at:g=>g.tut<0},{id:"first_election",at:g=>g.terms>1},{id:"fifth_term",at:g=>g.terms>4},{id:"first_clause",at:g=>g.laws.length>0},{id:"third_clause",at:g=>g.laws.length>2},{id:"finished",at:g=>g.done}];
 const fresh=()=>({v:1,forms:0,term:0,all:0,clicks:0,own:DEPTS.map(()=>0),ups:[],apv:55,seats:0,terms:1,partner:null,pending:false,
-  hon:[],briefs:0,birds:0,brief:null,lastBrief:-1,nextBrief:45,nextBird:75,urg:0,urgCd:0,annCd:ANN.every,annN:1,cards:[],said:[],sulk:null,turn:null,plan:0,fever:0,t:Date.now(),
+  hon:[],briefs:0,birds:0,brief:null,lastBrief:-1,nextBrief:45,nextBird:75,urg:0,urgCd:0,annCd:ANN.every,annN:1,cards:[],said:[],sulk:null,turn:null,turns:[],plan:0,fever:0,t:Date.now(),
   pm:"",cab:[],promise:null,lastVow:null,kept:0,tb:0,tk:0,tu:0,tlow:100,gwins:0,seen:[],follow:null,briefAge:0,num:"words",paper:true,
   laws:[],trial:null,picks:0,done:false,conf:CONF.max,memo:[],tales:[],beat:null,past:{},spot:{},begun:0,clue:0,p1:0,fell:0,fellT:0,lostTo:null,ch:null,nextCh:null,chDone:[],dares:false,
   opp:OPP.start,termT:0,age:0,camp:null,trail:null,talks:null,deal:null,hungs:0,nextMove:240,nextAsk:200,askT:0,scandal:null,nextGaffe:420,gaffe:null,exp:{},vacant:0,subs:[],guest:null,met:[],asked:[],aces:0,weathered:0,slides:0,upsets:0,relaxed:false,
@@ -2219,7 +2219,7 @@ function clean(o){ // only accept well-formed values, so a mangled save can't br
   const G=o.guest;f.guest=G&&typeof G==="object"&&GUESTS[f.partner]?.some(m=>m.id===G.m)&&["ask","in","backed"].includes(G.at)?{m:G.m,at:G.at,w:num(G.w,300,0,1e9)}:null;
   f.said=known(SAYS,o.said);f.cards=known(SAYS,o.cards);if(PLACES.some((P,i)=>sayOf(f.cards[i])?.at!==P.id))f.cards=[]; // dealt again when it's next looked at
   const K=o.sulk,U=o.turn;f.sulk=K&&typeof K==="object"&&PARTNERS.some(p=>p.id===f.partner)?{w:num(K.w,ANN.sulk,1,ANN.sulk),ask:K.ask===true}:null;
-  f.turn=U&&typeof U==="object"&&sayOf(U.id)?.back?{id:U.id,w:num(U.w,ANN.turn,0,ANN.turn),a:num(U.a,0,0,60),o:num(U.o,0,0,60)}:null;
+  const B=annTurns(U,o.turns,f.plan);f.turn=B.shift()||null;f.turns=B; // turn is the next to be taken back, turns the rest. An older save has only turn
   f.gaffe=o.gaffe==="guest"&&f.guest?.at==="in"?"guest":typeof o.gaffe==="string"&&GAFFES[o.gaffe]&&Array.isArray(o.cab)&&o.cab.includes(o.gaffe)?o.gaffe:null;
   f.brief=o.brief==="ask"&&f.terms>1||o.brief==="scandal"&&f.scandal||o.brief==="gaffe"&&f.gaffe||o.brief==="sulk"&&f.sulk?.ask?o.brief:typeof o.brief==="number"&&BRIEFS[o.brief]?o.brief:null;
   f.askT=f.brief==="ask"?num(o.askT,0,0,GAP.bell)||GAP.bell:0;
@@ -2696,6 +2696,24 @@ function fate(C){ // how it goes: up, flat, down, back, sulk or rival
 const annStop=()=>S.annN<1?`You can announce again in ${wait(S.annCd)}.`:null;
 const moved=was=>{const d=Math.round(S.apv)-Math.round(was);return d?`Approval ${d>0?"up":"down"} ${Math.abs(d)}`:S.apv>=(S.ch==="grump"?40:100)-.5?"Approval is already full":"Approval hasn't moved"}; // as the meter shows it
 const lose=(x,most=ANN.worst)=>opinion(-Math.min(x,most,Math.max(0,S.apv-ANN.floor))); // an announcement can't sink a government
+// Taking it back. S.turn is the next one due and S.turns those waiting behind it, oldest first, so a second never writes over the first.
+// Each is {id,w,a,o,p,q}: the card, seconds to go, the approval and Opposition points to undo, and for a strategy p, the seconds it added that are still unspent, and q, the older strategy seconds that run out before its own.
+// Strategy time is used oldest first, so taking one back removes only what that one added and hasn't yet given: time from before it, and from after it, stays.
+const annList=()=>[S.turn,...(S.turns||[])].filter(Boolean),annSet=l=>{S.turn=l[0]||null;S.turns=l.slice(1)};
+// What a save holds, made safe: every one still waiting, in order. plan is the save's strategy seconds, which p and q can't add up to more than.
+// An older save has only turn, with no p. Nobody knows how much of its strategy time that card added, so it takes none back: only the approval and The Other Lot.
+function annTurns(turn,more,plan=ANN.planMax){
+  const num=(x,d,hi)=>typeof x==="number"&&isFinite(x)?Math.min(hi,Math.max(0,x)):d,out=[];
+  for(const U of [turn,...(Array.isArray(more)?more:[])]){
+    if(!U||typeof U!=="object"||!sayOf(U.id)?.back||out.length>=ANN.max*2)continue;
+    const is=sayOf(U.id).k==="plan",q=is?num(U.q,0,plan):0;
+    out.push({id:U.id,w:num(U.w,ANN.turn,ANN.turn),a:num(U.a,0,60),o:num(U.o,0,60),p:is?num(U.p,0,plan-q):0,q});
+  }
+  return out;
+}
+function annSpend(sec){ // strategy seconds just used, from step(): the oldest go first
+  for(const R of annList()){const d=Math.min(R.q||0,sec);R.q=(R.q||0)-d;R.p=Math.max(0,(R.p||0)-(sec-d))}
+}
 let annOpen=false;
 function announce(at="press",how){
   const no=annStop();if(no){toast(no);return false}
@@ -2704,8 +2722,8 @@ function announce(at="press",how){
   let head=C.up,say="";
   if(how==="up"||how==="back"||how==="sulk"||how==="rival"){
     const part=how==="up"?1:.5;if(how!=="rival")opinion(Math.min(ANN.most,L*T.a*P.lift*x*part));say=moved(was);
-    const opp=S.opp;if(how!=="rival"){if(C.k==="plan"){S.plan=Math.min(ANN.planMax,S.plan+ANN.plan*x);say="Every floor speeds up"}if(C.k==="swipe"){rival(-ANN.swipe*P.lift*x);const d=Math.round(opp)-Math.round(S.opp);say=d>0?`${RIVAL} drop ${d}`:"They can't go any lower"}}
-    if(how==="back")S.turn={id:C.id,w:ANN.turn,a:S.apv-was+Math.min(8,L*.4),o:opp-S.opp};
+    const opp=S.opp,had=S.plan;if(how!=="rival"){if(C.k==="plan"){S.plan=Math.min(ANN.planMax,S.plan+ANN.plan*x);say="Every floor speeds up"}if(C.k==="swipe"){rival(-ANN.swipe*P.lift*x);const d=Math.round(opp)-Math.round(S.opp);say=d>0?`${RIVAL} drop ${d}`:"They can't go any lower"}}
+    if(how==="back")annSet([...annList(),{id:C.id,w:ANN.turn,a:S.apv-was+Math.min(8,L*.4),o:opp-S.opp,p:S.plan-had,q:S.plan>had?had:0}]); // p is what it really added, which at the nine-minute limit can be nothing
     if(how==="rival"){rival(ANN.rival);head=anyOf(ON_AIR.rival);say=`${RIVAL} gain ${ANN.rival}`}
     if(how==="sulk"){S.sulk={w:ANN.sulk,ask:true};head=anyOf(ON_AIR.sulk).replace("{P}",partner().n);if(S.brief===null)S.nextBrief=Math.min(S.nextBrief,3)}
   }else{head=C.down;if(how==="down")lose(L*(at==="email"?.5:1));say=moved(was)}
@@ -2714,9 +2732,14 @@ function announce(at="press",how){
 function annTick(dt){ // what comes back later. Only while you're watching
   if(document.hidden)return;
   if(S.sulk&&(S.sulk.w-=dt)<=0){S.sulk=null;if(S.brief==="sulk"){S.brief=null;laterBrief()}tray();toast(`${partner().n} have got over it.`)}
-  if(S.turn&&(S.turn.w-=dt)<=0){
-    const {id,a,o}=S.turn,C=sayOf(id),was=S.apv;S.turn=null;lose(a,99);if(C.k==="plan")S.plan=0;if(o>0)rival(o);strip(`${C.back}. ${moved(was)}.`);sound("wrong");
-  }
+  const all=annList();if(!all.length)return;
+  all.forEach(R=>{R.w-=dt});annSet(all.filter(R=>R.w>0));
+  all.forEach((R,i)=>{
+    if(R.w>0)return;
+    // Approval falls by no more than any announcement can cost, and not below the floor. Only its own unspent strategy time goes, and those behind it had that much less in front of them
+    const C=sayOf(R.id),was=S.apv,p=Math.min(R.p||0,S.plan),left=S.plan-p;lose(R.a);S.plan=left<1e-6?0:left;all.slice(i+1).forEach(N=>{N.q=Math.max(0,(N.q||0)-p)});
+    if(R.o>0)rival(R.o);strip(`${C.back}. ${moved(was)}.`);sound("wrong");
+  });
 }
 function sulkBrief(){
   return {t:"Your partner heard it on the radio",p:`${partner().n} found out from talkback, like everybody else. They've stopped helping.`,o:[
@@ -2964,7 +2987,7 @@ function putOnTrial(id){
   const c=DRAFTS.find(c=>c.id===id);if(!trialDue()||!c)return;
   S.trial=id;strip(c.t.h+".");sound("ribbon");save();$("dlg").close();paint();toast(`“${c.n}” is on trial. ${c.t.d}.`);
 }
-function newTerm(){return {budget:null,offer:null,lastBudget:budgetOf()?.id||null,forms:0,term:0,partner:null,urg:0,urgCd:S.urgCd,annCd:ANN.every,annN:1,cards:[],sulk:null,turn:null,plan:0,fever:0,brief:null,nextBrief:45,nextBird:60,
+function newTerm(){return {budget:null,offer:null,lastBudget:budgetOf()?.id||null,forms:0,term:0,partner:null,urg:0,urgCd:S.urgCd,annCd:ANN.every,annN:1,cards:[],sulk:null,turn:null,turns:[],plan:0,fever:0,brief:null,nextBrief:45,nextBird:60,
   memo:[],begun:0,promise:null,lastVow:S.promise,gsets:0,tb:0,tk:0,tu:0,tc:0,ta:0,tlow:100,follow:null,
   opp:OPP.start,termT:0,age:0,camp:null,trail:null,talks:null,deal:null,bill:null,give:null,line:null,nextMove:240,nextAsk:200,scandal:null,gaffe:null,nextGaffe:420,vacant:0,subs:[],guest:null,trip:[],place:null,debated:false}}
 function convene(){
@@ -3851,7 +3874,7 @@ function placeCoach(el,dim){
 /* ============ time ============ */
 function step(dt){
   const cut=k=>{const u=Math.min(S[k],dt)/dt;S[k]=Math.max(0,S[k]-dt);return u};
-  const boost=(1+2*cut("urg"))*(1+6*cut("fever"))*(1+(ANN.planX-1)*cut("plan"));
+  const had=S.plan,boost=(1+2*cut("urg"))*(1+6*cut("fever"))*(1+(ANN.planX-1)*cut("plan"));annSpend(had-S.plan); // whose strategy seconds those were, for taking one back
   earn(baseFps()*boost*dt);cut("urgCd");if(shown("desk"))refill(dt);annTick(dt);
   const F=fx();
   if(shown("apv"))S.apv+=(F.base-S.apv)*(1-Math.exp(-.002*F.decay*dt));opinion(F.rise*dt); // even at 0, this keeps approval inside its limits
@@ -3910,7 +3933,7 @@ function away(sec){ // reduced speed and limited hours, both improvable
   S.nextNews=Math.max(S.nextNews,40);
   regionsTick(sec);termTick(sec);
   const F=fx(),t=Math.min(sec,F.cap*3600),g=baseFps()*t*F.away;
-  S.wait+=t*F.away;S.urg=S.fever=S.plan=0;S.urgCd=Math.max(0,S.urgCd-sec);S.sulk=S.turn=null;if(S.brief==="sulk"){S.brief=null;laterBrief()}if(shown("desk"))refill(sec);
+  S.wait+=t*F.away;S.urg=S.fever=S.plan=0;S.urgCd=Math.max(0,S.urgCd-sec);S.sulk=S.turn=null;S.turns=[];if(S.brief==="sulk"){S.brief=null;laterBrief()}if(shown("desk"))refill(sec);
   if(g<1)return;earn(g);back={g:g+(back?.g||0),at:F.away};
   if(!S.pending&&!S.picks)backNote();
 }
