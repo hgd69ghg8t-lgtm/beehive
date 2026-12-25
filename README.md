@@ -1,8 +1,19 @@
 # 🐝 Beehive
 
-**An idle game about running New Zealand from a round building.**
+**You're the Prime Minister of New Zealand now. Congratulations, and sorry.**
 
-Sign papers. Hire people to sign papers. Hire consultants to review the papers. Win an election, somehow. Be in the House by 2:00pm.
+Beehive is a free idle clicker game that plays in your browser, on a phone or a computer. Your office is the Beehive, the round building in Wellington where the ministers are kept. Tap it to sign a paper. Sign enough and you can hire people to sign papers for you, then pass reforms so they sign faster, then hire consultants to review the reforms. Before long the government runs without you, and you can get on with the politics.
+
+## The job
+
+- **Sign papers.** No need to read them.
+- **Hire people.** Fourteen floors of them, from a mailroom temp whose contract has ended every Friday since 2011 up to the Ministry of Everything.
+- **Win elections.** Each one empties the building and pays you in seats, so the next term goes faster. Real prime ministers have asked how.
+- **Hold it together.** Coalition partners want one more thing, ministers go on the radio, and The Other Lot would like your job.
+- **Be in the House by 2:00pm.** At question time you can answer, dodge or make a joke. Two of those are traditional.
+- **Write a constitution.** Five clauses finishes the game, which is five more than most governments manage.
+
+A whole game is four to eight hours of play, spread over as many days as you like. That's still quicker than a select committee. It keeps working while you're away, like the public service.
 
 ![The Beehive with its lights on, a ferry story that has come back, two of five clauses written and a list of floors to hire for](docs/screenshot.png)
 
@@ -10,7 +21,7 @@ Sign papers. Hire people to sign papers. Hire consultants to review the papers. 
 
 **[▶ Play Beehive in your browser](https://hgd69ghg8t-lgtm.github.io/beehive/)**
 
-Nothing to download, and it saves as you go. Click the Beehive. You're the Prime Minister now. Congratulations, and sorry.
+Nothing to download, and it saves as you go. There's a paper on your desk. There will be others.
 
 **On an iPhone or iPad?** Tap Share, then Add to Home Screen. Safari can delete a game you haven't opened for a week. Already playing? Save a copy in Settings first, and take your government with you.
 
