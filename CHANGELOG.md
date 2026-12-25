@@ -4,6 +4,12 @@ Every release from version 22, newest first. "What's new" in the game shows only
 
 **We've changed how we number releases.** They used to be counted, up to version 31. The release after that is 1.0.0. The first number goes up when the game plays differently, the second when there's something new, and the third for fixes.
 
+## Version 1.7.6
+
+- The Floors tab has a yellow dot, like Reforms, Government and Election. It shows when hiring is worth the trip: your papers would open a new floor, or add a fifth or more to papers a second, and a button there can be pressed. Being able to afford one temp doesn't count: in simulated games that was true 98% of the time or more. It doesn't show during the walkthrough.
+- The ring that shows where the keyboard is now waits until a key is pressed. iPhones drew it whenever a box opened, round the first choice, as if it had been chosen. A finger or a mouse takes it away again and any key brings it back; typing in a box doesn't, but Tab does. A phone starts without it. Windows' high contrast mode keeps it.
+- With no announcements ready, the announcement box opens on Back to the game. It used to open on its first choice, which was grey and could only say when the next one is ready. With one ready it still opens on the choice marked as best, or the first.
+
 ## Version 1.7.5
 
 - "Go to the polls?" is worked out again when you press Open the polls. If the seats, the cabinet places, confidence, a hung Parliament or a challenge's result have moved against what the box said, it shows the new numbers and asks again. More seats than quoted, with nothing else changed, goes straight through. If your only seat has gone, a box says so and takes you back to your desk; before, the button did nothing.
