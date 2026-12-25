@@ -11,7 +11,7 @@ for(const [n,save,o] of [['after the ending',OLD['v30-done'],{}],['before it',{.
 /* The welcome covers the game, so the game's keys wait for it: Space stamps nothing behind it, and Escape isn't "I know how to play" */
 for(const [n,o] of [['on a computer',{}],['on a phone',PHONE]]){
   const p=await open(null,o),look=()=>p.evaluate(()=>[S.tut,S.guide,S.bar,S.clicks,S.forms,S.own[0],!$('coach').hidden&&$('coT').textContent,$('dlg').open].join()),was=await look();
-  T(`a new player gets the welcome ${n}`,/^0,1,true,0,0,0,Kia ora, Prime Minister,false$/.test(was),was);
+  T(`a new player gets the welcome ${n}`,/^0,3,true,0,0,0,Kia ora, Prime Minister,false$/.test(was),was);
   for(const k of ['Space','Space','Digit1','f','w','b','u','h','r','?','e'])await p.keyboard.press(k);await p.waitForTimeout(150);let r=await look();T(`Space and the other keys do nothing behind it ${n}`,r===was,[r,was]);
   for(let i=0;i<3;i++){await p.keyboard.press('Escape');await p.waitForTimeout(120)}r=await look();T(`Escape does not skip the guide ${n}`,r===was,[r,was]);
   await p.keyboard.press('Enter');await p.waitForTimeout(150);r=await p.evaluate(()=>[S.tut,naming,!$('coach').hidden]);T(`Enter still starts it ${n}`,o.hasTouch?r.join()==='0,true,true':r.join()==='1,false,true',r);
