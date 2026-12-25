@@ -549,6 +549,7 @@ html:not(.ph) .toast{left:28%}
   .meter::after{background:GrayText}.meter u{background:Highlight;box-shadow:0 0 0 1.5px Canvas}
   .term span{outline:1px solid CanvasText;outline-offset:-1px}.term i{top:auto;height:4px}:is(.term,.act,.nx) i{forced-color-adjust:none;background:Highlight}
   .nx.flat{outline:none}
+  .lead svg{fill:currentColor}
   .togo>span{forced-color-adjust:none;background:Canvas;outline:1px solid CanvasText}.togo i{background:Highlight}
   :is(.conf,.pips) i{forced-color-adjust:none;background:Canvas;box-shadow:inset 0 0 0 2px CanvasText}:is(.conf,.pips) i.on{background:CanvasText}
   .dot{forced-color-adjust:none;background:Highlight;color:HighlightText!important;box-shadow:0 0 0 1px Canvas}
