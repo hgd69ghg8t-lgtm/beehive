@@ -2866,7 +2866,7 @@ function cleanRound(o,g){
   if(!o||typeof o!=="object"||!Array.isArray(o.p)||g.terms<2||o.t!==g.terms)return null;
   const d=o.d===1,pool=d?DEBATE:QUESTIONS,int=(x,lo,hi)=>Number.isInteger(x)&&x>=lo&&x<=hi,f=o.f==null?null:o.f;
   if(d&&!g.debated||o.p.length!==3||new Set(o.p).size!==3||!o.p.every((i,k)=>Number.isInteger(i)&&pool[i]&&(d||i!==CLUE_Q||!k)))return null; // the Archivist's question only ever comes first
-  if(!int(o.n,0,3)||!int(o.r,0,o.n)||(f===null?o.n>2:o.n<1||f!=="-"&&!Object.hasOwn(d?DEBATE_REPLIES:REPLIES,f)))return null;
+  if(!int(o.n,0,3)||!int(o.r,0,o.n)||(f===null?o.n>2:o.n<1||typeof f!=="string"||f!=="-"&&!Object.hasOwn(d?DEBATE_REPLIES:REPLIES,f)))return null;
   const l=typeof o.l==="number"&&o.l>=1?Math.min(15000,Math.round(o.l)):15000,w=!d&&o.n===3&&o.r===3&&typeof o.w==="number"&&isFinite(o.w)&&o.w>0?o.w:0;
   return {d:d?1:0,p:[...o.p],n:o.n,r:o.r,f,l:f===null?l:0,w,t:o.t};
 }
@@ -2910,7 +2910,7 @@ function reply(k){
   round.n++;const last=round.n===3,right=round.right;
   if(last&&right===3&&deb)S.debates++;
   if(last&&right===3&&!deb){const f=Math.max(50,baseFps()*300);earn(f);S.aces++;flash("aces");round.w=f}
-  sound(ok?"buy":"wrong");round.f=k||"-";keepRound();save();told(); // kept before it's shown, so loading the page again can't answer the same question twice
+  sound(ok?"buy":"wrong");round.f=k||"-";keepRound();save();if(!round)return; /* saving found the game in another tab, which ends the round here */told(); // kept before it's shown, so loading the page again can't answer the same question twice
 }
 const stakes=deb=>({up:deb?3:2,down:deb?2:1,hit:deb?-6:OPP.askRight*(law("wit")?2:1),back:deb?5:OPP.askWrong});
 function told(){ // what came of the last reply. It only says so, which is why a saved round can show it again
@@ -3049,7 +3049,7 @@ function pickLaw(){
 // Five clauses finish the game, and it ends once. Saves from when it took eight get their ending the next time they open
 function finish(){if(S.p1||S.picks||!S.done&&S.laws.length<FINISHED)return false;S.done=true;save();paint();ending();return true}
 // Whatever has to happen before play goes on: after opening a save, and after closing a box
-function carryOn(){if(broken){if(!$("dlg").open)stopped();return}if(paused){if(!$("dlg").open)elsewhere();return}if(S.picks)pickLaw();else if(S.pending)coalition();else if(S.guest?.at==="ask")offerSeat();else if(!finish()&&!partCard()){fall();backNote()}}
+function carryOn(){if(broken){if(!$("dlg").open)stopped();return}if(paused){if(!$("dlg").open)elsewhere();return}if(S.picks)pickLaw();else if(S.pending)coalition();else if(S.guest?.at==="ask")offerSeat();else if(!finish()&&!partCard()){resumeRound();if(!$("dlg").open){fall();backNote()}}} // a round the page shut on comes back before a fall, as it would have finished before one
 /* ---- legacy page ---- */
 const headlines=()=>LEGACY.filter(l=>l[0](S)).slice(0,5).map(l=>l[1](S));
 function drawLegacy(){

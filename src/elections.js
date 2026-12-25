@@ -86,7 +86,7 @@ function pickLaw(){
 // Five clauses finish the game, and it ends once. Saves from when it took eight get their ending the next time they open
 function finish(){if(S.p1||S.picks||!S.done&&S.laws.length<FINISHED)return false;S.done=true;save();paint();ending();return true}
 // Whatever has to happen before play goes on: after opening a save, and after closing a box
-function carryOn(){if(broken){if(!$("dlg").open)stopped();return}if(paused){if(!$("dlg").open)elsewhere();return}if(S.picks)pickLaw();else if(S.pending)coalition();else if(S.guest?.at==="ask")offerSeat();else if(!finish()&&!partCard()){fall();backNote()}}
+function carryOn(){if(broken){if(!$("dlg").open)stopped();return}if(paused){if(!$("dlg").open)elsewhere();return}if(S.picks)pickLaw();else if(S.pending)coalition();else if(S.guest?.at==="ask")offerSeat();else if(!finish()&&!partCard()){resumeRound();if(!$("dlg").open){fall();backNote()}}} // a round the page shut on comes back before a fall, as it would have finished before one
 /* ---- legacy page ---- */
 const headlines=()=>LEGACY.filter(l=>l[0](S)).slice(0,5).map(l=>l[1](S));
 function drawLegacy(){

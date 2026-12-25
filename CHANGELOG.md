@@ -6,7 +6,7 @@ Every release from version 22, newest first. "What's new" in the game shows only
 
 ## Version 1.7.5
 
-- "Go to the polls?" is worked out again when you press Open the polls. If the seats, the cabinet places, confidence, a hung Parliament or a challenge's result have moved against what the box said, it shows the new numbers and asks again. More seats than quoted goes straight through. If your only seat has gone, a box says so and takes you back to your desk; before, the button did nothing.
+- "Go to the polls?" is worked out again when you press Open the polls. If the seats, the cabinet places, confidence, a hung Parliament or a challenge's result have moved against what the box said, it shows the new numbers and asks again. More seats than quoted, with nothing else changed, goes straight through. If your only seat has gone, a box says so and takes you back to your desk; before, the button did nothing.
 - What the election box promises and what election night does now come from one sum. A snap election's starting rate counted ministers who were about to lose their seats.
 - If the government is due to fall, the Election button and the campaign box show that instead, and an ordinary election can no longer be held ahead of it.
 - Question time and the leaders' debate are saved as they go. Loading the page again brings back the same questions, score, answer on screen and seconds left, once. Closing the tab is not a walkout; walking out is still charged, once.

@@ -105,4 +105,11 @@ const press=async(p,x)=>{await p.click(`dialog [data-x=${x}]`);await p.waitForTi
  /* a round from another term in a live game is dropped the moment it's looked at */
  await p.evaluate(()=>{S.round={d:0,p:[3,5,8],n:0,r:0,f:null,l:9000,w:0,t:S.terms-1};resumeRound()});r=await look(p);T('a round left over from another term is dropped, not played',!r.box&&!r.up&&!r.kept,r);await p.context().close()}
 
-T('no errors',!errs.length,errs);console.log('FAILED',bad);await b.close();process.exit(bad?1:0)})().catch(e=>{console.log('CRASH',e.message);process.exit(1)});
+T('no errors',!errs.length,errs);// a fall of government that's due waits for the round, loaded again or not
+{const p=await open({...G,conf:0,round:{d:0,p:[0,1,2],n:1,r:0,f:null,l:9000,w:0,t:G.terms}}),due=await p.evaluate(()=>fallDue()),a=await look(p);
+ T('a round the page shut on comes back before a fall that is due',due&&a.up&&a.n===1&&a.pick==='0,1,2'&&!/lost confidence/.test(a.text),[due,a.up,a.n,a.pick,a.text.slice(0,60)]);await p.context().close()}
+// a tab that has lost the game to another finds out as it saves the reply
+{const p=await open({...G,round:{d:0,p:[0,1,2],n:1,r:0,f:null,l:9000,w:0,t:G.terms}}),n=errs.length;
+ const r=await p.evaluate(()=>{Storage.prototype.getItem=function(k){return /-tab$/.test(k)?'someone-else':null};reply(QUESTIONS[round.pick[round.n]].k);return [!!round,paused]});await p.waitForTimeout(200);
+ T('a reply in a tab that has just lost the game ends the round there without an error',!r[0]&&r[1]&&errs.length===n,[r,errs.slice(n)]);errs.length=n;await p.context().close()}
+console.log('FAILED',bad);await b.close();process.exit(bad?1:0)})().catch(e=>{console.log('CRASH',e.message);process.exit(1)});
