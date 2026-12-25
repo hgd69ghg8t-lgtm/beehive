@@ -145,17 +145,26 @@ const reformGives=u=>result({ups:[...S.ups,u.id]},u.fx);
 const ministerGives=m=>m.id==="auto"?`+${rateFmt(doorsVal(),true)} a second`:m.fx?result({cab:[...S.cab,m.id]},m.fx):"Works by itself";
 const projectGives=i=>result({works:S.works.map((w,k)=>k===i?w+1:w),moods:S.moods.map((m,k)=>Math.min(100,Math.max(0,m+(k===i?REG.thanks:-REG.envy))))},REGIONS[i].fx);
 function canPass(list){let left=S.forms,n=0;for(const u of list){const c=upCost(u);if(c>left)break;left-=c;n++}return list.slice(0,n)} // all together, cheapest first
+// An election held this instant, worked out without holding it. The table, the box that offers it and the election itself all read this,
+// so none of them can promise what another won't deliver. It changes nothing: not the game, not the sums kept by mults(), not the dice
+function electionPlan(snap=false,g=snap?snapGain():seatGain()){
+  const n=S.seats+g,hung=willHang(g),needs=!snap&&S.ch?dareNeeds():0,done=needs>0&&g>=needs,head=whatIf({ch:S.nextCh,seats:n},()=>headStart(n));
+  const exp={...S.exp};S.cab.forEach(id=>exp[id]=Math.min(5,(exp[id]||0)+1)); // ministers learn, even the ones about to lose their seats
+  const places=whatIf({seats:n},slots),cab=S.cab.slice(0,places),conf=snap?CONF.after:Math.min(CONF.max,S.conf+1); // the first appointed stay, as many as there are places for
+  const after={...newTerm(),own:head.own,ups:head.ups,exp,cab,chDone:done&&!S.chDone.includes(S.ch)?[...S.chDone,S.ch]:S.chDone,ch:S.nextCh,seats:n,terms:S.terms+1,apv:S.nextCh==="grump"?40:55,conf};
+  if(hung)after.talks={t:0}; // you would start in caretaker mode
+  const [bonus,rate]=whatIf(after,()=>[seatBonus(),speed()]);
+  return {snap,g,seats:n,hung,alone:n>=61,places,cab,out:S.cab.slice(places),exp,conf,dare:needs?{needs,done}:null,head,bonus,rate};
+}
+const seatBonus=()=>Math.round((seatX(S.seats)-1)*100);
 function electionDeal(g,snap=false){ // [what, now, after]
-  const n=S.seats+g,bonus=()=>Math.round((seatX(S.seats)-1)*100),h=whatIf({ch:S.nextCh,seats:n},()=>headStart(n)),sum=a=>a.reduce((x,y)=>x+y,0);
-  const exp={...S.exp},won=!snap&&S.ch&&g>=dareNeeds()&&!S.chDone.includes(S.ch);S.cab.forEach(id=>exp[id]=Math.min(5,(exp[id]||0)+1)); // ministers learn, and a finished challenge pays
-  const after={...newTerm(),exp,chDone:won?[...S.chDone,S.ch]:S.chDone,ch:S.nextCh,seats:n,own:h.own,ups:h.ups,apv:55};if(S.nextCh==="grump")after.apv=Math.min(40,after.apv);
-  if(willHang(g))after.talks={t:0}; // you would start in caretaker mode
-  const [b2,f2,s2]=whatIf(after,()=>[bonus(),speed(),slots()]),o=[["Seats, kept for good",fmt(S.seats),fmt(n)],["Extra speed from seats","+"+pctOf(bonus()),"+"+pctOf(b2)]];
-  if(s2!==slots())o.push(["Cabinet seats",slots(),s2]);
-  if(confShown())o.push(["Confidence",confOf(S.conf),confOf(snap?CONF.after:Math.min(CONF.max,S.conf+1))]);
-  if(snap)return [...o,["Papers a second",rateFmt(speed(),true),rateFmt(f2,true)]];
+  const p=electionPlan(snap,g),n=p.seats,h=p.head,sum=a=>a.reduce((x,y)=>x+y,0);
+  const o=[["Seats, kept for good",fmt(S.seats),fmt(n)],["Extra speed from seats","+"+pctOf(seatBonus()),"+"+pctOf(p.bonus)]];
+  if(p.places!==slots())o.push(["Cabinet seats",slots(),p.places]);
+  if(confShown())o.push(["Confidence",confOf(S.conf),confOf(p.conf)]);
+  if(snap)return [...o,["Papers a second",rateFmt(speed(),true),rateFmt(p.rate,true)]];
   if(S.terms>=budgetFrom())o.push(["Budget",budgetName().replace(/^The | Budget$/g,"").replace("Budget","Set"),"Three to pick from"]);
-  o.push(["Staff",fmt(sum(S.own)),fmt(h.hs)],["Reforms",S.ups.length,h.hr],["Papers to spend",fmt(S.forms,true),"0"],["Papers a second",rateFmt(speed(),true),rateFmt(f2,true)]);
+  o.push(["Staff",fmt(sum(S.own)),fmt(h.hs)],["Reforms",S.ups.length,h.hr],["Papers to spend",fmt(S.forms,true),"0"],["Papers a second",rateFmt(speed(),true),rateFmt(p.rate,true)]);
   if(!S.gentle&&S.seats<REG.from&&n>=REG.from&&!regOn())o.push(["Regions map","Closed","Opens"]);
   return o;
 }
