@@ -10,7 +10,7 @@ const fresh=()=>({v:1,forms:0,term:0,all:0,clicks:0,own:DEPTS.map(()=>0),ups:[],
   pm:"",cab:[],promise:null,lastVow:null,kept:0,tb:0,tk:0,tu:0,tlow:100,gwins:0,seen:[],follow:null,briefAge:0,num:"words",paper:true,
   laws:[],trial:null,picks:0,done:false,conf:CONF.max,memo:[],tales:[],beat:null,past:{},spot:{},begun:0,clue:0,p1:0,fell:0,fellT:0,lostTo:null,ch:null,nextCh:null,chDone:[],dares:false,
   opp:OPP.start,termT:0,age:0,camp:null,trail:null,talks:null,deal:null,hungs:0,nextMove:240,nextAsk:200,askT:0,scandal:null,nextGaffe:420,gaffe:null,exp:{},vacant:0,subs:[],guest:null,met:[],asked:[],aces:0,weathered:0,slides:0,upsets:0,relaxed:false,
-  works:REGIONS.map(()=>0),moods:REGIONS.map(()=>REG.rest),trip:[],trips:0,place:null,debated:false,debates:0,grudges:[],incidents:0,nextNews:200,vol:.7,loud:.7,big:0,contrast:false,sky:true,
+  works:REGIONS.map(()=>0),moods:REGIONS.map(()=>REG.rest),trip:[],trips:0,place:null,debated:false,debates:0,grudges:[],incidents:0,nextNews:200,vol:.7,loud:.7,big:0,contrast:false,hcSet:false,keys:true,sky:true,
   budget:null,lastBudget:null,offer:null,budgets:0,
   best:-1,wait:0,goals:[],gsets:0,gdone:0,sweeps:0,hs:0,hr:0,tc:0,ta:0,
   quick:false,card:1,bill:null,give:null,line:null,gentle:false,told:[],miles:[],tut:0,guide:3,bar:true,gift:false,tips:[]}); // tut: tour step, or -1 when finished. guide: 3 and 1 show things as they matter in term 1, 2 and 0 show everything, and 0 is for people who already know the game. Games begun up to 1.6.0 have 1, which keeps Hire all and Pass all in term 1: see earned(). bar: the Next bar
@@ -66,7 +66,7 @@ function clean(o){ // only accept well-formed values, so a mangled save can't br
   f.miles="miles" in o?known(MILES,o.miles):MILES.filter(s=>s.at(f)).map(s=>s.id); // older saves got this far before anyone was counting
   f.vol=typeof o.vol==="number"?Math.min(1,f.vol):o.snd===false?0:.7; // older saves only had sound on or off
   f.loud=Math.min(1,num(o.loud,0))||f.vol||.7; // the volume to go back to after muting
-  f.big=Math.min(2,Math.floor(f.big));f.contrast=!!o.contrast;f.quick=o.quick===true;f.sky=o.sky!==false;f.debated=!!o.debated;
+  f.big=Math.min(2,Math.floor(f.big));f.contrast=!!o.contrast;f.hcSet=o.hcSet===true;f.keys=o.keys!==false;f.quick=o.quick===true;f.sky=o.sky!==false;f.debated=!!o.debated;
   f.works=f.works.map((_,i)=>Math.floor(num(o.works?.[i],0,0,3)));f.moods=f.moods.map((_,i)=>num(o.moods?.[i],REG.rest,0,100));
   f.grudges=Array.isArray(o.grudges)?o.grudges.filter(g=>typeof g==="string"&&Object.hasOwn(GRUDGES,g)).slice(-3):[];
   // ministers away: one trip each, one visitor a region. Before version 20 this was a single trip, not a list
@@ -679,15 +679,17 @@ function campaign(dt){ // the Opposition, question time, scandals and ministers 
 }
 function releaseBird(){
   if(document.querySelector(".bird"))return;
-  const b=document.createElement("button");b.className="bird";b.setAttribute("aria-label","Catch the kererū");
+  const said=`A kererū has landed. ${TOUCH?"Tap it":S.keys?"Press K":"Use its button"} to catch it.`;
+  const b=document.createElement("button"),gone=()=>{b.remove();if($("sr").textContent===said)$("sr").textContent=""};b.className="bird"; // cleared, so the next one is read out too
+  b.setAttribute("aria-label","Catch the kererū");
   b.innerHTML=`<svg viewBox="0 0 96 74" aria-hidden="true"><path d="M4 48 30 36 34 48Z" fill="#23514B"/><ellipse cx="48" cy="42" rx="25" ry="16" fill="#2F6F66"/><path d="M34 48c8 14 30 13 37-4-10 5-26 6-37 4Z" fill="#fff"/><circle cx="72" cy="31" r="10" fill="#3D7A5F"/><circle cx="75" cy="29" r="2.6" fill="#C5283D"/><path d="m81 31 9 3-9 3Z" fill="#C5283D"/><path class="wing" d="M34 36C30 14 44 4 54 2c2 14 6 26 4 36Z" fill="#6A4A6E"/><path d="M80 40h15v11H80z" fill="#FBFCF9"/><path d="m80 40 7.5 6 7.5-6" fill="none" stroke="#8C4A33" stroke-width="1.5"/></svg>`;
   b.onclick=()=>{
-    b.remove();S.birds++;S.tk++;sound("bird");
+    gone();S.birds++;S.tk++;sound("bird");
     if(Math.random()<.5){S.fever=fx().fever;if(S.birds%5===0)flash("bird");toast(`The kererū is full of fermented berries. Seven times the processing for ${Math.round(S.fever)} seconds.`)}
     else{const g=Math.max(50,baseFps()*300);earn(g);toast(`The kererū dropped a lost mailbag: ${fmt(g)} papers.`)}
     paint();
   };
-  $(phone?"game":"scene").append(b);setTimeout(()=>b.remove(),15000);
+  $(phone?"game":"scene").append(b);$("sr").textContent=said;sound("land");setTimeout(gone,15000);
 }
 
 function callElection(){
@@ -853,11 +855,13 @@ let must=false,sureAt=0;
 // forced: the only way out is a choice. o.sure: a choice in this box can't be undone. It opens on its heading, not on a button, and a choice in its
 // first 300 ms doesn't count, so a second Enter or a double click on the way in can't make it for you.
 // A box's last button is its way out, and stays at the foot of the box while a long one scrolls behind it (.wayout in style.css). o.out:false when the last button is just another choice
+const titled=()=>{const h=$("dlg").querySelector("h2");if(h){h.id=h.id||"dlgH";attr($("dlg"),"aria-labelledby",h.id)}else $("dlg").removeAttribute("aria-labelledby")}; // a screen reader calls a box by its own heading
 function show(html,cb,forced=false,o={}){
   const d=$("dlg");hush();annOpen=false;must=forced;sureAt=o.sure?Date.now():0;d.innerHTML=html;cls(d,"wide3",!!d.querySelector(".buds"));cls(d,"house",!!d.querySelector(".eve"));
+  titled();
   if(!forced&&o.out!==false&&d.lastElementChild?.matches("button.opt"))d.lastElementChild.classList.add("wayout");
   d.onclick=e=>{const b=e.target.closest("[data-x]");if(b&&!(sureAt&&e.isTrusted&&Date.now()-sureAt<=300))cb(b.dataset.x)};
-  if(!d.open){d.showModal();d.scrollTop=0}
+  if(!d.open){const on=document.activeElement;fromTray=$("tray").contains(on)||fromTray&&on===document.body;d.showModal();d.scrollTop=0}
   if(sureAt){const h=d.querySelector("h2");h.tabIndex=-1;h.focus({preventScroll:true})}
   keepStill();
 }
@@ -886,7 +890,7 @@ document.addEventListener("touchmove",e=>{
 },{passive:false});
 $("dlg").addEventListener("cancel",e=>{if(must)e.preventDefault()});
 addEventListener("keydown",e=>{if(must&&e.key==="Escape"&&$("dlg").open)e.preventDefault()},true); // browsers let a page refuse to close a box only once, then shut it anyway. Stopping the key means it never shuts, so it can't flicker
-$("dlg").addEventListener("close",()=>{if(!$("dlg").open)hush();keepStill();if(round){clearTimeout(round.timer);if(!round.deb&&round.n<3)walkOut();round=null}carryOn()});
+$("dlg").addEventListener("close",()=>{if(!$("dlg").open)hush();keepStill();if(round){clearTimeout(round.timer);if(!round.deb&&round.n<3)walkOut();round=null}carryOn();if(fromTray&&!$("dlg").open){fromTray=false;const on=document.activeElement;if(byKeys&&(on===document.body||$("dlg").contains(on)))landTray()}});
 const toasts=[],TOAST_MAX=6;let toasting=false;
 function toast(t){if(S.tut>0&&!/saves/.test(t))return; // the tour card has the floor
   if(!toasts.includes(t)){toasts.push(t);if(toasts.length>TOAST_MAX)toasts.shift()} // messages queue instead of replacing each other. Only a few wait, newest kept, so what's on screen is never long out of date
@@ -897,16 +901,31 @@ const boxes=(...e)=>e.filter(e=>e.getClientRects().length).map(e=>e.getBoundingC
 function placeToast(){
   const n=$("toast"),low=phone&&!side&&tab!=="home";cls(n,"low",low);
   if(!low){css(n,"bottom","auto");css(n,"top",Math.round(Math.max(5,...(phone?boxes($("mh"),$("newsbar")):boxes($("count").closest(".tally"),$("boost"))).map(r=>r.bottom+6)))+"px");return}
-  let y=Math.min(...boxes($("campN"),$("nx"),$("tabs")).map(r=>r.top));for(const r of boxes($("coach")))if(r.bottom>y-40&&r.top>innerHeight/3)y=r.top;
+  let y=Math.min(...(squat?boxes($("tabs")):boxes($("campN"),$("nx"),$("tabs"))).map(r=>r.top));for(const r of boxes($("coach")))if(r.bottom>y-40&&r.top>innerHeight/3)y=r.top;
   css(n,"top","auto");css(n,"bottom",Math.round(innerHeight-y+8)+"px");
 }
+// Each one stays for at least four seconds, and longer when there's more to read. Up to three that are waiting share a box, a line each, so a queue of six is through in about a quarter of a minute
+const toastFor=t=>Math.max(t===FORM.vote?6000:4000,4000+(t.length-60)*50);
 function nextToast(){
   if(eve){setTimeout(nextToast,500);return} // nobody would see them behind election night
-  const n=$("toast"),t=toasts.shift();toasting=!!t;
-  if(!t){n.classList.remove("show");return}
-  n.textContent=t;placeToast();n.classList.add("show");
-  setTimeout(nextToast,t===FORM.vote?6000:toasts.length?1500:2800);
+  const n=$("toast"),now=toasts.splice(0,1);toasting=!!now.length;
+  if(!toasting){n.classList.remove("show");n.removeAttribute("tabindex");return}
+  while(toasts.length&&now.length<3&&now.join().length+toasts[0].length<=160)now.push(toasts.shift());
+  if(now.length<2)n.textContent=now[0];else n.replaceChildren(...now.map(t=>{const p=document.createElement("p");p.textContent=t;return p}));
+  n.tabIndex=0;onToast=false;placeToast();n.classList.add("show");
+  setTimeout(toastDone,Math.max(...now.map(toastFor),toastFor(now.join(" "))));
 }
+function toastDone(){if(onToast||document.activeElement===$("toast"))setTimeout(toastDone,300);else nextToast()} // it also stays while the keyboard is on it, or a mouse has been moved onto it
+/* ---- where the mouse is ---- */
+// Messages and headlines wait while a mouse is on them. Browsers send a move for a mouse that hasn't gone anywhere, when the page changes under it, so only a new position counts. A mouse left lying there holds nothing up.
+// Clicks go through a message to whatever is behind it, so the mouse has to be looked for, and one that's busy stamping there isn't reading
+let onToast=false,clickedAt=-1e9,mouseAt=null;
+addEventListener("pointermove",e=>{
+  if(e.pointerType!=="mouse")return;const at=e.clientX+","+e.clientY,was=mouseAt;mouseAt=at;if(was===null||was===at)return;
+  overNews=$("newsbar").contains(e.target);if(!toasting||performance.now()-clickedAt<1500)return;
+  const r=$("toast").getBoundingClientRect();onToast=e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom;
+},{passive:true});
+addEventListener("pointerdown",()=>{clickedAt=performance.now();onToast=false},true);
 
 /* ============ drawing ============ */
 // The building, measured from a photo taken on the forecourt. Each floor is a ring: y = its height at the front, a = half its width, s = how far it curves down at the sides.
@@ -992,7 +1011,7 @@ let dug=-1;
 const PEEK=72,STAMPABLE=44; // and at larger text, the longest briefings stop short of the last STAMPABLE pixels and scroll
 function popTray(){
   let on=false,room=0;
-  if(phone&&!side){const h=e=>e.getBoundingClientRect(),s=h($("scene")),t=h(document.querySelector(".tally")),a=Math.max(58,h(document.querySelector(".acts")).height);if(!s.height)return;room=Math.floor(s.bottom-t.bottom-a-16);on=!document.body.classList.contains("welcome")&&room+$("campN").offsetHeight/* so it doesn't move for a campaign */-parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--tray"))>=PEEK}
+  if(phone&&!side&&!squat){const h=e=>e.getBoundingClientRect(),s=h($("scene")),t=h(document.querySelector(".tally")),a=Math.max(58,h(document.querySelector(".acts")).height);if(!s.height)return;room=Math.floor(s.bottom-t.bottom-a-16);on=!document.body.classList.contains("welcome")&&room+$("campN").offsetHeight/* so it doesn't move for a campaign */-parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--tray"))>=PEEK}
   cls(document.documentElement,"pop",on);css($("tray"),"maxHeight",on?room-STAMPABLE+"px":"");const at=on?"xMidYMax meet":"xMidYMid meet",v=$("hiveSvg");if(v.getAttribute("preserveAspectRatio")!==at)v.setAttribute("preserveAspectRatio",at); // it stands on the buttons, not in the middle of the sky
 }
 function ground(){ // show dug-out basements, then line the lawn and hills up with the foot of the building
@@ -1035,8 +1054,32 @@ function effect(e){
   if(e.g)return `50/50: ${effect(e.g[0])} or ${effect(e.g[1])}`;
   return [e.f?`${plus(secs(e.f))} papers`:"",e.a?`${e.a>0?"+":"\u2212"}${Math.abs(e.a)} approval`:"",e.o?`rivals ${e.o>0?"+":"\u2212"}${Math.abs(e.o)}`:"",e.m?`${e.place} ${e.m>0?"+":"\u2212"}${Math.abs(e.m)}`:"",e.v?`${e.v>0?"+":"\u2212"}${Math.round(Math.abs(e.v)*MARK.each*100)}% at the polls`:"",e.c?`${e.c>0?"+":"\u2212"}${Math.abs(e.c)} confidence`:"",e.note||""].filter(Boolean).join(", ");
 }
+/* ---- the keyboard's place ---- */
+// Answering a briefing, passing a reform or appointing a minister takes away the button that was pressed. The keyboard's place went with it, and the next Tab began again at the top of the page.
+// So a list that's about to be redrawn asks keepPlace() first, and calls what it gives back once the list is right again. You land on the same button if it still says the same thing, or on the next one after it, or on a heading when nothing is left.
+// Only when it was done with a key or a screen reader, so a mouse or a finger never makes an outline appear
+let byKeys=false,typed=false; // typed: a real keyboard has been used. The one on a phone's screen only ever types in a box
+addEventListener("keydown",e=>{if(!e.ctrlKey&&!e.metaKey&&!e.altKey)byKeys=true;if(!e.target.matches?.("input,textarea"))typed=true},true);addEventListener("pointerdown",()=>{byKeys=false},true);
+addEventListener("click",e=>{if(e.isTrusted&&!e.detail)byKeys=true},true); // a press that counts no clicks came from a key or a screen reader
+const landOn=el=>{if(!el?.getClientRects().length)return false;if(!el.matches("button"))el.tabIndex=-1;el.focus({preventScroll:true});el.scrollIntoView({block:"nearest"});return true};
+function keepPlace(box,key,heading){
+  const on=document.activeElement;if(!byKeys||on===box||!box.contains(on))return ()=>{};
+  const ids=[...box.querySelectorAll(`[data-${key}]`)].map(b=>b.dataset[key]),at=ids.indexOf(on.dataset[key]),was=on.classList.contains("in"); // in: a minister in cabinet
+  return ()=>{
+    const now=id=>box.querySelector(`[data-${key}="${id}"]:enabled`),same=now(ids[at]);
+    landOn(same&&same.classList.contains("in")===was?same:at<0?null:[...ids.slice(at+1),...ids.slice(0,at).reverse()].map(now).find(b=>b&&!b.classList.contains("in")))||landOn(heading());
+  };
+}
+const landTray=()=>landOn($("tray").querySelector("h2,p"))||landOn($("hive")); // an empty in-tray isn't drawn on a phone
+let fromTray=false; // was the box on screen opened by a key pressed in the in-tray?
+for(const id of ["tray","ups","cabs"])$(id).addEventListener("keydown",e=>{if(e.repeat&&e.key==="Enter")e.preventDefault()}); // holding Enter down mustn't press whatever comes next
+
 let trayWas="",landedAt=0; // what the in-tray says, and since when
 function tray(){
+  const on=document.activeElement,inside=byKeys&&$("tray").contains(on),was=trayWas,k=on?.dataset?.k;drawTray();
+  if(inside&&!(was&&was===trayWas&&landOn($("tray").querySelector(`[data-k="${k}"]`))))landTray(); // the same paper drawn again, or the next one
+}
+function drawTray(){
   popTray();const t=$("tray");t.classList.toggle("empty",S.brief===null);t.classList.toggle("note",!!S.scandal);
   if(S.brief===null){trayWas="";t.innerHTML="<p style='margin:0'>"+(S.scandal?`${SCANDALS[S.scandal.i].n} is in the news, and costing you approval.`:S.sulk?`${partner().n} aren't speaking to you. They'll get over it.`:"In-tray empty. Enjoy it while it lasts.")+"</p>";return}
   const B=brief();if(trayWas!==B.t+B.p){trayWas=B.t+B.p;landedAt=performance.now()}t.classList.toggle("hot",typeof S.brief==="string"&&S.brief!=="place"&&S.brief!=="ask"&&!OWN.includes(S.brief));
@@ -1113,7 +1156,8 @@ function showNew(){ // wait for a pause in hiring, so a button never moves from 
 const tabs=[...document.querySelectorAll("[data-tab]")],subs=[...document.querySelectorAll("[data-sub]")];
 let dealFor=-1,rateWas=null,perWas=0,frame=0; // each floor's rate is refreshed once a second, or at once when you hire
 function paint(){
-  frame++;reveals();paintNext();if(toasting)placeToast();if(why&&frame%10===0)paintWhy();
+  frame++;if(document.documentElement.classList.contains("hc")!==highC())looks(); // the device can change its mind, and a browser doesn't always say so to a page that keeps asking
+  reveals();paintNext();if(toasting)placeToast();if(lateNews&&!onNews())breakIn(lateNews);if(why&&frame%10===0)paintWhy();
   hid($("whyF"),!S.own.some(n=>n)||S.tut>=0);hid($("whyA"),!shown("apv")||S.tut>=0);
   const fps=speed(),x=boostX();
   const have=fmt(S.forms),papers=papersOf(have);txt($("count"),have);txt($("countL"),papers+" to spend");txt($("bal"),`${have} ${papers}`);
@@ -1169,20 +1213,20 @@ function paint(){
     const nt=nextTier(i);html(el.nm,D.n+(nt&&!dense&&innerWidth>600&&S.own[i]?` <span>reform at ${nt}</span>`:""));txt(el.ds,D.d);
     if(el.n!==S.own[i]||el.k!==n||(frame+i)%10===0)rowSays(i,n);
     if(el.pr._h!=="row"){el.pr.innerHTML="<span></span><small></small>";el.pr._h="row";el.p=[...el.pr.children]}
-    txt(el.p[0],`Hire ${GROUPED.format(n)} for ${fmt(c,true)}`);txt(el.p[1],el.gain);
+    const says=`Hire ${GROUPED.format(n)} for ${fmt(c,true)}`;txt(el.p[0],says);txt(el.p[1],el.gain);cls(el.pr,"lots",says.length>20||el.gain.length>20);cls(el.pr,"most",says.length>23); // the longest prices need smaller letters on a small phone
     dis(el.b,!ok);cls(el.b,"can",ok);
   });
   if(rows){
     if(!$("bulk").hidden&&Date.now()>=allAt){allAt=Date.now()+500;allPlan=planAll()}
-    html($("hireAll"),`Hire all${allPlan.n?` ${GROUPED.format(allPlan.n)}`:""}<small>${allPlan.n?`+${rateFmt(allPlan.gain,true)} a second`:"Not enough papers yet"}</small>`);cls($("hireAll"),"ready",allPlan.n);
+    html($("hireAll"),`Hire all${allPlan.n?` ${GROUPED.format(allPlan.n)}`:""}<small>${allPlan.n?`+${rateFmt(allPlan.gain,true)} a second`:"Not enough papers yet"}</small>`);cls($("hireAll"),"ready",allPlan.n);cls($("hireAll"),"lots",$("hireAll").lastChild.textContent.length>21);
     fit(rows);
   }
   if(tab==="ups"){
     ready.sort((a,b)=>upsOrder(a)-upsOrder(b));
     const none=ready.length?null:noReform(),sig=ready.map(u=>u.id).join()+(PHASES[phase()].off||"")+(none||"");
-    const shut=S.ch==="quo"?"quo":S.talks?"care":"";if((shut||sig)!==upsSig){upsSig=shut||sig;$("ups").innerHTML=shut==="care"?"<h2>No reforms in caretaker mode</h2><p>Sign a coalition agreement first. Your first 100 days start then.</p>":shut?"<h2>No reforms this term</h2><p>That's the challenge.</p>":ready.length?ready.map((u,k)=>`${k&&upsFor(u)===upsFor(ready[k-1])?"":`<h3 class="upg">${UPS_FOR[upsFor(u)]}</h3>`}<button class="up${upsFor(u)?"":" fl"}" data-u="${u.id}">${upsFor(u)?`<span><b>${u.n}</b>${u.d}</span>`:`<span class="lv">${LV(floorOf(u))}</span><span><b>${DEPTS[floorOf(u)].n}</b>${u.does}<i>${u.n}</i></span>`}<span class="price">Pass for ${fmt(upCost(u),true)}<small></small></span></button>`).join(""):`<h2>${none[0]}</h2><p>${none[1]}</p>`;upEls=[...$("ups").querySelectorAll(".up")];upsAt=0}
+    let place;const shut=S.ch==="quo"?"quo":S.talks?"care":"";if((shut||sig)!==upsSig){place=keepPlace($("ups"),"u",()=>$("ups").querySelector("h2,h3"));upsSig=shut||sig;$("ups").innerHTML=shut==="care"?"<h2>No reforms in caretaker mode</h2><p>Sign a coalition agreement first. Your first 100 days start then.</p>":shut?"<h2>No reforms this term</h2><p>That's the challenge.</p>":ready.length?ready.map((u,k)=>`${k&&upsFor(u)===upsFor(ready[k-1])?"":`<h3 class="upg">${UPS_FOR[upsFor(u)]}</h3>`}<button class="up${upsFor(u)?"":" fl"}" data-u="${u.id}">${upsFor(u)?`<span><b>${u.n}</b>${u.d}</span>`:`<span class="lv">${LV(floorOf(u))}</span><span><b>${DEPTS[floorOf(u)].n}</b>${u.does}<i>${u.n}</i></span>`}<span class="price">Pass for ${fmt(upCost(u),true)}<small></small></span></button>`).join(""):`<h2>${none[0]}</h2><p>${none[1]}</p>`;upEls=[...$("ups").querySelectorAll(".up")];upsAt=0}
     if(Date.now()>=upsAt){upsAt=Date.now()+1000;upEls.forEach((b,k)=>txt(b.querySelector("small"),reformGives(ready[k])));allGives=can?result({ups:[...S.ups,...able.map(u=>u.id)]}):""}
-    upEls.forEach((b,k)=>{const ok=upCost(ready[k])<=S.forms;b.disabled=!ok;b.classList.toggle("can",ok)});
+    upEls.forEach((b,k)=>{const ok=upCost(ready[k])<=S.forms;b.disabled=!ok;b.classList.toggle("can",ok)});place?.();
     dis($("passAll"),!can);txt($("passAll"),can?`Pass ${can===1?"the 1 reform":`all ${can} reforms`} you can afford${allGives?`: ${allGives}`:""}`:"No affordable reforms yet");txt($("upsNote"),`${S.ups.length} of ${UPS.length} passed this term.${phase()==="first"?` ${PHASES.first.off*100}% off for ${clock(TERM.first-S.age)} more, as it's your first 100 days.`:""}`);
   }
   if(tab==="bud")paintBudget();
@@ -1190,7 +1234,7 @@ function paint(){
     const n=slots(),sig=n+"|"+S.guest?.m+S.guest?.at+"|"+S.cab+"|"+S.subs+"|"+S.vacant+"|"+JSON.stringify(S.exp)+"|"+S.trip.map(v=>v.m+v.i);
     txt($("cabTitle"),n?`Cabinet: ${S.cab.length} of ${n} ${n===1?"seat":"seats"} filled`:"No cabinet yet");
     const nx=SLOTS.find(x=>S.seats<x);html($("cabText"),(n?"Ministers stay on through elections. They get 10% better with each election they serve through, up to 50%. Standing one down costs 5 approval and their experience, and each seat can change hands once a term."+(replacing()?" <b>Whoever you appoint next stays until the election.</b>":""):"Win your first election to appoint a minister.")+(nx&&n?` The next cabinet seat opens at ${seatsOf(nx)} in the House.`:""));
-    if(sig!==cabSig){cabSig=sig;const g=S.guest?.at!=="ask"&&guest();$("cabs").innerHTML=(g?`<div class="up in guest"><span><b>${g.n}</b>From ${partner().n}. Responsible for ${g.d}. <strong>${g.does}.</strong></span><span class="price">On loan<small>until the election</small></span></div>`:"")+MINISTERS.map(m=>{const on=S.cab.includes(m.id),stays=S.subs.includes(m.id);return `<button class="up${on?" in":S.cab.length<n?" can":""}" data-m="${m.id}" ${stays||!on&&S.cab.length>=n?"disabled":""}><span><b>${m.n}</b>${m.d}${on&&(m.fx||m.id==="auto")&&S.exp[m.id]?` <strong>${S.exp[m.id]*10}% better with experience.</strong>`:""}${here(m.id)?"":` <strong>Away in ${REGIONS[tripOf(m.id).i].n}.</strong>`}</span><span class="price">${stays?"Staying put":on?"Stand down":"Appoint"}<small>${stays?"until the election":on?"\u22125 approval":""}</small></span></button>`}).join("");cabAt=0}
+    if(sig!==cabSig){const place=keepPlace($("cabs"),"m",()=>$("cabTitle"));cabSig=sig;const g=S.guest?.at!=="ask"&&guest();$("cabs").innerHTML=(g?`<div class="up in guest"><span><b>${g.n}</b>From ${partner().n}. Responsible for ${g.d}. <strong>${g.does}.</strong></span><span class="price">On loan<small>until the election</small></span></div>`:"")+MINISTERS.map(m=>{const on=S.cab.includes(m.id),stays=S.subs.includes(m.id);return `<button class="up${on?" in":S.cab.length<n?" can":""}" data-m="${m.id}" ${stays||!on&&S.cab.length>=n?"disabled":""}><span><b>${m.n}</b>${m.d}${on&&(m.fx||m.id==="auto")&&S.exp[m.id]?` <strong>${S.exp[m.id]*10}% better with experience.</strong>`:""}${here(m.id)?"":` <strong>Away in ${REGIONS[tripOf(m.id).i].n}.</strong>`}</span><span class="price">${stays?"Staying put":on?"Stand down":"Appoint"}<small>${stays?"until the election":on?"\u22125 approval":""}</small></span></button>`}).join("");cabAt=0;place()}
     if(Date.now()>=cabAt){cabAt=Date.now()+1000;$("cabs").querySelectorAll("button.up").forEach((b,k)=>{const m=MINISTERS[k];if(!S.cab.includes(m.id))txt(b.querySelector("small"),ministerGives(m))})}
   }
   if(tab==="elect"){
@@ -1231,6 +1275,13 @@ function paint(){
   if(tab==="hon"){txt($("honTitle"),`${S.hon.length} of ${HONOURS.length} honours`);[...$("hons").children].forEach((d,i)=>d.classList.toggle("no",!S.hon.includes(i)))}
   if(tab==="rec")paintRecord(F);
   if(tab==="set")paintSettings();
+  if(frame%10===0||tab!==stopFor)scrollStop();
+}
+// Safari can't scroll a page from the keyboard unless something on it takes the focus. So when a page has nothing to press, such as Honours, the page itself does
+let stopFor="";
+function scrollStop(){
+  stopFor=tab;const n=$("p-"+tab),press=[...n.querySelectorAll("button:enabled,input,summary,a[href]")].some(e=>e.getClientRects().length);
+  if(!press)attr(n,"tabindex",0);else if(document.activeElement!==n)n.removeAttribute("tabindex");
 }
 /* ---- settings and record ---- */
 function paintRecord(F){
@@ -1243,11 +1294,14 @@ function paintRecord(F){
   html($("taleL"),TALES.map(T=>{const last=taleLast(T),met=last||S.beat?.id===T.id||S.tales.some(x=>x.id===T.id);return `<div class="hon${last?"":" no"}"><b>${met?T.n:"???"}</b><span>${last||(met?"Not over yet.":"You haven't met this one.")}</span></div>`}).join(""));
 }
 const attr=(n,k,v)=>{v=String(v);if(n.getAttribute(k)!==v)n.setAttribute(k,v)};
+// Until you touch the High contrast switch, it goes along with the device: if that asks for more contrast, you get it
+const MORE=matchMedia("(prefers-contrast:more)"),highC=()=>S.contrast||!S.hcSet&&MORE.matches;
 const SWITCHES={ // what each one says when it's on and off
-  hcB:[()=>S.contrast,"Bolder colours","Usual colours"],relB:[()=>!S.relaxed,"Answers are timed","Take your time"],
+  hcB:[highC,"Bolder colours","Usual colours"],relB:[()=>!S.relaxed,"Answers are timed","Take your time"],
   skyB:[()=>S.sky,"Rain, wind and dark","Always fine"],papB:[()=>S.paper,"Paper everywhere","A tidy office"],
   barB:[()=>S.bar,"Shows what you're working towards","You know what to do"],
-  nitB:[()=>!S.quick,"Every region, one by one","Straight to the result"]};
+  nitB:[()=>!S.quick,"Every region, one by one","Straight to the result"],
+  kbdB:[()=>S.keys,"One key does one thing","Letters do nothing"]};
 function savedText(){ // how long ago the browser last kept the game
   if(!canSave)return "This browser is blocking it. Save a copy to keep your game.";
   const s=Math.max(0,Math.round((Date.now()-savedAt)/1000)),m=Math.floor(s/60);
@@ -1260,6 +1314,7 @@ function paintSettings(){
   hid($("homeB"),APPLE!=="safari");cls($("keep"),"bad",!canSave);txt($("keepT"),canSave?"Your game is saved":"Your game isn't being saved");txt($("keepS"),savedText());
   hid($("lastB"),!lastGame);if(lastGame)txt($("lastS"),`${gameIs(lastGame.g)}. Put away ${ago(lastGame.at)}, when ${WHY[lastGame.why]}.`);
   [...$("bigB").children].forEach((b,i)=>attr(b,"aria-pressed",S.big===i));[...$("numB").children].forEach((b,i)=>attr(b,"aria-pressed",(S.num==="sci")===!!i));
+  hid($("kbdB"),TOUCH&&!typed&&S.keys); // no use on a phone, until it turns out to have a keyboard
   for(const id in SWITCHES){const [on,yes,no]=SWITCHES[id],o=on();attr($(id),"aria-checked",o);txt($(id).querySelector("small span"),o?"On. ":"Off. ");txt($(id+"D"),o?yes:no)}
 }
 // Two of the tabs hold several sections. `tab` is always the section on screen
@@ -1270,10 +1325,11 @@ const subsOf=g=>GROUPS[g].filter(t=>!$("t-"+t).hidden);
 function setTab(t){
   if(t==="home"&&!phone)return; // a computer shows the Beehive all the time
   if(GROUPS[t]){const on=subsOf(t);t=on.find(x=>$(x+"N")?.matches(".dot:not([hidden])"))||(on.includes(lastSub[t])?lastSub[t]:on[0])||"hire"} // go where something is waiting, or back to where you were
+  if(squat&&t!==tab)$("game").scrollTop=0; // here the pages share one scroll
   tab=t;const g=mainOf(t);if(g!==t)lastSub[g]=t;
   tabs.forEach(b=>{const on=b.dataset.tab===g;b.setAttribute("aria-selected",on);b.tabIndex=on?0:-1});
   subs.forEach(b=>{const on=b.dataset.sub===t;b.classList.toggle("away",mainOf(b.dataset.sub)!==g);b.setAttribute("aria-selected",on);b.tabIndex=on?0:-1});
-  $("subs").hidden=g===t;$("game").classList.toggle("at-home",t==="home");PANES.forEach(k=>$("p-"+k).hidden=k!==t);if(t==="set")save();paint(); // so what Settings says about saving is true
+  if(g!==t)attr($("subs"),"aria-label",g==="gov"?"Government":"Progress");$("subs").hidden=g===t;$("game").classList.toggle("at-home",t==="home");PANES.forEach(k=>$("p-"+k).hidden=k!==t);if(t==="set")save();paint(); // so what Settings says about saving is true
 }
 function setBulk(n){bulk=n;document.querySelectorAll("#bulk [data-n]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.n===String(n)));paint()}
 function paintTerm(){ // where you are in the term
@@ -1281,7 +1337,7 @@ function paintTerm(){ // where you are in the term
   const ph=phase(),at=Math.max(0,["first","gov","camp","poll"].indexOf(ph)),fill=[S.age/TERM.first,(S.age-TERM.first)/(TERM.call-TERM.first),S.camp===null?0:1-S.camp/TERM.camp];
   const left=ph==="care"?dropped()<HUNG.drops?clock(HUNG.every-S.talks.t%HUNG.every):"":ph==="first"?clock(TERM.first-S.age):ph==="camp"?clock(S.camp):ph==="gov"&&!canCall()?clock(TERM.call-S.age):"";
   [...$("term").children].forEach((e,i)=>{
-    const p=PHASES[[ph==="care"?"care":"first","gov",at===3?"poll":"camp"][i]],now=i===Math.min(at,2);cls(e,"now",now);
+    const p=PHASES[[ph==="care"?"care":"first","gov",at===3?"poll":"camp"][i]],now=i===Math.min(at,2);cls(e,"now",now);if(now)attr(e,"aria-current","step");else e.removeAttribute("aria-current");
     css(e.firstElementChild,"transform",`scaleX(${i<Math.min(at,2)?1:i>at?0:Math.min(1,Math.max(0,fill[i])).toFixed(2)})`);
     txt(e.lastElementChild,(phone||S.big?p.s:p.n)+(now&&left?` ${left}`:""));
   });
@@ -1298,8 +1354,12 @@ function breaking(){ // an incident nobody planned, with a small effect
 function flash(k,R=""){const l=FLASH[k];strip(l[Math.floor(Math.random()*l.length)].replace("{R}",R)+".")} // news of something you did
 function strip(t){
   if(S.tut>=0||document.hidden)return;
-  flashT=Date.now()+13000;$("newsbar").classList.add("breaking");txt($("newsTag"),"Breaking");const n=$("news");n.textContent=t;n.style.opacity=1;$("sr").textContent="Breaking news: "+t;
+  $("sr").textContent="Breaking news: "+t;if(onNews())lateNews=t;else breakIn(t);
 }
+function breakIn(t){lateNews=null;flashT=Date.now()+13000;$("newsbar").classList.add("breaking");txt($("newsTag"),"Breaking");const n=$("news");n.textContent=t;n.style.opacity=1}
+// A headline stays while the keyboard is on it, or a mouse has been moved onto it, so there's time to read it. Breaking news that turns up meanwhile waits, and is next
+let lateNews=null,overNews=false; // see "where the mouse is"
+const onNews=()=>overNews&&$("newsbar").matches(":hover")||$("newsbar").matches(":focus-visible");
 let firstNews=false;
 // This week's headlines, inspired by the real news. They're in a file beside the game, so they can change without a release. Without it, players get the usual news.
 // Each one starts on the Monday in `since`, and stops after PRESS.days if nobody has taken it out by then. The file's `rested` list is never read here
@@ -1311,7 +1371,7 @@ async function readWeek(){
     week=on.filter(w=>typeof w?.t==="string"&&w.t.length<=PRESS.long&&typeof w.since==="string").slice(0,PRESS.max)}catch{}
 }
 function news(){
-  if(Date.now()<flashT)return;$("newsbar").classList.remove("breaking");txt($("newsTag"),"News");
+  if(Date.now()<flashT||onNews())return;$("newsbar").classList.remove("breaking");txt($("newsTag"),"News");
   const pool=(Math.random()<.5?QUOTES:NEWS).filter(n=>n[0](S)).flatMap((n,i)=>n[1]).filter(x=>x!==lastNews),early=S.all<100?NEWS[0][1].filter(x=>x!==lastNews):pool;
   const now=S.all<100||S.tut>=0||Math.random()<.5?[]:[...thisWeek(),...TOPICAL.filter(n=>n[0](S)).flatMap(n=>n[1])].filter(x=>!printed.includes(x)),list=now.length?now:early;
   lastNews=list[Math.floor(Math.random()*list.length)];if(now.length){printed.push(lastNews);if(printed.length>12)printed.shift()}
@@ -1378,7 +1438,8 @@ function nextUp(){
 }
 let nxNow=null,nxAt=0;
 // Once you're on the right page with the thing itself in view, the bar has nowhere to take you. Then it's a label, and nothing about it says press me
-const inView=el=>{const r=el.getBoundingClientRect(),box=phone&&el.closest(".pane")?.getBoundingClientRect();return box?r.top>=box.top-1&&r.bottom<=box.bottom+1:phone||r.top>=130&&r.bottom<=innerHeight-80};
+const sight=()=>({top:Math.max(0,$("mh").getBoundingClientRect().bottom),bottom:$("tabs").getBoundingClientRect().top}); // what you can see of a squat page
+const inView=el=>{const r=el.getBoundingClientRect(),box=squat?el.closest(".scene,.lobby")&&sight():phone&&el.closest(".pane")?.getBoundingClientRect();return box?r.top>=box.top-1&&r.bottom<=box.bottom+1:phone||r.top>=130&&r.bottom<=innerHeight-80};
 const nextGoes=q=>{if(q.tab!==tab&&(phone||q.tab!=="home")||q.on&&!q.on())return true;const el=q.at();return !!el&&!inView(el)};
 function paintNext(){
   const hide=!guided()||(S.tut>=0&&S.tut<TOUR.length-1)||!phone&&$("dlg").open;
@@ -1397,7 +1458,7 @@ function goNext(){
   el.classList.remove("wave");void el.offsetWidth;el.classList.add("wave");
 }
 
-let phone=false,side=false; // see shape()
+let phone=false,side=false,squat=false; // see shape()
 let tourAt=null,tourEl=null,ready=false,tip=null,tipGap=0;
 function endTour(skipped){if(!replay&&S.clicks&&S.terms===1)firstNews=true;const knows=skipped&&S.tut===0;if(knows){S.guide=0;S.bar=false;booted=false}S.tut=-1;tourAt=null;tipGap=Date.now()+4000;save();paint();tour();if(skipped)toast(knows?"Good to have you back. The tour is in Settings if you want it.":"Tour skipped. You can replay it from Settings.")}
 // On a phone the welcome is two screens, then three steps: stamp, hire, and what the Next bar is for. It introduces reforms itself
@@ -1438,7 +1499,7 @@ function tour(){
   dusk(S.tut===0&&!(phone?naming:tab==="set"));
   if(!c){hid(card,true);hid(ring,true);css($("scene"),"--card","");return}
   const on=S.tut>=0;card.hidden=false;
-  txt($("coT"),typeof c.t==="function"?c.t():c.t);$("coName").hidden=S.tut!==0;txt($("coP"),typeof c.p==="function"?c.p():c.p);
+  txt($("coT"),typeof c.t==="function"?c.t():c.t);attr($("coT"),"aria-level",S.tut===0?1:2);$("coName").hidden=S.tut!==0;txt($("coP"),typeof c.p==="function"?c.p():c.p);
   txt($("coN"),on&&S.tut?`${S.tut} of ${TOUR.length-1}`:"");
   $("coGo").hidden=on&&!ready;txt($("coGo"),c.go||(on?"Next":"Got it"));
   $("coSkip").hidden=!on||S.tut===TOUR.length-1;txt($("coSkip"),c.skip||"Skip tour");
@@ -1458,7 +1519,7 @@ document.addEventListener("click",e=>{if(e.isTrusted&&Date.now()<justMoved){e.st
 // On a phone the card sits just above the tabs, or higher if that would cover what it points at. Sideways, it takes the half you aren't using. Nothing scrolls or slides
 function placeCard(el,dim){
   const card=$("coach"),ring=$("ring"),W=innerWidth,H=innerHeight,m=8,top=$("mh").getBoundingClientRect().bottom,foot=$("tabs").getBoundingClientRect();css(card,"right","");css(card,"bottom","");
-  const pane=el?.closest(".pane");if(el!==tourEl){tourEl=el;if(pane){const r=el.getBoundingClientRect(),q=pane.getBoundingClientRect();if(r.top<q.top||r.bottom>q.top+q.height*.5)pane.scrollTop+=r.top-q.top-14}}
+  const pane=el?.closest(".pane");if(el!==tourEl){tourEl=el;if(squat){if(el?.closest(".scene,.lobby"))$("game").scrollTop+=el.getBoundingClientRect().top-top-8}else if(pane){const r=el.getBoundingClientRect(),q=pane.getBoundingClientRect();if(r.top<q.top||r.bottom>q.top+q.height*.5)pane.scrollTop+=r.top-q.top-14}}
   const b=el&&el.getBoundingClientRect();ring.hidden=!b&&!dim;cls(ring,"dim",dim);cls(ring,"arrow",b&&b.top>44&&!el.closest("#tabs,#mh"));
   const pad=b&&el.closest("#tabs,#mh")?0:4,q=b?{l:Math.max(3,b.left-pad),t:Math.max(3,b.top-pad),r:Math.min(W-3,b.right+pad),b:Math.min(H-3,b.bottom+pad)}:{l:W/2,t:H/2,r:W/2,b:H/2};
   css(ring,"left",q.l+"px");css(ring,"top",q.t+"px");css(ring,"width",q.r-q.l+"px");css(ring,"height",q.b-q.t+"px");
@@ -1467,6 +1528,7 @@ function placeCard(el,dim){
     css(card,"width",w+"px");css(card,"left",x+"px");css(card,"top",Math.max(m,H-card.offsetHeight-m)+"px");return;
   }
   const w=Math.min(W-2*m,520);css(card,"width",w+"px");css(card,"left",(W-w)/2+"px");const h=card.offsetHeight;let y=foot.top-h-m;
+  if(squat){css(card,"top",Math.round(el?.closest("#tabs")?y:H-h-m)+"px");return} // over the tabs, unless that's what it points at, so there's room above it for the thing itself
   css($("scene"),"--card",dim&&tab==="home"?h+m+"px":""); // the building makes room for it
   if(b&&b.top<foot.top&&b.bottom+20>y&&b.top<y+h&&!el.closest("#hiveSvg")){cls(ring,"arrow",false);const over=b.top-h-26;y=over>=m?over:Math.max(m,Math.min(top+m,b.top-h-6))}
   css(card,"top",Math.round(y)+"px");
@@ -1557,7 +1619,7 @@ function backNote(){
   show(`<h2>Back from the bach</h2><p>While you were away the public service kept going at ${Math.round(at*100)}% speed and processed <b class="haul">${fmt(g)} papers.</b></p>
    ${list.length?`<h3>On your desk</h3>${list.map((q,i)=>`<button class="opt lead" data-x="${i}">${$("t-"+mainOf(q.tab)).querySelector("svg").outerHTML}<span><b>${q.t}</b>${q.n}</span></button>`).join("")}`:""}<button class="opt${list.length?" later":""}" data-x="ok"><b>Back to work</b></button>`,x=>{
     $("dlg").close();const q=list[x];if(!q)return;setTab(q.tab);const e=q.at();if(!e)return; // it shows you where. Doing it is up to you
-    glide(e,"center");e.classList.remove("wave");void e.offsetWidth;e.classList.add("wave");
+    glide(e,"center");e.classList.remove("wave");void e.offsetWidth;e.classList.add("wave");if(byKeys)landOn(e); // and the keyboard's place comes too
   });
   $("dlg").querySelector("[data-x=ok]").focus({preventScroll:true});
 }
@@ -1707,7 +1769,7 @@ function panel(body,buttons,act){
   show(`<div class="why-in"></div>${buttons}<button class="opt" data-x="ok"><b>Back to the game</b></button>`,x=>{if(x==="ok")$("dlg").close();else act(x)});
   why=body;paintWhy();$("dlg").scrollTop=0;$("dlg").querySelector("[data-x=ok]").focus({preventScroll:true});
 }
-function paintWhy(){const n=why&&$("dlg").open&&$("dlg").querySelector(".why-in");if(n){html(n,why()); // another box may have just taken its place
+function paintWhy(){const n=why&&$("dlg").open&&$("dlg").querySelector(".why-in");if(n){html(n,why());titled(); // another box may have just taken its place
   const b=$("dlg").querySelector("[data-x=ann] span");if(b)txt(b,annReady())}}
 $("dlg").addEventListener("close",()=>{if($("dlg").open)return;why=null;annOpen=false}); // it says so a moment later, and another box may be open by then
 function formSteps(){ // from staff alone to the full rate, one thing at a time, so the steps always multiply out exactly
@@ -1810,12 +1872,13 @@ for(const ev of ["pointerup","pointercancel","blur"])addEventListener(ev,()=>{cl
 hold($("hive"),stamp,180);
 $("hive").addEventListener("click",e=>{if(!held||!e.detail)stamp(e)});
 // after a mouse click, let go of the button so Space goes back to stamping
-document.addEventListener("click",e=>{if(e.detail&&!$("dlg").open)e.target.closest("button,summary,a")?.blur()});
+document.addEventListener("click",e=>{if(e.detail&&!$("dlg").open)e.target.closest("button,summary,a,#newsbar")?.blur()});
 const KEYS=[["Space","Stamp a paper (or hold the mouse down)"],["1 to 9, 0","Hire on levels 1 to 10"],["Shift + 1 to 4","Hire in basements B1 to B4"],["M","Change how many you hire at once"],["H","Hire all: the best hires you can afford"],["R","Pass every reform you can afford"],["F","See where your papers come from"],["W","See why approval is moving"],["A","Choose something to announce, then 1 to 3"],["N","Announce it at the press conference, straight away"],["B","Pick a Budget, once a term"],["U","Go into urgency"],["Z and X","Answer a briefing, left or right"],["K","Catch the kererū"],["T","Take question time, when it's in the in-tray"],["G","Go to the regions"],["Q and E","Previous and next tab"],["?","Show this list"]];
 const keyList=()=>`<dl class="keys">${KEYS.map(k=>`<dt>${k[0]}</dt><dd>${k[1]}</dd>`).join("")}</dl>`;
-const help=()=>show(`<h2>Keyboard shortcuts</h2>${keyList()}<button class="opt" data-x="ok"><b>Close</b></button>`,()=>$("dlg").close());
+const help=()=>S.keys?show(`<h2>Keyboard shortcuts</h2>${keyList()}<button class="opt" data-x="ok"><b>Close</b></button>`,()=>$("dlg").close()):
+  show(`<h2>Keyboard shortcuts</h2><p>These are off. Tab, Enter, Space and Escape still work.</p><button class="opt" data-x="on"><b>Turn them on</b></button><button class="opt later" data-x="ok"><b>Close</b></button>`,x=>{if(x==="on"){S.keys=true;save();paint();help()}else $("dlg").close()});
 document.addEventListener("keydown",e=>{
-  if(annOpen&&$("dlg").open&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&/^[1-3]$/.test(e.key)){$("dlg").querySelectorAll(".topic")[e.key-1]?.click();return}
+  if(S.keys&&annOpen&&$("dlg").open&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&/^[1-3]$/.test(e.key)){$("dlg").querySelectorAll(".topic")[e.key-1]?.click();return}
   if(e.ctrlKey||e.metaKey||e.altKey||$("dlg").open||e.target.matches("textarea,input"))return;
   if(S.tut===0&&!$("coach").hidden){ // the welcome covers the game as a box does, so the game's keys wait. Escape isn't an answer to it: only its two buttons are
     if(e.key===" "&&!e.target.closest("button,summary"))e.preventDefault();
@@ -1824,12 +1887,13 @@ document.addEventListener("keydown",e=>{
   }
   if(e.key===" "){if(e.target.closest("button,summary"))return;e.preventDefault();if(!e.repeat)stamp(e);return}
   const d=/^Digit(\d)$/.exec(e.code);
-  if(d){const n=+d[1];if(e.shiftKey){if(n>=1&&n<=4)hire(9+n)}else hire(n?n-1:9);return}
+  if(d&&S.keys){const n=+d[1];if(e.shiftKey){if(n>=1&&n<=4)hire(9+n)}else hire(n?n-1:9);return}
   if(e.repeat)return;
   if(!$("coach").hidden){
     if(e.key==="Escape"){S.tut>=0?endTour(true):closeTip();return}
     if(e.key==="Enter"&&!$("coGo").hidden&&!e.target.closest("button")){$("coGo").click();return}
   }
+  if(!S.keys)return; // everything below is a shortcut. What's above works with them off too, apart from the numbers
   const go=k=>{const i=tabs.findIndex(b=>b.dataset.tab===mainOf(tab));for(let n=1;n<tabs.length;n++){const b=tabs[(i+k*n+tabs.length*n)%tabs.length];if(!b.hidden){setTab(b.dataset.tab);break}}};
   const f={m:()=>{if(!shown("bulk"))return;const b=[...document.querySelectorAll("#bulk [data-n]")],i=b.findIndex(x=>x.dataset.n===String(bulk));b[(i+1)%b.length].click()},
     r:()=>shown("ups")&&earned()&&passAll(),h:()=>shown("bulk")&&earned()&&hireAll(),f:whyForms,w:whyApv,b:pickBudget,a:annMenu,n:()=>shown("desk")&&announce(),u:()=>shown("urg")&&urgency(),z:()=>answer(0),x:()=>answer(1),k:()=>document.querySelector(".bird")?.click(),t:()=>S.brief==="ask"&&answer(0),g:()=>regOn()&&setTab("reg"),q:()=>go(-1),e:()=>go(1),"?":help}[e.key.toLowerCase()];
@@ -1848,11 +1912,11 @@ $("tray").onclick=e=>{const b=e.target.closest("[data-k]");if(b&&(meant||!e.deta
 $("ups").onclick=e=>{const b=e.target.closest("[data-u]");if(b)reform(b.dataset.u)};
 $("bulk").onclick=e=>{const b=e.target.closest("[data-n]");if(b)setBulk(+b.dataset.n||b.dataset.n)};$("hireAll").onclick=hireAll;
 [tabs,subs].forEach(set=>set.forEach((b,i)=>{const id=b=>b.dataset.tab||b.dataset.sub,ok=b=>!b.hidden&&!b.classList.contains("away");
-  b.onclick=()=>{const t=id(b);if(phone&&mainOf(tab)===t)$("p-"+tab).scrollTo({top:0,behavior:smooth()});else setTab(t)}; // pressing the open tab goes back to its top
+  b.onclick=()=>{const t=id(b);if(phone&&mainOf(tab)===t)(squat?$("game"):$("p-"+tab)).scrollTo({top:0,behavior:smooth()});else setTab(t)}; // pressing the open tab goes back to its top
   b.onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){let j=i;do j=(j+d+set.length)%set.length;while(!ok(set[j]));setTab(id(set[j]));set[j].focus({preventScroll:true})}}}));
 $("passAll").onclick=()=>passAll();$("cabs").onclick=e=>{const b=e.target.closest("[data-m]");if(b)appoint(b.dataset.m)};
 const pickOne=(id,f)=>$(id).onclick=e=>{const b=e.target.closest("button");if(b){f([...$(id).children].indexOf(b));save();paint()}},flip=(id,f)=>$(id).onclick=()=>{f();save();paint()};
-pickOne("bigB",i=>{S.big=i;looks()});pickOne("numB",i=>S.num=i?"sci":"words");flip("hcB",()=>{S.contrast=!S.contrast;looks()});flip("skyB",()=>{S.sky=!S.sky;weather()});flip("papB",()=>S.paper=!S.paper);flip("barB",()=>S.bar=!S.bar);flip("nitB",()=>S.quick=!S.quick);
+pickOne("bigB",i=>{S.big=i;looks()});pickOne("numB",i=>S.num=i?"sci":"words");flip("hcB",()=>{S.contrast=!highC();S.hcSet=true;looks()});flip("skyB",()=>{S.sky=!S.sky;weather()});flip("papB",()=>S.paper=!S.paper);flip("barB",()=>S.bar=!S.bar);flip("nitB",()=>S.quick=!S.quick);flip("kbdB",()=>S.keys=!S.keys);
 flip("relB",()=>{S.relaxed=!S.relaxed;if(S.brief==="ask")tray()});
 $("conB").onclick=()=>trialDue()?pickTrial():convene();$("legB").onclick=()=>legacy();$("dares").onclick=e=>{const b=e.target.closest("[data-c]");if(b){S.nextCh=S.nextCh===b.dataset.c?null:b.dataset.c;save();paint()}};$("dareQ").onclick=()=>{S.ch=null;toast("Challenge dropped. No harm done.");save();paint()};$("keyB").onclick=help;$("tourB").onclick=startTour;
 const rename=e=>{S.pm=tidyName(e.target.value);save()};
@@ -1863,20 +1927,21 @@ $("pmSet").onchange=()=>toast(S.pm?`The letterhead now says ${S.pm}.`:"The lette
 $("nx").onclick=goNext;$("coGo").onclick=()=>S.tut>=0?nextStep():closeTip();$("coSkip").onclick=()=>endTour(true);
 /* ---- phones ---- */
 // Up to 900px wide, or up to 500px tall, the game is one tab at a time and the page never moves. style.css draws it from two classes, and a few parts change places here
-const PHONE=matchMedia("(max-width:900px),(max-height:500px)"),SIDE=matchMedia("(max-height:500px)");
+// The sideways layout needs the width of a phone on its side. A computer zoomed to 300% or 400% is just as short, but far narrower. That's squat: the upright layout, with everything between the top bar and the tabs scrolling together
+const PHONE=matchMedia("(max-width:900px),(max-height:500px)"),SIDE=matchMedia("(max-height:500px) and (min-width:560px)"),LOW=matchMedia("(max-height:500px)");
 let shapedW=0;
 function shape(){
-  const p=PHONE.matches,s=p&&SIDE.matches;if(shapedW&&p===phone&&s===side)return;
+  const p=PHONE.matches,s=p&&SIDE.matches,q=!s&&LOW.matches;if(shapedW&&p===phone&&s===side&&q===squat)return;
   if(shapedW===innerWidth&&TOUCH)return; // a phone that keeps its width hasn't turned: that's only the keyboard
-  shapedW=innerWidth;phone=p;side=s;const c=document.documentElement.classList;c.toggle("ph",p);c.toggle("side",s);
+  shapedW=innerWidth;phone=p;side=s;squat=q;const c=document.documentElement.classList;c.toggle("ph",p);c.toggle("side",s);c.toggle("squat",q);
   if(p){$("game").append($("campN"),$("nx"),$("tabs"));$("mhI").append($("t-prog"),$("t-set"));$("mhA").append($("apvM"));$("elTerm").append($("term"),$("day"))}
   else{$("top").append($("campN"),$("nx"),$("tabs"));$("tabs").append($("t-prog"),$("t-set"));$("mrow").prepend($("apvM"));document.querySelector(".approval").append($("term"),$("day"))}
   (s?$("p-home"):$("scene")).append(document.querySelector(".desk"));
   $("t-home").hidden=!p;css($("coach"),"width","");fitSig="";tourEl=null;
   if(!p&&tab==="home")setTab("hire");
 }
-const reshape=()=>{const was=phone+""+side;shape();if(was!==phone+""+side){paint();tour()}};
-addEventListener("resize",reshape);for(const q of [PHONE,SIDE])q.addEventListener("change",reshape); // Firefox and Safari can send "resize" before the queries above have caught up
+const reshape=()=>{const now=()=>[phone,side,squat].join(),was=now();shape();if(was!==now()){paint();tour()}};
+addEventListener("resize",reshape);for(const q of [PHONE,SIDE,LOW])q.addEventListener("change",reshape); // Firefox and Safari can send "resize" before the queries above have caught up
 for(const ev of ["resize","scroll"])addEventListener(ev,()=>{if(!$("coach").hidden)tour()},{passive:true});
 // A phone's page never scrolls, but an iPhone can leave it scrolled by the height of the clock: after it's turned and turned back, or when you come back to a game on the Home Screen.
 // It looks right, but every tap lands that far from the finger, so only something as big as the Beehive still works. This puts it back, unless it moved to make room for the keyboard or for a zoom
@@ -1892,7 +1957,7 @@ function remeasure(){
   if(!phone||document.activeElement?.matches("#pmNew,#pmSet"))return;
   if(lay!==lying()){lay=!lay;turnedAt=Date.now()}if(Date.now()-turnedAt>3000)return; // nothing has turned
   if(Date.now()-slid<150){settling.push(setTimeout(remeasure,200));return}
-  const g=$("game"),at=[...g.querySelectorAll(".pane:not([hidden]),.tray")].map(n=>[n,n.scrollTop]);
+  const g=$("game"),at=[g,...g.querySelectorAll(".pane:not([hidden]),.tray")].map(n=>[n,n.scrollTop]);
   g.classList.add("anew");g.offsetHeight;g.classList.remove("anew");for(const [n,y] of at)n.scrollTop=y;
 }
 addEventListener("scroll",()=>{slid=Date.now()},{capture:true,passive:true});
@@ -1900,7 +1965,7 @@ addEventListener("resize",()=>{settling.forEach(clearTimeout);settling=[60,350,1
 const groundWatch=new ResizeObserver(ground);groundWatch.observe($("scene"));groundWatch.observe($("hive")); // the buttons below can change height too
 $("vol").oninput=e=>{S.vol=e.target.value/100;paint()};$("vol").onchange=()=>{if(S.vol)S.loud=S.vol;sound("ribbon");save()};
 flip("spk",()=>{S.vol=S.vol?0:S.loud;sound("ribbon")});
-function looks(){const c=document.documentElement.classList;c.toggle("big1",S.big===1);c.toggle("big2",S.big===2);c.toggle("hc",S.contrast)}
+function looks(){const c=document.documentElement.classList;c.toggle("big1",S.big===1);c.toggle("big2",S.big===2);c.toggle("hc",highC())}
 function download(text,name,type="application/json"){ // name: without the date and the ending
   const u=URL.createObjectURL(new Blob([text],{type})),a=document.createElement("a"),d=new Date(),two=n=>String(n).padStart(2,"0");
   a.href=u;a.download=`${name}-${d.getFullYear()}-${two(d.getMonth()+1)}-${two(d.getDate())}.${type==="application/json"?"json":"txt"}`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);
@@ -1950,7 +2015,7 @@ $("file").onchange=async e=>{
    <button class="opt" data-x="y"><b>Open the copy</b></button><button class="opt" data-x="n"><b>Keep playing this one</b></button>`,x=>{$("dlg").close();if(x==="y"&&makeRoom("copy"))useSave(game)},false,{sure:true});
 };
 $("wipe").onclick=()=>show(`<h2>Start over?</h2>${willKeep()?`<p>You'll begin again with no seats, honours or papers. This game is kept as your last game, and Settings can bring it back.</p>${pushedOut()}<button class="opt" data-x="y"><b>Start over</b></button>`:`<p>This erases your seats, honours and papers in this browser. It can't be undone.</p><button class="opt" data-x="y"><b>Erase and start over</b></button>`}<button class="opt" data-x="n"><b>Keep my game</b></button>`,x=>{
-  $("dlg").close();if(x==="y"&&makeRoom("over")){const {vol,loud,big,contrast,sky,relaxed,paper,num,told,quick,miles}=S;S=Object.assign(fresh(),{vol,loud,big,contrast,sky,relaxed,paper,num,told,quick,miles});toasts.length=0;tourAt=tip=back=null;replay=naming=false;lights();tray();setBulk(1);setTab(phone?"home":"hire");save();toast("New government sworn in.")}},false,{sure:true});
+  $("dlg").close();if(x==="y"&&makeRoom("over")){const {vol,loud,big,contrast,hcSet,keys,sky,relaxed,paper,num,told,quick,miles}=S;S=Object.assign(fresh(),{vol,loud,big,contrast,hcSet,keys,sky,relaxed,paper,num,told,quick,miles});toasts.length=0;tourAt=tip=back=null;replay=naming=false;lights();tray();setBulk(1);setTab(phone?"home":"hire");save();toast("New government sworn in.")}},false,{sure:true});
 addEventListener("pagehide",save);document.addEventListener("visibilitychange",()=>{if(document.hidden){hidAt=Date.now();save()}else mine();tabSays()});
 
 try{localStorage.setItem(TAB,ME)}catch{}

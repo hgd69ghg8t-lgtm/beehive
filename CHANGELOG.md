@@ -11,6 +11,29 @@ Every release from version 22, newest first. "What's new" in the game shows only
 - Your legacy now has a Share button, where your browser allows one. Choose your group chat carefully.
 - Hire all and Pass all now arrive with your first election win. If you already have them, you keep them.
 
+## Version 1.6.2
+
+- The Regions map has arrows for happy and grumpy, so you don't have to judge by colour. The regions still judge you by everything.
+- The open tab has a yellow bar on a computer, as it already had on phones.
+- The outline that follows your keyboard is copper on white, so you can see it there. It was there before, in principle.
+- Empty seats have an outline, and the finished parts of the term are easier to read.
+- You can turn off the one-letter keyboard shortcuts in Settings. H will no longer hire everyone without consultation.
+- If your device asks for more contrast, the game starts in High contrast. You can still turn it off. The request was read and acted on. We're looking into how that happened.
+- The volume slider and the number of seats you hold show up in Windows' high contrast mode. Ministers had been turning one by feel and guessing the other.
+- On the smallest phones, prices and tab names are bigger, and tab names grow with the text size.
+
+## Version 1.6.1
+
+- Zoom a long way in on a computer and you can now read everything and reach every button. The numbers at the top had been sharing a seat, and election night was mostly a button.
+- With a keyboard, answering a briefing, passing a reform or appointing a minister keeps your place. It used to send you back to the top of the page to reflect.
+- Holding Enter down passes one reform, not the whole programme.
+- Screen readers now hear when a kererū lands, and so does everyone else, if the sound is on. The kererū has been asked to knock.
+- Screen readers now say what each box is about, which part of the term you're in, and what the second row of tabs is for.
+- Voice control can find both “Why?” buttons by asking “Why?”.
+- Honours and Goals can be scrolled with a keyboard in Safari. It turns out they go on for some time.
+- Headlines wait while your mouse or keyboard is on them. Breaking news can wait too.
+- Messages stay up for at least four seconds, and longer when there's more to read. When several turn up at once, they share.
+
 ## Version 1.6.0: Bring Your Own Chair
 
 - Coalition partners may now want a minister of their own in your cabinet. You can say no. They've already brought the chair.
