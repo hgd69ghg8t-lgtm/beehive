@@ -141,7 +141,7 @@ To run them again: `node tests/pacing.js`, or `node tests/habits.js` for five st
 | Where | What |
 |---|---|
 | Chromium | Every test, on every pull request |
-| Firefox and WebKit | 68 checks each, on version 1.6.1. WebKit is the engine inside Safari, but it isn't Safari |
+| Firefox and WebKit | 72 checks each, on version 1.6.2. WebKit is the engine inside Safari, but it isn't Safari |
 | A real iPhone | Versions 29 and 30, and the 1.0.0 beta on an iPhone 17 Pro, by the owner |
 | A real Android phone | Version 30, by the owner, and the 1.0.0 beta |
 | A real Mac | The 1.0.0 beta |
@@ -195,7 +195,9 @@ The browser holds four more things beside the save, each named after it: `-last`
 
 **Windows' high contrast mode** takes away background colours and shadows. Anything new that's drawn with one, such as a bar or a dot, needs a line in the `forced-colors` part of `src/style.css`.
 
-**Keyboards and screen readers.** `tests/access.js` covers them. A list that's redrawn when you press something in it loses the keyboard's place, so it needs `keepPlace()`, as Reforms and Cabinet have. Every box needs an `h2`, because that's what a screen reader calls it. A button's `aria-label` starts with the words you can see on it.
+**Keyboards and screen readers.** `tests/access.js` covers them. A list that's redrawn when you press something in it loses the keyboard's place, so it needs `keepPlace()`, as Reforms and Cabinet have. Every box needs an `h2`, because that's what a screen reader calls it. A button's `aria-label` starts with the words you can see on it. A new one-letter shortcut goes below the `S.keys` line in the key handler, so the switch in Settings turns it off.
+
+**Seeing it.** `tests/seeing.js` covers this. Never tell things apart by colour alone: the regions have arrows too. The keyboard's outline is kōwhai on green and copper on white, and needs 3 to 1 against what's behind it. `highC()` says whether High contrast is on, because until a player touches the switch it goes along with their device.
 
 **Papers a second.** `baseFps()` is the floors alone, and prices and rewards are worked out from it. `speed()` adds the Minister for Automatic Doors, and is only for showing.
 

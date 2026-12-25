@@ -10,7 +10,7 @@ const fresh=()=>({v:1,forms:0,term:0,all:0,clicks:0,own:DEPTS.map(()=>0),ups:[],
   pm:"",cab:[],promise:null,lastVow:null,kept:0,tb:0,tk:0,tu:0,tlow:100,gwins:0,seen:[],follow:null,briefAge:0,num:"words",paper:true,
   laws:[],trial:null,picks:0,done:false,conf:CONF.max,memo:[],tales:[],beat:null,past:{},spot:{},begun:0,clue:0,p1:0,fell:0,fellT:0,lostTo:null,ch:null,nextCh:null,chDone:[],dares:false,
   opp:OPP.start,termT:0,age:0,camp:null,trail:null,talks:null,deal:null,hungs:0,nextMove:240,nextAsk:200,askT:0,scandal:null,nextGaffe:420,gaffe:null,exp:{},vacant:0,subs:[],guest:null,met:[],asked:[],aces:0,weathered:0,slides:0,upsets:0,relaxed:false,
-  works:REGIONS.map(()=>0),moods:REGIONS.map(()=>REG.rest),trip:[],trips:0,place:null,debated:false,debates:0,grudges:[],incidents:0,nextNews:200,vol:.7,loud:.7,big:0,contrast:false,sky:true,
+  works:REGIONS.map(()=>0),moods:REGIONS.map(()=>REG.rest),trip:[],trips:0,place:null,debated:false,debates:0,grudges:[],incidents:0,nextNews:200,vol:.7,loud:.7,big:0,contrast:false,hcSet:false,keys:true,sky:true,
   budget:null,lastBudget:null,offer:null,budgets:0,
   best:-1,wait:0,goals:[],gsets:0,gdone:0,sweeps:0,hs:0,hr:0,tc:0,ta:0,
   quick:false,card:1,bill:null,give:null,line:null,gentle:false,told:[],miles:[],tut:0,guide:1,bar:true,gift:false,tips:[]}); // tut: tour step, or -1 when finished. guide: 1 shows things as they matter in term 1, 2 and 0 show everything, and 0 is for people who already know the game. bar: the Next bar
@@ -66,7 +66,7 @@ function clean(o){ // only accept well-formed values, so a mangled save can't br
   f.miles="miles" in o?known(MILES,o.miles):MILES.filter(s=>s.at(f)).map(s=>s.id); // older saves got this far before anyone was counting
   f.vol=typeof o.vol==="number"?Math.min(1,f.vol):o.snd===false?0:.7; // older saves only had sound on or off
   f.loud=Math.min(1,num(o.loud,0))||f.vol||.7; // the volume to go back to after muting
-  f.big=Math.min(2,Math.floor(f.big));f.contrast=!!o.contrast;f.quick=o.quick===true;f.sky=o.sky!==false;f.debated=!!o.debated;
+  f.big=Math.min(2,Math.floor(f.big));f.contrast=!!o.contrast;f.hcSet=o.hcSet===true;f.keys=o.keys!==false;f.quick=o.quick===true;f.sky=o.sky!==false;f.debated=!!o.debated;
   f.works=f.works.map((_,i)=>Math.floor(num(o.works?.[i],0,0,3)));f.moods=f.moods.map((_,i)=>num(o.moods?.[i],REG.rest,0,100));
   f.grudges=Array.isArray(o.grudges)?o.grudges.filter(g=>typeof g==="string"&&Object.hasOwn(GRUDGES,g)).slice(-3):[];
   // ministers away: one trip each, one visitor a region. Before version 20 this was a single trip, not a list
@@ -679,7 +679,7 @@ function campaign(dt){ // the Opposition, question time, scandals and ministers 
 }
 function releaseBird(){
   if(document.querySelector(".bird"))return;
-  const said=`A kererū has landed. ${TOUCH?"Tap it":"Press K"} to catch it.`;
+  const said=`A kererū has landed. ${TOUCH?"Tap it":S.keys?"Press K":"Use its button"} to catch it.`;
   const b=document.createElement("button"),gone=()=>{b.remove();if($("sr").textContent===said)$("sr").textContent=""};b.className="bird"; // cleared, so the next one is read out too
   b.setAttribute("aria-label","Catch the kererū");
   b.innerHTML=`<svg viewBox="0 0 96 74" aria-hidden="true"><path d="M4 48 30 36 34 48Z" fill="#23514B"/><ellipse cx="48" cy="42" rx="25" ry="16" fill="#2F6F66"/><path d="M34 48c8 14 30 13 37-4-10 5-26 6-37 4Z" fill="#fff"/><circle cx="72" cy="31" r="10" fill="#3D7A5F"/><circle cx="75" cy="29" r="2.6" fill="#C5283D"/><path d="m81 31 9 3-9 3Z" fill="#C5283D"/><path class="wing" d="M34 36C30 14 44 4 54 2c2 14 6 26 4 36Z" fill="#6A4A6E"/><path d="M80 40h15v11H80z" fill="#FBFCF9"/><path d="m80 40 7.5 6 7.5-6" fill="none" stroke="#8C4A33" stroke-width="1.5"/></svg>`;
@@ -1054,8 +1054,8 @@ function effect(e){
 // Answering a briefing, passing a reform or appointing a minister takes away the button that was pressed. The keyboard's place went with it, and the next Tab began again at the top of the page.
 // So a list that's about to be redrawn asks keepPlace() first, and calls what it gives back once the list is right again. You land on the same button if it still says the same thing, or on the next one after it, or on a heading when nothing is left.
 // Only when it was done with a key or a screen reader, so a mouse or a finger never makes an outline appear
-let byKeys=false;
-addEventListener("keydown",e=>{if(!e.ctrlKey&&!e.metaKey&&!e.altKey)byKeys=true},true);addEventListener("pointerdown",()=>{byKeys=false},true);
+let byKeys=false,typed=false; // typed: a real keyboard has been used. The one on a phone's screen only ever types in a box
+addEventListener("keydown",e=>{if(!e.ctrlKey&&!e.metaKey&&!e.altKey)byKeys=true;if(!e.target.matches?.("input,textarea"))typed=true},true);addEventListener("pointerdown",()=>{byKeys=false},true);
 addEventListener("click",e=>{if(e.isTrusted&&!e.detail)byKeys=true},true); // a press that counts no clicks came from a key or a screen reader
 const landOn=el=>{if(!el?.getClientRects().length)return false;if(!el.matches("button"))el.tabIndex=-1;el.focus({preventScroll:true});el.scrollIntoView({block:"nearest"});return true};
 function keepPlace(box,key,heading){
@@ -1152,7 +1152,8 @@ function showNew(){ // wait for a pause in hiring, so a button never moves from 
 const tabs=[...document.querySelectorAll("[data-tab]")],subs=[...document.querySelectorAll("[data-sub]")];
 let dealFor=-1,rateWas=null,perWas=0,frame=0; // each floor's rate is refreshed once a second, or at once when you hire
 function paint(){
-  frame++;reveals();paintNext();if(toasting)placeToast();if(lateNews&&!onNews())breakIn(lateNews);if(why&&frame%10===0)paintWhy();
+  frame++;if(document.documentElement.classList.contains("hc")!==highC())looks(); // the device can change its mind, and a browser doesn't always say so to a page that keeps asking
+  reveals();paintNext();if(toasting)placeToast();if(lateNews&&!onNews())breakIn(lateNews);if(why&&frame%10===0)paintWhy();
   hid($("whyF"),!S.own.some(n=>n)||S.tut>=0);hid($("whyA"),!shown("apv")||S.tut>=0);
   const fps=speed(),x=boostX();
   const have=fmt(S.forms),papers=papersOf(have);txt($("count"),have);txt($("countL"),papers+" to spend");txt($("bal"),`${have} ${papers}`);
@@ -1208,12 +1209,12 @@ function paint(){
     const nt=nextTier(i);html(el.nm,D.n+(nt&&!dense&&innerWidth>600&&S.own[i]?` <span>reform at ${nt}</span>`:""));txt(el.ds,D.d);
     if(el.n!==S.own[i]||el.k!==n||(frame+i)%10===0)rowSays(i,n);
     if(el.pr._h!=="row"){el.pr.innerHTML="<span></span><small></small>";el.pr._h="row";el.p=[...el.pr.children]}
-    txt(el.p[0],`Hire ${GROUPED.format(n)} for ${fmt(c,true)}`);txt(el.p[1],el.gain);
+    const says=`Hire ${GROUPED.format(n)} for ${fmt(c,true)}`;txt(el.p[0],says);txt(el.p[1],el.gain);cls(el.pr,"lots",says.length>20||el.gain.length>20);cls(el.pr,"most",says.length>23); // the longest prices need smaller letters on a small phone
     dis(el.b,!ok);cls(el.b,"can",ok);
   });
   if(rows){
     if(!$("bulk").hidden&&Date.now()>=allAt){allAt=Date.now()+500;allPlan=planAll()}
-    html($("hireAll"),`Hire all${allPlan.n?` ${GROUPED.format(allPlan.n)}`:""}<small>${allPlan.n?`+${rateFmt(allPlan.gain,true)} a second`:"Not enough papers yet"}</small>`);cls($("hireAll"),"ready",allPlan.n);
+    html($("hireAll"),`Hire all${allPlan.n?` ${GROUPED.format(allPlan.n)}`:""}<small>${allPlan.n?`+${rateFmt(allPlan.gain,true)} a second`:"Not enough papers yet"}</small>`);cls($("hireAll"),"ready",allPlan.n);cls($("hireAll"),"lots",$("hireAll").lastChild.textContent.length>21);
     fit(rows);
   }
   if(tab==="ups"){
@@ -1289,11 +1290,14 @@ function paintRecord(F){
   html($("taleL"),TALES.map(T=>{const last=taleLast(T),met=last||S.beat?.id===T.id||S.tales.some(x=>x.id===T.id);return `<div class="hon${last?"":" no"}"><b>${met?T.n:"???"}</b><span>${last||(met?"Not over yet.":"You haven't met this one.")}</span></div>`}).join(""));
 }
 const attr=(n,k,v)=>{v=String(v);if(n.getAttribute(k)!==v)n.setAttribute(k,v)};
+// Until you touch the High contrast switch, it goes along with the device: if that asks for more contrast, you get it
+const MORE=matchMedia("(prefers-contrast:more)"),highC=()=>S.contrast||!S.hcSet&&MORE.matches;
 const SWITCHES={ // what each one says when it's on and off
-  hcB:[()=>S.contrast,"Bolder colours","Usual colours"],relB:[()=>!S.relaxed,"Answers are timed","Take your time"],
+  hcB:[highC,"Bolder colours","Usual colours"],relB:[()=>!S.relaxed,"Answers are timed","Take your time"],
   skyB:[()=>S.sky,"Rain, wind and dark","Always fine"],papB:[()=>S.paper,"Paper everywhere","A tidy office"],
   barB:[()=>S.bar,"Shows what you're working towards","You know what to do"],
-  nitB:[()=>!S.quick,"Every region, one by one","Straight to the result"]};
+  nitB:[()=>!S.quick,"Every region, one by one","Straight to the result"],
+  kbdB:[()=>S.keys,"One key does one thing","Letters do nothing"]};
 function savedText(){ // how long ago the browser last kept the game
   if(!canSave)return "This browser is blocking it. Save a copy to keep your game.";
   const s=Math.max(0,Math.round((Date.now()-savedAt)/1000)),m=Math.floor(s/60);
@@ -1306,6 +1310,7 @@ function paintSettings(){
   hid($("homeB"),APPLE!=="safari");cls($("keep"),"bad",!canSave);txt($("keepT"),canSave?"Your game is saved":"Your game isn't being saved");txt($("keepS"),savedText());
   hid($("lastB"),!lastGame);if(lastGame)txt($("lastS"),`${gameIs(lastGame.g)}. Put away ${ago(lastGame.at)}, when ${WHY[lastGame.why]}.`);
   [...$("bigB").children].forEach((b,i)=>attr(b,"aria-pressed",S.big===i));[...$("numB").children].forEach((b,i)=>attr(b,"aria-pressed",(S.num==="sci")===!!i));
+  hid($("kbdB"),TOUCH&&!typed&&S.keys); // no use on a phone, until it turns out to have a keyboard
   for(const id in SWITCHES){const [on,yes,no]=SWITCHES[id],o=on();attr($(id),"aria-checked",o);txt($(id).querySelector("small span"),o?"On. ":"Off. ");txt($(id+"D"),o?yes:no)}
 }
 // Two of the tabs hold several sections. `tab` is always the section on screen
@@ -1830,9 +1835,10 @@ $("hive").addEventListener("click",e=>{if(!held||!e.detail)stamp(e)});
 document.addEventListener("click",e=>{if(e.detail&&!$("dlg").open)e.target.closest("button,summary,a,#newsbar")?.blur()});
 const KEYS=[["Space","Stamp a paper (or hold the mouse down)"],["1 to 9, 0","Hire on levels 1 to 10"],["Shift + 1 to 4","Hire in basements B1 to B4"],["M","Change how many you hire at once"],["H","Hire all: the best hires you can afford"],["R","Pass every reform you can afford"],["F","See where your papers come from"],["W","See why approval is moving"],["A","Choose something to announce, then 1 to 3"],["N","Announce it at the press conference, straight away"],["B","Pick a Budget, once a term"],["U","Go into urgency"],["Z and X","Answer a briefing, left or right"],["K","Catch the kererū"],["T","Take question time, when it's in the in-tray"],["G","Go to the regions"],["Q and E","Previous and next tab"],["?","Show this list"]];
 const keyList=()=>`<dl class="keys">${KEYS.map(k=>`<dt>${k[0]}</dt><dd>${k[1]}</dd>`).join("")}</dl>`;
-const help=()=>show(`<h2>Keyboard shortcuts</h2>${keyList()}<button class="opt" data-x="ok"><b>Close</b></button>`,()=>$("dlg").close());
+const help=()=>S.keys?show(`<h2>Keyboard shortcuts</h2>${keyList()}<button class="opt" data-x="ok"><b>Close</b></button>`,()=>$("dlg").close()):
+  show(`<h2>Keyboard shortcuts</h2><p>These are off. Tab, Enter, Space and Escape still work.</p><button class="opt" data-x="on"><b>Turn them on</b></button><button class="opt later" data-x="ok"><b>Close</b></button>`,x=>{if(x==="on"){S.keys=true;save();paint();help()}else $("dlg").close()});
 document.addEventListener("keydown",e=>{
-  if(annOpen&&$("dlg").open&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&/^[1-3]$/.test(e.key)){$("dlg").querySelectorAll(".topic")[e.key-1]?.click();return}
+  if(S.keys&&annOpen&&$("dlg").open&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&/^[1-3]$/.test(e.key)){$("dlg").querySelectorAll(".topic")[e.key-1]?.click();return}
   if(e.ctrlKey||e.metaKey||e.altKey||$("dlg").open||e.target.matches("textarea,input"))return;
   if(S.tut===0&&!$("coach").hidden){ // the welcome covers the game as a box does, so the game's keys wait. Escape isn't an answer to it: only its two buttons are
     if(e.key===" "&&!e.target.closest("button,summary"))e.preventDefault();
@@ -1841,12 +1847,13 @@ document.addEventListener("keydown",e=>{
   }
   if(e.key===" "){if(e.target.closest("button,summary"))return;e.preventDefault();if(!e.repeat)stamp(e);return}
   const d=/^Digit(\d)$/.exec(e.code);
-  if(d){const n=+d[1];if(e.shiftKey){if(n>=1&&n<=4)hire(9+n)}else hire(n?n-1:9);return}
+  if(d&&S.keys){const n=+d[1];if(e.shiftKey){if(n>=1&&n<=4)hire(9+n)}else hire(n?n-1:9);return}
   if(e.repeat)return;
   if(!$("coach").hidden){
     if(e.key==="Escape"){S.tut>=0?endTour(true):closeTip();return}
     if(e.key==="Enter"&&!$("coGo").hidden&&!e.target.closest("button")){$("coGo").click();return}
   }
+  if(!S.keys)return; // everything below is a shortcut. What's above works with them off too, apart from the numbers
   const go=k=>{const i=tabs.findIndex(b=>b.dataset.tab===mainOf(tab));for(let n=1;n<tabs.length;n++){const b=tabs[(i+k*n+tabs.length*n)%tabs.length];if(!b.hidden){setTab(b.dataset.tab);break}}};
   const f={m:()=>{if(!shown("bulk"))return;const b=[...document.querySelectorAll("#bulk [data-n]")],i=b.findIndex(x=>x.dataset.n===String(bulk));b[(i+1)%b.length].click()},
     r:()=>shown("ups")&&passAll(),h:()=>shown("bulk")&&hireAll(),f:whyForms,w:whyApv,b:pickBudget,a:annMenu,n:()=>shown("desk")&&announce(),u:()=>shown("urg")&&urgency(),z:()=>answer(0),x:()=>answer(1),k:()=>document.querySelector(".bird")?.click(),t:()=>S.brief==="ask"&&answer(0),g:()=>regOn()&&setTab("reg"),q:()=>go(-1),e:()=>go(1),"?":help}[e.key.toLowerCase()];
@@ -1869,7 +1876,7 @@ $("bulk").onclick=e=>{const b=e.target.closest("[data-n]");if(b)setBulk(+b.datas
   b.onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){let j=i;do j=(j+d+set.length)%set.length;while(!ok(set[j]));setTab(id(set[j]));set[j].focus({preventScroll:true})}}}));
 $("passAll").onclick=()=>passAll();$("cabs").onclick=e=>{const b=e.target.closest("[data-m]");if(b)appoint(b.dataset.m)};
 const pickOne=(id,f)=>$(id).onclick=e=>{const b=e.target.closest("button");if(b){f([...$(id).children].indexOf(b));save();paint()}},flip=(id,f)=>$(id).onclick=()=>{f();save();paint()};
-pickOne("bigB",i=>{S.big=i;looks()});pickOne("numB",i=>S.num=i?"sci":"words");flip("hcB",()=>{S.contrast=!S.contrast;looks()});flip("skyB",()=>{S.sky=!S.sky;weather()});flip("papB",()=>S.paper=!S.paper);flip("barB",()=>S.bar=!S.bar);flip("nitB",()=>S.quick=!S.quick);
+pickOne("bigB",i=>{S.big=i;looks()});pickOne("numB",i=>S.num=i?"sci":"words");flip("hcB",()=>{S.contrast=!highC();S.hcSet=true;looks()});flip("skyB",()=>{S.sky=!S.sky;weather()});flip("papB",()=>S.paper=!S.paper);flip("barB",()=>S.bar=!S.bar);flip("nitB",()=>S.quick=!S.quick);flip("kbdB",()=>S.keys=!S.keys);
 flip("relB",()=>{S.relaxed=!S.relaxed;if(S.brief==="ask")tray()});
 $("conB").onclick=()=>trialDue()?pickTrial():convene();$("legB").onclick=()=>legacy();$("dares").onclick=e=>{const b=e.target.closest("[data-c]");if(b){S.nextCh=S.nextCh===b.dataset.c?null:b.dataset.c;save();paint()}};$("dareQ").onclick=()=>{S.ch=null;toast("Challenge dropped. No harm done.");save();paint()};$("keyB").onclick=help;$("tourB").onclick=startTour;
 const rename=e=>{S.pm=tidyName(e.target.value);save()};
@@ -1918,7 +1925,7 @@ addEventListener("resize",()=>{settling.forEach(clearTimeout);settling=[60,350,1
 const groundWatch=new ResizeObserver(ground);groundWatch.observe($("scene"));groundWatch.observe($("hive")); // the buttons below can change height too
 $("vol").oninput=e=>{S.vol=e.target.value/100;paint()};$("vol").onchange=()=>{if(S.vol)S.loud=S.vol;sound("ribbon");save()};
 flip("spk",()=>{S.vol=S.vol?0:S.loud;sound("ribbon")});
-function looks(){const c=document.documentElement.classList;c.toggle("big1",S.big===1);c.toggle("big2",S.big===2);c.toggle("hc",S.contrast)}
+function looks(){const c=document.documentElement.classList;c.toggle("big1",S.big===1);c.toggle("big2",S.big===2);c.toggle("hc",highC())}
 function download(text,name,type="application/json"){ // name: without the date and the ending
   const u=URL.createObjectURL(new Blob([text],{type})),a=document.createElement("a"),d=new Date(),two=n=>String(n).padStart(2,"0");
   a.href=u;a.download=`${name}-${d.getFullYear()}-${two(d.getMonth()+1)}-${two(d.getDate())}.${type==="application/json"?"json":"txt"}`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);
@@ -1968,7 +1975,7 @@ $("file").onchange=async e=>{
    <button class="opt" data-x="y"><b>Open the copy</b></button><button class="opt" data-x="n"><b>Keep playing this one</b></button>`,x=>{$("dlg").close();if(x==="y"&&makeRoom("copy"))useSave(game)},false,{sure:true});
 };
 $("wipe").onclick=()=>show(`<h2>Start over?</h2>${willKeep()?`<p>You'll begin again with no seats, honours or papers. This game is kept as your last game, and Settings can bring it back.</p>${pushedOut()}<button class="opt" data-x="y"><b>Start over</b></button>`:`<p>This erases your seats, honours and papers in this browser. It can't be undone.</p><button class="opt" data-x="y"><b>Erase and start over</b></button>`}<button class="opt" data-x="n"><b>Keep my game</b></button>`,x=>{
-  $("dlg").close();if(x==="y"&&makeRoom("over")){const {vol,loud,big,contrast,sky,relaxed,paper,num,told,quick,miles}=S;S=Object.assign(fresh(),{vol,loud,big,contrast,sky,relaxed,paper,num,told,quick,miles});toasts.length=0;tourAt=tip=back=null;replay=naming=false;lights();tray();setBulk(1);setTab(phone?"home":"hire");save();toast("New government sworn in.")}},false,{sure:true});
+  $("dlg").close();if(x==="y"&&makeRoom("over")){const {vol,loud,big,contrast,hcSet,keys,sky,relaxed,paper,num,told,quick,miles}=S;S=Object.assign(fresh(),{vol,loud,big,contrast,hcSet,keys,sky,relaxed,paper,num,told,quick,miles});toasts.length=0;tourAt=tip=back=null;replay=naming=false;lights();tray();setBulk(1);setTab(phone?"home":"hire");save();toast("New government sworn in.")}},false,{sure:true});
 addEventListener("pagehide",save);document.addEventListener("visibilitychange",()=>{if(document.hidden){hidAt=Date.now();save()}else mine()});
 
 try{localStorage.setItem(TAB,ME)}catch{}

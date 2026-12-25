@@ -4,6 +4,17 @@ Every release from version 22, newest first. "What's new" in the game shows only
 
 **We've changed how we number releases.** They used to be counted, up to version 31. The release after that is 1.0.0. The first number goes up when the game plays differently, the second when there's something new, and the third for fixes.
 
+## Version 1.6.2
+
+- The Regions map has arrows for happy and grumpy, so you don't have to judge by colour. The regions still judge you by everything.
+- The open tab has a yellow bar on a computer, as it already had on phones.
+- The outline that follows your keyboard is copper on white, so you can see it there. It was there before, in principle.
+- Empty seats have an outline, and the finished parts of the term are easier to read.
+- You can turn off the one-letter keyboard shortcuts in Settings. H will no longer hire everyone without consultation.
+- If your device asks for more contrast, the game starts in High contrast. You can still turn it off. The request was read and acted on. We're looking into how that happened.
+- The volume slider and the number of seats you hold show up in Windows' high contrast mode. Ministers had been turning one by feel and guessing the other.
+- On the smallest phones, prices and tab names are bigger, and tab names grow with the text size.
+
 ## Version 1.6.1
 
 - Zoom a long way in on a computer and you can now read everything and reach every button. The numbers at the top had been sharing a seat, and election night was mostly a button.

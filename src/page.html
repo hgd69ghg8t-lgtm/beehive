@@ -115,7 +115,7 @@
     </div>
     <div class="pane" id="p-reg" role="tabpanel" aria-labelledby="t-reg" hidden>
       <h2>Regions</h2><div id="regShut"><p id="regLock"></p><p>Then you can fund projects in sixteen regions, from Northland to Southland, for bonuses you keep for good. You can send ministers to visit, too.</p></div><p id="regText" style="margin-top:4px"></p>
-      <div class="mapbox"><div class="map" id="map"></div><ul class="legend"><li class="happy">Happy, 70 and up</li><li>Content</li><li class="grumpy">Grumpy, under 40: projects close</li></ul></div>
+      <div class="mapbox"><div class="map" id="map"></div><ul class="legend"><li class="happy"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1l5 6H8v4H4V7H1z"/></svg>Happy, 70 and up</li><li>Content</li><li class="grumpy"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 11L1 5h3V1h4v4h3z"/></svg>Grumpy, under 40: projects close</li></ul></div>
       <div class="region"><div class="line"><h2 id="regName"></h2><b id="regMood"></b></div><div class="meter plain"><i id="regBar"></i></div>
         <p id="regWhat"></p><ol id="regList"></ol><button class="big" id="regFund"></button>
         <p><b id="regGives"></b></p><p>The other regions notice, and drop by 1.</p>
@@ -161,6 +161,7 @@
           <button class="pn" role="switch" id="papB" aria-labelledby="papBN" aria-describedby="papBD"><span class="w"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M9 11h6M9 15h6"/></svg></span><span><b id="papBN">Flying paper</b><small><span></span><span id="papBD"></span></small></span></button>
           <button class="pn" role="switch" id="barB" aria-labelledby="barBN" aria-describedby="barBD"><span class="w"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h14M12 6l6 6-6 6"/></svg></span><span><b id="barBN">Goal bar</b><small><span></span><span id="barBD"></span></small></span></button>
           <button class="pn" role="switch" id="nitB" aria-labelledby="nitBN" aria-describedby="nitBD"><span class="w"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18a8 8 0 0 1 16 0M8.500 18a3.500 3.500 0 0 1 7 0"/></svg></span><span><b id="nitBN">Election night</b><small><span></span><span id="nitBD"></span></small></span></button>
+          <button class="pn" role="switch" id="kbdB" aria-labelledby="kbdBN" aria-describedby="kbdBD"><span class="w"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3zM7 10h.1M12 10h.1M17 10h.1M8 14h8"/></svg></span><span><b id="kbdBN">Keyboard shortcuts</b><small><span></span><span id="kbdBD"></span></small></span></button>
         </div>
         <div class="trio"><button class="btn" id="newB">What's new</button><button class="btn" id="tourB">Replay the tour</button><button class="btn" id="keyB">Shortcuts</button></div>
         <button class="btn risk" id="wipe">Start over</button>
