@@ -8,7 +8,7 @@
 2. **The owner merges.** Claude chats can write the code, test it and open the pull request. They never merge it, and never publish a release.
 3. **Tests pass first.** Never skip or weaken a test to get a release out.
 4. **Never lose a player's save.** If a change might, it doesn't ship.
-5. **One new version at a time.** Fixes to the live game can go out while a beta is being played.
+5. **One new version at a time, and the beta gets it first.** Every release, fixes included, goes on the beta before its pull request for the live game is called ready.
 
 ## Which number goes up?
 
@@ -38,11 +38,11 @@ Versions are **major.minor.fix**. When a release fits two rows, use the higher o
 | Played on a real phone | If the bug was on phones | Yes | Yes |
 | Tests in Firefox and WebKit | If it's browser-specific | Yes | Yes |
 | Pacing simulations, before and after | No | If numbers changed | Yes |
-| Beta | No | Optional | At least 7 days |
+| On the beta before it goes live | Yes | Yes | Yes, for at least 7 days |
 | Play test with real people | No | No | At least 3, one of them new |
 | `ROADMAP.md` updated | No | Yes | Yes |
 
-**How often:** as soon as they're ready. Fixes go out once they're tested, and minor releases once the owner has played them on a real phone. There's no set wait. Major releases keep their 7 days of beta.
+**How often:** as soon as they're ready. Fixes go out once they're tested and on the beta, and minor releases once the owner has played them there on a real phone. There's no set wait. Major releases keep their 7 days of beta.
 
 ## Making a release
 
@@ -50,8 +50,9 @@ Versions are **major.minor.fix**. When a release fits two rows, use the higher o
 2. **Build it on a branch,** never on `main`.
 3. **Set the version** and write the "What's new" entry in `src/content.js`. Run `node build.js`. Add the same news to the top of `CHANGELOG.md`, in a line or two. `README.md` has only the latest release.
 4. **Open a pull request** with the version in the title, what changed, and the steps above ticked off.
-5. **Owner plays it,** then merges.
-6. **Check the live game** once it has published: it loads, shows the new version, and an existing save still opens.
+5. **Put it on the beta first.** Open a second pull request that changes only `beta/index.html`, built from the release's branch. Once it's merged, check the beta address shows the new version. Only then say the release's own pull request is ready.
+6. **Owner plays it on the beta,** then merges the release.
+7. **Check the live game** once it has published: it loads, shows the new version, and an existing save still opens.
 
 That's the whole release. GitHub Pages publishes `main`, so there are no tags or GitHub releases. Players only get the online game: there's no download to offer or keep up to date.
 
@@ -69,7 +70,7 @@ The rules for writing them are in [ROADMAP.md](ROADMAP.md#rules-that-are-easy-to
 
 ## Beta
 
-For major releases, and minor ones that feel risky.
+For every release. It's where the owner tries a release on a real phone before players get it, so nothing goes live that hasn't been there first.
 
 - It lives at `/beehive/beta/` and says **Beta** on the screen.
 - It shows "What's new" to everyone who opens it, new players included, and again each time it's updated.
