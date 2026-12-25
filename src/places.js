@@ -98,8 +98,8 @@ function localBrief(){ // pick a region, then either its own briefing or a gener
 let regSel=8,hexes=[];
 function drawMap(){
   const W=6.5,H=7*.866+1.1547;
-  $("map").innerHTML=REGIONS.map((R,i)=>`<button class="hex" data-r="${i}" style="left:${(R.x/W*100).toFixed(2)}%;top:${(R.y*.866/H*100).toFixed(2)}%"><b>${R.s}</b><span></span><em><i></i><i></i><i></i></em></button>`).join("");
-  hexes=[...$("map").children].map(b=>({b,n:b.querySelector("span"),p:[...b.querySelectorAll("i")]}));
+  $("map").innerHTML=REGIONS.map((R,i)=>`<button class="hex" data-r="${i}" style="left:${(R.x/W*100).toFixed(2)}%;top:${(R.y*.866/H*100).toFixed(2)}%"><b>${R.s}</b><span class="md"><svg viewBox="0 0 12 12" aria-hidden="true"><path/></svg><span></span></span><em><i></i><i></i><i></i></em></button>`).join("");
+  hexes=[...$("map").children].map(b=>({b,n:b.querySelector(".md span"),a:b.querySelector("path"),p:[...b.querySelectorAll("i")]}));
   $("map").onclick=e=>{const b=e.target.closest("[data-r]");if(b){regSel=+b.dataset.r;paint()}};
   $("regFund").onclick=()=>fund(regSel);
   $("regSend").onclick=e=>{const b=e.target.closest("[data-s]");if(b)sendTo(b.dataset.s,regSel)};
@@ -107,9 +107,11 @@ function drawMap(){
 function paintRegions(){
   const av=avgMood(),lift=regFx().lift;
   txt($("regText"),`Average mood ${Math.round(av)}. ${lift?`Your approval settles ${Math.abs(lift)} ${Math.abs(lift)===1?"point":"points"} ${lift>0?"higher":"lower"} because of it.`:"Cheer the regions up and your approval settles higher."} ${built()} of ${REGIONS.length*3} projects built.`);
+  const wide=hexes[0].b.getBoundingClientRect().width/[1,1.12,1.26][S.big];if(wide)css($("map"),"--hx",Math.round(wide)+"px"); // Safari measures "a share of the map" differently once text is enlarged, so the numbers go by this
   hexes.forEach((h,i)=>{
-    const m=Math.round(S.moods[i]),w=moodWord(m),c=`hex ${w}${i===regSel?" sel":""}${visitor(i)?" visit":""}`;if(h.b.className!==c)h.b.className=c;
-    txt(h.n,String(m));h.p.forEach((p,k)=>p.classList.toggle("on",k<S.works[i]));
+    const m=Math.round(S.moods[i]),w=moodWord(m),c=`hex ${w}${i===regSel?" sel":""}${m>99?" full":""}${visitor(i)?" visit":""}`;if(h.b.className!==c)h.b.className=c;
+    attr(h.a,"d",w==="happy"?ARROW.up:w==="grumpy"?ARROW.dn:"");txt(h.n,String(m)); // not by colour alone
+    h.p.forEach((p,k)=>p.classList.toggle("on",k<S.works[i]));
     const l=`${REGIONS[i].n}, mood ${m}, ${w}, ${S.works[i]} of 3 projects${visitor(i)?`, ${wt(visitor(i).m)} visiting`:""}`;if(h.b.title!==l){h.b.title=l;h.b.setAttribute("aria-label",l)}{const on=String(i===regSel);if(h.b._on!==on){h.b._on=on;h.b.setAttribute("aria-pressed",on)}}
   });
   const R=REGIONS[regSel],n=S.works[regSel],m=S.moods[regSel],c=workCost(regSel);
