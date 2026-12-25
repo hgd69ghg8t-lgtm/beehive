@@ -3,8 +3,10 @@
 // node build.js beta   writes beta/index.html, which says Beta and keeps its own saves
 const fs=require("fs"),path=require("path"),crypto=require("crypto"),at=f=>fs.readFileSync(path.join(__dirname,"src",f),"utf8");
 const put=(t,mark,v)=>{if(t.split(mark).length!==2)throw Error("Expected one "+mark);return t.replace(mark,()=>v)};
+// The game itself, in the order it has to run. These were one file, src/game.js, and joined end to end they still are: they share everything, so the order matters
+const GAME=["state.js","rules.js","staff.js","announcements.js","briefings.js","questions.js","elections.js","view.js","guide.js","game.js","panels.js","runtime.js","input.js","storage.js","start.js"];
 function page(beta=false){
-  const css=put(at("style.css"),"/*FONT*/\n",at("font.css"));let js=["content.js","places.js","tales.js","scenery.js","night.js","game.js"].map(at).join(""),html=at("page.html");
+  const css=put(at("style.css"),"/*FONT*/\n",at("font.css"));let js=["content.js","places.js","tales.js","scenery.js","night.js",...GAME].map(at).join(""),html=at("page.html");
   if(beta){
     // Each beta carries its own mark, made from everything in it. The game shows What's new again when the mark isn't the one it last saw
     const mark=crypto.createHash("sha256").update(css+html+js).digest("hex").slice(0,8);
