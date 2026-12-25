@@ -784,17 +784,19 @@ function drawLegacy(){
     let z=78,ls;const fits=()=>{ls=lines(S.pm,530,z,900);return ls.length<=2&&ls.every(l=>g.measureText(l).width<=530)};while(!fits()&&z>24)z-=2;
     say("The legacy of",60,120,34,600,"#FBFCF9");const gap=ls.length>1?z:0,top=ls.length>1?196-(78-z)*.5:228;ls.forEach((t,i)=>say(t,56,top+i*gap,z,900,"#FBFCF9"));
   }else{say("The legacy of a",60,120,34,600,"#FBFCF9");["government","of papers"].forEach((t,i)=>say(t,56,196+i*78,78,900,"#FBFCF9"))}
-  say(`${S.terms} ${S.terms===1?"term":"terms"} in office`,60,330,30,700,"#F5BE1E");
+  say(`${S.terms} ${S.terms===1?"term":"terms"} in office${S.seats?`, ${S.seats} ${S.seats===1?"seat":"seats"}`:""}`,60,330,30,700,"#F5BE1E");
   box(0,560,W,H-560,"#FBFCF9");box(0,560,W,14,"#8C4A33");
-  let y=640;headlines().forEach((t,i)=>{const sz=i?33:46,ls=lines(t,W-120,sz,i?700:900);ls.forEach(l=>{say(l,60,y,sz,i?700:900,"#10292B");y+=sz*1.16});y+=i?16:22});
-  box(0,H-250,W,250,"#1E5A49");
-  [["Papers processed",fmt(S.all)],["Clauses written",`${S.laws.length} of ${CLAUSES.length}`],["Honours",`${S.hon.length} of ${HONOURS.length}`],["Promises kept",fmt(S.kept)],["Scandals survived",fmt(S.weathered)],["Kererū caught",fmt(S.birds)]].forEach(([a,b],i)=>{const x=60+(i%3)*330,yy=H-180+Math.floor(i/3)*98;say(b,x,yy,b.length>14?31:38,900,"#FBFCF9");say(a,x,yy+32,23,600,"#CFE3D8")});
-  say("Beehive, an idle game of government. A work of satire.",W-40,H-14,18,500,"#CFE3D8","right");
+  const foot=H-306;let y=640;headlines().every((t,i)=>{const sz=i?33:46,ls=lines(t,W-120,sz,i?700:900);if(y+(ls.length-1)*sz*1.16>foot-14)return false; // no room left for this one
+    ls.forEach(l=>{say(l,60,y,sz,i?700:900,"#10292B");y+=sz*1.16});return y+=i?16:22});
+  box(0,foot,W,H-foot,"#1E5A49");
+  [["Papers processed",fmt(S.all)],["Clauses written",`${S.laws.length} of ${CLAUSES.length}`],["Honours",`${S.hon.length} of ${HONOURS.length}`],["Promises kept",fmt(S.kept)],["Scandals survived",fmt(S.weathered)],["Kererū caught",fmt(S.birds)]].forEach(([a,b],i)=>{const x=60+(i%3)*330,yy=foot+66+Math.floor(i/3)*92;say(b,x,yy,b.length>14?31:38,900,"#FBFCF9");say(a,x,yy+32,23,600,"#CFE3D8")});
+  box(0,H-84,W,84,"#10292B");say(`Play Beehive at ${VISITS.site}/beehive`,60,H-31,30,800,"#F5BE1E");say("A work of satire",W-40,H-32,22,500,"#CFE3D8","right");
   return c;
 }
-// Shares the picture through the device's own share sheet. The game isn't told where it went, and counts nothing
+// Shares the picture through the device's own share sheet. The game isn't told where it went, and counts nothing.
+// Only the picture: an iPhone given words as well sent those and left the picture behind. So the game's address is drawn on it
 const canShare=f=>{try{return !!f&&!!navigator.canShare?.({files:[f]})}catch{return false}};
-const shareLegacy=file=>navigator.share({files:[file],text:`${S.terms} ${S.terms===1?"term":"terms"} running the country, and here's the paperwork. https://${VISITS.site}/beehive/`})
+const shareLegacy=file=>navigator.share({files:[file]})
   .catch(e=>{if(e.name!=="AbortError")toast("This browser wouldn't share it. You can save it as a picture instead.")}); // AbortError: they closed the sheet
 async function legacy(next){ // next: in the last scene, where to go afterwards
   try{await Promise.all([500,700,900].map(w=>document.fonts.load(w+' 40px "Overpass Variable"',"Aaāū")))}catch{}
