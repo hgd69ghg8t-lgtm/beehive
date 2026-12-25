@@ -460,7 +460,10 @@ html:not(.ph) .toast{left:28%}
 .ph .nxm b{font-size:15.5px;line-height:1.2}.ph .nxm span{display:block;font-size:13.5px;line-height:1.2}
 .ph .campn{grid-area:camp;display:block;background:var(--kowhai);color:var(--ink);font-weight:800;font-size:14.5px;line-height:1.3;text-align:center;padding:5px 8px 2px}
 /* the Beehive tab */
-.ph .news{height:56px;min-height:0;padding:3px 12px 0;font-size:14px;line-height:1.2}.ph .news b{margin-right:9px;padding:4px 7px 2px;font-size:13px}.ph.big1 .news{height:80px}.ph.big2 .news{height:94px}
+.ph .news{height:56px;min-height:0;padding:3px 12px 0;font-size:14px;--lh:1.2;line-height:var(--lh);--lines:3}.ph .news b{margin-right:9px;padding:4px 7px 2px;font-size:13px}.ph.big1 .news{height:80px;--lines:4}.ph.big2 .news{height:94px;--lines:4}
+/* a phone's strip is a set height, so nothing moves when the news changes: --lines is how many lines it holds. A headline with more is shown a few whole lines at a time, and turns over. layNews() measures them and sets .turns, with --show, the height of the lines that are showing, and --gone, of those that have gone by */
+.ph .news span{min-width:0;overflow-wrap:anywhere} /* a word wider than a narrow strip breaks, and doesn't run out of it */
+.news.turns span{max-height:var(--show);overflow:hidden}.news.turns span::before{content:"";display:block;margin-top:calc(-1*var(--gone,0px))}
 .ph .tally{padding:0 12px}.ph .tally :is(.count,.rate){display:none}.ph .aim-line{margin-top:7px;padding:4px 12px 2px;font-size:14.5px;position:relative}.ph .aim-line::after{content:"";position:absolute;inset:-9px -12px -10px}
 .ph .boostrow{height:30px}.ph .boost{margin-top:4px;font-size:14px}
 .ph .hive{min-height:0}.ph:not(.side) .hive{min-height:112px}.ph:not(.side) .desk{flex:0 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain}.ph .beta{left:auto;right:8px;margin-top:34px;font-size:13px;padding:3px 8px 0;pointer-events:none;z-index:1}
@@ -529,18 +532,18 @@ dialog .opt.off:not(.topic){opacity:.78;cursor:not-allowed}
 .squat .first h2{font-size:22px}.squat .first :is(p,.how){font-size:16px;line-height:1.3}.squat .first .how{margin-top:10px;gap:8px}.squat .first .cofoot{padding-top:4px}.squat .first #coGo{padding:11px 20px 8px;font-size:16px}
 @media (max-width:374px){.ph.squat:is(.big1,.big2) .mh{position:relative}} /* two lines deep there, so it scrolls away too */
 /* sideways: the Beehive on the left, the open tab on the right, tabs down the edge */
-.side .game{grid-template:"head head tabs" auto "news main tabs" auto "scene main tabs" minmax(0,1fr) "camp main tabs" auto "nx main tabs" auto/minmax(0,44%) minmax(0,1fr) auto}
+.side .game{grid-template:"head head tabs" auto "scene main tabs" minmax(0,1fr) "camp main tabs" auto "nx main tabs" auto/minmax(0,44%) minmax(0,1fr) auto}
 .side .scene{grid-area:scene}.side .lobby{background:var(--leather)}
 .side .mh{padding:3px 8px 3px calc(12px + var(--l));grid-template-columns:minmax(0,1fr) minmax(0,.9fr) auto}
 .side .tabs{grid-template:repeat(5,minmax(0,1fr))/76px;padding:env(safe-area-inset-top) var(--r) var(--b) 0}.side .tabs button{min-height:44px;border-top:0;border-left:3px solid transparent;font-size:12px}.side .tabs button[aria-selected=true]{border-left-color:var(--kowhai)}
 .side .nx{margin:6px 8px calc(6px + var(--b)) calc(8px + var(--l));min-height:44px}
-/* Sideways, the headlines are a strip of their own (shape() moves it). Its height is fixed, so nothing shifts when a headline changes, and tall enough for the longest: three lines over the Beehive on a wide phone.
-   On a narrower one that column would need up to twelve, so the strip runs the whole width under the top bar instead, where two are enough */
-.side .news{grid-area:news;height:48px;font-size:13px;line-height:1.15;padding-left:calc(12px + var(--l))}.side.big1 .news{height:56px}.side.big2 .news{height:80px}
-@media (max-width:839px){.side .game{grid-template-areas:"head head tabs" "news news tabs" "scene main tabs" "camp main tabs" "nx main tabs"}.side .news{height:36px}.side.big1 .news{height:40px}.side.big2 .news{height:44px}}@media (max-width:679px){.side.big2 .news{height:60px}}
+/* Sideways, the strip is over the Beehive, in a column too narrow for a long headline on a small phone: it holds three lines at any text size, and a longer headline turns over */
+.side .news{height:48px;font-size:13px;--lh:1.15;padding-left:calc(12px + var(--l))}.side:is(.big1,.big2) .news{--lines:3}.side.big1 .news{height:56px}.side.big2 .news{height:66px}
 .side .aim-line{margin-top:4px}.side .boostrow{height:26px}.side .boost{margin-top:2px;font-size:13px}
 .side .pane{padding:10px 14px calc(14px + var(--b))}.side .subs{margin-top:8px}
 .side .desk{padding:0}.side .traybox,.side:is(.big1,.big2) .traybox{height:auto;min-height:150px}.side .tray{height:auto;min-height:150px}.side .tray.empty{min-height:0}
+/* a briefing too long to sit under the two buttons takes their place until it's answered: popTray() sets .over. Only its words scroll, behind its answers, unless those would leave no room for its heading and a line of its words (.whole) */
+.side.over .acts{display:none}.over .tray:not(.whole) .choices{position:sticky;bottom:0;background:inherit;box-shadow:0 -8px var(--paper),0 14px var(--paper)}
 .side dialog{--foot:calc(14px + env(safe-area-inset-bottom));inset:0 0 0 auto;margin:0;width:58%;max-width:none;height:100%;max-height:none;border-radius:0;padding:16px calc(20px + env(safe-area-inset-right)) var(--foot) 20px}
 .side .coach.first:not([hidden]){padding-top:16px}.side .first h2{font-size:25px}.side .first p{font-size:17px}.side .first .how{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:14px;font-size:16px}
 /* small phones */
@@ -561,7 +564,7 @@ dialog .opt.off:not(.topic){opacity:.78;cursor:not-allowed}
 .ph .pane :is(button:not(.dept),summary,a.opt,input:not([type=file])){min-height:44px}
 .ph .tabs .dot.secs{left:auto;right:2px}
 @media (max-width:345px){.ph:not(.side):not(.big1):not(.big2) #mhA b{font-size:13.5px;letter-spacing:-.02em}}
-@media (max-width:600px){.side:is(.big1,.big2) .tabs button{font-size:11px;letter-spacing:-.02em}.side .boostrow{height:0;overflow:visible;position:relative;z-index:2}.side .aim-line{margin-top:3px}.side .hive{min-height:44px}}
+@media (max-width:600px){.side:is(.big1,.big2) .tabs button{font-size:11px;letter-spacing:-.02em}.side .boostrow{height:0;overflow:visible;position:relative;z-index:2}.side.big2 .news{height:60px}.side .aim-line{margin-top:3px}.side .hive{min-height:44px}}
 @media (max-width:700px){.side.big2 :is(.deal,#p-elect table) :is(td,th){padding-left:3px;padding-right:3px;font-size:13px}.side.big2 .term b{font-size:11.5px;letter-spacing:-.03em}.side.big2 .term{gap:3px}.side.big2 .term .now{flex:1.7}}
 @media (max-width:700px){.side.big1 .deal :is(td,th):not(:first-child){padding-left:4px}}@media (max-width:345px){.ph.big2:not(.side) .deal :is(td,th):not(:first-child){padding-left:5px}.ph.big2:not(.side) dialog .deal :is(td,th){font-size:14.5px}}.ph.big2 .goals b{white-space:normal;text-align:right}
 .ph .dense .dept{padding-top:3px;padding-bottom:3px}

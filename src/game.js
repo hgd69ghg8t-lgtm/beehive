@@ -1011,12 +1011,23 @@ function lights(){ // only touch floors whose number of lit windows has changed
 let dug=-1;
 // On a phone held upright, the in-tray stands on the two buttons, over the foot of the Beehive. Is there room for a whole briefing there, with enough of the building left to stamp?
 // If not it's slim: one line, which opens the briefing in a box (openBrief). Under the buttons, where it used to go, its answers were below the edge of a small phone
-const PEEK=72,STAMPABLE=44; // and at larger text, the longest briefings stop short of the last STAMPABLE pixels and scroll
-let slim=false,drawnSlim=false;
+// Sideways, the in-tray is under the two buttons, in the page beside the Beehive. A briefing too long for what's left there takes the place of the two buttons until it's answered (.over).
+// Then only its words scroll, and the answers stay on the screen (style.css). The one exception is a briefing whose answers leave no room for its heading and a line of its words: all of that one scrolls (.whole)
+const PEEK=72,STAMPABLE=44,LINE=22; // and at larger text, the longest briefings stop short of the last STAMPABLE pixels and scroll. LINE: a line of a briefing's words, at normal text size
+let slim=false,drawnSlim=false,answersHigh=0; // answersHigh: how high the answers were when the briefing was last placed: see paint()
 function popTray(){
-  let on=false,thin=false,room=0;
-  if(phone&&!side&&!squat){const h=e=>e.getBoundingClientRect(),s=h($("scene")),t=h(document.querySelector(".tally")),a=Math.max(58,h(document.querySelector(".acts")).height);if(!s.height)return;room=Math.floor(s.bottom-t.bottom-a-16);on=!document.body.classList.contains("welcome");thin=on&&room+$("campN").offsetHeight/* so it doesn't change for a campaign */-parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--tray"))<PEEK}
-  slim=thin;cls(document.documentElement,"pop",on);cls(document.documentElement,"slim",thin);css($("tray"),"maxHeight",on&&!thin?room-STAMPABLE+"px":"");const at=on?"xMidYMax meet":"xMidYMid meet",v=$("hiveSvg");if(v.getAttribute("preserveAspectRatio")!==at)v.setAttribute("preserveAspectRatio",at); // it stands on the buttons, not in the middle of the sky
+  const t=$("tray"),top=document.documentElement,h=e=>e.getBoundingClientRect(),was=top.classList.contains("over");let on=false,thin=false,over=false,whole=false,room=0,max=0,read=0;
+  if(phone&&!side&&!squat){const s=h($("scene")),g=h(document.querySelector(".tally")),a=Math.max(58,h(document.querySelector(".acts")).height);if(!s.height)return;room=Math.floor(s.bottom-g.bottom-a-16);on=!document.body.classList.contains("welcome");thin=on&&room+$("campN").offsetHeight/* so it doesn't change for a campaign */-parseFloat(getComputedStyle(top).getPropertyValue("--tray"))<PEEK;if(on&&!thin)max=room-STAMPABLE}
+  slim=thin;cls(top,"pop",on);cls(top,"slim",thin);
+  if(side){
+    const pane=$("p-home"),c=getComputedStyle(pane);room=pane.clientHeight-parseFloat(c.paddingTop)-parseFloat(c.paddingBottom);if(pane.hidden||room<=0)return; // it can only be measured where it shows. setTab() asks again
+    cls(top,"over",false);read=t.scrollTop;t.style.maxHeight="none";over=S.brief!==null&&h(document.querySelector(".desk")).height>room+1; // measured with all the room in the world
+    if(over){max=Math.floor(room);pane.scrollTop=0;const r=h(t),a=t.querySelector(".choices"),hd=t.querySelector("h2");whole=!!a&&!!hd&&h(hd).bottom-r.top+LINE*[1,1.12,1.26][S.big]+h(a).height+r.bottom-h(a).bottom>max}
+  }
+  if(was&&!over)stampedAt=movedAt=performance.now(); // the two buttons are back, perhaps under a thumb that was answering
+  cls(top,"over",over);cls(t,"whole",whole);t.style.maxHeight=max>0?max+"px":"";if(read)t.scrollTop=read; // measuring it lost the reader's place
+  answersHigh=t.querySelector(".choices")?.offsetHeight||0;
+  const at=on?"xMidYMax meet":"xMidYMid meet",v=$("hiveSvg");if(v.getAttribute("preserveAspectRatio")!==at)v.setAttribute("preserveAspectRatio",at); // it stands on the buttons, not in the middle of the sky
 }
 function ground(){ // show dug-out basements, then line the lawn and hills up with the foot of the building
   popTray();if(slim!==drawnSlim)drawTray(); // the text size or the window has changed what there's room for
@@ -1086,10 +1097,10 @@ function tray(){
 function drawTray(){
   popTray();drawnSlim=slim;const t=$("tray");t.classList.toggle("empty",S.brief===null);t.classList.toggle("note",!!S.scandal);
   if(S.brief===null){trayWas="";shutBrief();t.innerHTML="<p style='margin:0'>"+(S.scandal?`${SCANDALS[S.scandal.i].n} is in the news, and costing you approval.`:S.sulk?`${partner().n} aren't speaking to you. They'll get over it.`:"In-tray empty. Enjoy it while it lasts.")+"</p>";return}
-  const B=brief();if(trayWas!==B.t+B.p){trayWas=B.t+B.p;landedAt=performance.now();shutBrief()}t.classList.toggle("hot",typeof S.brief==="string"&&S.brief!=="place"&&S.brief!=="ask"&&!OWN.includes(S.brief));
+  const B=brief();if(trayWas!==B.t+B.p){trayWas=B.t+B.p;landedAt=performance.now();t.scrollTop=0;shutBrief()}t.classList.toggle("hot",typeof S.brief==="string"&&S.brief!=="place"&&S.brief!=="ask"&&!OWN.includes(S.brief));
   const bell=S.brief==="ask"&&!S.relaxed?'<em class="bell"></em>':""; // counting down to question time
   t.innerHTML=slim?`<h2>${B.t}</h2><button class="slip">Open<span class="sr"> this briefing. </span>${bell}</button>`:`<h2>${B.t}${bell}</h2><p>${B.p}</p><div class="choices">${B.o.map((o,k)=>`<button data-k="${k}"${B.o.length<2?' class="wide"':""}>${o[0]}<span></span></button>`).join("")}</div>`;
-  trayEls=[...t.querySelectorAll(".choices span")];trayFx();
+  trayEls=[...t.querySelectorAll(".choices span")];trayFx();if(side)popTray(); // sideways, where it sits depends on how long it is, so it's placed once it's drawn
 }
 // The briefing in a box, for a phone whose in-tray is one line: the same words and the same answers. briefBox: which briefing it shows (as trayWas), or "" when it's shut
 let briefBox="",boxEls=[],afterBox=null; // afterBox: the answer pressed in it, to count when it has shut
@@ -1200,7 +1211,7 @@ function paint(){
   dis($("urgency"),S.urgCd>0||!!S.talks);
   txt($("urgencyT"),S.talks?"Not in caretaker mode":S.urgCd>0?`Ready in ${wait(S.urgCd)}`:`${phone&&S.big?"×3":"Triple"} for ${Math.round(F.urgLen/60)} min, −${r1(F.urgA)} approval`);
   css(URG_BAR,"transform",step200(S.urgCd/F.urgCd));
-  trayFx();
+  trayFx();if(side&&($("tray").querySelector(".choices")?.offsetHeight||0)!==answersHigh)popTray(); // an answer's small print has changed, and taken or given back a line
   txt($("day"),oppOn()?`${RIVAL} are on ${Math.round(S.opp)}%. ${lead()>=0?"You lead":"You trail"} by ${Math.abs(Math.round(S.apv)-Math.round(S.opp))}.${lineNow()?` ${lineNow().n.replace("The Other Leader","Their leader")}.`:""}`:"");
   const cf=confShown();hid($("conf"),!cf);if(cf){$("conf").querySelectorAll("i").forEach((e,k)=>cls(e,"on",k<S.conf));txt($("confS"),` ${confOf(S.conf)}. `)}
   const on=oppOn();$("oppMark").hidden=!on;if(on)css($("oppMark"),"left",Math.round(S.opp)+"%");
@@ -1346,7 +1357,7 @@ function setTab(t){
   tab=t;const g=mainOf(t);if(g!==t)lastSub[g]=t;
   tabs.forEach(b=>{const on=b.dataset.tab===g;b.setAttribute("aria-selected",on);b.tabIndex=on?0:-1});
   subs.forEach(b=>{const on=b.dataset.sub===t;b.classList.toggle("away",mainOf(b.dataset.sub)!==g);b.setAttribute("aria-selected",on);b.tabIndex=on?0:-1});
-  if(g!==t)attr($("subs"),"aria-label",g==="gov"?"Government":"Progress");$("subs").hidden=g===t;$("game").classList.toggle("at-home",t==="home");PANES.forEach(k=>$("p-"+k).hidden=k!==t);if(t==="set")save();paint(); // so what Settings says about saving is true
+  if(g!==t)attr($("subs"),"aria-label",g==="gov"?"Government":"Progress");$("subs").hidden=g===t;$("game").classList.toggle("at-home",t==="home");PANES.forEach(k=>$("p-"+k).hidden=k!==t);if(t==="home")popTray();if(t==="set")save();paint(); // so what Settings says about saving is true
 }
 function setBulk(n){bulk=n;document.querySelectorAll("#bulk [data-n]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.n===String(n)));paint()}
 function paintTerm(){ // where you are in the term
@@ -1373,7 +1384,27 @@ function strip(t){
   if(S.tut>=0||document.hidden)return;
   $("sr").textContent="Breaking news: "+t;if(onNews())lateNews=t;else breakIn(t);
 }
-function breakIn(t){lateNews=null;flashT=Date.now()+13000;$("newsbar").classList.add("breaking");txt($("newsTag"),"Breaking");const n=$("news");n.textContent=t;n.style.opacity=1}
+function breakIn(t){lateNews=null;$("newsbar").classList.add("breaking");txt($("newsTag"),"Breaking");flashT=Date.now()+Math.max(13000,headline(t,12500)+500)}
+// A phone's strip holds three or four lines, and a small one on its side hasn't the width for much on each. A headline with more lines than that is shown a few whole lines at a time, and turns over until the next one comes: no line is ever cut in half.
+// All its words stay in the page, for a screen reader and for whoever looks it up, and style.css does the hiding. headline() says how long it needs to be read through once
+const PAGE=4000;let turns=null; // turns: how many lines are on each page (per), how high a line is (px), which page is showing (i), when it turns (at) and when the next one fades in (swap)
+function headline(t,time=10500){const n=$("news");n.textContent=t;n.style.opacity=1;return layNews(time)}
+function layNews(time=10500){
+  const n=$("news"),bar=$("newsbar"),high=e=>e.getBoundingClientRect().height;turns=null;n.style.removeProperty("--gone");n.style.removeProperty("--show");bar.classList.remove("turns");
+  const hold=phone&&!squat?+getComputedStyle(n).getPropertyValue("--lines"):0;if(!hold||!n.firstChild)return 0;
+  const g=document.createRange();g.selectNodeContents(n);let lines=0,last=-1e9;for(const r of [...g.getClientRects()].filter(r=>r.width).sort((a,b)=>a.top-b.top))if(r.top-last>r.height/2){lines++;last=r.top} // a letter the font hasn't got sits a pixel or two off its line, and isn't a line of its own
+  const all=high(n);if(lines<2||!all)return 0;
+  // every line is measured, not worked out from the style sheet: browsers don't agree on how high a line of 14.95 pixels is, nor on how a larger text size is measured
+  const line=all/lines,s=getComputedStyle(bar),room=high(bar)-parseFloat(s.paddingTop)-parseFloat(s.paddingBottom),fit=Math.max(1,Math.min(hold,Math.floor((room+1)/line))),pages=Math.ceil(lines/fit);if(pages<2)return 0;
+  bar.classList.add("turns");n.style.setProperty("--show","10px");const px=line*10/high(n),per=Array.from({length:pages},(_,i)=>Math.floor(lines/pages)+(i<lines%pages)),ms=Math.max(PAGE,time/pages); // px: a line, in the pixels the style sheet counts in
+  turns={per,px,i:0,ms,at:Date.now()+ms,swap:0};showPage();return pages*ms;
+}
+function showPage(){const t=turns,n=$("news");n.style.setProperty("--gone",t.per.slice(0,t.i).reduce((a,x)=>a+x,0)*t.px+"px");n.style.setProperty("--show",t.per[t.i]*t.px+"px")}
+function turnNews(){
+  const t=turns,now=Date.now(),n=$("news");if(!t)return;
+  if(t.swap){if(now<t.swap)return;t.swap=0;t.i=(t.i+1)%t.per.length;showPage();n.style.opacity=1;t.at=now+t.ms}
+  else if(now>=t.at){n.style.opacity=0;t.swap=now+350}
+}
 // A headline stays while the keyboard is on it, or a mouse has been moved onto it, so there's time to read it. Breaking news that turns up meanwhile waits, and is next
 let lateNews=null,overNews=false; // see "where the mouse is"
 const onNews=()=>overNews&&$("newsbar").matches(":hover")||$("newsbar").matches(":focus-visible");
@@ -1393,7 +1424,7 @@ function news(){
   const now=S.all<100||S.tut>=0||Math.random()<.5?[]:[...thisWeek(),...TOPICAL.filter(n=>n[0](S)).flatMap(n=>n[1])].filter(x=>!printed.includes(x)),list=now.length?now:early;
   lastNews=list[Math.floor(Math.random()*list.length)];if(now.length){printed.push(lastNews);if(printed.length>12)printed.shift()}
   if(firstNews&&S.tut<0){firstNews=false;lastNews=FIRST_NEWS}
-  const n=$("news");n.style.opacity=0;setTimeout(()=>{if(Date.now()<flashT)return;n.textContent=lastNews.replace("{PM}",()=>pmOr("Prime Minister"));n.style.opacity=1},350);
+  const n=$("news");turns=null;n.style.opacity=0;setTimeout(()=>{if(Date.now()<flashT)return;const long=headline(lastNews.replace("{PM}",()=>pmOr("Prime Minister")));if(long>10500)flashT=Date.now()+long},350); // one with three pages or more stays until it's been read through
 }
 
 /* ============ help for new players ============ */
@@ -1918,8 +1949,8 @@ document.addEventListener("keydown",e=>{
 });
 $("hive").addEventListener("keydown",e=>{if(e.repeat&&(e.key==="Enter"||e.key===" "))e.preventDefault()});
 $("budB").onclick=pickBudget;$("aim").onclick=()=>$("t-elect").click();$("mhP").onclick=()=>{if(S.tut<0)whyForms()};$("mhA").onclick=()=>{if(S.tut<0)whyApv()};$("whyF").onclick=whyForms;$("whyA").onclick=whyApv;$("announce").onclick=e=>{if(sure||!e.detail)annMenu()};$("urgency").onclick=e=>{if(sure||!e.detail)urgency()};$("callEl").onclick=callElection;
-// Where the in-tray pops up over the Beehive, a briefing can land under a thumb that's busy stamping. So a press only answers it if it began on the in-tray, half a second after the last stamp and a second after the briefing landed. After three seconds any press does, so tapping again and again always gets an answer
-let stampedAt=-1e9,meant=true;const popped=()=>document.documentElement.classList.contains("pop");
+// Where the in-tray pops up over the Beehive, or sideways takes the place of the two buttons, a briefing can land under a thumb that's busy stamping or announcing. So a press only answers it if it began on the in-tray, half a second after the last stamp and a second after the briefing landed. After three seconds any press does, so tapping again and again always gets an answer
+let stampedAt=-1e9,meant=true;const popped=()=>document.documentElement.matches(".pop,.over");
 // When the bar comes or goes, Announce and Urgency move. For three seconds after that, a press straight after a stamp was meant for the Beehive
 let movedAt=-1e9,sure=true;
 for(const k of ["announce","urgency"])$(k).addEventListener("pointerdown",()=>{const now=performance.now(),up=now-movedAt;sure=up>=3000||now-stampedAt>=500&&(up>=400||k==="announce");if(!sure)stampedAt=now}); // Announce only opens a box, so it needn't wait
@@ -1955,7 +1986,6 @@ function shape(){
   if(p){$("game").append($("campN"),$("nx"),$("tabs"));$("mhI").append($("t-prog"),$("t-set"));$("mhA").append($("apvM"));$("elTerm").append($("term"),$("day"))}
   else{$("top").append($("campN"),$("nx"),$("tabs"));$("tabs").append($("t-prog"),$("t-set"));$("mrow").prepend($("apvM"));document.querySelector(".approval").append($("term"),$("day"))}
   (s?$("p-home"):$("scene")).append(document.querySelector(".desk"));
-  if(s)$("scene").before($("newsbar"));else document.querySelector(".tally").before($("newsbar")); // sideways, the headlines are a strip of their own: on a small phone it runs the whole width, because the Beehive's column is too narrow for a long one
   $("t-home").hidden=!p;css($("coach"),"width","");fitSig="";tourEl=null;
   if(!p&&tab==="home")setTab("hire");
 }
@@ -1982,6 +2012,7 @@ function remeasure(){
 addEventListener("scroll",()=>{slid=Date.now()},{capture:true,passive:true});
 addEventListener("resize",()=>{settling.forEach(clearTimeout);settling=[60,350,1000].map(t=>setTimeout(remeasure,t))}); // a slow phone can still be turning after the first
 const groundWatch=new ResizeObserver(ground);groundWatch.observe($("scene"));groundWatch.observe($("hive")); // the buttons below can change height too
+new ResizeObserver(()=>layNews()).observe($("newsbar")); // a turned phone, or a new text size, and the headline has other lines
 $("vol").oninput=e=>{S.vol=e.target.value/100;paint()};$("vol").onchange=()=>{if(S.vol)S.loud=S.vol;sound("ribbon");save()};
 flip("spk",()=>{S.vol=S.vol?0:S.loud;sound("ribbon")});
 function looks(){const c=document.documentElement.classList;c.toggle("big1",S.big===1);c.toggle("big2",S.big===2);c.toggle("hc",highC())}
@@ -2054,4 +2085,4 @@ if(!$("dlg").open)carryOn(); // if it is, closing it does this
 $("verS").textContent=`Version ${VERSION}${BETA?" Beta":""}`;if(newcomer&&!BETA){try{localStorage.setItem(SEEN,CHANGES[0].v)}catch{}}else newsOnce(); // nothing is news to a new player, unless they've come to try the beta
 reportOpen();
 $("newB").onclick=()=>whatsNew();$("infoB").onclick=()=>about();
-setInterval(loop,100);setInterval(save,10000);setInterval(news,11000);readWeek();setInterval(readWeek,3600000);
+setInterval(loop,100);setInterval(save,10000);setInterval(news,11000);setInterval(turnNews,200);readWeek();setInterval(readWeek,3600000);
