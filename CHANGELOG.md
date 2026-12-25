@@ -4,6 +4,11 @@ Every release from version 22, newest first. "What's new" in the game shows only
 
 **We've changed how we number releases.** They used to be counted, up to version 31. The release after that is 1.0.0. The first number goes up when the game plays differently, the second when there's something new, and the third for fixes.
 
+## Version 1.5.1
+
+- The Diary Secretary can now cope with a campaign stop that has only one answer. It used to stop the game.
+- In High contrast, you can read the buttons on Reforms and Cabinet again.
+
 ## Version 1.5.0: Unnamed Sources
 
 - Fresh headlines every week, inspired by the real news. Names are withheld, mostly out of kindness.

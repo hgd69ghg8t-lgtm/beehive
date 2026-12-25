@@ -13,6 +13,16 @@ jobs.push(async()=>{const p=await open({cab:['diary']}),r=await p.evaluate(()=>{
   toast=tt;toasts.length=0;for(let i=0;i<50;i++)toast('Message '+i);o.most=toasts.length;o.last=toasts.at(-1);return o});
  T('the Diary Secretary waits quietly for an answer you cannot afford, then gives it',r.short&&r.open&&r.said<=1&&r.queued<=1&&r.then,r);
  T('only a few messages wait, and the newest is kept',r.most<=6&&r.last==='Message 49',r);await p.context().close()});
+/* and gives the only answer when there's just one, as when a story that ended well is met on the campaign trail. Looking for a second one stopped the game */
+jobs.push(async()=>{const p=await open({cab:['diary']}),r=await p.evaluate(()=>{const o={ones:0,stuck:[]};
+  for(const X of TALES)for(const end of Object.keys(X.end)){Object.assign(S,{cab:['diary'],laws:CLAUSES.slice(0,4).map(c=>c.id),forms:1e12,scandal:null,gaffe:null,camp:60,past:{[X.id]:end},trail:'tale:'+X.id,brief:'trail',briefAge:0});tray();if(brief().o.length<2)o.ones++;for(let i=0;i<12&&S.brief==='trail';i++)try{staffWork(1)}catch(e){o.stuck.push(X.id+' '+end+' '+e.message);break}if(S.brief==='trail'&&!o.stuck.length)o.stuck.push(X.id+' '+end)}return o});
+ T('the Diary Secretary can give the only answer there is',r.ones>0&&!r.stuck.length,[r.ones,r.stuck.slice(0,3)]);await p.context().close()});
+/* every button can be read in high contrast */
+jobs.push(async()=>{const p=await open({contrast:true}),bad=new Set();let seen=0;for(const forms of [0,1e30])for(const t of ['hire','ups','cab','elect','reg','goals','bud','set']){
+  await p.evaluate(([forms,t])=>{Object.assign(S,{terms:9,seats:88,forms,cab:['stat'],ups:[],works:REGIONS.map(()=>0),brief:8});looks();tray();setTab(t);paint()},[forms,t]);await p.waitForTimeout(350); // a page is brought up to date a few times a second
+  const r=await p.evaluate(()=>{const n=c=>(c.match(/[\d.]+/g)||[]).map(Number),lum=c=>{const [r,g,b]=n(c).map(v=>(v/=255)<=.04045?v/12.92:((v+.055)/1.055)**2.4);return .2126*r+.7152*g+.0722*b},bg=e=>{for(;e;e=e.parentElement){const c=getComputedStyle(e,e.matches('.hex')?'::before':null).backgroundColor,a=n(c);if(a.length<4||a[3]>.99)return c}return 'rgb(0, 0, 0)'},o=[];let seen=0;
+   for(const e of document.querySelectorAll('main button,main button *,.price,.price *')){if(!e.getClientRects().length||![...e.childNodes].some(x=>x.nodeType===3&&x.data.trim())||e.closest('svg,.sr'))continue;seen++;const a=lum(getComputedStyle(e).color),b=lum(bg(e)),k=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);if(k<4.5)o.push(e.textContent.trim().slice(0,24)+' '+k.toFixed(1))}return [seen,o]});seen+=r[0];r[1].forEach(x=>bad.add(t+': '+x))}
+ T('every button can be read in high contrast',seen>300&&!bad.size,[seen,bad.size,[...bad].slice(0,6)]);await p.context().close()});
 /* 2: a second Enter, a held Enter or a double click can't choose something that can't be undone */
 const hold=async(p,ms)=>{const t=Date.now();while(Date.now()-t<ms){await p.keyboard.down('Enter');await p.waitForTimeout(30)}await p.keyboard.up('Enter')}; // a held key repeats
 jobs.push(async()=>{const p=await open(),ev=f=>p.evaluate(f),state=()=>ev(()=>[S.terms,S.seats,S.laws.length,S.picks,S.camp,S.partner,S.pending,S.talks?1:0].join());
