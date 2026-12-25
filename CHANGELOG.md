@@ -17,6 +17,11 @@ Every release from version 22, newest first. "What's new" in the game shows only
 - The Government tab now arrives with your first seat. Before that, it was just furniture.
 - On phones held upright, messages now appear at the bottom. They've stopped standing in front of Hire all.
 
+## Version 1.5.1
+
+- The Diary Secretary can now cope with a campaign stop that has only one answer. It used to stop the game.
+- In High contrast, you can read the buttons on Reforms and Cabinet again.
+
 ## Version 1.5.0: Unnamed Sources
 
 - Fresh headlines every week, inspired by the real news. Names are withheld, mostly out of kindness.

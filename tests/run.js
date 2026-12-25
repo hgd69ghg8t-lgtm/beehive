@@ -2,6 +2,7 @@
 const {spawn}=require("child_process"),fs=require("fs"),path=require("path");
 const jobs=["parts","rules","controls","tour","layout","steps","reforms","next","opposition","ending","names-and-saves","regions","why","announce","budget","calm","term","hung","version","beta","feedback","settings","phone","phone-sizes","short","confidence","tales","finale","closing","audit","home","building","welcome","hidden","doors","keeping","visitors","trial","review","coalition","headlines"],AT_ONCE=4;
 const ALONE=["night"]; // it times how long the game takes to draw, so nothing else may be running
+jobs.push("published"); // needs no browser: what the website gives out
 let bad=0;const t0=Date.now();
 const run=n=>new Promise(done=>{
   const p=spawn(process.execPath,[path.join(__dirname,n+".js")]);let out="";const stop=setTimeout(()=>{out+="\nCRASH took over 90 seconds";p.kill()},90000);

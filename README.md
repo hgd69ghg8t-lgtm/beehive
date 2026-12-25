@@ -44,6 +44,7 @@ All feedback will be read, and none of it will be referred to a working group.
 
 ## Credits
 
+- **The game:** © 2026 Beehive Game. All rights reserved. The details are in [LICENSE.txt](LICENSE.txt).
 - **Typeface:** [Overpass](https://github.com/RedHatOfficial/Overpass), under the SIL Open Font License 1.1.
 - **Politicians and parties:** all made up. Any resemblance to a real government is a matter for the select committee.
 - **Kererū:** played by themselves.
