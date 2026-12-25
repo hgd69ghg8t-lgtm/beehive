@@ -461,7 +461,7 @@ const CHALLENGES=[
  {id:"hands",n:"Hands off",d:"You can't stamp papers yourself."},
  {id:"grump",n:"Deeply unpopular",d:"Approval can't go above 40%."},
  {id:"rise",n:"Pay rise",d:"Hiring costs twice as much.",fx:{cost:2}},
- {id:"chairs",n:"Empty chairs",d:"Your ministers do nothing."},
+ {id:"chairs",n:"Empty chairs",d:"Your ministers do nothing in the building. They can still visit regions."},
  {id:"quo",n:"Status quo",d:"You can't pass any reforms."}
 ];
 // Headlines for the legacy page, best match first
