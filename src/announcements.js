@@ -61,7 +61,8 @@ function annMenu(){
     // He can change his line while the box is open. A press made on the old advice, or within a moment of the new, spends nothing: the box shows the new advice and the player chooses again
     if(!annStop()&&(annAdvice()||Date.now()-annAt<ANN_AGAIN)){toast("The advice just changed. Choose again.");return}
     if(announce(x))$("dlg").close()},false,{sure:true});
-  annOpen=true;annL=L?L.id:null;annAt=0;paintAnn();($("dlg").querySelector(".topic.best")||$("dlg").querySelector(".topic")).focus({preventScroll:true});
+  // With none ready the choices are grey and only say when, so the box opens on the one thing that can be done. An iPhone draws the ring wherever a box opens, keyboard or not
+  annOpen=true;annL=L?L.id:null;annAt=0;paintAnn();($("dlg").querySelector(annStop()?"[data-x=ok]":".topic.best")||$("dlg").querySelector(".topic")).focus({preventScroll:true});
 }
 function annAdvice(){ // brings the open box's advice, marked choice and labels up to the line in force, in place: the focus, the order and what's on offer stay. True if it had to
   const d=$("dlg"),L=lineNow(),id=L?L.id:null;if(id===annL)return false;annL=id;annAt=Date.now();

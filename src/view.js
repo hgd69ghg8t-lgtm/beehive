@@ -221,8 +221,11 @@ function effect(e){
 // So a list that's about to be redrawn asks keepPlace() first, and calls what it gives back once the list is right again. You land on the same button if it still says the same thing, or on the next one after it, or on a heading when nothing is left.
 // Only when it was done with a key or a screen reader, so a mouse or a finger never makes an outline appear
 let byKeys=false,typed=false; // typed: a real keyboard has been used. The one on a phone's screen only ever types in a box
-addEventListener("keydown",e=>{if(!e.ctrlKey&&!e.metaKey&&!e.altKey)byKeys=true;if(!e.target.matches?.("input,textarea"))typed=true},true);addEventListener("pointerdown",()=>{byKeys=false},true);
-addEventListener("click",e=>{if(e.isTrusted&&!e.detail)byKeys=true},true); // a press that counts no clicks came from a key or a screen reader
+// The ring round the keyboard's place waits for the same thing. Browsers decide for themselves when to draw it, and an iPhone draws it whenever a box opens, round a choice nobody has made
+// Typing in a box doesn't bring it back, as a phone's own keyboard does that: Tab does. A phone starts without it, and a computer as its browser sees fit
+const ringOn=on=>document.documentElement.classList.toggle("byhand",!on);ringOn(!TOUCH);
+addEventListener("keydown",e=>{if(!e.ctrlKey&&!e.metaKey&&!e.altKey){byKeys=true;if(e.key==="Tab"||!e.target.matches?.("input,textarea"))ringOn(true)}if(!e.target.matches?.("input,textarea"))typed=true},true);addEventListener("pointerdown",()=>{byKeys=false;ringOn(false)},true);
+addEventListener("click",e=>{if(e.isTrusted&&!e.detail){byKeys=true;ringOn(true)}},true); // a press that counts no clicks came from a key or a screen reader
 const landOn=el=>{if(!el?.getClientRects().length)return false;if(!el.matches("button"))el.tabIndex=-1;el.focus({preventScroll:true});el.scrollIntoView({block:"nearest"});return true};
 function keepPlace(box,key,heading){
   const on=document.activeElement;if(!byKeys||on===box||!box.contains(on))return ()=>{};

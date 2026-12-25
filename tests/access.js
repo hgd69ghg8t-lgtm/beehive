@@ -80,4 +80,22 @@ r=await p.evaluate(async()=>{toasts.length=0;toasting=false;const was=setTimeout
 await p.mouse.move(5,790);await wait(p,1900);const tb=await p.locator('#toast').boundingBox();await p.mouse.move(tb.x+20,tb.y+10);await p.mouse.move(tb.x+26,tb.y+12);await arrived(()=>onToast);r=await p.evaluate(()=>{toastDone();return $('toast').classList.contains('show')});await wait(p,700);T('a message stays while the mouse is on it',r&&await p.evaluate(()=>onToast&&$('toast').classList.contains('show')));
 await p.mouse.down();await p.mouse.up();await wait(p,700);T('but not while the mouse is busy stamping behind it',await p.evaluate(()=>!$('toast').classList.contains('show')&&!$('toast').hasAttribute('tabindex')));
 await p.evaluate(()=>{toast('Read me.');$('toast').focus();toastDone()});await wait(p,700);r=await p.evaluate(()=>$('toast').textContent==='Read me.'&&$('toast').classList.contains('show'));await p.evaluate(()=>$('toast').blur());await wait(p,700);T('and it stays while the keyboard is on it',r&&await p.evaluate(()=>!$('toast').classList.contains('show')),r);
+/* ---- the ring is for keyboards (version 1.7.6) ---- */
+// An iPhone draws the ring wherever a box puts the keyboard's place, even when a finger opened it, so the first choice looked chosen. Chromium doesn't, so here a touch is made up while it still thinks a key came last: what the game does about that is what's tested
+{const q=await open({viewport:{width:402,height:874},isMobile:true,hasTouch:true}),see=()=>q.evaluate(()=>{const e=document.activeElement,c=getComputedStyle(e);return {x:e.dataset.x||e.id,inBox:$('dlg').open&&$('dlg').contains(e),hand:document.documentElement.classList.contains('byhand'),says:e.matches(':focus-visible'),ring:c.outlineStyle!=='none'&&parseFloat(c.outlineWidth)>0}}),touch=()=>q.evaluate(()=>{document.dispatchEvent(new PointerEvent('pointerdown',{pointerType:'touch',bubbles:true}))});
+ r=await see();T('a phone starts with no ring to draw',r.hand,r);
+ await load(q,{annN:1,annCd:50},'home');await q.tap('#announce');await wait(q,400);r=await see();T('a box opened by a finger has the keyboard inside it, and draws no ring',r.inBox&&r.hand&&!r.ring,r);
+ await q.keyboard.press('Shift');r=await see();T('a key brings the ring',r.inBox&&!r.hand&&r.says&&r.ring,r);
+ await touch();r=await see();T('and the next finger takes it away, whatever the browser thinks',r.inBox&&r.hand&&r.says&&!r.ring,r);
+ const was=r.x;await q.keyboard.press('Tab');r=await see();T('Tab brings it back, on the next choice',r.inBox&&!r.hand&&r.ring&&r.x!==was,[was,r]);
+ await q.keyboard.press('Escape');await wait(q,100);
+ await load(q,{},'set');await touch();await q.focus('#pmSet');await q.keyboard.type('Ab');r=await see();T("typing a name, as a phone's own keyboard does, brings no ring",r.x==='pmSet'&&r.hand&&await q.evaluate(()=>$('pmSet').value.endsWith('Ab')),r);
+ await q.keyboard.press('Tab');r=await see();T('but Tab out of the box does',r.x!=='pmSet'&&!r.hand&&r.ring,r);
+ await q.context().close()}
+{const q=await open(),see=()=>q.evaluate(()=>{const e=document.activeElement,c=getComputedStyle(e);return {inBox:$('dlg').open&&$('dlg').contains(e),hand:document.documentElement.classList.contains('byhand'),ring:c.outlineStyle!=='none'&&parseFloat(c.outlineWidth)>0}});
+ r=await see();T('a computer starts as its browser sees fit',!r.hand,r);
+ await load(q,{annN:1,annCd:50});await q.click('#announce');await wait(q,400);r=await see();T('a box opened with the mouse draws no ring',r.inBox&&r.hand&&!r.ring,r);
+ await q.keyboard.press('Escape');await q.keyboard.press('a');await wait(q,400);r=await see();T('and one opened with a key does',r.inBox&&!r.hand&&r.ring,r);await q.context().close()}
+{const q=await open({forcedColors:'active'});await load(q,{annN:1,annCd:50});await q.keyboard.press('a');await wait(q,400);await q.evaluate(()=>{document.dispatchEvent(new PointerEvent('pointerdown',{pointerType:'touch',bubbles:true}))});
+ r=await q.evaluate(()=>{const e=document.activeElement,c=getComputedStyle(e);return [matchMedia('(forced-colors:active)').matches,document.documentElement.classList.contains('byhand'),e.matches(':focus-visible'),c.outlineStyle,c.outlineWidth]});T("in Windows' high contrast, where an outline is also a button's edge, it stays",r.join()==='true,true,true,solid,3px',r);await q.context().close()}
 console.log('FAILED',bad,'errs',errs);await b.close();process.exit(bad||errs.length?1:0)})();

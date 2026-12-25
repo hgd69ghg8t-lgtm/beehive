@@ -24,6 +24,8 @@ body{font:500 16px/1.4 var(--font);color:var(--ink);background:var(--leather);fo
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-action:manipulation}
 button:disabled{cursor:default}
 :focus-visible{outline:3px solid var(--kowhai);outline-offset:2px}
+/* The ring is for keyboards. An iPhone draws it wherever a box puts the keyboard's place, finger or not, as if something had been chosen. So it waits for a key (ringOn() in view.js). A box you type in keeps its own mark */
+.byhand :focus-visible:not(input,textarea,select){outline-style:none}
 h1,h2,h3,p{margin:0}
 [hidden]{display:none!important}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -601,6 +603,7 @@ dialog .opt.off:not(.topic){opacity:.78;cursor:not-allowed}
   :where(button:not(.hive,.hex,.dept,.up),.btn,.price,.goals,.region,.tray,.toast,.coach){outline:1px solid CanvasText;outline-offset:-1px}:where(#mhP,#mhA){outline-offset:3px}dialog{border-right:1px solid;border-bottom:1px solid;border-left:1px solid}
   :where(:disabled,:disabled .price){outline-color:GrayText}
   .ring{outline:3px solid Highlight}
+  .byhand :focus-visible:not(input,textarea,select){outline-style:solid} /* here an outline is also a button's edge, so it stays */
   :is([role=tab][aria-selected=true],.sw [aria-pressed=true],.seg [aria-pressed=true]){forced-color-adjust:none;background:Highlight!important;color:HighlightText!important}
   :is(.meter,.poll div,.clock,.share i){forced-color-adjust:none;background:Canvas;border:1px solid CanvasText}:is(.meter,.poll,.clock) i,.share u{background:CanvasText!important}
   .meter::after{background:GrayText}.meter u{background:Highlight;box-shadow:0 0 0 1.5px Canvas}
@@ -2717,7 +2720,8 @@ function annMenu(){
     // He can change his line while the box is open. A press made on the old advice, or within a moment of the new, spends nothing: the box shows the new advice and the player chooses again
     if(!annStop()&&(annAdvice()||Date.now()-annAt<ANN_AGAIN)){toast("The advice just changed. Choose again.");return}
     if(announce(x))$("dlg").close()},false,{sure:true});
-  annOpen=true;annL=L?L.id:null;annAt=0;paintAnn();($("dlg").querySelector(".topic.best")||$("dlg").querySelector(".topic")).focus({preventScroll:true});
+  // With none ready the choices are grey and only say when, so the box opens on the one thing that can be done. An iPhone draws the ring wherever a box opens, keyboard or not
+  annOpen=true;annL=L?L.id:null;annAt=0;paintAnn();($("dlg").querySelector(annStop()?"[data-x=ok]":".topic.best")||$("dlg").querySelector(".topic")).focus({preventScroll:true});
 }
 function annAdvice(){ // brings the open box's advice, marked choice and labels up to the line in force, in place: the focus, the order and what's on offer stay. True if it had to
   const d=$("dlg"),L=lineNow(),id=L?L.id:null;if(id===annL)return false;annL=id;annAt=Date.now();
@@ -3272,8 +3276,11 @@ function effect(e){
 // So a list that's about to be redrawn asks keepPlace() first, and calls what it gives back once the list is right again. You land on the same button if it still says the same thing, or on the next one after it, or on a heading when nothing is left.
 // Only when it was done with a key or a screen reader, so a mouse or a finger never makes an outline appear
 let byKeys=false,typed=false; // typed: a real keyboard has been used. The one on a phone's screen only ever types in a box
-addEventListener("keydown",e=>{if(!e.ctrlKey&&!e.metaKey&&!e.altKey)byKeys=true;if(!e.target.matches?.("input,textarea"))typed=true},true);addEventListener("pointerdown",()=>{byKeys=false},true);
-addEventListener("click",e=>{if(e.isTrusted&&!e.detail)byKeys=true},true); // a press that counts no clicks came from a key or a screen reader
+// The ring round the keyboard's place waits for the same thing. Browsers decide for themselves when to draw it, and an iPhone draws it whenever a box opens, round a choice nobody has made
+// Typing in a box doesn't bring it back, as a phone's own keyboard does that: Tab does. A phone starts without it, and a computer as its browser sees fit
+const ringOn=on=>document.documentElement.classList.toggle("byhand",!on);ringOn(!TOUCH);
+addEventListener("keydown",e=>{if(!e.ctrlKey&&!e.metaKey&&!e.altKey){byKeys=true;if(e.key==="Tab"||!e.target.matches?.("input,textarea"))ringOn(true)}if(!e.target.matches?.("input,textarea"))typed=true},true);addEventListener("pointerdown",()=>{byKeys=false;ringOn(false)},true);
+addEventListener("click",e=>{if(e.isTrusted&&!e.detail){byKeys=true;ringOn(true)}},true); // a press that counts no clicks came from a key or a screen reader
 const landOn=el=>{if(!el?.getClientRects().length)return false;if(!el.matches("button"))el.tabIndex=-1;el.focus({preventScroll:true});el.scrollIntoView({block:"nearest"});return true};
 function keepPlace(box,key,heading){
   const on=document.activeElement;if(!byKeys||on===box||!box.contains(on))return ()=>{};
