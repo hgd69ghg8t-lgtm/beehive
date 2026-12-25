@@ -8,7 +8,7 @@
 2. **The owner merges.** Claude chats can write the code, test it and open the pull request. They never merge it, and never publish a release.
 3. **Tests pass first.** Never skip or weaken a test to get a release out.
 4. **Never lose a player's save.** If a change might, it doesn't ship.
-5. **One release at a time.** Finish or drop the current one before starting the next.
+5. **One new version at a time.** Fixes to the live game can go out while a beta is being played.
 
 ## Which number goes up?
 
@@ -41,11 +41,11 @@ Versions are **major.minor.fix**. When a release fits two rows, use the higher o
 | Play test with real people | No | No | At least 3, one of them new |
 | `ROADMAP.md` updated | No | Yes | Yes |
 
-**How often:** fixes whenever they're needed, minor releases no more than every two weeks, and major ones when they're ready. Players see "What's new" after a release, so a steady pace is kinder than two in an afternoon.
+**How often:** as soon as they're ready. Fixes go out once they're tested, and minor releases once the owner has played them on a real phone. There's no set wait. Major releases keep their 7 days of beta.
 
 ## Making a release
 
-1. **Agree what's in it.** Write a short list in a GitHub issue. Anything thought of later waits for the next one.
+1. **Agree what's in it.** Write a short list in a GitHub issue. While it's in beta, the owner can add what they think of as they play. Once they're happy with it, later ideas wait for the next one.
 2. **Build it on a branch,** never on `main`.
 3. **Set the version** and write the "What's new" entry in `src/content.js`. Run `node build.js`. Add the same news to the top of `CHANGELOG.md`, in a line or two. `README.md` has only the latest release.
 4. **Open a pull request** with the version in the title, what changed, and the steps above ticked off.
@@ -73,7 +73,7 @@ For major releases, and minor ones that feel risky.
 - It lives at `/beehive/beta/` and says **Beta** on the screen.
 - **It must use its own save name.** It shares a web address with the live game, so otherwise it would open and overwrite players' real saves.
 - Testers can bring their game across with **Save a copy** in Settings.
-- Once beta starts, only fixes go in. A new feature restarts the 7 days.
+- Update the beta as often as there's something to try, new features included. For a major release, a new feature still restarts the 7 days.
 - Beta goes out by pull request too, and that pull request changes only the `beta/` folder.
 
 ## Bugs
