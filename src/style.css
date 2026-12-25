@@ -75,7 +75,7 @@ dialog h2,dialog p,.coach h2,.toast{overflow-wrap:anywhere}
 .btn:disabled{color:#AECBBE}
 .act{position:relative;overflow:hidden;text-align:left;background:var(--leather-lit);border-radius:4px;padding:9px 12px 6px;line-height:1.25}
 .annS{display:flex;align-items:center;gap:10px}.pips{display:flex;gap:4px}.pips i{width:12px;height:12px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--ink)}.pips i.on{background:var(--copper);box-shadow:none}
-.topic span,.topic small{display:block}.topic small{font-size:14px;color:#3D544F}.topic.off{background:#E3EBE7}.annN{min-height:3em;margin-top:12px!important;font-weight:700}
+.topic span,.topic small{display:block}.topic small{font-size:14px}.annN{min-height:3em;margin-top:12px!important;font-weight:700}
 .act b{display:block;font-weight:800}
 .act span{font-size:14px}
 .act:not(:disabled,.off):hover{background:#37836D}
@@ -195,7 +195,7 @@ dialog{border:0;border-radius:5px;padding:26px 28px 24px;max-width:520px;width:c
 dialog::backdrop{background:rgba(9,32,30,.72)}
 dialog h2{text-wrap:balance;font-size:28px;font-weight:900;line-height:1.1;letter-spacing:-.02em;margin-bottom:8px}
 :is(dialog .opt,.bring){display:block;width:100%;text-align:left;background:var(--mint);border-radius:4px;padding:11px 14px 8px;margin-top:8px;line-height:1.3}
-:is(dialog .opt,.bring):hover{background:#B4D3C4}
+:is(dialog .opt,.bring):not(:where(.off)):hover{background:#B4D3C4}
 /* The way out of a box, which show() marks, stays at the foot while the rest scrolls behind it. Sticking is measured from inside the box's padding, so 0 leaves that padding (--foot) under the button, and the two strips hide what passes above and below it. They sit behind the button's own outline, and --edge and --ring hide the outline of anything passing behind */
 dialog{--foot:24px;--edge:-6px 0 var(--paper),6px 0 var(--paper);--ring:0 0 0 6px var(--paper)}
 dialog .wayout{position:sticky;bottom:0;z-index:1;box-shadow:var(--ring)}
@@ -216,7 +216,12 @@ dialog .bud{margin:0;padding:16px 16px 14px;display:flex;flex-direction:column}d
 .joke{display:block;margin:4px 0 12px;line-height:1.3}.bud .joke{flex:1;color:#3D544F}
 .gain,.loss{position:relative;display:grid;grid-template-columns:12px minmax(0,1fr);gap:8px;align-items:baseline;line-height:1.25;padding:7px 0 3px;font-weight:700}.gain svg,.loss svg{width:12px;height:12px;fill:currentColor}
 .bud .full{padding:3px 0 4px 20px;min-height:calc(2.6em + 7px);font-size:16px;line-height:1.3;color:#3D544F}.bud .gain{border-top:1px solid #9FC2B4}.bud .gain svg{color:#1E5A49}.bud .loss{color:#8C3A22}
-dialog .hugh{margin-top:12px;padding:10px 14px 8px;border-left:5px solid var(--copper);background:#EEF2F0}dialog .topic.best{background:var(--kowhai)}dialog .topic.best:hover{background:#FFD04A}dialog .gone{font-size:15px;color:#3D544F;margin-top:12px}dialog .later{background:var(--paper);box-shadow:inset 0 0 0 1.5px #9FC2B4,var(--ring);text-align:center}
+dialog .hugh{margin-top:12px;padding:10px 14px 8px;border-left:5px solid var(--copper);background:#EEF2F0}
+/* A choice you can make is the green of the Announce button, and the one that answers the Other Leader is yellow. With no announcement ready, each is greyed out and stays that way under a finger or a pointer: nothing lights up, so nothing looks as though it worked. An iPhone keeps the hover colour on whatever was last pressed */
+dialog .topic{background:var(--leather-lit);color:var(--paper)}dialog .topic:not(:where(.off)):hover{background:#37836D}dialog .topic small{color:#E3EBE7}
+dialog .topic.best{background:var(--kowhai);color:var(--ink)}dialog .topic.best:not(:where(.off)):hover{background:#FFD04A}
+dialog .topic.off{background:#E3EBE7;color:#3D544F;cursor:not-allowed;-webkit-tap-highlight-color:transparent}dialog .topic:is(.best,.off) small{color:#3D544F}
+dialog .gone{font-size:15px;color:#3D544F;margin-top:12px}dialog .later{background:var(--paper);box-shadow:inset 0 0 0 1.5px #9FC2B4,var(--ring);text-align:center}
 .budnow{background:var(--leather-deep);border-radius:4px;padding:14px 16px 10px;margin:8px 0 12px}.budnow>b{font-size:20px;font-weight:900}.budnow .gain{color:var(--kowhai)}.budnow .loss{color:var(--mint)}
 /* the last scene */
 .page{position:relative;margin:14px 0 6px;padding:16px 18px 14px;background:#fff;box-shadow:0 0 0 1px #CBD8D2,0 5px 14px rgba(9,32,30,.16);border-radius:2px}
@@ -358,7 +363,8 @@ dialog .eve .go{grid-area:go;margin:0;padding:14px 16px 10px;text-align:center;c
 .hc :is(.pn,.seg,.spk,.xtra summary,.kb button,.front){box-shadow:inset 0 0 0 1.5px #9FC2B4}.hc .pn .w{box-shadow:inset 0 0 0 3px #fff}.hc .pn[aria-checked=false] .w svg{stroke:#fff}
 .hc :is(.dept .ds,.up span:not(:where(.price,.price *)),.hon.no,.act:disabled,.act.off,.btn:disabled){color:#fff}
 .hc :is(.act,.btn,.price,.bulk button,.goals,.region,.big,.opt,.choices button){box-shadow:inset 0 0 0 1.5px #9FC2B4}
-.hc :is(.opt,.bring,.choices button){background:#fff;box-shadow:inset 0 0 0 2px #000}
+.hc :is(.opt,.bring,.choices button,.slip){background:#fff;box-shadow:inset 0 0 0 2px #000}
+.hc dialog .topic:not(.off){background:var(--leather-lit)}.hc dialog .topic.best:not(.off){background:var(--kowhai)}.hc dialog .topic small{color:inherit}.hc dialog .topic.off{color:var(--ink)}
 .hc :is(.dept,.up,.hon,.rec dt,.rec dd,.region li,.goals .dare){border-color:#9FC2B4}
 .hc .act:disabled,.hc .act.off,.hc .tray.empty{background:#0A211B}.hc .wx,.hc .hills{opacity:.35}
 
@@ -460,18 +466,23 @@ html:not(.ph) .toast{left:28%}
 .news.turns span{max-height:var(--show);overflow:hidden}.news.turns span::before{content:"";display:block;margin-top:calc(-1*var(--gone,0px))}
 .ph .tally{padding:0 12px}.ph .tally :is(.count,.rate){display:none}.ph .aim-line{margin-top:7px;padding:4px 12px 2px;font-size:14.5px;position:relative}.ph .aim-line::after{content:"";position:absolute;inset:-9px -12px -10px}
 .ph .boostrow{height:30px}.ph .boost{margin-top:4px;font-size:14px}
-.ph .hive{min-height:0}.ph:not(.side) .hive{min-height:44px}.ph:not(.side) .desk{flex:0 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain}.ph .beta{left:auto;right:8px;margin-top:34px;font-size:13px;padding:3px 8px 0;pointer-events:none;z-index:1}
-.ph .desk{--dp:8px;padding:0 12px var(--dp);gap:8px}.ph .acts{gap:8px}.ph .act{padding:8px 11px 5px;min-height:58px}.ph .act b{font-size:15.5px;line-height:1.2}.ph .act span{font-size:13.5px;line-height:1.2;display:block}
+.ph .hive{min-height:0}.ph:not(.side) .hive{min-height:112px}.ph:not(.side) .desk{flex:0 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain}.ph .beta{left:auto;right:8px;margin-top:34px;font-size:13px;padding:3px 8px 0;pointer-events:none;z-index:1}
+.ph .desk{padding:0 12px 8px;gap:8px}.ph .acts{gap:8px}.ph .act{padding:8px 11px 5px;min-height:58px}.ph .act b{font-size:15.5px;line-height:1.2}.ph .act span{font-size:13.5px;line-height:1.2;display:block}
 .ph{--tray:200px}.ph.big1{--tray:238px}.ph.big2{--tray:272px}.ph .traybox{height:var(--tray)}.ph .tray{padding:11px 12px 10px}.ph .choices button{min-height:44px}
 .ph #p-home>*{zoom:1}
-/* a phone held upright: the two buttons sit by your thumb, and whatever lands in the in-tray stands on them, over the foot of the Beehive. popTray() sets .pop where there's room for that and building to spare, and .snug on a small phone */
-:is(.pop,.snug) .desk{flex:none!important;overflow:visible!important}
-:is(.pop,.snug) .traybox{position:absolute;z-index:3;left:12px;right:12px;bottom:calc(100% + 8px);display:flex;align-items:flex-end;pointer-events:none}
-:is(.pop,.snug) .tray{flex:1;min-width:0;height:auto;pointer-events:auto;box-shadow:0 2px 0 rgba(0,0,0,.25),0 10px 28px rgba(0,0,0,.45)}:is(.pop,.snug) .tray.empty{pointer-events:none}:is(.pop,.snug) .tray.empty:not(.note){display:none}
-:is(.pop,.snug) .tray .choices{margin-top:0}
-:is(.pop,.snug,.over) .tray:not(.whole) .choices{position:sticky;bottom:0;background:inherit;box-shadow:0 -8px var(--paper),0 14px var(--paper)} /* a paper longer than its room scrolls behind its answers, unless they'd leave no room for its heading and a line of its words */
-/* a paper too long to stand on the two buttons, or sideways to sit under them, takes their place until it's answered, then the goal line's too if it must, and last of all the news. popTray() sets .over, .high and .full */
-.over .acts,.high .tally,.full .news>*{visibility:hidden}.over .traybox{bottom:var(--dp)}.side.over .acts{display:none}
+/* a phone with room, held upright: the two buttons sit by your thumb, and whatever lands in the in-tray stands on them, over the foot of the Beehive. ground() sets .pop */
+.pop .desk{flex:none!important;overflow:visible!important}
+.pop .traybox{position:absolute;z-index:3;left:12px;right:12px;bottom:calc(100% + 8px);display:flex;align-items:flex-end;pointer-events:none}
+.pop .tray{flex:1;min-width:0;height:auto;pointer-events:auto;box-shadow:0 2px 0 rgba(0,0,0,.25),0 10px 28px rgba(0,0,0,.45)}.pop .tray .choices{margin-top:0}.pop .tray.empty{pointer-events:none}.pop .tray.empty:not(.note){display:none}
+/* a phone with no room for a whole briefing there: the in-tray is one line, and it opens the briefing in a box (openBrief). popTray() sets .slim. The button is 44px at any text size */
+.slim:not(.side) .tray:not(.empty){flex-direction:row;align-items:center;gap:10px;padding:5px 5px 5px 12px;overflow:visible}.slim .tray.hot{border-top:0;border-left:6px solid #D9482B}
+.slim .tray h2{flex:1;min-width:0;font-size:16px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}@media (max-height:600px){.slim .tray h2{-webkit-line-clamp:2}}
+.slip{flex:none;min-width:72px;min-height:44px;padding:9px 14px 6px;line-height:1.2;background:var(--mint);border-radius:3px;font-weight:800;font-size:15px}.slip:hover{background:#B4D3C4}.big1 .slip{min-height:40px}.big2 .slip{min-height:35px}.slip:has(.bell){padding:6px 12px 3px}.slip .bell{display:block;font-size:12.5px;line-height:1.1;white-space:nowrap;margin-top:0!important}dialog h2 .bell{display:block;margin-top:5px!important}
+dialog .opt.off:not(.topic){opacity:.78;cursor:not-allowed}
+/* If even the line leaves no room (the smallest phone at the largest text, in a campaign), the row of two buttons scrolls. The Beehive keeps its height, and the line stays where it is */
+.slim .desk{flex:0 1 auto!important;display:flex;flex-direction:column}.slim .acts{flex:0 1 auto;min-height:0;grid-auto-rows:max-content;overflow:auto;overscroll-behavior:contain}.slim .act:focus-visible{outline-offset:-3px}
+/* the briefing in that box is the in-tray, so it is as compact: on the smallest phone at the largest text, every answer still shows without scrolling */
+.ph dialog.brief h2{font-size:21px;line-height:1.15}.ph dialog.brief .opt{margin-top:10px}
 .anew :is(.mh,.news,.desk,.nx,.campn,.tabs,.subs,.pane){display:none!important} /* for a moment that is never drawn: see remeasure() */
 /* the other tabs */
 .ph .pane{overflow:auto;overscroll-behavior:contain;padding:12px 14px 20px}.ph .subs{margin:10px 14px;flex:none}.ph .subs button{min-height:44px;padding:9px 4px 6px}.ph .subs:not([hidden])~.pane{padding-top:12px;border-top:1px solid #34705D}
@@ -526,10 +537,13 @@ html:not(.ph) .toast{left:28%}
 .side .mh{padding:3px 8px 3px calc(12px + var(--l));grid-template-columns:minmax(0,1fr) minmax(0,.9fr) auto}
 .side .tabs{grid-template:repeat(5,minmax(0,1fr))/76px;padding:env(safe-area-inset-top) var(--r) var(--b) 0}.side .tabs button{min-height:44px;border-top:0;border-left:3px solid transparent;font-size:12px}.side .tabs button[aria-selected=true]{border-left-color:var(--kowhai)}
 .side .nx{margin:6px 8px calc(6px + var(--b)) calc(8px + var(--l));min-height:44px}
+/* Sideways, the strip is over the Beehive, in a column too narrow for a long headline on a small phone: it holds three lines at any text size, and a longer headline turns over */
 .side .news{height:48px;font-size:13px;--lh:1.15;padding-left:calc(12px + var(--l))}.side:is(.big1,.big2) .news{--lines:3}.side.big1 .news{height:56px}.side.big2 .news{height:66px}
 .side .aim-line{margin-top:4px}.side .boostrow{height:26px}.side .boost{margin-top:2px;font-size:13px}
 .side .pane{padding:10px 14px calc(14px + var(--b))}.side .subs{margin-top:8px}
 .side .desk{padding:0}.side .traybox,.side:is(.big1,.big2) .traybox{height:auto;min-height:150px}.side .tray{height:auto;min-height:150px}.side .tray.empty{min-height:0}
+/* a briefing too long to sit under the two buttons takes their place until it's answered: popTray() sets .over. Only its words scroll, behind its answers, unless those would leave no room for its heading and a line of its words (.whole) */
+.side.over .acts{display:none}.over .tray:not(.whole) .choices{position:sticky;bottom:0;background:inherit;box-shadow:0 -8px var(--paper),0 14px var(--paper)}
 .side dialog{--foot:calc(14px + env(safe-area-inset-bottom));inset:0 0 0 auto;margin:0;width:58%;max-width:none;height:100%;max-height:none;border-radius:0;padding:16px calc(20px + env(safe-area-inset-right)) var(--foot) 20px}
 .side .coach.first:not([hidden]){padding-top:16px}.side .first h2{font-size:25px}.side .first p{font-size:17px}.side .first .how{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:14px;font-size:16px}
 /* small phones */
@@ -544,8 +558,8 @@ html:not(.ph) .toast{left:28%}
 .ph .touring .scene{padding-bottom:var(--card,0)}.ph .touring .desk{display:none}.side .touring .scene{padding-bottom:0}
 .ph .buds{grid-template-columns:1fr;gap:8px}.ph .bud .full{min-height:0}.side .tabs .dot.secs{left:auto;right:3px;top:2px}
 /* short phones: what's speeding you up sits over the sky, so the building keeps its room */
-@media (max-height:680px){.ph:not(.side) .boostrow{height:0;overflow:visible;position:relative;z-index:2}.ph:not(.side) .aim-line{margin-top:5px}.ph:not(.side) .tray{padding:8px 11px}.ph:not(.side) .desk{gap:6px;--dp:4px}}
-.ph:is(.big1,.big2):not(.side) .boostrow{height:0;overflow:visible;position:relative;z-index:2}.ph:is(.big1,.big2) .desk{gap:6px;--dp:4px}
+@media (max-height:680px){.ph:not(.side) .boostrow{height:0;overflow:visible;position:relative;z-index:2}.ph:not(.side) .aim-line{margin-top:5px}.ph:not(.side) .tray{padding:8px 11px}.ph:not(.side) .desk{gap:6px;padding-bottom:4px}}
+.ph:is(.big1,.big2):not(.side) .boostrow{height:0;overflow:visible;position:relative;z-index:2}.ph:is(.big1,.big2) .desk{gap:6px;padding-bottom:4px}
 .ph.big2 .first :is(p,.how){font-size:20px}.ph :is(.big1,.big2) .name .named input,.ph.big2 .name .named input{font-size:18px}
 .ph .pane :is(button:not(.dept),summary,a.opt,input:not([type=file])){min-height:44px}
 .ph .tabs .dot.secs{left:auto;right:2px}
