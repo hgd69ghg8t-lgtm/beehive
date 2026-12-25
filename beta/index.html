@@ -362,7 +362,7 @@ dialog .eve .go{grid-area:go;margin:0;padding:14px 16px 10px;text-align:center;c
 .big1 .traybox{height:172px}.big2 .traybox{height:204px}
 .hc{--leather:#0A211B;--leather-deep:#000;--leather-lit:#174A3B;--mint:#fff;--kowhai:#FFD23F;--ink:#000;--paper:#fff;--copper:#7A2F17}
 .hc :is(.pn,.seg,.spk,.xtra summary,.kb button,.front){box-shadow:inset 0 0 0 1.5px #9FC2B4}.hc .pn .w{box-shadow:inset 0 0 0 3px #fff}.hc .pn[aria-checked=false] .w svg{stroke:#fff}
-.hc :is(.dept .ds,.up span,.hon.no,.act:disabled,.act.off,.btn:disabled){color:#fff}
+.hc :is(.dept .ds,.up span:not(:where(.price,.price *)),.hon.no,.act:disabled,.act.off,.btn:disabled){color:#fff}
 .hc :is(.act,.btn,.price,.bulk button,.goals,.region,.big,.opt,.choices button){box-shadow:inset 0 0 0 1.5px #9FC2B4}
 .hc :is(.opt,.bring,.choices button){background:#fff;box-shadow:inset 0 0 0 2px #000}
 .hc :is(.dept,.up,.hon,.rec dt,.rec dd,.region li,.goals .dare){border-color:#9FC2B4}
@@ -470,6 +470,7 @@ html:not(.ph) .toast{left:28%}
 .pop .desk{flex:none!important;overflow:visible!important}
 .pop .traybox{position:absolute;z-index:3;left:12px;right:12px;bottom:calc(100% + 8px);display:flex;align-items:flex-end;pointer-events:none}
 .pop .tray{flex:1;min-width:0;height:auto;pointer-events:auto;box-shadow:0 2px 0 rgba(0,0,0,.25),0 10px 28px rgba(0,0,0,.45)}.pop .tray .choices{margin-top:0}.pop .tray.empty{pointer-events:none}.pop .tray.empty:not(.note){display:none}
+.anew :is(.mh,.news,.desk,.nx,.campn,.tabs,.subs,.pane){display:none!important} /* for a moment that is never drawn: see remeasure() */
 /* the other tabs */
 .ph .pane{overflow:auto;overscroll-behavior:contain;padding:12px 14px 20px}.ph .subs{margin:10px 14px;flex:none}.ph .subs button{min-height:44px;padding:9px 4px 6px}.ph .subs:not([hidden])~.pane{padding-top:12px;border-top:1px solid #34705D}
 .ph .long{max-height:none;overflow:visible;padding-right:0}.ph .bulk span{display:none}.ph .sw button{padding:12px 16px 9px;min-width:46px}.ph .bulk .all{min-height:44px;padding:7px 4px 4px}
@@ -1432,7 +1433,7 @@ const VISITS={key:"A-EU-6433739578",site:"hgd69ghg8t-lgtm.github.io"};
 // ver is major.minor.fix, which players do see. A release whose ver doesn't end in .0 is a fix, and doesn't open the screen by itself.
 // A new major or minor release replaces everything in this list. A fix goes on top. CHANGELOG.md keeps the older ones
 const CHANGES=[
- {v:44,ver:"1.6.0",n:"Bring Your Own Chair",add:["Coalition partners may now want a minister of their own in your cabinet. You can say no. They've already brought the chair."],better:["Announcements can now go wrong. You choose what to say and where. The rest is out of your hands.","Every floor now has its own steps to grow through. Policy analysts can reach the PM's office. Working groups can reach a talkfest.","Reforms now says which floor gets faster. The clever name comes second, as it should.","The game has stopped telling you what to do next. After your first election, it only speaks up when something needs a decision.","On most phones held upright, the Beehive sits lower, closer to your thumb, and the in-tray pops up over it. The thumb was consulted.","On phones held upright, you now stamp on the Beehive and nowhere else. The spare stamp has gone back to Stationery.","Urgency is rarer but stronger: triple speed for 3 minutes, for 15 approval, then three hours until the next one. Members need the sleep.","The Government tab now arrives with your first seat. Before that, it was just furniture.","On phones held upright, messages now appear at the bottom. They've stopped standing in front of Hire all."]}
+ {v:45,ver:"1.6.0",n:"Bring Your Own Chair",add:["Coalition partners may now want a minister of their own in your cabinet. You can say no. They've already brought the chair."],better:["Announcements can now go wrong. You choose what to say and where. The rest is out of your hands.","Every floor now has its own steps to grow through. Policy analysts can reach the PM's office. Working groups can reach a talkfest.","Reforms now says which floor gets faster. The clever name comes second, as it should.","The game has stopped telling you what to do next. After your first election, it only speaks up when something needs a decision.","On most phones held upright, the Beehive sits lower, closer to your thumb, and the in-tray pops up over it. The thumb was consulted.","On phones held upright, you now stamp on the Beehive and nowhere else. The spare stamp has gone back to Stationery.","Urgency is rarer but stronger: triple speed for 3 minutes, for 15 approval, then three hours until the next one. Members need the sleep.","The Government tab now arrives with your first seat. Before that, it was just furniture.","On phones held upright, messages now appear at the bottom. They've stopped standing in front of Hire all."]}
 ];
 
 /* ============ the regions ============ */
@@ -1445,7 +1446,7 @@ const REGIONS=[
  {n:"Bay of Plenty",s:"BOP",x:4.5,y:2,d:"approval settles 1 point higher",fx:{base:1},w:["A very large kiwifruit","A viewing platform for the fruit","Night lights on the fruit"]},
  {n:"Gisborne",s:"GIS",x:5.5,y:2,d:"stamps count 20% more",fx:{click:1.2},w:["A bench for watching the sunrise","A second bench","An alarm clock for the benches"]},
  {n:"Taranaki",s:"TKI",x:3,y:3,d:"hiring costs 2% less",fx:{cost:.98},w:["A surf lay-by","A pie cart in the lay-by","A lay-by for the pie cart queue"]},
- {n:"Manawatū-Whanganui",s:"MWT",x:4,y:3,d:"urgency is ready 5 seconds sooner",fx:{urgCd:-5},w:["A gumboot-throwing lane","A windbreak for the gumboots","A lost property office for gumboots"]},
+ {n:"Manawatū-Whanganui",s:"MWT",x:4,y:3,d:"urgency is ready 5 minutes sooner",fx:{urgCd:-300},w:["A gumboot-throwing lane","A windbreak for the gumboots","A lost property office for gumboots"]},
  {n:"Hawke's Bay",s:"HKB",x:5,y:3,d:"announcements lift approval by a point more",fx:{ann:1},w:["An art deco bus shelter","An art deco letterbox","An art deco pothole"]},
  {n:"Wellington",s:"WGN",x:4.5,y:4,d:"levels 6 and up process 10% faster",fx:{hi:1.1},w:["A handrail","A handrail for the handrail","A sheltered bench, location disputed"]},
  {n:"Tasman",s:"TAS",x:1,y:5,d:"kererū visit 5% more often",fx:{bird:.95},w:["A walking track","A track to the track","A rest from the track"]},
@@ -3206,7 +3207,8 @@ function below(){ // how many floors are still to come further down
   hid(more,false);const end=more.getBoundingClientRect().top+4,n=shownRows().filter(e=>e.b.getBoundingClientRect().bottom>end).length;
   cls(more,"end",!n);txt($("moreN"),n?`${n} more ${n===1?"floor":"floors"} below`:"Back to level 1");
 }
-const glide=(e,block)=>e.scrollIntoView({block,behavior:calm.matches?"auto":"smooth"});
+let slid=0; // when a page last scrolled, or was sent somewhere: see remeasure()
+const glide=(e,block)=>{slid=Date.now();e.scrollIntoView({block,behavior:calm.matches?"auto":"smooth"})};
 function showNew(){ // wait for a pause in hiring, so a button never moves from under someone's finger
   if(tab!=="hire"||$("dlg").open||!phone&&!$("depts").classList.contains("long"))return;
   if(held||Date.now()-lastHire<900){showT=setTimeout(showNew,400);return}
@@ -3223,7 +3225,8 @@ function paint(){
   const now=fps*x,per=clickVal();if(frame%10===1||!S.all||rateWas===null||Math.abs(now-rateWas)>rateWas*.005||Math.abs(per-perWas)>perWas*.005){rateWas=now;perWas=per;txt($("rate"),!S.all?(TOUCH?"Tap":"Click")+" the Beehive to stamp your first paper.":`${rateFmt(now)} per second. ${rateFmt(per)} per stamp.`)}
   const bs=[];if(S.fever>0)bs.push(`Kererū fever ×7, ${Math.ceil(S.fever)}s`);if(S.urg>0)bs.push(`Urgency ×3, ${Math.ceil(S.urg)}s`);
   if(S.plan>0)bs.push(`New strategy ×1.5, ${Math.ceil(S.plan)}s`);
-  hid($("aim"),$("t-elect").hidden);if(!$("aim").hidden)txt($("aimT"),aimText());
+  hid($("aim"),$("t-elect").hidden||S.terms<2&&!S.seats); // a count of seats means nothing before you've had an election
+  if(!$("aim").hidden)txt($("aimT"),aimText());
   if(phone){
     const big=fmt(S.forms),r=rateFmt(rateWas||0),n=$("mhR");txt($("mhC"),big.length>13?fmt(S.forms,true):big);txt(n,rateWas?r.length>8?rateFmt(rateWas||0,true)+" a second":r+" papers a second":papers+" to spend");cls(n,"fast",bs.length); // yellow while something is speeding you up
     hid($("mhA"),!shown("apv"));txt($("mhV"),Math.round(S.apv)+"%");
@@ -3486,7 +3489,7 @@ function paintNext(){
   txt($("nxT"),q.t);txt($("nxN"),q.n);css($("nxB"),"transform",`scaleX(${Math.min(1,q.x).toFixed(3)})`);
   const now=Date.now();if(now>=nxAt||q.t+tab!==$("nx")._for){nxAt=now+250;$("nx")._for=q.t+tab;const go=nextGoes(q);cls($("nx"),"flat",!go);attr($("nx"),"aria-disabled",!go)}
 }
-const smooth=()=>matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth";
+const smooth=()=>{slid=Date.now();return matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"};
 function goNext(){
   const q=nxNow;if(!q||!nextGoes(q))return;if(q.tab&&q.tab!==tab)setTab(q.tab);q.go?.();
   const el=q.at();if(!el)return;
@@ -3631,7 +3634,7 @@ let work=0;
 function staffWork(dt){ // ministers who do things for you
   const has=id=>S.cab.includes(id)&&here(id);if(!S.cab.length||S.ch==="chairs")return;
   earn(doorsRate()*dt);
-  if(S.brief!==null&&S.brief!=="talks"){S.briefAge+=dt;if(has("diary")&&!OWN.includes(S.brief)&&!(S.brief==="gaffe"&&S.gaffe==="guest")&&(S.brief==="ask"?!S.relaxed&&S.askT<=2:S.briefAge>=10)){const v=o=>o.g?(o.g[0].a||0)/2+(o.g[1].a||0)/2:o.a||0,o=brief().o,k=S.brief==="ask"?1:typeof S.brief==="string"&&!["trail","place"].includes(S.brief)||v(o[0][1])>=v(o[1][1])?0:1;if(priceOf(o[k][1])<=S.forms)answer(k)}} // waits, without a word, until you can afford the answer. Its button says how much more it needs
+  if(S.brief!==null&&S.brief!=="talks"){S.briefAge+=dt;if(has("diary")&&!OWN.includes(S.brief)&&!(S.brief==="gaffe"&&S.gaffe==="guest")&&(S.brief==="ask"?!S.relaxed&&S.askT<=2:S.briefAge>=10)){const v=o=>o.g?(o.g[0].a||0)/2+(o.g[1].a||0)/2:o.a||0,o=brief().o,k=o.length<2?0:S.brief==="ask"?1:typeof S.brief==="string"&&!["trail","place"].includes(S.brief)||v(o[0][1])>=v(o[1][1])?0:1;if(priceOf(o[k][1])<=S.forms)answer(k)}} // waits, without a word, until you can afford the answer. Its button says how much more it needs
   if((work+=dt)<1)return;work=0;
   if(has("deleg"))passAll(true);
   if(has("chief"))for(let k=0;k<5;k++){
@@ -3948,6 +3951,19 @@ function level(){
   const v=window.visualViewport;if(!phone||!(scrollX||scrollY||v?.offsetLeft||v?.offsetTop)||(v?.scale||1)>1.01||document.activeElement?.matches("#pmNew,#pmSet"))return;
   scrollTo({left:0,top:0,behavior:"instant"});
 }
+// Safari on an iPhone measures the page part way through a turn, while it's still wide. Then it can keep those heights when the page narrows, so a button's words wrap and hang out of the bottom.
+// Once a turn has settled, this takes away everything with words in it and puts it back before anything is drawn, so it's all measured again. Not while someone is typing, or the keyboard would close, and it waits for a page that's still scrolling, or it would stop short
+const lying=()=>innerWidth>innerHeight;
+let settling=[],lay=lying(),turnedAt=0;
+function remeasure(){
+  if(!phone||document.activeElement?.matches("#pmNew,#pmSet"))return;
+  if(lay!==lying()){lay=!lay;turnedAt=Date.now()}if(Date.now()-turnedAt>3000)return; // nothing has turned
+  if(Date.now()-slid<150){settling.push(setTimeout(remeasure,200));return}
+  const g=$("game"),at=[...g.querySelectorAll(".pane:not([hidden]),.tray")].map(n=>[n,n.scrollTop]);
+  g.classList.add("anew");g.offsetHeight;g.classList.remove("anew");for(const [n,y] of at)n.scrollTop=y;
+}
+addEventListener("scroll",()=>{slid=Date.now()},{capture:true,passive:true});
+addEventListener("resize",()=>{settling.forEach(clearTimeout);settling=[60,350,1000].map(t=>setTimeout(remeasure,t))}); // a slow phone can still be turning after the first
 const groundWatch=new ResizeObserver(ground);groundWatch.observe($("scene"));groundWatch.observe($("hive")); // the buttons below can change height too
 $("vol").oninput=e=>{S.vol=e.target.value/100;paint()};$("vol").onchange=()=>{if(S.vol)S.loud=S.vol;sound("ribbon");save()};
 flip("spk",()=>{S.vol=S.vol?0:S.loud;sound("ribbon")});
