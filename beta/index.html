@@ -167,7 +167,6 @@ ul.plain{margin:8px 0 0;padding-left:20px}ul.plain li{margin:4px 0}
 .price small{display:block;font-size:13px;font-weight:600}
 .can .price{background:var(--kowhai);color:var(--ink)}
 .dept .rt b{font-weight:800;color:var(--paper)}.dept .nm span{font-size:14px;margin-left:4px}
-.dept .rt .note{padding:1px 8px 0;border-radius:3px;background:var(--paper);color:var(--ink)}
 .can:hover{background:var(--leather-lit)}
 .dept.locked{cursor:default}.dept.locked .price{padding:10px 4px 7px;background:none;box-shadow:inset 0 0 0 1.5px #4E8A76}
 .dept.locked .nm,.dept.locked .ds{color:var(--mint)}
@@ -284,11 +283,11 @@ dialog h3{font-size:18px;font-weight:800;margin-top:14px}
 .pre .mrow,.pre .meter,.pre .day,.pre .line>:not(.bal){display:none}
 .nx{position:relative;overflow:hidden;display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:10px 22px 11px;background:#0E2F27;color:var(--paper);line-height:1.25}
 .nx:hover{background:#0A2720}.nx:focus-visible{outline-offset:-4px}
-.nxl{background:var(--mint);color:var(--ink);font-weight:900;border-radius:3px;padding:6px 10px 3px}
 .nxm b{display:block;font-weight:800;font-size:17px}.nxm span{font-size:14.5px;color:var(--mint)}
 .nx i{position:absolute;left:0;bottom:0;height:4px;width:100%;background:var(--kowhai);transform:scaleX(0);transform-origin:left}
-.nx.ready .nxl{background:var(--kowhai)}
-.aim{outline:3px solid var(--kowhai);outline-offset:-2px;border-radius:5px}
+/* the arrow is there only when pressing it takes you somewhere */
+.nxm{flex:1;min-width:0}.nx::after{content:"";flex:none;width:9px;height:9px;margin-right:6px;border:solid var(--mint);border-width:2.5px 2.5px 0 0;transform:rotate(45deg)}
+:is(.nx,.ph .nx).flat{background:none;cursor:default;-webkit-tap-highlight-color:transparent}.nx.flat::after{visibility:hidden}
 .wave{animation:wave .7s 2}.new{animation:arrive .9s 2}
 @keyframes wave{50%{background-color:#37836D}}@keyframes arrive{0%{box-shadow:0 0 0 0 var(--kowhai)}100%{box-shadow:0 0 0 14px rgba(245,190,30,0)}}
 .ring.arrow::after{content:"";position:absolute;left:50%;top:-32px;margin-left:-13px;border:13px solid transparent;border-top:17px solid var(--kowhai);border-bottom:0;animation:point .8s ease-in-out infinite alternate}
@@ -456,8 +455,8 @@ html:not(.ph) .toast{left:28%}
 .ph .tabs .ti{display:block;width:23px;height:23px;fill:currentColor}
 .ph .tabs .dot{top:4px;right:auto;left:calc(50% + 10px);width:10px;height:10px}.dot.secs{width:auto!important;height:auto!important;padding:3px 5px 1px;border-radius:8px;color:var(--ink);font-size:11.5px;font-style:normal}.dot b{font-weight:800}
 /* what's next */
-.ph .nx{grid-area:nx;position:relative;margin:6px 8px;width:auto;min-width:0;gap:10px;padding:6px 10px 7px;min-height:48px;border-radius:4px;background:var(--leather);box-shadow:none}.ph .nxl{padding:5px 8px 2px}
-.ph .nxm{min-width:0}.ph .nxm b{font-size:15.5px;line-height:1.2}.ph .nxm span{display:block;font-size:13.5px;line-height:1.2}
+.ph .nx{grid-area:nx;position:relative;margin:6px 8px;width:auto;min-width:0;gap:10px;padding:6px 14px 7px;min-height:48px;border-radius:4px;background:var(--leather);box-shadow:none}
+.ph .nxm b{font-size:15.5px;line-height:1.2}.ph .nxm span{display:block;font-size:13.5px;line-height:1.2}
 .ph .campn{grid-area:camp;display:block;background:var(--kowhai);color:var(--ink);font-weight:800;font-size:14.5px;line-height:1.3;text-align:center;padding:5px 8px 2px}
 /* the Beehive tab */
 .ph .news{height:56px;min-height:0;padding:3px 12px 0;font-size:14px;line-height:1.2}.ph .news b{margin-right:9px;padding:4px 7px 2px;font-size:13px}.ph.big1 .news{height:80px}.ph.big2 .news{height:94px}
@@ -523,7 +522,7 @@ html:not(.ph) .toast{left:28%}
 }
 @media (max-width:345px){.ph:not(.side){--tray:216px}.ph.big1:not(.side){--tray:282px}.ph.big2:not(.side){--tray:354px}}
 @media (min-width:346px) and (max-width:380px){.ph.big2:not(.side){--tray:320px}}
-@media (max-width:600px){.side .game{grid-template-columns:minmax(0,38%) minmax(0,1fr) auto}.side .tabs{grid-template-columns:66px}.side .tabs button{font-size:11px;letter-spacing:-.02em}.side .nxl{display:none}.side:is(.big1,.big2) .nxm b{font-size:15.5px}.side:is(.big1,.big2) .nxm span{font-size:13.5px}.side.big2 .aim-line{font-size:14.5px}}
+@media (max-width:600px){.side .game{grid-template-columns:minmax(0,38%) minmax(0,1fr) auto}.side .tabs{grid-template-columns:66px}.side .tabs button{font-size:11px;letter-spacing:-.02em}.side:is(.big1,.big2) .nxm b{font-size:15.5px}.side:is(.big1,.big2) .nxm span{font-size:13.5px}.side.big2 .aim-line{font-size:14.5px}}
 .ph .touring .scene{padding-bottom:var(--card,0)}.ph .touring .desk{display:none}.side .touring .scene{padding-bottom:0}
 .ph .buds{grid-template-columns:1fr;gap:8px}.ph .bud .full{min-height:0}.side .tabs .dot.secs{left:auto;right:3px;top:2px}
 /* short phones: what's speeding you up sits over the sky, so the building keeps its room */
@@ -556,6 +555,7 @@ html:not(.ph) .toast{left:28%}
   :is(.meter,.poll div,.clock,.share i){forced-color-adjust:none;background:Canvas;border:1px solid CanvasText}:is(.meter,.poll,.clock) i,.share u{background:CanvasText!important}
   .meter::after{background:GrayText}.meter u{background:Highlight;box-shadow:0 0 0 1.5px Canvas}
   .term span{outline:1px solid CanvasText;outline-offset:-1px}.term i{top:auto;height:4px}:is(.term,.act,.nx) i{forced-color-adjust:none;background:Highlight}
+  .nx.flat{outline:none}
   .togo>span{forced-color-adjust:none;background:Canvas;outline:1px solid CanvasText}.togo i{background:Highlight}
   :is(.conf,.pips) i{forced-color-adjust:none;background:Canvas;box-shadow:inset 0 0 0 2px CanvasText}:is(.conf,.pips) i.on{background:CanvasText}
   .dot{forced-color-adjust:none;background:Highlight;color:HighlightText!important;box-shadow:0 0 0 1px Canvas}
@@ -617,7 +617,7 @@ html:not(.ph) .toast{left:28%}
       <p class="day" id="day"></p>
     </div>
     <div class="campn" id="campN" hidden></div>
-    <button class="nx" id="nx" hidden><span class="nxl">Next</span><span class="nxm"><b id="nxT"></b><span id="nxN"></span></span><i id="nxB"></i></button>
+    <button class="nx" id="nx" hidden><span class="sr">Next: </span><span class="nxm"><b id="nxT"></b><span id="nxN"></span></span><i id="nxB"></i></button>
     <div class="tabs" id="tabs" role="tablist" aria-label="Main">
       <button role="tab" id="t-home" data-tab="home" aria-controls="p-home" hidden><svg class="ti" viewBox="0 0 32 32" aria-hidden="true"><path d="M10 3h12v2h4l2 6H4l2-6h4zM5 13h22l2 5.5H3zM3 20.5h26V29h-6v-6h-5v6H3z"/></svg>Beehive<em class="dot" id="homeN" hidden><b id="homeS"></b><span class="sr">, a briefing is waiting</span></em></button>
       <button role="tab" id="t-hire" data-tab="hire" aria-controls="p-hire"><svg class="ti" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 5h24v6H4zM4 13h24v6H4zM4 21h24v6H4z"/></svg>Floors</button>
@@ -711,7 +711,7 @@ html:not(.ph) .toast{left:28%}
           <button class="pn" role="switch" id="relB" aria-labelledby="relBN" aria-describedby="relBD"><span class="w"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5h4"/></svg></span><span><b id="relBN">Question clock</b><small><span></span><span id="relBD"></span></small></span></button>
           <button class="pn" role="switch" id="skyB" aria-labelledby="skyBN" aria-describedby="skyBD"><span class="w"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 15a4 4 0 0 1 .5-8 5.5 5.5 0 0 1 10.3 1.6A3.3 3.3 0 0 1 17.5 15z"/><path d="M8 19l-1 2M13 19l-1 2M18 19l-1 2"/></svg></span><span><b id="skyBN">Weather</b><small><span></span><span id="skyBD"></span></small></span></button>
           <button class="pn" role="switch" id="papB" aria-labelledby="papBN" aria-describedby="papBD"><span class="w"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M9 11h6M9 15h6"/></svg></span><span><b id="papBN">Flying paper</b><small><span></span><span id="papBD"></span></small></span></button>
-          <button class="pn" role="switch" id="barB" aria-labelledby="barBN" aria-describedby="barBD"><span class="w"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h14M12 6l6 6-6 6"/></svg></span><span><b id="barBN">Next bar</b><small><span></span><span id="barBD"></span></small></span></button>
+          <button class="pn" role="switch" id="barB" aria-labelledby="barBN" aria-describedby="barBD"><span class="w"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h14M12 6l6 6-6 6"/></svg></span><span><b id="barBN">Goal bar</b><small><span></span><span id="barBD"></span></small></span></button>
           <button class="pn" role="switch" id="nitB" aria-labelledby="nitBN" aria-describedby="nitBD"><span class="w"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18a8 8 0 0 1 16 0M8.500 18a3.500 3.500 0 0 1 7 0"/></svg></span><span><b id="nitBN">Election night</b><small><span></span><span id="nitBD"></span></small></span></button>
         </div>
         <div class="trio"><button class="btn" id="newB">What's new</button><button class="btn" id="tourB">Replay the tour</button><button class="btn" id="keyB">Shortcuts</button></div>
@@ -765,7 +765,7 @@ const STAMPS=[
 const HOUSE=[
  {id:"h0",n:"Open-plan offices",c:5e4,d:"All floors process 10% more.",fx:{all:1.1}},
  {id:"h1",n:"Hot-desking",c:4e5,d:"Hiring costs 5% less.",fx:{cost:.95}},
- {id:"h2",n:"Regional roadshow",c:2e6,d:"Announcements lift approval by 2 more points.",fx:{ann:2}},
+ {id:"h2",n:"Regional roadshow",c:2e6,d:"Announcements lift approval by 4 more points.",fx:{ann:4}},
  {id:"h3",n:"Revised standing orders",c:3e7,d:"Urgency lasts a minute longer.",fx:{urgLen:60}},
  {id:"h4",n:"Miro tree on the forecourt",c:5e7,d:"Kererū visit more often.",fx:{bird:.75}},
  {id:"h5",n:"Talkback line",c:2e8,d:"Approval settles 5 points higher when left alone.",fx:{base:5}},
@@ -841,10 +841,10 @@ const PARTNERS=[
    {n:"Worms on every floor",d:"Hiring costs 5% more.",fx:{cost:1.05}},{n:"The ministerial car becomes a bicycle",d:"Urgency takes 30 minutes longer to be ready.",b:"urgency 30 min slower",fx:{urgCd:1800}},{n:"Cabinet meets by candlelight",d:"Level 6 and up process 5% less.",fx:{hi:.95}}]},
  {id:"handshake",n:"The Handshake Party",d:"Everything processes 25% more. Kererū visit half as often.",all:1.25,bird:2,
   dd:"Everything processes 40% more. Kererū visit half as often.",deal:{all:1.4},wants:[
-   {n:"A morning tea for every decision",d:"Everything processes 5% less.",fx:{all:.95}},{n:"A ministry for handshakes",d:"Hiring costs 5% more.",fx:{cost:1.05}},{n:"A say in every announcement",d:"Announcements lift approval by 1 point less.",b:"−1 on announcements",fx:{ann:-1}}]},
+   {n:"A morning tea for every decision",d:"Everything processes 5% less.",fx:{all:.95}},{n:"A ministry for handshakes",d:"Hiring costs 5% more.",fx:{cost:1.05}},{n:"A say in every announcement",d:"Announcements lift approval by 2 points less.",b:"−2 on announcements",fx:{ann:-2}}]},
  {id:"tunnel",n:"Tunnels First",d:"Level 6 and up, and the basements, process 40% more. Levels 1 to 5 process 20% less.",hi:1.4,lo:.8,
   dd:"Level 6 and up, and the basements, process 60% more. Levels 1 to 5 process 20% less.",deal:{hi:1.6},wants:[
-   {n:"A tunnel to the café",d:"Hiring costs 5% more.",fx:{cost:1.05}},{n:"Windows replaced with pictures of tunnels",d:"Approval settles 4 points lower.",fx:{base:-4}},{n:"A tunnel mentioned in every announcement",d:"Announcements lift approval by 1 point less.",b:"−1 on announcements",fx:{ann:-1}}]}
+   {n:"A tunnel to the café",d:"Hiring costs 5% more.",fx:{cost:1.05}},{n:"Windows replaced with pictures of tunnels",d:"Approval settles 4 points lower.",fx:{base:-4}},{n:"A tunnel mentioned in every announcement",d:"Announcements lift approval by 2 points less.",b:"−2 on announcements",fx:{ann:-2}}]}
 ];
 const ALONE={id:"alone",n:"Govern alone",d:"You have the numbers. Everything processes 50% more, and there is nobody else to blame.",all:1.5};
 // Cabinet: one minister per seat threshold. They stay on through elections.
@@ -853,7 +853,7 @@ const MINISTERS=[
  {id:"stat",n:"Minister of Stationery",d:"Stamping by hand counts five times over.",fx:{click:5}},
  {id:"auto",n:"Minister for Automatic Doors",d:"Stamps five papers a second on your behalf. Each counts up to five times over."},
  {id:"freeze",n:"Minister for Hiring Freezes",d:"Hiring costs 10% less. The freeze has exceptions.",fx:{cost:.9}},
- {id:"news",n:"Minister of Good News",d:"Announcements lift approval by 3 more points.",fx:{ann:3}},
+ {id:"news",n:"Minister of Good News",d:"Announcements lift approval by 6 more points.",fx:{ann:6}},
  {id:"pop",n:"Minister for Kissing Babies",d:"Approval settles 10 points higher when left alone.",fx:{base:10}},
  {id:"bird",n:"Minister for Birds",d:"Kererū visit far more often and their fever lasts 10 seconds longer.",fx:{bird:.6,fever:10}},
  {id:"whip",n:"Chief Whip",d:"Urgency costs 8 approval, not 15.",fx:{urgA:-7}},
@@ -867,7 +867,7 @@ const MINISTERS=[
 // The three parts of a term, in seconds. Starts with term 2: a first term stays simple. An election can be called at `call`,
 // then the campaign runs. fx works as it does for reforms, and `off` is the share taken off the price of a reform
 const TERM={from:2,first:180,call:660,camp:180,stop:35};
-const PHASES={care:{n:"Caretaker",s:"Caretaker",fx:{all:.75}},first:{n:"First 100 days",s:"100 days",off:.25,fx:{base:10}},gov:{n:"Governing",s:"Governing"},camp:{n:"Campaign",s:"Campaign",fx:{ann:2}},poll:{n:"Polling day",s:"Polling day"}};
+const PHASES={care:{n:"Caretaker",s:"Caretaker",fx:{all:.75}},first:{n:"First 100 days",s:"100 days",off:.25,fx:{base:10}},gov:{n:"Governing",s:"Governing"},camp:{n:"Campaign",s:"Campaign",fx:{ann:4}},poll:{n:"Polling day",s:"Polling day"}};
 // Campaign stops take the place of briefings while the House is up. One choice in each must be free. opp = needs a rival
 const TRAIL=[
  {t:"The sausage sizzle",p:"Four stops, four sausages, and a camera at every one.",o:[["Eat all four",{a:3,f:-60}],["Explain your policy on onions",{f:90,a:-3}]]},
@@ -897,7 +897,7 @@ const BUDGET={from:2,kinds:["speed","approval","style"]};
 const BUDGETS=[
  {id:"roads",kind:"speed",n:"The Roads Budget",q:"Cones for all.",up:"Floors 40% faster",dn:"Approval settles 10 lower",fx:{all:1.4,base:-10},
   h:["Big Budget for roads. Cones to get own ministry","New rail line to connect two car parks"]},
- {id:"belt",kind:"speed",n:"The Belt-Tightening Budget",q:"The belt was over budget.",up:"Hiring costs 40% less",dn:"Announcements lift approval by 2 less",about:"dn",fx:{cost:.6,ann:-2},
+ {id:"belt",kind:"speed",n:"The Belt-Tightening Budget",q:"The belt was over budget.",up:"Hiring costs 40% less",dn:"Announcements lift approval by 4 less",about:"dn",fx:{cost:.6,ann:-4},
   h:["Belts tightened across government. Belt supplier delighted","Bold Budget has one page","Public service grows. Second kettle confirmed"]},
  {id:"top",kind:"speed",n:"The Top-Heavy Budget",q:"It trickles down. Eventually.",up:"Level 6 and up 60% faster",dn:"Levels 1 to 5 at half speed",fx:{hi:1.6,lo:.5},can:s=>s.best>(s.ch==="lean"?5:4),
   h:["Upper floors do well in Budget written on upper floor","Lower floors to receive a trickle, subject to plumbing"]},
@@ -905,7 +905,7 @@ const BUDGETS=[
   h:["Lolly scramble goes well. Economists hit by several","Economists agree to disagree, for a lolly"]},
  {id:"feel",kind:"approval",n:"The Feelings Budget",q:"Measured in smiles, audited yearly.",up:"Approval settles 15 higher",dn:"Hiring costs 15% more",fx:{base:15,cost:1.15},can:s=>s.ch!=="grump",
   h:["Budget measured in smiles. Treasury buys a very small ruler","Budget pleases everyone equally, which is not very much"]},
- {id:"ribbon",kind:"approval",n:"The Ribbon Budget",q:"Open everything. Build it later.",up:"Announcements lift approval by 3 more",dn:"Floors 10% slower",about:"up",fx:{ann:3,all:.9},
+ {id:"ribbon",kind:"approval",n:"The Ribbon Budget",q:"Open everything. Build it later.",up:"Announcements lift approval by 6 more",dn:"Floors 10% slower",about:"up",fx:{ann:6,all:.9},
   h:["Ribbon opened by ribbon. Bridge to follow","Hospital to get new wing, and possibly the rest of the bird"]},
  {id:"diy",kind:"style",n:"The DIY Budget",q:"Bring your own stamp.",up:"Your stamps count triple",dn:"Floors 15% slower",fx:{click:3,all:.85},can:s=>s.ch!=="hands",
   h:["Nation asked to bring own stamp","Public service asked to do more with a pen"]},
@@ -1143,7 +1143,7 @@ const GUESTS={
   {id:"buckets",n:"Minister for Buckets",d:"saving the shower water, and telling people about it",fx:{base:3},does:"Approval settles 3 points higher",oops:"cut every shower in the Beehive to a trickle. Cabinet now meets with the windows open",h:"Beehive showers cut to a trickle. Ministers asked to sit further apart",bye:"Minister for Buckets let go. Dripping sound continues"}],
  handshake:[
   {id:"firm",n:"Minister for Firm Handshakes",d:"the first four seconds of every meeting",fx:{all:1.05},does:"Everything processes 5% more",oops:"shook on four deals at once, for the same boat ramp",h:"Boat ramp promised to four mayors. All four have shaken on it",bye:"Minister for Firm Handshakes let go, eventually"},
-  {id:"scones",n:"Minister for Morning Tea",d:"scones, and who got one",fx:{ann:1},does:"Announcements lift approval by 1 more point",oops:"spent $11,000 on a scone. In fairness, it came with jam",h:"Scone costs nation $11,000. Minister for Morning Tea points to jam",bye:"Minister for Morning Tea let go. Scone kept as evidence"},
+  {id:"scones",n:"Minister for Morning Tea",d:"scones, and who got one",fx:{ann:2},does:"Announcements lift approval by 2 more points",oops:"spent $11,000 on a scone. In fairness, it came with jam",h:"Scone costs nation $11,000. Minister for Morning Tea points to jam",bye:"Minister for Morning Tea let go. Scone kept as evidence"},
   {id:"both",n:"Minister for Both Sides",d:"agreeing with you, and also with them",fx:{urgA:-4},does:"Urgency costs 4 less approval",oops:"voted for a bill and against it, then asked for a recount",h:"Minister for Both Sides votes both ways, loses",bye:"Minister for Both Sides is going, and also staying, says minister"}],
  tunnel:[
   {id:"holes",n:"Minister for Holes",d:"holes, and whatever is at the bottom of them",fx:{hi:1.1},does:"Level 6 and up process 10% more",oops:"started a tunnel in the wrong place. It has come up in the library",h:"New tunnel comes up in library. Librarian asks it to keep noise down",bye:"Minister for Holes let go, leaves large gap"},
@@ -1255,15 +1255,62 @@ const BREAKING=[
 // Breaking news set off by something you did. {R} is a region, {N} a number
 // Seconds between things: briefings, a random bit more, question times. bell: how long you have to get to the House
 const GAP={bell:45,brief:110,more:70,ask:330,news:300};
-// Announcements. One becomes ready each minute and up to `max` wait. a = share of the usual approval lift, c = seconds of papers it costs
-const ANN={max:5,every:60,stale:45,plan:60,planX:1.5,planMax:300,swipe:10};
-// old: no longer offered, but kept in its place for the saves that remember it
-const TOPICS=[
- {id:"good",n:"Good news",a:1,c:0,h:["Government announces plan to announce plan","Minister unveils sign. Sign says “coming soon”","New bus lane opened by ute","Prime Minister pleased with things, says Prime Minister","Hard hats worn at site with nothing overhead","Good news confirmed good by independent panel of staff"]},
- {id:"plan",n:"A new strategy",a:.4,c:15,h:["Ten-year strategy to be ready in eleven years","Strategy has four pillars. Roof to follow","New roadmap launched. Road not included","Strategy praised for its font","Framework to guide framework, says framework","Action plan promises action, and a plan"]},
- {id:"review",old:true,n:"A review of the last review",a:.2,c:0,h:["Review finds need for review","Review of the last review to be reviewed","Terms of reference agreed. Biscuits still contested","Independent reviewer asks where the door is","Working group welcomes its own findings","Review late. Reviewers to review why"]},
- {id:"swipe",n:"A swipe at The Other Lot",a:0,c:30,h:["The Other Lot can't count, says Minister, holding up four fingers for five","Rival plan “just our plan in a hat”","The Other Lot accused of having a go","Minister brings prop to debate. Prop wins","Rival costings found on back of a pie bag","The Other Lot “reject the premise” of Tuesday"]}
+// Announcements. One becomes ready every 3 minutes and up to `max` wait. You see what it's about and where you'd say it, never what it will do.
+// Seconds: every, plan, planMax, sulk, turn, quick (how much sooner the next one comes after an email). Points: swipe, rival, sorry. One can't take approval below
+// floor, lift it by more than most or drop it by more than worst
+const ANN={max:3,every:180,plan:180,planX:1.5,planMax:540,swipe:12,rival:8,sorry:5,sulk:180,turn:60,quick:90,floor:20,most:30,worst:20};
+// What kind of thing it is. The Other Leader's lines are answered by one of these, so the ids are used in src/tales.js
+const TOPICS=[{id:"good",n:"Good news",a:1},{id:"plan",n:"A new strategy",a:.4},{id:"swipe",n:"A swipe at The Other Lot",a:.3}];
+// Where you say it. good: how often it goes well. lift: how much that counts for. The place is the only hint players get, so it has to be a fair one
+const PLACES=[
+ {id:"press",n:"At the post-cabinet press conference. Everybody has been told.",good:.85,lift:1},
+ {id:"radio",n:"On talkback radio. Nobody has been told.",good:.65,lift:1.8},
+ {id:"email",n:"By email, at 4.55pm on a Friday.",good:.8,lift:.5}
 ];
+// The announcements. S.cards and S.said keep the ids, so don't change those. at: a place. k: a kind. up: the headline when it goes well.
+// down: when it doesn't. Nobody notices, or callers don't like it, or a reporter reads it. back: for radio, when you take it back a minute later
+const SAYS=[
+ {id:"tunnel",at:"press",k:"good",n:"A new harbour tunnel",up:"Harbour tunnel announced. Harbour surprised",down:"Harbour tunnel announced again. Harbour didn't look up"},
+ {id:"hospital",at:"press",k:"good",n:"A new hospital",up:"New hospital announced. Same hospital as last time, new sign",down:"Hospital announced for the third time. It has fewer beds each time"},
+ {id:"ferries",at:"press",k:"good",n:"Two new ferries",up:"Two new ferries ordered. Somebody has measured the wharf",down:"New ferries announced. Reporters ask about the last new ferries"},
+ {id:"butter",at:"press",k:"good",n:"Cheaper butter",up:"Minister has words with the butter people. Butter comes down",down:"Minister has words with the butter people. Butter unmoved"},
+ {id:"lunch",at:"press",k:"good",n:"A better school lunch",up:"School lunch arrives hot, and on time. Principal sits down",down:"New school lunch announced. Pupils ask what it is"},
+ {id:"quarter",at:"press",k:"plan",n:"An action plan for the quarter",up:"Action plan has 38 actions. Six of them are verbs",down:"Action plan launched. First action is to write the next one"},
+ {id:"lane",at:"press",k:"good",n:"A new bus lane",up:"New bus lane opened by ute",down:"New bus lane announced. Bus running late"},
+ {id:"ten",at:"press",k:"plan",n:"A ten-year strategy",up:"Ten-year strategy to be ready in eleven years",down:"Strategy has four pillars. Roof to follow"},
+ {id:"thirty",at:"press",k:"plan",n:"A 30-year infrastructure plan",up:"Thirty-year plan announced. Pipes to be told",down:"Thirty-year plan launched. It's good until the election"},
+ {id:"tape",at:"press",k:"plan",n:"A ministry to cut red tape",up:"Ministry to cut red tape opens. Ribbon was red",down:"Ministry to cut red tape held up by a form"},
+ {id:"hole",at:"press",k:"swipe",n:"A hole in The Other Lot's sums",up:"Minister finds hole in rival sums. Economists peer in",down:"Minister finds hole in rival sums. Economists can't find the hole"},
+ {id:"count",at:"press",k:"swipe",n:"The Other Lot's maths",up:"Minister brings prop to debate. Prop wins",down:"The Other Lot can't count, says Minister, holding up four fingers for five"},
+ {id:"mess",at:"press",k:"swipe",n:"The mess we inherited",up:"Prime Minister blames the last lot. Nation nods",down:"Prime Minister blames the last lot. That was us, says staffer"},
+ {id:"graph",at:"press",k:"swipe",n:"A graph about The Other Lot",up:"Minister brings graph. The Other Lot are the line going down",down:"Minister brings graph. Graph was upside down"},
+ {id:"vote",at:"radio",k:"good",n:"A referendum on how we vote",up:"Callers love the referendum. Caucus finds out from the callers",down:"Referendum floated on talkback. It sinks",back:"Referendum was “thinking out loud”, says Prime Minister"},
+ {id:"tax",at:"radio",k:"good",n:"No new tax, ever",up:"Prime Minister rules out new tax. Callers ask for that in writing",down:"New tax ruled out. Minister had just finished writing it",back:"New tax ruled out, then in, then “on the table”"},
+ {id:"fish",at:"radio",k:"good",n:"The world's biggest fish sanctuary",up:"Giant fish sanctuary announced. Fish delighted",down:"Fish sanctuary announced. The people who fish there weren't told",back:"Fish sanctuary put on ice. Fish have questions"},
+ {id:"flag",at:"radio",k:"good",n:"A new flag",up:"New flag idea a hit. One caller has drawn a kiwi with lasers",down:"New flag floated. Callers are fond of the old one",back:"New flag dropped after $26 million. Old flag gracious in victory"},
+ {id:"screens",at:"radio",k:"good",n:"Nobody under 16 online",up:"Under-16s to go offline. Parents cheer, and ask them how",down:"Under-16s to go offline. Under-16s already around it",back:"Under-16s back online. They hadn't noticed leaving"},
+ {id:"houses",at:"radio",k:"plan",n:"100,000 new houses",up:"100,000 houses promised on air. Builder drops hammer",down:"100,000 houses promised. First 47 look very nice",back:"100,000 houses was “more of a feeling”, says Minister"},
+ {id:"rail",at:"radio",k:"plan",n:"Light rail to the airport",up:"Light rail promised by next term. Callers pack their bags",down:"Light rail announced. Caller has been at the stop since 2017",back:"Light rail scrapped. $228 million of drawings to be framed"},
+ {id:"speed",at:"radio",k:"plan",n:"New speed limits, again",up:"Speed limits to change back. Sign writer buys boat",down:"Speed limits to change again. Callers stuck behind the sign truck",back:"Speed limits to go back to what they went back from"},
+ {id:"mic",at:"radio",k:"swipe",n:"What you really think of The Other Leader",up:"Microphone was on. Transcript raises $100,000 for charity",down:"Microphone was on. Prime Minister's mum rings in",back:"Prime Minister sorry for remark. Station plays it again"},
+ {id:"dare",at:"radio",k:"swipe",n:"A debate, any time, any place",up:"Other Leader dared to debate. Other Leader's phone on silent",down:"Other Leader dared to ring in. Other Leader is on line two",back:"Debate offer withdrawn. Prime Minister washing hair"},
+ {id:"bill",at:"radio",k:"swipe",n:"What The Other Lot would cost you",up:"The Other Lot would cost $90 a week, says Prime Minister. Callers gasp",down:"Rival costings read out on air. Callers think they sound quite good",back:"Rival costings withdrawn. Decimal point has been spoken to"},
+ {id:"travel",at:"email",k:"good",n:"The ministers' travel bill",up:"Travel bill out at 4.55pm. Reporters out at 4.50pm",down:"Reporter stays late. Reporter finds the helicopter"},
+ {id:"oia",at:"email",k:"good",n:"An official information request",up:"Official information released. It says “the”",down:"Reporter holds blacked-out page up to the light. It works"},
+ {id:"review",at:"email",k:"good",n:"A review of the last review",up:"Review of the last review to be reviewed",down:"Reporter reads the review. Reporter finds the invoice"},
+ {id:"record",at:"email",k:"good",n:"A correction to the record",up:"Minister corrects the record. Nobody was playing it",down:"Minister corrects the record. Record was right the first time"},
+ {id:"advice",at:"email",k:"plan",n:"Fewer consultants",up:"Consultants cut. Consultants brought in to help",down:"Advice on fewer consultants cost $2 million. It said “fewer”"},
+ {id:"target",at:"email",k:"plan",n:"New targets, to replace the old targets",up:"Old targets thanked for their service",down:"Reporter finds old targets in the recycling, still missed"},
+ {id:"frame",at:"email",k:"plan",n:"A strategy for the last strategy",up:"Framework to guide framework, says framework",down:"New strategy is the old strategy. Reporter kept a copy"},
+ {id:"list",at:"email",k:"swipe",n:"A list of The Other Lot's mistakes",up:"List of rival mistakes sent out. It has a contents page",down:"Reporter reads list of rival mistakes. Number 14 was yours"},
+ {id:"pie",at:"email",k:"swipe",n:"A question about their costings",up:"Rival costings found on back of a pie bag",down:"Minister emails out rival costings. Own costings attached"},
+ {id:"promise",at:"email",k:"swipe",n:"A promise The Other Lot forgot",up:"The Other Lot forgot a promise. They'd rather not say which",down:"Reporter checks forgotten promise. You'd forgotten it as well"}
+];
+// Radio again: your partner heard it with everybody else, or The Other Lot did better out of it. {P}: your partner
+const ON_AIR={
+ sulk:["{P} heard the news on the radio, like everybody else","{P} pull over to listen","{P} ask which government that was","{P} ring in. They're caller number nine"],
+ rival:["The Other Lot like the idea. They say it was theirs","The Other Lot ring the same show, and are very good on it","Other Leader asked for a comment. Listeners ask for another"]
+};
 const FLASH={
   shaky:["Government down to its last bit of confidence. It's in a drawer","House nearly out of confidence. More on order"],
   fell:["Government falls. It had been leaning for some time","House loses confidence. Search of House under way"],
@@ -1326,7 +1373,7 @@ const GOALS={
  loved:{t:g=>`Reach ${g.n}% approval`,now:s=>Math.floor(s.apv)},
  talk:{t:g=>`Make ${g.n} announcements`,now:s=>s.ta}
 };
-const SIDE_GOALS=[{k:"brief",n:5},{k:"stamp",n:300},{k:"loved",n:80},{k:"bird",n:3},{k:"talk",n:8}];
+const SIDE_GOALS=[{k:"brief",n:5},{k:"stamp",n:300},{k:"loved",n:80},{k:"bird",n:3},{k:"talk",n:3}];
 
 /* ============ tour ============ */
 // at = element to point at, done(state) = the player did it, so move on
@@ -1346,12 +1393,12 @@ const TOUR=[
  {t:()=>S.own[0]<3&&S.forms<tempsFor()?"Stamp for another worker":"Hire another worker",tab:()=>S.own[0]<3&&S.forms<tempsFor()?"home":"hire",at:()=>S.own[0]<3&&S.forms<tempsFor()?document.querySelector("#hiveSvg .bld"):deptEls[0].b,
   p:()=>S.own[0]<3&&S.forms<tempsFor()?"Each one costs a little more than the last. Your first worker is stamping too.":"You have enough papers. More workers means more papers every second.",
   bar:()=>S.own[0]<3&&S.forms<tempsFor()?[S.forms,tempsFor(),"papers"]:[S.own[0],3,"workers"],done:s=>s.own[0]>=3},
- {t:()=>"Over to you"+withComma(),tab:"hire",at:()=>$("nx").hidden?null:$("nx"),p:()=>phone&&guided()?"Not sure what to do? It's always here. New things are explained as they turn up.":"That's the whole game: stamp, hire, get faster, and win elections. "+(guided()?"If you're ever unsure, do what it says here. New things will be explained as they turn up.":"Your goals for the term are under Progress."),go:"Start governing"}
+ {t:()=>"Over to you"+withComma(),tab:"hire",at:()=>$("nx").hidden?null:$("nx"),p:()=>phone&&guided()?"This is what you're working towards. New things are explained as they turn up.":"That's the whole game: stamp, hire, get faster, and win elections. "+(guided()?"This is what you're working towards. New things will be explained as they turn up.":"Your goals for the term are under Progress."),go:"Start governing"}
 ];
 // One-off tips, each shown the first time it matters. over = no longer relevant. dup = the Next bar says it too, so phones leave it to that
 const TIPS=[
  {id:"apv",t:"Voters have opinions",at:()=>phone?$("mhA"):document.querySelector(".approval"),when:()=>early()&&(S.own[1]>0||S.own[0]>=8),over:()=>!early(),p:"This is your approval. The higher it is, the faster everyone works. It slowly slips if you do nothing."},
- {id:"ann",t:"Lift your approval",go:"Later",at:()=>$("announce"),when:()=>early()&&S.tips.includes("apv")&&!S.ta&&!annStop(),over:()=>S.ta>0||!early(),p:()=>TAP+" Announce something, then choose what to say. A new one is ready every minute, and up to five can wait."},
+ {id:"ann",t:"Lift your approval",go:"Later",at:()=>$("announce"),when:()=>early()&&S.tips.includes("apv")&&!S.ta&&!annStop(),over:()=>S.ta>0||!early(),p:()=>TAP+" Announce something, then choose what to say. A new one is ready every 3 minutes, and up to three can wait."},
  {id:"brief",t:"Your first briefing",go:"Later",at:()=>$("tray"),when:()=>early()&&S.brief!==null&&!S.briefs,over:()=>S.brief===null||!early(),p:"Someone needs a decision. The small print on each button shows what you gain and lose. There's no wrong answer."},
  {id:"house",t:"This is how you win",at:()=>$("t-elect"),when:()=>early()&&shown("elect")&&seatGain()<1&&tab!=="elect",over:()=>tab==="elect"||!early(),p:()=>`Win elections to collect seats. Hold 61 of the 120 and you govern alone. At ${clauseNeeds()} you can start on the constitution. Your first election opens at about a million papers, so keep growing.`},
  {id:"goal",t:"Three things to aim for",at:()=>way("goals"),when:()=>early()&&shown("goals")&&tab!=="goals",over:()=>tab==="goals"||!early(),p:"Your goals are under Progress. Each one pays papers, and finishing all three wins you an extra seat."},
@@ -1385,7 +1432,7 @@ const VISITS={key:"A-EU-6433739578",site:"hgd69ghg8t-lgtm.github.io"};
 // ver is major.minor.fix, which players do see. A release whose ver doesn't end in .0 is a fix, and doesn't open the screen by itself.
 // A new major or minor release replaces everything in this list. A fix goes on top. CHANGELOG.md keeps the older ones
 const CHANGES=[
- {v:44,ver:"1.6.0",n:"Bring Your Own Chair",add:["Coalition partners may now want a minister of their own in your cabinet. You can say no. They've already brought the chair."],better:["Every floor now has its own steps to grow through. Policy analysts can reach the PM's office. Working groups can reach a talkfest.","Reforms now says which floor gets faster. The clever name comes second, as it should.","On most phones held upright, the Beehive sits lower, closer to your thumb, and the in-tray pops up over it. The thumb was consulted.","On phones held upright, you now stamp on the Beehive and nowhere else. The spare stamp has gone back to Stationery.","Urgency is rarer but stronger: triple speed for 3 minutes, for 15 approval, then three hours until the next one. Members need the sleep.","The Government tab now arrives with your first seat. Before that, it was just furniture.","On phones held upright, messages now appear at the bottom. They've stopped standing in front of Hire all."]}
+ {v:44,ver:"1.6.0",n:"Bring Your Own Chair",add:["Coalition partners may now want a minister of their own in your cabinet. You can say no. They've already brought the chair."],better:["Announcements can now go wrong. You choose what to say and where. The rest is out of your hands.","Every floor now has its own steps to grow through. Policy analysts can reach the PM's office. Working groups can reach a talkfest.","Reforms now says which floor gets faster. The clever name comes second, as it should.","The game has stopped telling you what to do next. After your first election, it only speaks up when something needs a decision.","On most phones held upright, the Beehive sits lower, closer to your thumb, and the in-tray pops up over it. The thumb was consulted.","On phones held upright, you now stamp on the Beehive and nowhere else. The spare stamp has gone back to Stationery.","Urgency is rarer but stronger: triple speed for 3 minutes, for 15 approval, then three hours until the next one. Members need the sleep.","The Government tab now arrives with your first seat. Before that, it was just furniture.","On phones held upright, messages now appear at the bottom. They've stopped standing in front of Hire all."]}
 ];
 
 /* ============ the regions ============ */
@@ -1399,7 +1446,7 @@ const REGIONS=[
  {n:"Gisborne",s:"GIS",x:5.5,y:2,d:"stamps count 20% more",fx:{click:1.2},w:["A bench for watching the sunrise","A second bench","An alarm clock for the benches"]},
  {n:"Taranaki",s:"TKI",x:3,y:3,d:"hiring costs 2% less",fx:{cost:.98},w:["A surf lay-by","A pie cart in the lay-by","A lay-by for the pie cart queue"]},
  {n:"Manawatū-Whanganui",s:"MWT",x:4,y:3,d:"urgency is ready 5 seconds sooner",fx:{urgCd:-5},w:["A gumboot-throwing lane","A windbreak for the gumboots","A lost property office for gumboots"]},
- {n:"Hawke's Bay",s:"HKB",x:5,y:3,d:"announcements lift approval by half a point more",fx:{ann:.5},w:["An art deco bus shelter","An art deco letterbox","An art deco pothole"]},
+ {n:"Hawke's Bay",s:"HKB",x:5,y:3,d:"announcements lift approval by a point more",fx:{ann:1},w:["An art deco bus shelter","An art deco letterbox","An art deco pothole"]},
  {n:"Wellington",s:"WGN",x:4.5,y:4,d:"levels 6 and up process 10% faster",fx:{hi:1.1},w:["A handrail","A handrail for the handrail","A sheltered bench, location disputed"]},
  {n:"Tasman",s:"TAS",x:1,y:5,d:"kererū visit 5% more often",fx:{bird:.95},w:["A walking track","A track to the track","A rest from the track"]},
  {n:"Nelson",s:"NSN",x:2,y:5,d:"approval settles 1 point higher",fx:{base:1},w:["A sunshine counter","A shade sail","A shade counter"]},
@@ -1737,7 +1784,7 @@ const BILLS=[
  {id:"sheets",n:"The Fitted Sheets Bill",s:"sheets",d:"Sets out the national way to fold one.",e:"Level 6 and up process 40% more",fx:{hi:1.4},c:"They tried it. Two members are still inside the sheet.",r:"There was a demonstration. It ended in a ball, like everyone's.",h:"Fitted sheet law passes. Nation keeps rolling it into a ball"},
  {id:"lids",n:"The Container Lids Bill",s:"lids",d:"Every lid must have a container.",e:"Levels 1 to 5 process 50% more",fx:{lo:1.5},c:"They were sent 400 lids. They were sent 11 containers.",r:"A member has brought a lid. Nobody has the rest of it.",h:"Every lid now has a container. Drawer closes for first time"},
  {id:"meetings",n:"The Shorter Meetings Bill",s:"meetings",d:"Debated for eleven hours.",e:"Hiring costs 20% less",fx:{cost:.8},c:"They met about it for six days. They'd like it shorter.",r:"Everyone agrees with it. Everyone would like to say so.",h:"Meetings now shorter. Nobody sure what afternoons are for"},
- {id:"names",n:"The Plain Names Bill",s:"names",d:"Everything is now called what people call it.",e:"Announcements lift approval by 2 more",fx:{ann:2},c:"They suggest calling it “the names thing”. Everybody already does.",r:"Officials read out the new names. People could follow it.",h:"Plain names law passes. It's called “the names thing”"},
+ {id:"names",n:"The Plain Names Bill",s:"names",d:"Everything is now called what people call it.",e:"Announcements lift approval by 4 more",fx:{ann:4},c:"They suggest calling it “the names thing”. Everybody already does.",r:"Officials read out the new names. People could follow it.",h:"Plain names law passes. It's called “the names thing”"},
  {id:"queues",n:"The Queues (Fairness) Bill",s:"queues",d:"You must stand behind the person in front.",e:"Approval slips 30% more slowly",fx:{decay:.7},c:"Submissions were heard one at a time. It went very well.",r:"Members are lining up to vote. Somebody has let a friend in.",h:"Queue law passes. People wait politely for it to begin"},
  {id:"biscuits",n:"The Biscuits (Plain and Chocolate) Bill",s:"biscuits",d:"Passed quickly, before they ran out.",e:"Approval settles 8 points higher",fx:{base:8},c:"They ate the evidence. They'd like more evidence.",r:"Only the plain ones are left. The House has noticed.",h:"Biscuit law passes. Plate returned empty"},
  {id:"kereru",n:"The Kererū Right of Way Bill",s:"kererū",d:"Kererū didn't wait for it.",e:"Kererū visit 40% more often",fx:{bird:1/1.4},c:"A kererū sat in. It had to be helped off the good chair.",r:"One has landed in the chamber. It has right of way.",h:"Kererū given right of way. Kererū had assumed so"}
@@ -1794,7 +1841,7 @@ function favourBrief(){
     ["Agree",{v:FAVOUR.gave,note:W.b||W.d.replace(/^./,x=>x.toLowerCase()).replace(/\.$/,"")},null,()=>done("gave")],
     [`Call ${own?"her":"their"} bluff`,{note:`50/50: ${effect({v:FAVOUR.bluff})}, or ${own?canLose()?"\u22121 confidence":"nothing":`they walk${canLose()?", \u22121 confidence":""}`}`},null,()=>{
       if(Math.random()<.5){done("bluff");toast(`${own?"She":"They"} folded. ${effect({v:FAVOUR.bluff})}.`);return}
-      done("walked");const took=!own&&S.guest;if(took)seatOut();const c=trust(-1,"walked");sound("wrong");toast(`${own?"She wasn't bluffing.":`${p.n} have walked out${took?", and taken their minister":""}. You lose what they give you until the election.`}${c?" Confidence down 1.":""}`)}]]};
+      done("walked");if(!own)S.sulk=null;const took=!own&&S.guest;if(took)seatOut();const c=trust(-1,"walked");sound("wrong");toast(`${own?"She wasn't bluffing.":`${p.n} have walked out${took?", and taken their minister":""}. You lose what they give you until the election.`}${c?" Confidence down 1.":""}`)}]]};
 }
 
 /* ---- the other leader ---- */
@@ -1920,8 +1967,8 @@ const SEASONS=[
  {n:"Heater season",d:"nobody leaves their desk, so everything processes 8% faster",from:[7,1],to:[7,31],fx:{all:1.08}},
  {n:"Lambing season",d:"approval settles 3 points higher",from:[8,15],to:[9,15],fx:{base:3}},
  {n:"Bird voting season",d:"kererū visit 30% more often, to campaign",from:[9,16],to:[10,10],fx:{bird:.7}},
- {n:"Hoarding season",d:"announcements lift approval by 2 more points",from:[10,11],to:[11,10],fx:{ann:2}},
- {n:"Office party season",d:"announcements lift approval by 2 more points",from:[12,1],to:[12,25],fx:{ann:2}}
+ {n:"Hoarding season",d:"announcements lift approval by 4 more points",from:[10,11],to:[11,10],fx:{ann:4}},
+ {n:"Office party season",d:"announcements lift approval by 4 more points",from:[12,1],to:[12,25],fx:{ann:4}}
 ];
 function seasonOn(d){
   const at=(d.getMonth()+1)*100+d.getDate(),k=([m,x])=>m*100+x;
@@ -2066,7 +2113,7 @@ const SEAT_CURVE=.25,HOUSE_SEATS=120,FIRST_SEAT=1e6;
 // How far a player has got. Each is counted once, the first time. Saves hold the ids, and so does the count, so never rename or reuse one
 const MILES=[{id:"tour_over",at:g=>g.tut<0},{id:"first_election",at:g=>g.terms>1},{id:"fifth_term",at:g=>g.terms>4},{id:"first_clause",at:g=>g.laws.length>0},{id:"third_clause",at:g=>g.laws.length>2},{id:"finished",at:g=>g.done}];
 const fresh=()=>({v:1,forms:0,term:0,all:0,clicks:0,own:DEPTS.map(()=>0),ups:[],apv:55,seats:0,terms:1,partner:null,pending:false,
-  hon:[],briefs:0,birds:0,brief:null,lastBrief:-1,nextBrief:45,nextBird:75,urg:0,urgCd:0,annCd:ANN.every,annN:1,heard:{},plan:0,fever:0,t:Date.now(),
+  hon:[],briefs:0,birds:0,brief:null,lastBrief:-1,nextBrief:45,nextBird:75,urg:0,urgCd:0,annCd:ANN.every,annN:1,cards:[],said:[],sulk:null,turn:null,plan:0,fever:0,t:Date.now(),
   pm:"",cab:[],promise:null,lastVow:null,kept:0,tb:0,tk:0,tu:0,tlow:100,gwins:0,seen:[],follow:null,briefAge:0,num:"words",paper:true,
   laws:[],trial:null,picks:0,done:false,conf:CONF.max,memo:[],tales:[],beat:null,past:{},spot:{},begun:0,clue:0,p1:0,fell:0,fellT:0,lostTo:null,ch:null,nextCh:null,chDone:[],dares:false,
   opp:OPP.start,termT:0,age:0,camp:null,trail:null,talks:null,deal:null,hungs:0,nextMove:240,nextAsk:200,askT:0,scandal:null,nextGaffe:420,gaffe:null,exp:{},vacant:0,subs:[],guest:null,met:[],asked:[],aces:0,weathered:0,slides:0,upsets:0,relaxed:false,
@@ -2082,9 +2129,8 @@ function clean(o){ // only accept well-formed values, so a mangled save can't br
   for(const k in f)if(typeof f[k]==="number")f[k]=num(o[k],f[k],k==="lastBrief"?-1:0);
   f.own=f.own.map((_,i)=>Math.floor(num(o.own?.[i],0,0,2000)));
   f.apv=num(o.apv,55,5,100);f.seats=Math.floor(num(o.seats,0,0,1e9));f.terms=Math.max(1,f.terms);
-  if(!("annN" in o))f.annN=f.annCd>0?0:1; // older saves had one at a time
+  if(!("annN" in o))f.annN=f.annCd>0?0:1; // older saves had one at a time, then up to five, one a minute
   f.annN=Math.min(ANN.max,Math.floor(f.annN));f.annCd=f.annN>=ANN.max?0:Math.min(ANN.every,f.annCd||ANN.every);f.plan=Math.min(ANN.planMax,f.plan);
-  f.heard={};for(const T of TOPICS)f.heard[T.id]=num(o.heard?.[T.id],0,0,ANN.stale);
   const ids=new Set(UPS.map(u=>u.id));
   f.ups=Array.isArray(o.ups)?[...new Set(o.ups)].filter(x=>ids.has(x)):[];
   f.hon=Array.isArray(o.hon)?[...new Set(o.hon)].filter(i=>HONOURS[i]):[];
@@ -2096,8 +2142,11 @@ function clean(o){ // only accept well-formed values, so a mangled save can't br
   f.exp={};for(const m of MINISTERS)if(o.exp&&typeof o.exp==="object"&&m.id in o.exp)f.exp[m.id]=Math.floor(num(o.exp[m.id],0,0,5));
   f.met=known(Object.values(GUESTS).flat(),o.met);
   const G=o.guest;f.guest=G&&typeof G==="object"&&GUESTS[f.partner]?.some(m=>m.id===G.m)&&["ask","in","backed"].includes(G.at)?{m:G.m,at:G.at,w:num(G.w,300,0,1e9)}:null;
+  f.said=known(SAYS,o.said);f.cards=known(SAYS,o.cards);if(PLACES.some((P,i)=>sayOf(f.cards[i])?.at!==P.id))f.cards=[]; // dealt again when it's next looked at
+  const K=o.sulk,U=o.turn;f.sulk=K&&typeof K==="object"&&PARTNERS.some(p=>p.id===f.partner)?{w:num(K.w,ANN.sulk,1,ANN.sulk),ask:K.ask===true}:null;
+  f.turn=U&&typeof U==="object"&&sayOf(U.id)?.back?{id:U.id,w:num(U.w,ANN.turn,0,ANN.turn),a:num(U.a,0,0,60),o:num(U.o,0,0,60)}:null;
   f.gaffe=o.gaffe==="guest"&&f.guest?.at==="in"?"guest":typeof o.gaffe==="string"&&GAFFES[o.gaffe]&&Array.isArray(o.cab)&&o.cab.includes(o.gaffe)?o.gaffe:null;
-  f.brief=o.brief==="ask"&&f.terms>1||o.brief==="scandal"&&f.scandal||o.brief==="gaffe"&&f.gaffe?o.brief:typeof o.brief==="number"&&BRIEFS[o.brief]?o.brief:null;
+  f.brief=o.brief==="ask"&&f.terms>1||o.brief==="scandal"&&f.scandal||o.brief==="gaffe"&&f.gaffe||o.brief==="sulk"&&f.sulk?.ask?o.brief:typeof o.brief==="number"&&BRIEFS[o.brief]?o.brief:null;
   f.askT=f.brief==="ask"?num(o.askT,0,0,GAP.bell)||GAP.bell:0;
   const split=b=>Array.isArray(b)&&b.length===OLD_BUDGET.areas.length&&b.every(n=>Number.isInteger(n)&&n>=0)&&b.reduce((x,y)=>x+y,0)===OLD_BUDGET.total?[...b]:null;
   f.budget=known(BUDGETS,[o.budget])[0]||split(o.budget);f.lastBudget=known(BUDGETS,[o.lastBudget])[0]||null;
@@ -2208,7 +2257,11 @@ function startCampaign(){
 
 /* ============ sums ============ */
 const partner=()=>[...PARTNERS,ALONE].find(p=>p.id===S.partner)||{};
-const terms=()=>{if(walked())return {};const p=partner();return S.deal&&p.deal?{...p,...p.deal}:p}; // what a partner gives, usual or negotiated
+const HELP={all:1,click:1,hi:1,lo:1,cost:-1,decay:-1,bird:-1}; // whether more is a help
+const terms=()=>{ // what a partner gives, usual or negotiated. While they're not speaking to you, only what they cost you is left
+  if(walked())return {};const p=partner(),t=S.deal&&p.deal?{...p,...p.deal}:p;if(!S.sulk)return t;
+  return Object.fromEntries(Object.entries(HELP).filter(([k,up])=>k in t&&(t[k]-1)*up<0).map(([k])=>[k,t[k]]));
+};
 const law=id=>S.laws.includes(id),onTrial=(s=S)=>!s.laws.length&&DRAFTS.find(c=>c.id===s.trial)||null; // S.trial is kept for good, but the draft stops once a clause is written
 const perSeat=()=>law("bolt")?7:5; // percent
 const seatX=n=>1+perSeat()/100*Math.min(n,HOUSE_SEATS)+.02*Math.max(0,n-HOUSE_SEATS); // overhang seats are worth less
@@ -2217,7 +2270,7 @@ const apvX=()=>.5+S.apv/100;
 // Everything that bends the rules (partner, ministers, reforms, order paper) is a bag of these.
 const FX0={
   all:1,click:1,cost:1,decay:1,hi:1,lo:1,bm:1,bird:1,             // multiplied: output, stamps, hiring, approval slip, levels 6+, levels 1-5, basements, time between kererū
-  ann:5,fever:20,urgLen:180,urgCd:10800,urgA:15,base:38,away:.5,cap:8,rise:0}; // added: points per announcement, seconds, seconds, seconds, points, resting approval, away speed, away hours, approval per second
+  ann:14,fever:20,urgLen:180,urgCd:10800,urgA:15,base:38,away:.5,cap:8,rise:0}; // added: points per announcement, seconds, seconds, seconds, points, resting approval, away speed, away hours, approval per second
 const TIMES=new Set(["all","click","cost","decay","hi","lo","bm","bird"]);
 // Worked out once and reused until a purchase, honour, election, appointment or new day changes it.
 const tripOf=id=>S.trip.find(v=>v.m===id),here=id=>!tripOf(id); // a minister visiting a region is no help in the building
@@ -2242,7 +2295,7 @@ function sources(){
 let M={};
 function mults(){
   let staff=0;for(const n of S.own)staff+=n;
-  if(M.s===S&&M.u===S.ups&&M.un===S.ups.length&&M.o===S.own&&M.staff===staff&&M.h===S.hon.length&&M.st===S.seats&&M.p===S.partner&&M.dl===S.deal&&M.gv===S.give&&M.bl===S.bill&&M.gs===S.guest&&M.c===S.cab&&M.cn===S.cab.length&&M.bg===S.budget&&M.e===S.exp&&M.l===S.laws&&M.tl===S.trial&&M.ch===S.ch&&M.cd===S.chDone&&M.tr===S.trip&&M.rg===regFx()&&M.sn===season&&M.ph===phase())return M;
+  if(M.s===S&&M.u===S.ups&&M.un===S.ups.length&&M.o===S.own&&M.staff===staff&&M.h===S.hon.length&&M.st===S.seats&&M.p===S.partner&&M.dl===S.deal&&M.gv===S.give&&M.bl===S.bill&&M.gs===S.guest&&M.sk===!!S.sulk&&M.c===S.cab&&M.cn===S.cab.length&&M.bg===S.budget&&M.e===S.exp&&M.l===S.laws&&M.tl===S.trial&&M.ch===S.ch&&M.cd===S.chDone&&M.tr===S.trip&&M.rg===regFx()&&M.sn===season&&M.ph===phase())return M;
   const got=new Set(S.ups),pm=perm(),fx={...FX0};let cm=1,cp=0;
   const add=o=>{if(o)for(const k in FX0)if(k in o)TIMES.has(k)?fx[k]*=o[k]:fx[k]+=o[k]};
   sources().forEach(x=>add(x[1]));
@@ -2250,7 +2303,7 @@ function mults(){
   fx.urgCd=Math.max(1800,fx.urgCd); // however much is stacked up, urgency takes half an hour to be ready again
   for(const u of STAMPS)if(got.has(u.id)){if(u.m)cm*=u.m;else cp+=u.p}
   const link=DEPTS.map(()=>1);LINKS.forEach(u=>{if(got.has(u.id))link[u.a]+=.01*S.own[u.b]});
-  return M={s:S,u:S.ups,un:S.ups.length,o:S.own,staff,h:S.hon.length,st:S.seats,p:S.partner,dl:S.deal,gv:S.give,bl:S.bill,gs:S.guest,c:S.cab,cn:S.cab.length,bg:S.budget,e:S.exp,l:S.laws,tl:S.trial,ch:S.ch,cd:S.chDone,tr:S.trip,rg:regFx(),sn:season,ph:phase(),fx,cm:cm*pm,cp,left:UPS.filter(u=>!got.has(u.id)),
+  return M={s:S,u:S.ups,un:S.ups.length,o:S.own,staff,h:S.hon.length,st:S.seats,p:S.partner,dl:S.deal,gv:S.give,bl:S.bill,gs:S.guest,sk:!!S.sulk,c:S.cab,cn:S.cab.length,bg:S.budget,e:S.exp,l:S.laws,tl:S.trial,ch:S.ch,cd:S.chDone,tr:S.trip,rg:regFx(),sn:season,ph:phase(),fx,cm:cm*pm,cp,left:UPS.filter(u=>!got.has(u.id)),
     each:DEPTS.map((D,i)=>{let m=1;for(let k=0;k<TIERS.length;k++)if(got.has(`d${i}_${k}`))m*=2;
       return D.r*m*link[i]*fx.all*(i>4?fx.hi:fx.lo)*(i>9?fx.bm:1)*pm})};
 }
@@ -2465,19 +2518,14 @@ function planAll(){
 }
 function hireAll(){
   const p=planAll();if(!p.n){toast("Not enough papers to hire anyone yet.");return}
-  let got=0,floors=0;p.add.forEach((n,i)=>{if(n&&hire(i,n,true)){got+=n;floors++;hired1(i,n)}});
+  let got=0,floors=0;p.add.forEach((n,i)=>{if(n&&hire(i,n,true)){got+=n;floors++;lastHire=Date.now()}});
   sound("buy");toast(`Hired ${GROUPED.format(got)} ${got===1?"person":"people"} on ${floors} ${floors===1?"floor":"floors"}. That's ${rateFmt(p.gain)} more a second.`);allAt=0;paint();
 }
 let allAt=0,allPlan={n:0,gain:0};
-// For a moment, the "You have" line says what you just got. Quick hires in a row add up in one note
-function hired1(i,n){
-  const el=deptEls[i],now=Date.now();el.got=now-(el.at||0)<1400?el.got+n:n;el.at=now;
-  lastHire=now;el.n=null;clearTimeout(el.off);el.off=setTimeout(()=>{el.got=0;el.n=null},1400);
-}
 function hire(i,how=bulk,quiet){
   if(!isOpen(i))return false;
   const n=buyN(i,how),c=costOf(i,n);if(S.forms<c)return false;
-  S.forms-=c;S.own[i]+=n;lights();if(!quiet){sound("buy");hired1(i,n);paint()}return true;
+  S.forms-=c;S.own[i]+=n;lights();if(!quiet){sound("buy");lastHire=Date.now();paint()}return true;
 }
 function reform(id){
   const u=UPS.find(u=>u.id===id);if(!u||S.ups.includes(id)||S.forms<upCost(u)||noReforms())return;
@@ -2532,55 +2580,73 @@ function appoint(id){
   save();paint();
 }
 const slots=()=>SLOTS.filter(n=>S.seats>=n).length+(law("car")?1:0);
-function refill(s){ // one more announcement every minute, until five are waiting
+function refill(s){ // one more announcement every three minutes, until three are waiting
   while(s>0&&S.annN<ANN.max){const u=Math.min(s,S.annCd);S.annCd-=u;s-=u;if(S.annCd<=1e-9){S.annN++;S.annCd=S.annN<ANN.max?ANN.every:0}}
 }
-const topic=id=>TOPICS.find(T=>T.id===id),topicsNow=()=>TOPICS.filter(T=>!T.old&&(T.id!=="swipe"||oppOn()));
-const annCost=T=>Math.ceil(baseFps()*T.c),annHalf=T=>S.heard[T.id]>0?.5:1;
-function annGives(T){ // {a: approval, o: points off your rivals, s: seconds of extra speed, say: all that in words}
-  const h=annHalf(T)*lineX(T),room=(S.ch==="grump"?40:100)-S.apv,a=Math.min(room,fx().ann*T.a*h),o=T.id==="swipe"?Math.min(Math.max(0,S.opp-3),ANN.swipe*h):0,s=T.id==="plan"?Math.min(ANN.planMax-S.plan,ANN.plan*h):0,w=[];
-  if(T.a)w.push(a<.05?"Approval is already full":`+${r1(a)} approval`);
-  if(s>0)w.push(`floors 50% faster for ${Math.round(s)}s${baseFps()?`, about ${fmt(baseFps()*(ANN.planX-1)*s,true)} papers`:""}`);
-  if(T.id==="swipe")w.push(o<.05?"They can't go any lower":`${RIVAL} drop ${r1(o)} points`);
-  return {a,o,s,say:w.join(", ")};
+/* announcements */
+// Three on offer: one for each place, and one of each kind once The Other Lot are here. Players see what and where, and find out the rest.
+// S.cards: the ids on offer, kept so that closing the box doesn't deal again. S.said: ids already offered, oldest first
+const topic=id=>TOPICS.find(T=>T.id===id),sayOf=id=>SAYS.find(C=>C.id===id),placeOf=C=>PLACES.find(P=>P.id===C.at),anyOf=a=>a[Math.floor(Math.random()*a.length)];
+function cards(){
+  if(S.cards.length<PLACES.length){
+    const kinds=["good","plan",oppOn()?"swipe":"good"];for(let i=2;i>0;i--){const j=Math.floor(Math.random()*(i+1));[kinds[i],kinds[j]]=[kinds[j],kinds[i]]}
+    S.cards=PLACES.map((P,i)=>{const pool=SAYS.filter(C=>C.at===P.id&&C.k===kinds[i]),fresh=pool.filter(C=>!S.said.includes(C.id)),old=pool.map(C=>[S.said.indexOf(C.id),C]).sort((a,b)=>a[0]-b[0]);return (fresh.length?anyOf(fresh):anyOf(old.slice(0,2))[1]).id});
+    S.said=[...S.said.filter(id=>!S.cards.includes(id)),...S.cards];
+  }
+  return S.cards.map(sayOf);
 }
-// Why you can't announce this right now, or null if you can. The buttons always answer, so they never look broken
-function annStop(T=topic("good")){
-  const c=annCost(T);
-  if(S.annN<1)return `You can announce again in ${wait(S.annCd)}.`;
-  if(S.forms<c)return `That costs ${fmt(c)} papers. You need ${fmt(Math.ceil(c-S.forms))} more.`;
-  return null;
+const newHere=()=>S.terms<2&&!S.laws.length; // nothing goes badly wrong in a first term
+const canSulk=()=>S.partner&&S.partner!=="alone"&&!walked()&&!S.sulk&&!S.talks;
+function fate(C){ // how it goes: up, flat, down, back, sulk or rival
+  if(Math.random()<placeOf(C).good)return "up";
+  if(C.at==="press"||newHere())return "flat";if(C.at==="email")return "down";
+  return anyOf(["down","down","back","back",...canSulk()?["sulk","sulk","sulk"]:[],...oppOn()?["rival"]:[]]);
 }
-let annNews="",annOpen=false;const annLast={};
-function announce(id="good"){
-  const T=topic(id),no=annStop(T);if(no){toast(no);return false}
-  const g=annGives(T);S.forms-=annCost(T);if(S.annN===ANN.max)S.annCd=ANN.every;S.annN--;S.ta++;S.heard[id]=ANN.stale;
-  opinion(g.a);if(g.o)rival(-g.o);S.plan+=g.s;
-  let k=Math.floor(Math.random()*(T.h.length-1));if(k>=annLast[id])k++;annLast[id]=k;annNews=T.h[k]; // never the same headline twice running
-  strip(annNews+".");if(!annOpen)toast(`Announced. ${g.say.replace(/^./,x=>x.toUpperCase())}.`);paint();return true;
+// Why you can't announce right now, or null if you can. The buttons always answer, so they never look broken
+const annStop=()=>S.annN<1?`You can announce again in ${wait(S.annCd)}.`:null;
+const moved=was=>{const d=Math.round(S.apv)-Math.round(was);return d?`Approval ${d>0?"up":"down"} ${Math.abs(d)}`:S.apv>=(S.ch==="grump"?40:100)-.5?"Approval is already full":"Approval hasn't moved"}; // as the meter shows it
+const lose=(x,most=ANN.worst)=>opinion(-Math.min(x,most,Math.max(0,S.apv-ANN.floor))); // an announcement can't sink a government
+let annOpen=false;
+function announce(at="press",how){
+  const no=annStop();if(no){toast(no);return false}
+  const C=cards().find(C=>C.at===at),P=placeOf(C),T=topic(C.k),was=S.apv,x=lineX(T),L=Math.max(1,fx().ann);how??=fate(C);
+  if(S.annN===ANN.max)S.annCd=ANN.every;S.annN--;S.ta++;S.cards=[];if(at==="email")refill(ANN.quick); // an email takes no time
+  let head=C.up,say="";
+  if(how==="up"||how==="back"||how==="sulk"||how==="rival"){
+    const part=how==="up"?1:.5;if(how!=="rival")opinion(Math.min(ANN.most,L*T.a*P.lift*x*part));say=moved(was);
+    const opp=S.opp;if(how!=="rival"){if(C.k==="plan"){S.plan=Math.min(ANN.planMax,S.plan+ANN.plan*x);say="Every floor speeds up"}if(C.k==="swipe"){rival(-ANN.swipe*P.lift*x);const d=Math.round(opp)-Math.round(S.opp);say=d>0?`${RIVAL} drop ${d}`:"They can't go any lower"}}
+    if(how==="back")S.turn={id:C.id,w:ANN.turn,a:S.apv-was+Math.min(8,L*.4),o:opp-S.opp};
+    if(how==="rival"){rival(ANN.rival);head=anyOf(ON_AIR.rival);say=`${RIVAL} gain ${ANN.rival}`}
+    if(how==="sulk"){S.sulk={w:ANN.sulk,ask:true};head=anyOf(ON_AIR.sulk).replace("{P}",partner().n);if(S.brief===null)S.nextBrief=Math.min(S.nextBrief,3)}
+  }else{head=C.down;if(how==="down")lose(L*(at==="email"?.5:1));say=moved(was)}
+  strip(`${head}. ${say}.`);sound(how==="up"||how==="back"?"ribbon":how==="flat"?"bell":"wrong");paint();return true;
+}
+function annTick(dt){ // what comes back later. Only while you're watching
+  if(document.hidden)return;
+  if(S.sulk&&(S.sulk.w-=dt)<=0){S.sulk=null;if(S.brief==="sulk"){S.brief=null;laterBrief()}tray();toast(`${partner().n} have got over it.`)}
+  if(S.turn&&(S.turn.w-=dt)<=0){
+    const {id,a,o}=S.turn,C=sayOf(id),was=S.apv;S.turn=null;lose(a,99);if(C.k==="plan")S.plan=0;if(o>0)rival(o);strip(`${C.back}. ${moved(was)}.`);sound("wrong");
+  }
+}
+function sulkBrief(){
+  return {t:"Your partner heard it on the radio",p:`${partner().n} found out from talkback, like everybody else. They've stopped helping.`,o:[
+    ["Say sorry",{a:-ANN.sorry,note:"they help again"},null,()=>{S.sulk=null}],
+    ["Say it wasn't an announcement",{note:`no help for ${wait(S.sulk.w)}`},null,()=>{S.sulk={...S.sulk,ask:false}}]]};
 }
 function annMenu(){
-  if(!shown("desk")||(S.tut>=0&&$("announce").hidden))return;annNews="";why=null;
+  if(!shown("desk")||(S.tut>=0&&$("announce").hidden))return;why=null;const L=lineNow();
   show(`<h2>Announce something</h2><p class="annS"><span class="pips" aria-hidden="true">${"<i></i>".repeat(ANN.max)}</span><span id="annS"></span></p>
-   <p class="hugh" id="hugh" hidden></p>
-   ${topicsNow().map(T=>`<button class="opt topic" data-x="${T.id}"><b>${T.n}</b><span class="g"></span><small></small></button>`).join("")}
-   <p class="annN" id="annN" aria-live="polite"></p><button class="opt" data-x="ok"><b>Back to the game</b></button>`,x=>{
-    if(x==="ok"){$("dlg").close();return}
-    if(announce(x)&&S.annN<1)$("dlg").close();else paintAnn(); // nothing left to say, so back to work
-  });
+   ${L?`<p class="hugh" id="hugh"><b>${L.n}.</b> ${topic(L.works).n} counts double. ${L.why}. Anything else counts half.</p>`:""}
+   ${cards().map(C=>`<button class="opt topic${L?.works===C.k?" best":""}" data-x="${C.at}"><b>${C.n}</b>${L?`<small>${topic(C.k).n}</small>`:""}<span>${placeOf(C).n}</span></button>`).join("")}
+   <button class="opt" data-x="ok"><b>Back to the game</b></button>`,x=>{if(x==="ok"||announce(x))$("dlg").close()},false,{sure:true});
   annOpen=true;paintAnn();($("dlg").querySelector(".topic.best")||$("dlg").querySelector(".topic")).focus({preventScroll:true});
 }
 function paintAnn(){
   const d=$("dlg");if(!annOpen||!d.open||!d.querySelector(".annS"))return;
-  txt(d.querySelector("#annS"),annReady());const L=lineNow();hid(d.querySelector("#hugh"),!L);if(L)html(d.querySelector("#hugh"),`<b>${L.n}.</b> ${topic(L.works).n} counts double. ${L.why}. Anything else counts half.`);d.querySelectorAll(".pips i").forEach((e,k)=>cls(e,"on",k<S.annN));
-  d.querySelectorAll(".topic").forEach(b=>{
-    const T=topic(b.dataset.x);cls(b,"best",L?.works===T.id);const c=annCost(T),no=annStop(T),old=S.heard[T.id];cls(b,"off",no);if(b.getAttribute("aria-disabled")!==String(!!no))b.setAttribute("aria-disabled",!!no);
-    txt(b.querySelector(".g"),annGives(T).say.replace(/^./,x=>x.toUpperCase()));
-    txt(b.querySelector("small"),`${c?`Costs ${fmt(c,true)} papers`:"Free"}${S.annN&&S.forms<c?`, you need ${fmt(Math.ceil(c-S.forms),true)} more`:""}.${old>0?` Half strength for ${Math.ceil(old)}s, as they've just heard it.`:""}`);
-  });
-  txt(d.querySelector("#annN"),annNews?`Breaking: ${annNews}.`:"");
+  txt(d.querySelector("#annS"),annReady());d.querySelectorAll(".pips i").forEach((e,k)=>cls(e,"on",k<S.annN));
+  d.querySelectorAll(".topic").forEach(b=>{const no=!!annStop();cls(b,"off",no);if(b._off!==no){b._off=no;b.setAttribute("aria-disabled",no)}});
 }
-const annReady=()=>S.annN<1?`Ready in ${Math.ceil(S.annCd)}s`:S.annN>=ANN.max?`${S.annN} ready, full`:`${S.annN} ready, next in ${Math.ceil(S.annCd)}s`;
+const annReady=()=>S.annN<1?`Ready in ${clock(S.annCd)}`:S.annN>=ANN.max?`${S.annN} ready, full`:`${S.annN} ready, next in ${clock(S.annCd)}`;
 function urgency(){
   if(S.urgCd>0)return;if(S.talks){toast("No urgency in caretaker mode. Sign a coalition agreement first.");return}const f=fx();
   S.urg=f.urgLen;S.urgCd=f.urgCd;S.tu++;flash("urgency");opinion(-f.urgA);sound("bell");toast(`The House is in urgency. Triple processing for ${wait(f.urgLen)}.`);paint();
@@ -2604,6 +2670,7 @@ function brief(){ // the briefing on the desk: an ordinary one, the current scan
       ["Stand them down",{a:4,o:-3,note:"seat empties"},null,()=>vacate(id)]]};
   }
   if(S.brief==="ask")return {t:"Question time, 2:00pm",p:`${RIVAL} have three questions for you. ${S.relaxed?"Go in whenever you are ready.":"Go in before the bells stop, while your officials are still briefing you."}`,o:[["Go in, fully briefed",{note:`up to +6 approval, rivals −${-3*OPP.askRight*(law("wit")?2:1)}`},null,askMe],["Send a junior minister",{o:OPP.skip},null,()=>{remember("skip");clueSkip()}]]};
+  if(S.brief==="sulk")return sulkBrief();
   if(S.brief==="talks")return {t:"Nobody has the numbers",p:dropped()<HUNG.drops?"You're running a caretaker government. The longer you hold out, the less your partners ask for, and the less voters like it.":"You're running a caretaker government. Your partners have made their final offer.",o:[["Go to the coalition talks",{note:"no reforms, urgency or Budget until you sign"},null,()=>{}]]};
   if(S.brief==="trail"){
     const X=trailTale();if(X)return meetBrief(X);
@@ -2769,7 +2836,7 @@ function putOnTrial(id){
   const c=DRAFTS.find(c=>c.id===id);if(!trialDue()||!c)return;
   S.trial=id;strip(c.t.h+".");sound("ribbon");save();$("dlg").close();paint();toast(`“${c.n}” is on trial. ${c.t.d}.`);
 }
-function newTerm(){return {budget:null,offer:null,lastBudget:budgetOf()?.id||null,forms:0,term:0,partner:null,urg:0,urgCd:S.urgCd,annCd:ANN.every,annN:1,heard:{},plan:0,fever:0,brief:null,nextBrief:45,nextBird:60,
+function newTerm(){return {budget:null,offer:null,lastBudget:budgetOf()?.id||null,forms:0,term:0,partner:null,urg:0,urgCd:S.urgCd,annCd:ANN.every,annN:1,cards:[],sulk:null,turn:null,plan:0,fever:0,brief:null,nextBrief:45,nextBird:60,
   memo:[],begun:0,promise:null,lastVow:S.promise,gsets:0,tb:0,tk:0,tu:0,tc:0,ta:0,tlow:100,follow:null,
   opp:OPP.start,termT:0,age:0,camp:null,trail:null,talks:null,deal:null,bill:null,give:null,line:null,nextMove:240,nextAsk:200,scandal:null,gaffe:null,nextGaffe:420,vacant:0,subs:[],guest:null,trip:[],place:null,debated:false}}
 function convene(){
@@ -2890,7 +2957,7 @@ let must=false,sureAt=0;
 // first 300 ms doesn't count, so a second Enter or a double click on the way in can't make it for you.
 // A box's last button is its way out, and stays at the foot of the box while a long one scrolls behind it (.wayout in style.css). o.out:false when the last button is just another choice
 function show(html,cb,forced=false,o={}){
-  const d=$("dlg");hush();must=forced;sureAt=o.sure?Date.now():0;d.innerHTML=html;cls(d,"wide3",!!d.querySelector(".buds"));cls(d,"house",!!d.querySelector(".eve"));
+  const d=$("dlg");hush();annOpen=false;must=forced;sureAt=o.sure?Date.now():0;d.innerHTML=html;cls(d,"wide3",!!d.querySelector(".buds"));cls(d,"house",!!d.querySelector(".eve"));
   if(!forced&&o.out!==false&&d.lastElementChild?.matches("button.opt"))d.lastElementChild.classList.add("wayout");
   d.onclick=e=>{const b=e.target.closest("[data-x]");if(b&&!(sureAt&&e.isTrusted&&Date.now()-sureAt<=300))cb(b.dataset.x)};
   if(!d.open){d.showModal();d.scrollTop=0}
@@ -3074,7 +3141,7 @@ function effect(e){
 let trayWas="",landedAt=0; // what the in-tray says, and since when
 function tray(){
   popTray();const t=$("tray");t.classList.toggle("empty",S.brief===null);t.classList.toggle("note",!!S.scandal);
-  if(S.brief===null){trayWas="";t.innerHTML="<p style='margin:0'>"+(S.scandal?`${SCANDALS[S.scandal.i].n} is in the news, and costing you approval.`:"In-tray empty. Enjoy it while it lasts.")+"</p>";return}
+  if(S.brief===null){trayWas="";t.innerHTML="<p style='margin:0'>"+(S.scandal?`${SCANDALS[S.scandal.i].n} is in the news, and costing you approval.`:S.sulk?`${partner().n} aren't speaking to you. They'll get over it.`:"In-tray empty. Enjoy it while it lasts.")+"</p>";return}
   const B=brief();if(trayWas!==B.t+B.p){trayWas=B.t+B.p;landedAt=performance.now()}t.classList.toggle("hot",typeof S.brief==="string"&&S.brief!=="place"&&S.brief!=="ask"&&!OWN.includes(S.brief));
   t.innerHTML=`<h2>${B.t}${S.brief==="ask"&&!S.relaxed?'<em class="bell"></em>':""}</h2><p>${B.p}</p><div class="choices">${B.o.map((o,k)=>`<button data-k="${k}"${B.o.length<2?' class="wide"':""}>${o[0]}<span></span></button>`).join("")}</div>`;
   trayEls=[...t.querySelectorAll(".choices span")];trayFx();
@@ -3103,7 +3170,7 @@ function rowSays(i,n){ // what you have, and what the button would add
   const each=deptEach(i),mine=each*S.own[i],slim=narrow||beside;el.n=S.own[i];el.k=n;el.gain=`+${rateFmt(each*n,true)} a second`;
   const o=S.own[i],k=TIERS.findIndex(T=>o<T.at),from=k>0?TIERS[k-1].at:0; // the step the people you have are working towards, which is also when the next reform turns up
   hid(el.go,!o||k<0);if(o&&k>=0){css(el.goB,"transform",`scaleX(${Math.max(.04,(o-from)/(TIERS[k].at-from)).toFixed(3)})`);txt(el.goT,`${small||beside?"":"Next: "}${DEPTS[i].grow[k]} at ${TIERS[k].at}`)}
-  html(el.rt,el.got?`<b class="note">+${GROUPED.format(el.got)} hired, now ${GROUPED.format(S.own[i])}</b>`:S.own[i]?`<b>${mini?"Have":"You have"} ${GROUPED.format(S.own[i])}</b>${slim?`, ${rateFmt(mine,true).replace(" ","\u00a0")}/s`:`, making ${rateFmt(mine,dense)} a second`}`:`<b>You have none yet</b>${helped(i)?`, Treasury pays ${Math.round(helped(i)*100)}%`:""}`);
+  html(el.rt,S.own[i]?`<b>${mini?"Have":"You have"} ${GROUPED.format(S.own[i])}</b>${slim?`, ${rateFmt(mine,true).replace(" ","\u00a0")}/s`:`, making ${rateFmt(mine,dense)} a second`}`:`<b>You have none yet</b>${helped(i)?`, Treasury pays ${Math.round(helped(i)*100)}%`:""}`);
 }
 rowText=()=>DEPTS.forEach((_,i)=>{if(!deptEls[i].b.hidden&&isOpen(i))rowSays(i,buyN(i))});
 function fit(n){
@@ -3280,7 +3347,7 @@ const attr=(n,k,v)=>{v=String(v);if(n.getAttribute(k)!==v)n.setAttribute(k,v)};
 const SWITCHES={ // what each one says when it's on and off
   hcB:[()=>S.contrast,"Bolder colours","Usual colours"],relB:[()=>!S.relaxed,"Answers are timed","Take your time"],
   skyB:[()=>S.sky,"Rain, wind and dark","Always fine"],papB:[()=>S.paper,"Paper everywhere","A tidy office"],
-  barB:[()=>S.bar,"Says what to do next","You know what to do"],
+  barB:[()=>S.bar,"Shows what you're working towards","You know what to do"],
   nitB:[()=>!S.quick,"Every region, one by one","Straight to the result"]};
 function savedText(){ // how long ago the browser last kept the game
   if(!canSave)return "This browser is blocking it. Save a copy to keep your game.";
@@ -3358,7 +3425,7 @@ const early=()=>S.guide===1&&S.terms===1,guided=()=>S.bar;
 // In a new player's first term, each part of the screen turns up when it starts to matter
 const SHOW={
   ups:()=>S.tut<0||S.tut>=3||S.ups.length>0,apv:()=>S.tips.includes("apv")||tip?.id==="apv"||S.ta>0,desk:()=>S.tips.includes("apv")||S.ta>0||S.briefs>0,
-  bulk:()=>S.own[0]>=10,goals:()=>S.own[2]>0,day:()=>S.own[2]>0,urg:()=>S.own[2]>=3||S.tu>0,hon:()=>S.own[1]>0,elect:()=>S.own[3]>0||seatGain()>0
+  bulk:()=>S.own[0]>=10,goals:()=>S.own[2]>0,day:()=>S.own[2]>0,urg:()=>SHOW.desk(),hon:()=>S.own[1]>0,elect:()=>S.own[3]>0||seatGain()>0
 };
 const shown=k=>!early()||SHOW[k]();
 let booted=false;
@@ -3376,10 +3443,12 @@ function aimText(){
   const n=S.laws.length,s=fmt(S.seats);
   return S.done?"Constitution finished":lawsDue()?`Ready to write clause ${n+1} of ${FINISHED}`:S.seats>=clauseNeeds()?"Win an election to get the House back":n?`${n} of ${FINISHED} clauses. ${s} of ${clauseNeeds()} seats for the next`:S.seats<61?`${s} of 61 seats to govern alone`:`${s} of ${clauseNeeds()} seats to write your first clause`;
 }
-// One clear thing to do next: whatever costs least and moves you on
+// What the bar shows. In your first term that's a goal: whatever costs least and moves you on. After that you know how hiring and reforms work, so it only speaks up when something needs you
+let pollsT=0; // the term it last said an election was worth calling. It doesn't take that back when approval wobbles
 function nextUp(){
+  const first=S.terms<2;
   const F=S.forms,fps=speed()*boostX(),click=clickVal();
-  const buy=(c,t,o)=>{const left=c-F,n=Math.ceil(left/click);return {t,...o,x:F/c,ready:left<=0,n:left<=0?"Ready now":`${fmt(F)} of ${fmt(c,true)} papers`+(n<=99?`, ${n} more ${n===1?TAP.toLowerCase():TAP.toLowerCase()+"s"}`:fps>0&&left/fps<5400?`, about ${wait(left/fps)}`:"")}};
+  const buy=(c,t,o)=>{const left=c-F;return {t,...o,x:F/c,ready:left<=0,n:left<=0?"Ready now":`${fmt(F)} of ${fmt(c,true)} papers`+(left>click*99&&fps>0&&left/fps<5400?`, about ${wait(left/fps)}`:"")}};
   if(S.talks)return {t:"Form a government",n:"You are in caretaker mode until you do",tab:"home",at:()=>$("tray"),x:1,ready:true};
   if(lawsDue())return {t:"Write a clause",n:`Your seats will buy clause ${S.laws.length+1}`+(S.done?"":` of ${FINISHED}`),tab:"elect",at:()=>tab==="elect"?$("conB"):$("t-elect"),x:1,ready:true};
   if(trialDue())return {t:"Put a clause on trial",n:"Try a draft before you write one",tab:"elect",at:()=>tab==="elect"?$("conB"):$("t-elect"),x:1,ready:true};
@@ -3387,37 +3456,41 @@ function nextUp(){
   if(budgetDue())return {t:"Pick a Budget",n:"Treasury has three on the table",tab:"bud",at:()=>tab==="bud"?$("budB"):way("bud"),x:1,ready:true};
   if(S.brief==="bill"&&S.bill.at==="draft")return {t:"Pick a bill",n:"The Backbencher has written three",tab:"home",at:()=>$("tray"),x:1,ready:true};
   const ref=noReforms()?[]:mults().left.filter(u=>u.show(S)).sort((a,b)=>a.c-b.c)[0];
-  const rc=ref&&upCost(ref),pass=ref&&ref.c?()=>buy(rc,`Pass a reform: ${ref.n}`,{tab:"ups",at:()=>tab==="ups"?document.querySelector(`[data-u="${ref.id}"]`):$("t-ups")}):null;
-  if(pass&&rc<=F)return pass();
+  const rc=ref&&upCost(ref),pass=ref&&ref.c?()=>buy(rc,ref.n,{tab:"ups",at:()=>tab==="ups"?document.querySelector(`[data-u="${ref.id}"]`):$("t-ups")}):null;
+  if(first&&pass&&rc<=F)return {...pass(),n:"Reform, ready to pass"};
   if(regOn()){const left=S.works.map((n,i)=>i).filter(i=>S.works[i]<3),i=left.length?left.reduce((a,b)=>workCost(b)<workCost(a)?b:a):-1; // the cheapest one, once you can pay for it
-    if(i>=0&&workCost(i)<=F)return {t:"Fund a regional project",n:`In ${REGIONS[i].n}. The bonus is for good`,tab:"reg",go:()=>{regSel=i;paint()},at:()=>tab==="reg"?$("regFund"):way("reg"),x:1,ready:true}}
+    if(i>=0&&workCost(i)<=F)return {t:"Fund a regional project",n:`In ${REGIONS[i].n}. The bonus is for good`,tab:"reg",go:()=>{regSel=i;paint()},on:()=>regSel===i,at:()=>tab==="reg"?$("regFund"):way("reg"),x:1,ready:true}}
   const g=seatGain(),wary=S.seats>=clauseNeeds()&&S.conf<CONF.need,back=wary?" and 1 confidence":"";if(g>0&&S.camp===0)return {t:"Open the polls",n:`Worth ${seatsOf(g)}${back} now`,tab:"elect",at:()=>tab==="elect"?$("callEl"):$("t-elect"),x:1,ready:true};
-  if(g>=(S.terms<=2||wary?1:Math.max(3,Math.ceil(S.seats*.2)))&&S.camp===null&&canCall())return {t:"Call an election",n:`Worth ${seatsOf(g)}${back} now. Waiting wins more`,tab:"elect",at:()=>tab==="elect"?$("callEl"):$("t-elect"),x:1,ready:true};
+  if((g>=(S.terms<=2||wary?1:Math.max(3,Math.ceil(S.seats*.2)))||g>0&&pollsT===S.terms)&&S.camp===null&&canCall()){pollsT=S.terms;return {t:"Call an election",n:`Worth ${seatsOf(g)}${back} now. Waiting wins more`,tab:"elect",at:()=>tab==="elect"?$("callEl"):$("t-elect"),x:1,ready:true}}
+  if(!first)return null;
   if(S.apv<45&&shown("desk")&&S.annN>0)return {t:"Announce something",n:"Approval is low, so work is slow",tab:"home",at:()=>$("announce"),x:1,ready:true};
   const list=pass?[[rc,pass]]:[];
   const i=S.own.findIndex((n,i)=>!n&&isOpen(i));
-  if(i>=0){const c=costOf(i,1);list.push([c,()=>buy(c,`Open level ${LV(i)}`,{tab:"hire",at:()=>tab==="hire"?deptEls[i].b:$("t-hire")})])}
+  if(i>=0){const c=costOf(i,1);list.push([c,()=>buy(c,DEPTS[i].n,{tab:"hire",at:()=>tab==="hire"?deptEls[i].b:$("t-hire")})])}
   let k=0;for(let i=DEPTS.length-1;i>=0&&k<3;i--)if(S.own[i]&&isOpen(i)&&nextTier(i)){
     k++;const at=nextTier(i),c=costOf(i,at-S.own[i]),one=costOf(i,1);
-    list.push([c,()=>({...buy(one,`Hire more on level ${LV(i)}`,{tab:"hire",at:()=>tab==="hire"?deptEls[i].b:$("t-hire")}),x:S.own[i]/at,n:`${S.own[i]} of ${at}. At ${at} you unlock an upgrade`})]);
+    list.push([c,()=>({...buy(one,DEPTS[i].grow[TIERS.findIndex(T=>T.at===at)],{tab:"hire",at:()=>tab==="hire"?deptEls[i].b:$("t-hire")}),x:S.own[i]/at,n:`${S.own[i]} of ${at} on level ${LV(i)}`})]);
   }
   return list.length?list.reduce((a,b)=>b[0]<a[0]?b:a)[1]():{t:S.done?"Keep governing":"Win more seats",n:aimText(),tab:"elect",at:()=>tab==="elect"?$("callEl"):$("t-elect"),x:0,ready:false};
 }
-let nxNow=null,nxEl=null;
+let nxNow=null,nxAt=0;
+// Once you're on the right page with the thing itself in view, the bar has nowhere to take you. Then it's a label, and nothing about it says press me
+const inView=el=>{const r=el.getBoundingClientRect(),box=phone&&el.closest(".pane")?.getBoundingClientRect();return box?r.top>=box.top-1&&r.bottom<=box.bottom+1:phone||r.top>=130&&r.bottom<=innerHeight-80};
+const nextGoes=q=>{if(q.tab!==tab&&(phone||q.tab!=="home")||q.on&&!q.on())return true;const el=q.at();return !!el&&!inView(el)};
 function paintNext(){
   const hide=!guided()||(S.tut>=0&&S.tut<TOUR.length-1)||!phone&&$("dlg").open;
   nxNow=hide?null:nextUp();const q=nxNow;
-  if($("nx").hidden===!!q)$("nx").hidden=!q;
+  if($("nx").hidden===!!q){$("nx").hidden=!q;movedAt=performance.now()}
   cls(document.body,"guided",guided()&&S.tut<0);cls(document.body,"touring",S.tut>=0);
-  const el=q&&S.tut<0?q.at():null;if(el!==nxEl){nxEl?.classList.remove("aim");nxEl=el}if(el&&!el.classList.contains("aim"))el.classList.add("aim");
   if(!q)return;
-  txt($("nxT"),q.t);txt($("nxN"),q.n);css($("nxB"),"transform",`scaleX(${Math.min(1,q.x).toFixed(3)})`);cls($("nx"),"ready",q.ready);
+  txt($("nxT"),q.t);txt($("nxN"),q.n);css($("nxB"),"transform",`scaleX(${Math.min(1,q.x).toFixed(3)})`);
+  const now=Date.now();if(now>=nxAt||q.t+tab!==$("nx")._for){nxAt=now+250;$("nx")._for=q.t+tab;const go=nextGoes(q);cls($("nx"),"flat",!go);attr($("nx"),"aria-disabled",!go)}
 }
 const smooth=()=>matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth";
 function goNext(){
-  const q=nxNow;if(!q)return;if(q.tab&&q.tab!==tab)setTab(q.tab);q.go?.();
+  const q=nxNow;if(!q||!nextGoes(q))return;if(q.tab&&q.tab!==tab)setTab(q.tab);q.go?.();
   const el=q.at();if(!el)return;
-  const r=el.getBoundingClientRect(),box=phone&&el.closest(".pane")?.getBoundingClientRect();if(box?r.top<box.top||r.bottom>box.bottom:!phone&&(r.top<130||r.bottom>innerHeight-80))el.scrollIntoView({block:"center",behavior:smooth()});
+  if(!inView(el))el.scrollIntoView({block:"center",behavior:smooth()});
   el.classList.remove("wave");void el.offsetWidth;el.classList.add("wave");
 }
 
@@ -3525,7 +3598,7 @@ function placeCoach(el,dim){
 function step(dt){
   const cut=k=>{const u=Math.min(S[k],dt)/dt;S[k]=Math.max(0,S[k]-dt);return u};
   const boost=(1+2*cut("urg"))*(1+6*cut("fever"))*(1+(ANN.planX-1)*cut("plan"));
-  earn(baseFps()*boost*dt);cut("urgCd");if(shown("desk"))refill(dt);for(const k in S.heard)if(S.heard[k]>0)S.heard[k]=Math.max(0,S.heard[k]-dt);
+  earn(baseFps()*boost*dt);cut("urgCd");if(shown("desk"))refill(dt);annTick(dt);
   const F=fx();
   if(shown("apv"))S.apv+=(F.base-S.apv)*(1-Math.exp(-.002*F.decay*dt));opinion(F.rise*dt); // even at 0, this keeps approval inside its limits
   if(S.tut<0&&shown("day")&&(S.nextNews-=dt)<=0){S.nextNews=GAP.news+Math.random()*180;breaking()}
@@ -3541,7 +3614,7 @@ function step(dt){
     if(k===null){const pool=BRIEFS.map((_,i)=>i).filter(i=>!BRIEFS[i].id&&!BRIEFS[i].old&&!S.seen.includes(i));k=pool[Math.floor(Math.random()*pool.length)]}
     S.follow=null;S.briefAge=0;
     if(!S.gaffe&&!S.scandal&&!(oppOn()&&S.nextAsk<=0)&&!S.camp){const own=billNext()?"bill":favourNext()?"favour":taleNext(false)?"tale":held!==null?null:clueDue()&&!clueAsked()?"clue":inviteDue()?"invite":taleNext()?"tale":null;if(own){S.follow=held;k=own}else if(held===null&&regOn()&&Math.random()<REG.briefs)k=localBrief()}
-    if(S.gaffe){S.follow=held;k="gaffe"}else if(S.scandal){S.follow=held;k="scandal"}else if(S.camp>0){S.follow=held;k="trail";S.trail=nextStop()}else if(oppOn()&&S.nextAsk<=0){S.follow=held;k="ask";S.askT=GAP.bell;$("sr").textContent="Question time is at 2:00pm. You have 45 seconds to go in."}
+    if(S.sulk?.ask&&!S.camp){S.follow=held;k="sulk"}else if(S.gaffe){S.follow=held;k="gaffe"}else if(S.scandal){S.follow=held;k="scandal"}else if(S.camp>0){S.follow=held;k="trail";S.trail=nextStop()}else if(oppOn()&&S.nextAsk<=0){S.follow=held;k="ask";S.askT=GAP.bell;$("sr").textContent="Question time is at 2:00pm. You have 45 seconds to go in."}
     if(early()&&!S.briefs)k=BRIEFS.findIndex(b=>b.t===FIRST_BRIEF); // an easy one to start with
     S.brief=k;tray();$("sr").textContent="New briefing: "+brief().t;if(k==="gaffe"&&S.gaffe==="guest")strip(guest().h+"."); // the news has it as you do
   }
@@ -3570,7 +3643,7 @@ function away(sec){ // reduced speed and limited hours, both improvable
   S.nextNews=Math.max(S.nextNews,40);
   regionsTick(sec);termTick(sec);
   const F=fx(),t=Math.min(sec,F.cap*3600),g=baseFps()*t*F.away;
-  S.wait+=t*F.away;S.urg=S.fever=S.plan=0;S.urgCd=Math.max(0,S.urgCd-sec);S.heard={};if(shown("desk"))refill(sec);
+  S.wait+=t*F.away;S.urg=S.fever=S.plan=0;S.urgCd=Math.max(0,S.urgCd-sec);S.sulk=S.turn=null;if(S.brief==="sulk"){S.brief=null;laterBrief()}if(shown("desk"))refill(sec);
   if(g<1)return;earn(g);back={g:g+(back?.g||0),at:F.away};
   if(!S.pending&&!S.picks)backNote();
 }
@@ -3706,7 +3779,7 @@ function panel(body,buttons,act){
 }
 function paintWhy(){const n=why&&$("dlg").open&&$("dlg").querySelector(".why-in");if(n){html(n,why()); // another box may have just taken its place
   const b=$("dlg").querySelector("[data-x=ann] span");if(b)txt(b,annReady())}}
-$("dlg").addEventListener("close",()=>{why=null;annOpen=false});
+$("dlg").addEventListener("close",()=>{if($("dlg").open)return;why=null;annOpen=false}); // it says so a moment later, and another box may be open by then
 function formSteps(){ // from staff alone to the full rate, one thing at a time, so the steps always multiply out exactly
   const none={ups:[],apv:50,laws:[],trial:null,seats:0,hon:[],chDone:[],partner:null,cab:[],works:S.works.map(()=>0),budget:null,bill:null,give:null,guest:null},sn=season,o=[];
   const at=()=>whatIf(none,baseFps);season=null;
@@ -3755,7 +3828,7 @@ function apvPanel(){
    ${Math.abs(F.decay-1)>.005?`<p style="margin-top:8px">It moves ${Math.round(Math.abs(1-F.decay)*100)}% ${F.decay<1?"slower":"faster"} than usual.</p>`:""}
    <h3>What it's worth</h3><p>At ${a}% every floor works at ${Math.round(apvX()*100)}% speed.${one>0?` One more point is worth ${rateFmt(one,true)} papers a second.`:""} Higher approval also wins more seats.${oppOn()?` ${pollText()}`:""}</p>
    ${confShown()?`<h3>The confidence of the House</h3><p>You have <b>${confOf(S.conf)}</b>.${S.lostTo&&S.conf<CONF.max?` Last lost to: ${memoSays(S.lostTo).replace(/^The/,"the")}.`:""} ${S.conf<CONF.max?"Win an election to get 1 back. ":""}A convention needs all ${CONF.need}. At 0 there's a snap election${spared()?`, but not before term ${S.fellT+CONF.spare}`:""}.</p>`:""}
-   <h3>What you can do</h3><p>Announcements, popular briefing choices and good answers in question time lift it. Going into urgency costs ${r1(F.urgA)}.</p>${B?.about?`<p style="margin-top:8px"><b>${B.n}:</b> ${B[B.about][0].toLowerCase()+B[B.about].slice(1)}.</p>`:""}`;
+   <h3>What you can do</h3><p>Popular briefing choices and good answers in question time lift it. Announcements usually do. Going into urgency costs ${r1(F.urgA)}.</p>${B?.about?`<p style="margin-top:8px"><b>${B.n}:</b> ${B[B.about][0].toLowerCase()+B[B.about].slice(1)}.</p>`:""}`;
 }
 function whyApv(){if(!shown("apv")||$("dlg").open)return;panel(apvPanel,`<button class="opt" data-x="ann"><b>Announce something</b><span></span></button>`,()=>annMenu())}
 let canSave=true,savedAt=Date.now(),warned=false,paused=false;
@@ -3802,7 +3875,7 @@ hold($("hive"),stamp,180);
 $("hive").addEventListener("click",e=>{if(!held||!e.detail)stamp(e)});
 // after a mouse click, let go of the button so Space goes back to stamping
 document.addEventListener("click",e=>{if(e.detail&&!$("dlg").open)e.target.closest("button,summary,a")?.blur()});
-const KEYS=[["Space","Stamp a paper (or hold the mouse down)"],["1 to 9, 0","Hire on levels 1 to 10"],["Shift + 1 to 4","Hire in basements B1 to B4"],["M","Change how many you hire at once"],["H","Hire all: the best hires you can afford"],["R","Pass every reform you can afford"],["F","See where your papers come from"],["W","See why approval is moving"],["A","Choose something to announce, then 1 to 3"],["N","Announce good news straight away"],["B","Pick a Budget, once a term"],["U","Go into urgency"],["Z and X","Answer a briefing, left or right"],["K","Catch the kererū"],["T","Take question time, when it's in the in-tray"],["G","Go to the regions"],["Q and E","Previous and next tab"],["?","Show this list"]];
+const KEYS=[["Space","Stamp a paper (or hold the mouse down)"],["1 to 9, 0","Hire on levels 1 to 10"],["Shift + 1 to 4","Hire in basements B1 to B4"],["M","Change how many you hire at once"],["H","Hire all: the best hires you can afford"],["R","Pass every reform you can afford"],["F","See where your papers come from"],["W","See why approval is moving"],["A","Choose something to announce, then 1 to 3"],["N","Announce it at the press conference, straight away"],["B","Pick a Budget, once a term"],["U","Go into urgency"],["Z and X","Answer a briefing, left or right"],["K","Catch the kererū"],["T","Take question time, when it's in the in-tray"],["G","Go to the regions"],["Q and E","Previous and next tab"],["?","Show this list"]];
 const keyList=()=>`<dl class="keys">${KEYS.map(k=>`<dt>${k[0]}</dt><dd>${k[1]}</dd>`).join("")}</dl>`;
 const help=()=>show(`<h2>Keyboard shortcuts</h2>${keyList()}<button class="opt" data-x="ok"><b>Close</b></button>`,()=>$("dlg").close());
 document.addEventListener("keydown",e=>{
@@ -3827,12 +3900,15 @@ document.addEventListener("keydown",e=>{
   if(f)f();
 });
 $("hive").addEventListener("keydown",e=>{if(e.repeat&&(e.key==="Enter"||e.key===" "))e.preventDefault()});
-$("budB").onclick=pickBudget;$("aim").onclick=()=>$("t-elect").click();$("mhP").onclick=()=>{if(S.tut<0)whyForms()};$("mhA").onclick=()=>{if(S.tut<0)whyApv()};$("whyF").onclick=whyForms;$("whyA").onclick=whyApv;$("announce").onclick=annMenu;$("urgency").onclick=urgency;$("callEl").onclick=callElection;
+$("budB").onclick=pickBudget;$("aim").onclick=()=>$("t-elect").click();$("mhP").onclick=()=>{if(S.tut<0)whyForms()};$("mhA").onclick=()=>{if(S.tut<0)whyApv()};$("whyF").onclick=whyForms;$("whyA").onclick=whyApv;$("announce").onclick=e=>{if(sure||!e.detail)annMenu()};$("urgency").onclick=e=>{if(sure||!e.detail)urgency()};$("callEl").onclick=callElection;
 // Where the in-tray pops up over the Beehive, a briefing can land under a thumb that's busy stamping. So a press only answers it if it began on the in-tray, half a second after the last stamp and a second after the briefing landed. After three seconds any press does, so tapping again and again always gets an answer
-let stampedAt=-1e9,meant=true;
+let stampedAt=-1e9,meant=true;const popped=()=>document.documentElement.classList.contains("pop");
+// When the bar comes or goes, Announce and Urgency move. For three seconds after that, a press straight after a stamp was meant for the Beehive
+let movedAt=-1e9,sure=true;
+for(const k of ["announce","urgency"])$(k).addEventListener("pointerdown",()=>{const now=performance.now(),up=now-movedAt;sure=up>=3000||now-stampedAt>=500&&(up>=400||k==="announce");if(!sure)stampedAt=now}); // Announce only opens a box, so it needn't wait
 $("hive").addEventListener("pointerdown",()=>{stampedAt=performance.now();meant=false});
-$("tray").addEventListener("pointerdown",()=>{const now=performance.now(),up=now-landedAt;meant=up>=1000&&now-stampedAt>=500||up>=3000;if(!meant)stampedAt=now});
-$("tray").onclick=e=>{const b=e.target.closest("[data-k]");if(b&&(meant||!e.detail||!document.documentElement.classList.contains("pop")))answer(+b.dataset.k)};
+$("tray").addEventListener("pointerdown",()=>{const now=performance.now(),up=now-landedAt;meant=!popped()||up>=1000&&now-stampedAt>=500||up>=3000;if(!meant)stampedAt=now});
+$("tray").onclick=e=>{const b=e.target.closest("[data-k]");if(b&&(meant||!e.detail||!popped()))answer(+b.dataset.k)};
 $("ups").onclick=e=>{const b=e.target.closest("[data-u]");if(b)reform(b.dataset.u)};
 $("bulk").onclick=e=>{const b=e.target.closest("[data-n]");if(b)setBulk(+b.dataset.n||b.dataset.n)};$("hireAll").onclick=hireAll;
 [tabs,subs].forEach(set=>set.forEach((b,i)=>{const id=b=>b.dataset.tab||b.dataset.sub,ok=b=>!b.hidden&&!b.classList.contains("away");
