@@ -4,6 +4,12 @@ Every release from version 22, newest first. "What's new" in the game shows only
 
 **We've changed how we number releases.** They used to be counted, up to version 31. The release after that is 1.0.0. The first number goes up when the game plays differently, the second when there's something new, and the third for fixes.
 
+## Version 1.7.1
+
+- On small phones, a briefing's answers are always on the screen. A long one stands in front of Announce and Urgency until you've dealt with it, as briefings do.
+- On the smallest phones a waiting briefing can cover the whole Beehive, and at the largest text the goal and the news as well. It moves when it has its answer.
+- On a small phone held sideways, a long headline turns over a few lines at a time, instead of losing its first and last. The press gallery asked to be quoted in full.
+
 ## Version 1.7.0: Back from the Bach
 
 - Come back from the bach to a list of what's ready, instead of one very large number.
