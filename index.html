@@ -2694,16 +2694,33 @@ function sulkBrief(){
     ["Say sorry",{a:-ANN.sorry,note:"they help again"},null,()=>{S.sulk=null}],
     ["Say it wasn't an announcement",{note:`no help for ${wait(S.sulk.w)}`},null,()=>{S.sulk={...S.sulk,ask:false}}]]};
 }
+// What the box advises is the Other Leader's line it would be scored on. annL: the line the open box shows. annAt: when that last changed under the player
+const ANN_AGAIN=1000,hughSays=L=>`<b>${L.n}.</b> ${topic(L.works).n} counts double. ${L.why}. Anything else counts half.`;
+let annL=null,annAt=0;
 function annMenu(){
   if(!shown("desk")||(S.tut>=0&&$("announce").hidden))return;why=null;const L=lineNow();
   show(`<h2>Announce something</h2><p class="annS"><span class="pips" aria-hidden="true">${"<i></i>".repeat(ANN.max)}</span><span id="annS"></span></p>
-   ${L?`<p class="hugh" id="hugh"><b>${L.n}.</b> ${topic(L.works).n} counts double. ${L.why}. Anything else counts half.</p>`:""}
-   ${cards().map(C=>`<button class="opt topic${L?.works===C.k?" best":""}" data-x="${C.at}"><b>${C.n}</b>${L?`<small>${topic(C.k).n}</small>`:""}<span>${placeOf(C).n}</span></button>`).join("")}
-   <button class="opt" data-x="ok"><b>Back to the game</b></button>`,x=>{if(x==="ok"||announce(x))$("dlg").close()},false,{sure:true});
-  annOpen=true;paintAnn();($("dlg").querySelector(".topic.best")||$("dlg").querySelector(".topic")).focus({preventScroll:true});
+   ${L?`<p class="hugh" id="hugh">${hughSays(L)}</p>`:""}
+   ${cards().map(C=>`<button class="opt topic${L?.works===C.k?" best":""}" data-x="${C.at}" data-k="${C.k}"><b>${C.n}</b>${L?`<small>${topic(C.k).n}</small>`:""}<span>${placeOf(C).n}</span></button>`).join("")}
+   <button class="opt" data-x="ok"><b>Back to the game</b></button>`,x=>{
+    if(x==="ok"){$("dlg").close();return}
+    // He can change his line while the box is open. A press made on the old advice, or within a moment of the new, spends nothing: the box shows the new advice and the player chooses again
+    if(!annStop()&&(annAdvice()||Date.now()-annAt<ANN_AGAIN)){toast("The advice just changed. Choose again.");return}
+    if(announce(x))$("dlg").close()},false,{sure:true});
+  annOpen=true;annL=L?L.id:null;annAt=0;paintAnn();($("dlg").querySelector(".topic.best")||$("dlg").querySelector(".topic")).focus({preventScroll:true});
+}
+function annAdvice(){ // brings the open box's advice, marked choice and labels up to the line in force, in place: the focus, the order and what's on offer stay. True if it had to
+  const d=$("dlg"),L=lineNow(),id=L?L.id:null;if(id===annL)return false;annL=id;annAt=Date.now();
+  let h=d.querySelector("#hugh");
+  if(L){if(!h){h=document.createElement("p");h.className="hugh";h.id="hugh";d.querySelector(".annS").after(h)}h.innerHTML=hughSays(L);$("sr").textContent=h.textContent}else h?.remove();
+  d.querySelectorAll(".topic").forEach(b=>{
+    cls(b,"best",L?.works===b.dataset.k);let s=b.querySelector("small");
+    if(L){if(!s){s=document.createElement("small");b.querySelector("b").after(s)}s.textContent=topic(b.dataset.k).n}else s?.remove();
+  });
+  return true;
 }
 function paintAnn(){
-  const d=$("dlg");if(!annOpen||!d.open||!d.querySelector(".annS"))return;
+  const d=$("dlg");if(!annOpen||!d.open||!d.querySelector(".annS"))return;annAdvice();
   txt(d.querySelector("#annS"),annReady());d.querySelectorAll(".pips i").forEach((e,k)=>cls(e,"on",k<S.annN));
   d.querySelectorAll(".topic").forEach(b=>{const no=!!annStop();cls(b,"off",no);if(b._off!==no){b._off=no;b.setAttribute("aria-disabled",no)}});
 }
