@@ -107,7 +107,7 @@ function drawMap(){
 }
 function paintRegions(){
   const av=avgMood(),lift=regFx().lift;
-  txt($("regText"),`Average mood ${Math.round(av)}. ${lift?`Your approval settles ${Math.abs(lift)} ${Math.abs(lift)===1?"point":"points"} ${lift>0?"higher":"lower"} because of it.`:"Cheer the regions up and your approval settles higher."} ${built()} of ${REGIONS.length*3} projects built.`);
+  txt($("regText"),`Average mood ${moodShown(av)}. ${lift?`Your approval settles ${Math.abs(lift)} ${Math.abs(lift)===1?"point":"points"} ${lift>0?"higher":"lower"} because of it.`:"Cheer the regions up and your approval settles higher."} ${built()} of ${REGIONS.length*3} projects built.`);
   const wide=hexes[0].b.getBoundingClientRect().width/[1,1.12,1.26][S.big];if(wide)css($("map"),"--hx",Math.round(wide)+"px"); // Safari measures "a share of the map" differently once text is enlarged, so the numbers go by this
   hexes.forEach((h,i)=>{
     const m=moodShown(S.moods[i]),w=moodWord(S.moods[i]),c=`hex ${w}${i===regSel?" sel":""}${m>99?" full":""}${visitor(i)?" visit":""}`;if(h.b.className!==c)h.b.className=c;

@@ -1601,7 +1601,7 @@ function drawMap(){
 }
 function paintRegions(){
   const av=avgMood(),lift=regFx().lift;
-  txt($("regText"),`Average mood ${Math.round(av)}. ${lift?`Your approval settles ${Math.abs(lift)} ${Math.abs(lift)===1?"point":"points"} ${lift>0?"higher":"lower"} because of it.`:"Cheer the regions up and your approval settles higher."} ${built()} of ${REGIONS.length*3} projects built.`);
+  txt($("regText"),`Average mood ${moodShown(av)}. ${lift?`Your approval settles ${Math.abs(lift)} ${Math.abs(lift)===1?"point":"points"} ${lift>0?"higher":"lower"} because of it.`:"Cheer the regions up and your approval settles higher."} ${built()} of ${REGIONS.length*3} projects built.`);
   const wide=hexes[0].b.getBoundingClientRect().width/[1,1.12,1.26][S.big];if(wide)css($("map"),"--hx",Math.round(wide)+"px"); // Safari measures "a share of the map" differently once text is enlarged, so the numbers go by this
   hexes.forEach((h,i)=>{
     const m=moodShown(S.moods[i]),w=moodWord(S.moods[i]),c=`hex ${w}${i===regSel?" sel":""}${m>99?" full":""}${visitor(i)?" visit":""}`;if(h.b.className!==c)h.b.className=c;
@@ -3825,7 +3825,7 @@ function step(dt){
   S.wait+=dt;for(let i=S.best+1;i<DEPTS.length;i++)if(S.own[i]>0){S.best=i;S.wait=0}
   if(!S.goals.length)setGoals();checkGoals();
   staffWork(dt);
-  if(S.brief===null&&!choosing()&&S.camp!==0&&shown("desk")&&(S.nextBrief-=dt)<=0){ // nothing lands, and no wait runs down, while a clause is being chosen: it would belong to the part that's ending
+  if(S.brief===null&&!choosing()&&S.camp!==0&&shown("desk")&&(S.nextBrief-=dt)<=0){ // nothing lands, and this wait stands still, while a clause is being chosen: it would belong to the part that's ending
     const k=S.brief=deskNext();S.briefAge=0;tray();
     $("sr").textContent="New briefing: "+brief().t+(k==="ask"&&!S.relaxed?`. You have ${GAP.bell} seconds to go in.`:""); // said once, and the bells only when they're ringing
     if(k==="gaffe"&&S.gaffe==="guest")strip(guest().h+"."); // the news has it as you do

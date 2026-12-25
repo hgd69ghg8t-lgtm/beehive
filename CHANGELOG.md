@@ -8,10 +8,10 @@ Every release from version 22, newest first. "What's new" in the game shows only
 
 - While the announcement box is open it now follows the Other Leader's line: the advice, the choice marked in yellow and what each choice pays always agree. A press within a second of the advice changing spends nothing and says "The advice just changed. Choose again."
 - The game now decides which briefing comes next before anything is taken out of a queue. A radio complaint, or the first briefing of a new game, could use up a returning story, a new story's place in the term, a bill's draft or a partner's request without showing it.
-- Nothing lands on the desk, and no wait runs down, while a clause is being chosen. Goals, promises, bills, favours and stories made in that gap belonged to the part that was ending. The new part starts once, when the last clause is picked.
+- Nothing lands on the desk while a clause is being chosen, and the waits for the next briefing and for stories stand still. Goals, promises, bills, favours and stories made in that gap belonged to the part that was ending. The new part starts once, when the last clause is picked.
 - Replaying or leaving the walkthrough no longer swaps a bill goal for another or hands out a promise.
 - Starting a campaign replaces a bill goal that can no longer be met before the game is saved, not a moment after. Older saves holding such a goal are put right.
-- A region's word, number, arrow, colour and spoken label come from one decision. At 39.7 the map said content and the region's own panel said grumpy; the same happened at 69.7. Mood numbers now round down.
+- A region's word, number, arrow, colour and spoken label come from one decision. At 39.7 the map said content and the region's own panel said grumpy; the same happened at 69.7. Mood numbers now round down, the average included.
 - With the question time timer off, screen readers are no longer told there are 45 seconds to go in. A new briefing is announced once.
 
 ## Version 1.7.3
