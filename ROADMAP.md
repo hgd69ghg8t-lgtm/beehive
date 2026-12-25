@@ -228,6 +228,8 @@ The browser holds four more things beside the save, each named after it: `-last`
 - **Invented politics.** Avoiding real people and parties ages better and doesn't take sides. The people are titles because the joke is the job. This week's headlines start from real news, but keep to the same rule.
 - **Headlines once a week, and never by themselves.** The owner chose a weekly approval on 24 December 2026. A joke that went live unread could be wrong, or land on a bad day.
 - **“What's new” shows one release.** Nobody needs to catch up on old ones. `CHANGELOG.md` keeps them.
+- **“What's new” is a summary.** Version 1.6.0's list had grown to ten lines, and the owner asked on 25 December 2026 for long lists to be summarised and kept funny. A release gets five lines at most, and `CHANGELOG.md` has every line.
+- **The beta shows “What's new” to everyone, each time it's updated.** People open the beta to try what's new, so the owner asked on 25 December 2026 for the box to come back there. New players see it ahead of the welcome, as everybody did before version 29. `build.js` gives each beta a mark of its own, and the beta remembers that mark instead of the build count. The live game is as it was: once per release, and new players go straight to the welcome.
 
 ## What's next
 
