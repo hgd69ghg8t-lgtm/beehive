@@ -4,6 +4,19 @@ Every release from version 22, newest first. "What's new" in the game shows only
 
 **We've changed how we number releases.** They used to be counted, up to version 31. The release after that is 1.0.0. The first number goes up when the game plays differently, the second when there's something new, and the third for fixes.
 
+## Version 1.6.0: Bring Your Own Chair
+
+- Coalition partners may now want a minister of their own in your cabinet. You can say no. They've already brought the chair.
+- Announcements can now go wrong. You choose what to say and where. The rest is out of your hands.
+- Every floor now has its own steps to grow through. Policy analysts can reach the PM's office. Working groups can reach a talkfest.
+- Reforms now says which floor gets faster. The clever name comes second, as it should.
+- The game has stopped telling you what to do next. After your first election, it only speaks up when something needs a decision.
+- On most phones held upright, the Beehive sits lower, closer to your thumb, and the in-tray pops up over it. The thumb was consulted.
+- On phones held upright, you now stamp on the Beehive and nowhere else. The spare stamp has gone back to Stationery.
+- Urgency is rarer but stronger: triple speed for 3 minutes, for 15 approval, then three hours until the next one. Members need the sleep.
+- The Government tab now arrives with your first seat. Before that, it was just furniture.
+- On phones held upright, messages now appear at the bottom. They've stopped standing in front of Hire all.
+
 ## Version 1.5.1
 
 - The Diary Secretary can now cope with a campaign stop that has only one answer. It used to stop the game.

@@ -5,10 +5,10 @@ const SEAT_CURVE=.25,HOUSE_SEATS=120,FIRST_SEAT=1e6;
 // How far a player has got. Each is counted once, the first time. Saves hold the ids, and so does the count, so never rename or reuse one
 const MILES=[{id:"tour_over",at:g=>g.tut<0},{id:"first_election",at:g=>g.terms>1},{id:"fifth_term",at:g=>g.terms>4},{id:"first_clause",at:g=>g.laws.length>0},{id:"third_clause",at:g=>g.laws.length>2},{id:"finished",at:g=>g.done}];
 const fresh=()=>({v:1,forms:0,term:0,all:0,clicks:0,own:DEPTS.map(()=>0),ups:[],apv:55,seats:0,terms:1,partner:null,pending:false,
-  hon:[],briefs:0,birds:0,brief:null,lastBrief:-1,nextBrief:45,nextBird:75,urg:0,urgCd:0,annCd:ANN.every,annN:1,heard:{},plan:0,fever:0,t:Date.now(),
+  hon:[],briefs:0,birds:0,brief:null,lastBrief:-1,nextBrief:45,nextBird:75,urg:0,urgCd:0,annCd:ANN.every,annN:1,cards:[],said:[],sulk:null,turn:null,plan:0,fever:0,t:Date.now(),
   pm:"",cab:[],promise:null,lastVow:null,kept:0,tb:0,tk:0,tu:0,tlow:100,gwins:0,seen:[],follow:null,briefAge:0,num:"words",paper:true,
   laws:[],trial:null,picks:0,done:false,conf:CONF.max,memo:[],tales:[],beat:null,past:{},spot:{},begun:0,clue:0,p1:0,fell:0,fellT:0,lostTo:null,ch:null,nextCh:null,chDone:[],dares:false,
-  opp:OPP.start,termT:0,age:0,camp:null,trail:null,talks:null,deal:null,hungs:0,nextMove:240,nextAsk:200,askT:0,scandal:null,nextGaffe:420,gaffe:null,exp:{},vacant:0,subs:[],asked:[],aces:0,weathered:0,slides:0,upsets:0,relaxed:false,
+  opp:OPP.start,termT:0,age:0,camp:null,trail:null,talks:null,deal:null,hungs:0,nextMove:240,nextAsk:200,askT:0,scandal:null,nextGaffe:420,gaffe:null,exp:{},vacant:0,subs:[],guest:null,met:[],asked:[],aces:0,weathered:0,slides:0,upsets:0,relaxed:false,
   works:REGIONS.map(()=>0),moods:REGIONS.map(()=>REG.rest),trip:[],trips:0,place:null,debated:false,debates:0,grudges:[],incidents:0,nextNews:200,vol:.7,loud:.7,big:0,contrast:false,sky:true,
   budget:null,lastBudget:null,offer:null,budgets:0,
   best:-1,wait:0,goals:[],gsets:0,gdone:0,sweeps:0,hs:0,hr:0,tc:0,ta:0,
@@ -21,9 +21,8 @@ function clean(o){ // only accept well-formed values, so a mangled save can't br
   for(const k in f)if(typeof f[k]==="number")f[k]=num(o[k],f[k],k==="lastBrief"?-1:0);
   f.own=f.own.map((_,i)=>Math.floor(num(o.own?.[i],0,0,2000)));
   f.apv=num(o.apv,55,5,100);f.seats=Math.floor(num(o.seats,0,0,1e9));f.terms=Math.max(1,f.terms);
-  if(!("annN" in o))f.annN=f.annCd>0?0:1; // older saves had one at a time
+  if(!("annN" in o))f.annN=f.annCd>0?0:1; // older saves had one at a time, then up to five, one a minute
   f.annN=Math.min(ANN.max,Math.floor(f.annN));f.annCd=f.annN>=ANN.max?0:Math.min(ANN.every,f.annCd||ANN.every);f.plan=Math.min(ANN.planMax,f.plan);
-  f.heard={};for(const T of TOPICS)f.heard[T.id]=num(o.heard?.[T.id],0,0,ANN.stale);
   const ids=new Set(UPS.map(u=>u.id));
   f.ups=Array.isArray(o.ups)?[...new Set(o.ups)].filter(x=>ids.has(x)):[];
   f.hon=Array.isArray(o.hon)?[...new Set(o.hon)].filter(i=>HONOURS[i]):[];
@@ -31,11 +30,16 @@ function clean(o){ // only accept well-formed values, so a mangled save can't br
   f.opp=num(o.opp,OPP.start,0,100);f.relaxed=!!o.relaxed;f.gentle=o.gentle===true;
   f.asked=Array.isArray(o.asked)?o.asked.filter(i=>QUESTIONS[i]).slice(-30):[];
   f.scandal=o.scandal&&SCANDALS[o.scandal.i]?{i:o.scandal.i,at:Math.floor(num(o.scandal.at,0,0,3))}:null;
-  f.exp={};for(const m of MINISTERS)if(o.exp&&typeof o.exp==="object"&&m.id in o.exp)f.exp[m.id]=Math.floor(num(o.exp[m.id],0,0,5));
-  f.gaffe=typeof o.gaffe==="string"&&GAFFES[o.gaffe]&&Array.isArray(o.cab)&&o.cab.includes(o.gaffe)?o.gaffe:null;
-  f.brief=o.brief==="ask"&&f.terms>1||o.brief==="scandal"&&f.scandal||o.brief==="gaffe"&&f.gaffe?o.brief:typeof o.brief==="number"&&BRIEFS[o.brief]?o.brief:null;
-  f.askT=f.brief==="ask"?num(o.askT,0,0,GAP.bell)||GAP.bell:0;
   const known=(list,v)=>Array.isArray(v)?[...new Set(v)].filter(id=>list.some(x=>x.id===id)):[];
+  f.exp={};for(const m of MINISTERS)if(o.exp&&typeof o.exp==="object"&&m.id in o.exp)f.exp[m.id]=Math.floor(num(o.exp[m.id],0,0,5));
+  f.met=known(Object.values(GUESTS).flat(),o.met);
+  const G=o.guest;f.guest=G&&typeof G==="object"&&GUESTS[f.partner]?.some(m=>m.id===G.m)&&["ask","in","backed"].includes(G.at)?{m:G.m,at:G.at,w:num(G.w,300,0,1e9)}:null;
+  f.said=known(SAYS,o.said);f.cards=known(SAYS,o.cards);if(PLACES.some((P,i)=>sayOf(f.cards[i])?.at!==P.id))f.cards=[]; // dealt again when it's next looked at
+  const K=o.sulk,U=o.turn;f.sulk=K&&typeof K==="object"&&PARTNERS.some(p=>p.id===f.partner)?{w:num(K.w,ANN.sulk,1,ANN.sulk),ask:K.ask===true}:null;
+  f.turn=U&&typeof U==="object"&&sayOf(U.id)?.back?{id:U.id,w:num(U.w,ANN.turn,0,ANN.turn),a:num(U.a,0,0,60),o:num(U.o,0,0,60)}:null;
+  f.gaffe=o.gaffe==="guest"&&f.guest?.at==="in"?"guest":typeof o.gaffe==="string"&&GAFFES[o.gaffe]&&Array.isArray(o.cab)&&o.cab.includes(o.gaffe)?o.gaffe:null;
+  f.brief=o.brief==="ask"&&f.terms>1||o.brief==="scandal"&&f.scandal||o.brief==="gaffe"&&f.gaffe||o.brief==="sulk"&&f.sulk?.ask?o.brief:typeof o.brief==="number"&&BRIEFS[o.brief]?o.brief:null;
+  f.askT=f.brief==="ask"?num(o.askT,0,0,GAP.bell)||GAP.bell:0;
   const split=b=>Array.isArray(b)&&b.length===OLD_BUDGET.areas.length&&b.every(n=>Number.isInteger(n)&&n>=0)&&b.reduce((x,y)=>x+y,0)===OLD_BUDGET.total?[...b]:null;
   f.budget=known(BUDGETS,[o.budget])[0]||split(o.budget);f.lastBudget=known(BUDGETS,[o.lastBudget])[0]||null;
   f.offer=f.budget?null:known(BUDGETS,o.offer).slice(0,3);if(!f.offer?.length)f.offer=null; // anything missing is dealt again when it's next looked at
@@ -86,9 +90,9 @@ function clean(o){ // only accept well-formed values, so a mangled save can't br
 }
 const UPS=[];
 STAMPS.forEach(u=>UPS.push({...u,d:u.m?"Stamping by hand counts double.":`Each stamp adds ${u.p*100}% of your papers per second.`,show:s=>s.term>=u.c*.3}));
-DEPTS.forEach((D,i)=>TIERS.forEach((T,k)=>UPS.push({id:`d${i}_${k}`,dept:i,n:D.u[k],c:D.c*T.x,d:`Level ${LV(i)}, ${D.n.toLowerCase()}: processes double.`,show:s=>s.own[i]>=T.at})));
+DEPTS.forEach((D,i)=>TIERS.forEach((T,k)=>UPS.push({id:`d${i}_${k}`,dept:i,does:`${D.grow[k]}: twice\u00a0as\u00a0fast`,n:D.u[k],c:D.c*T.x,d:`Level ${LV(i)}, ${D.n.toLowerCase()}: processes double.`,show:s=>s.own[i]>=T.at})));
 HOUSE.forEach(u=>UPS.push({...u,show:s=>s.term>=u.c*.3}));
-LINKS.forEach(u=>UPS.push({...u,d:`${DEPTS[u.a].n}: each one processes 1% more for every ${DEPTS[u.b].n.toLowerCase()}.`,show:s=>s.own[u.a]>=15&&s.own[u.b]>=15}));
+LINKS.forEach(u=>UPS.push({...u,helps:u.a,does:`1% faster for every ${DEPTS[u.b].n.toLowerCase()}`,d:`${DEPTS[u.a].n}: each one processes 1% more for every ${DEPTS[u.b].n.toLowerCase()}.`,show:s=>s.own[u.a]>=15&&s.own[u.b]>=15}));
 UPS.sort((a,b)=>a.c-b.c);
 
 /* ============ the parts of a term ============ */
@@ -125,7 +129,7 @@ function haggle(id,off=null){ // off = the demand you agree to disagree on
 }
 function sign(id,take){
   if(!S.talks)return;
-  S.partner=id;S.deal=take;S.talks=null;S.hungs++;S.brief=null;S.nextBrief=45;
+  S.partner=id;S.deal=take;S.talks=null;S.hungs++;S.brief=null;S.nextBrief=45;askSeat();
   sound("vote");flash("signed");tray();save();$("dlg").close();setTab("hire");paint();
 }
 function termTick(dt){
@@ -145,7 +149,11 @@ function startCampaign(){
 
 /* ============ sums ============ */
 const partner=()=>[...PARTNERS,ALONE].find(p=>p.id===S.partner)||{};
-const terms=()=>{if(walked())return {};const p=partner();return S.deal&&p.deal?{...p,...p.deal}:p}; // what a partner gives, usual or negotiated
+const HELP={all:1,click:1,hi:1,lo:1,cost:-1,decay:-1,bird:-1}; // whether more is a help
+const terms=()=>{ // what a partner gives, usual or negotiated. While they're not speaking to you, only what they cost you is left
+  if(walked())return {};const p=partner(),t=S.deal&&p.deal?{...p,...p.deal}:p;if(!S.sulk)return t;
+  return Object.fromEntries(Object.entries(HELP).filter(([k,up])=>k in t&&(t[k]-1)*up<0).map(([k])=>[k,t[k]]));
+};
 const law=id=>S.laws.includes(id),onTrial=(s=S)=>!s.laws.length&&DRAFTS.find(c=>c.id===s.trial)||null; // S.trial is kept for good, but the draft stops once a clause is written
 const perSeat=()=>law("bolt")?7:5; // percent
 const seatX=n=>1+perSeat()/100*Math.min(n,HOUSE_SEATS)+.02*Math.max(0,n-HOUSE_SEATS); // overhang seats are worth less
@@ -154,7 +162,7 @@ const apvX=()=>.5+S.apv/100;
 // Everything that bends the rules (partner, ministers, reforms, order paper) is a bag of these.
 const FX0={
   all:1,click:1,cost:1,decay:1,hi:1,lo:1,bm:1,bird:1,             // multiplied: output, stamps, hiring, approval slip, levels 6+, levels 1-5, basements, time between kererū
-  ann:5,fever:20,urgLen:30,urgCd:180,urgA:8,base:38,away:.5,cap:8,rise:0}; // added: points per announcement, seconds, seconds, seconds, points, resting approval, away speed, away hours, approval per second
+  ann:14,fever:20,urgLen:180,urgCd:10800,urgA:15,base:38,away:.5,cap:8,rise:0}; // added: points per announcement, seconds, seconds, seconds, points, resting approval, away speed, away hours, approval per second
 const TIMES=new Set(["all","click","cost","decay","hi","lo","bm","bird"]);
 // Worked out once and reused until a purchase, honour, election, appointment or new day changes it.
 const tripOf=id=>S.trip.find(v=>v.m===id),here=id=>!tripOf(id); // a minister visiting a region is no help in the building
@@ -168,6 +176,7 @@ function sources(){
   const got=new Set(S.ups),o=[[partner().n,terms()]];
   if(S.deal&&partner().wants&&!walked())S.deal.forEach(i=>o.push([partner().wants[i].n,partner().wants[i].fx]));
   if(S.ch!=="chairs")S.cab.forEach(id=>here(id)&&o.push([MINISTERS.find(m=>m.id===id).n,seasoned(id)]));
+  if(S.guest&&S.guest.at!=="ask")o.push([guest().n,guest().fx]);
   if(S.give?.how==="gave")o.push([favour().n,favour().fx]);if(S.bill?.at==="law")o.push([billOf().n,billOf().fx]);
   o.push([PHASES[phase()].n,PHASES[phase()].fx]);
   o.push([budgetName(),budgetFx()]);
@@ -178,15 +187,15 @@ function sources(){
 let M={};
 function mults(){
   let staff=0;for(const n of S.own)staff+=n;
-  if(M.s===S&&M.u===S.ups&&M.un===S.ups.length&&M.o===S.own&&M.staff===staff&&M.h===S.hon.length&&M.st===S.seats&&M.p===S.partner&&M.dl===S.deal&&M.gv===S.give&&M.bl===S.bill&&M.c===S.cab&&M.cn===S.cab.length&&M.bg===S.budget&&M.e===S.exp&&M.l===S.laws&&M.tl===S.trial&&M.ch===S.ch&&M.cd===S.chDone&&M.tr===S.trip&&M.rg===regFx()&&M.sn===season&&M.ph===phase())return M;
+  if(M.s===S&&M.u===S.ups&&M.un===S.ups.length&&M.o===S.own&&M.staff===staff&&M.h===S.hon.length&&M.st===S.seats&&M.p===S.partner&&M.dl===S.deal&&M.gv===S.give&&M.bl===S.bill&&M.gs===S.guest&&M.sk===!!S.sulk&&M.c===S.cab&&M.cn===S.cab.length&&M.bg===S.budget&&M.e===S.exp&&M.l===S.laws&&M.tl===S.trial&&M.ch===S.ch&&M.cd===S.chDone&&M.tr===S.trip&&M.rg===regFx()&&M.sn===season&&M.ph===phase())return M;
   const got=new Set(S.ups),pm=perm(),fx={...FX0};let cm=1,cp=0;
   const add=o=>{if(o)for(const k in FX0)if(k in o)TIMES.has(k)?fx[k]*=o[k]:fx[k]+=o[k]};
   sources().forEach(x=>add(x[1]));
   fx.away=Math.min(1,fx.away);
-  fx.urgCd=Math.max(30,fx.urgCd); // however much is stacked up, urgency takes 30 seconds to be ready again. Below zero it could be called twice at once
+  fx.urgCd=Math.max(1800,fx.urgCd); // however much is stacked up, urgency takes half an hour to be ready again
   for(const u of STAMPS)if(got.has(u.id)){if(u.m)cm*=u.m;else cp+=u.p}
   const link=DEPTS.map(()=>1);LINKS.forEach(u=>{if(got.has(u.id))link[u.a]+=.01*S.own[u.b]});
-  return M={s:S,u:S.ups,un:S.ups.length,o:S.own,staff,h:S.hon.length,st:S.seats,p:S.partner,dl:S.deal,gv:S.give,bl:S.bill,c:S.cab,cn:S.cab.length,bg:S.budget,e:S.exp,l:S.laws,tl:S.trial,ch:S.ch,cd:S.chDone,tr:S.trip,rg:regFx(),sn:season,ph:phase(),fx,cm:cm*pm,cp,left:UPS.filter(u=>!got.has(u.id)),
+  return M={s:S,u:S.ups,un:S.ups.length,o:S.own,staff,h:S.hon.length,st:S.seats,p:S.partner,dl:S.deal,gv:S.give,bl:S.bill,gs:S.guest,sk:!!S.sulk,c:S.cab,cn:S.cab.length,bg:S.budget,e:S.exp,l:S.laws,tl:S.trial,ch:S.ch,cd:S.chDone,tr:S.trip,rg:regFx(),sn:season,ph:phase(),fx,cm:cm*pm,cp,left:UPS.filter(u=>!got.has(u.id)),
     each:DEPTS.map((D,i)=>{let m=1;for(let k=0;k<TIERS.length;k++)if(got.has(`d${i}_${k}`))m*=2;
       return D.r*m*link[i]*fx.all*(i>4?fx.hi:fx.lo)*(i>9?fx.bm:1)*pm})};
 }
@@ -221,7 +230,7 @@ function whatIf(patch,read){
 const rates=()=>[baseFps(),clickVal()];
 const pts=x=>`${x<0?"\u2212":"+"}${Math.abs(r1(x))}`;
 function fxShort(o){ // a bag of effects in a few words
-  const pc=x=>`${x<1?"\u2212":"+"}${Math.round(Math.abs(x-1)*100)}%`,say={cost:v=>`${pc(v)} hiring cost`,ann:v=>`${pts(v)} per announcement`,base:v=>`Settles ${pts(v)}`,decay:v=>`${pc(v)} slipping`,bird:v=>v<1?"More kerer\u016b":"Fewer kerer\u016b",fever:v=>`${pts(v)}s of fever`,urgLen:v=>`${pts(v)}s of urgency`,urgA:v=>`Urgency costs ${8+v}`,urgCd:v=>`Urgency ${pts(v)}s`,away:v=>`${pts(v*100)}% while away`,cap:v=>`${pts(v)}h while away`,click:v=>`${pc(v)} per stamp`,rise:v=>`${pts(v*60)} a minute`};
+  const pc=x=>`${x<1?"\u2212":"+"}${Math.round(Math.abs(x-1)*100)}%`,say={cost:v=>`${pc(v)} hiring cost`,ann:v=>`${pts(v)} per announcement`,base:v=>`Settles ${pts(v)}`,decay:v=>`${pc(v)} slipping`,bird:v=>v<1?"More kerer\u016b":"Fewer kerer\u016b",fever:v=>`${pts(v)}s of fever`,urgLen:v=>`${pts(v/60)} min of urgency`,urgA:v=>`Urgency costs ${FX0.urgA+v}`,urgCd:v=>`Urgency ${pts(v/60)} min`,away:v=>`${pts(v*100)}% while away`,cap:v=>`${pts(v)}h while away`,click:v=>`${pc(v)} per stamp`,rise:v=>`${pts(v*60)} a minute`};
   for(const k in o||{})if(say[k])return say[k](o[k]);return o&&"bm" in o?"No basements yet":o&&("hi" in o||"lo" in o||"all" in o)?"Nobody there yet":"";
 }
 function result(patch,o){ // "+12 a second", or whatever else changes
@@ -263,10 +272,10 @@ function buyN(i,how=bulk){
   return Math.max(1,n);
 }
 const promise=()=>PROMISES.find(x=>x.id===S.promise);
-// The first goal of a term is a promise, picked for you: not last term's, and not one the challenge rules out
+// The first goal of a term is a promise, picked for you: not last term's, not one the challenge rules out, and not staying out of urgency when it won't be ready for ages anyway
 function newVow(){
   if(S.promise||S.terms<2||!opens("vow")||billOn())return;
-  const pool=PROMISES.filter(p=>p.id!==S.lastVow&&!(S.ch==="quo"&&p.id==="build")&&!(S.ch==="grump"&&p.id==="steady"));S.promise=pool[Math.floor(Math.random()*pool.length)].id;
+  const pool=PROMISES.filter(p=>p.id!==S.lastVow&&!(S.ch==="quo"&&p.id==="build")&&!(S.ch==="grump"&&p.id==="steady")&&!(p.id==="order"&&S.urgCd>300));S.promise=pool[Math.floor(Math.random()*pool.length)].id;
 }
 const vowSays=(p=promise())=>{const k=p.kept(S);return k===false?"Not kept":p.at?k?"Kept":p.now(S):"Holding"};
 const baseGain=()=>Math.floor((S.term/FIRST_SEAT)**SEAT_CURVE*apvX()+1e-9);
@@ -374,9 +383,10 @@ const opinion=x=>{S.apv=Math.min(S.ch==="grump"?40:100,Math.max(5,S.apv+x))};
 
 let sheets=0,queued=false;
 function stamp(e){
+  if(phone&&!side&&tab!=="home")return; // the Beehive is on its own tab here, and that is where stamping is done
   if(S.ch==="hands"){if(!toasts.length&&!toasting)toast("No stamping by hand this term. That's the challenge.");return}
-  const v=clickVal();earn(v);S.clicks++;S.tc++;sound("stamp");
-  const far=phone&&!side&&tab!=="home",h=$("hive"),on=far?$("game"):$("scene"),r=on.getBoundingClientRect(),hr=(far?$("stampB"):h).getBoundingClientRect(),key=!e.clientX&&!e.clientY;
+  const v=clickVal();earn(v);S.clicks++;S.tc++;sound("stamp");stampedAt=performance.now();
+  const h=$("hive"),on=$("scene"),r=on.getBoundingClientRect(),hr=h.getBoundingClientRect(),key=!e.clientX&&!e.clientY;
   h.classList.add("hit");clearTimeout(stamp.t);stamp.t=setTimeout(()=>h.classList.remove("hit"),70);
   const paper1=S.clicks===1; // the very first one, even with flying paper turned off
   if(paper1||S.paper&&sheets<24){
@@ -400,19 +410,14 @@ function planAll(){
 }
 function hireAll(){
   const p=planAll();if(!p.n){toast("Not enough papers to hire anyone yet.");return}
-  let got=0,floors=0;p.add.forEach((n,i)=>{if(n&&hire(i,n,true)){got+=n;floors++;hired1(i,n)}});
+  let got=0,floors=0;p.add.forEach((n,i)=>{if(n&&hire(i,n,true)){got+=n;floors++;lastHire=Date.now()}});
   sound("buy");toast(`Hired ${GROUPED.format(got)} ${got===1?"person":"people"} on ${floors} ${floors===1?"floor":"floors"}. That's ${rateFmt(p.gain)} more a second.`);allAt=0;paint();
 }
 let allAt=0,allPlan={n:0,gain:0};
-// For a moment, the "You have" line says what you just got. Quick hires in a row add up in one note
-function hired1(i,n){
-  const el=deptEls[i],now=Date.now();el.got=now-(el.at||0)<1400?el.got+n:n;el.at=now;
-  lastHire=now;el.n=null;clearTimeout(el.off);el.off=setTimeout(()=>{el.got=0;el.n=null},1400);
-}
 function hire(i,how=bulk,quiet){
   if(!isOpen(i))return false;
   const n=buyN(i,how),c=costOf(i,n);if(S.forms<c)return false;
-  S.forms-=c;S.own[i]+=n;lights();if(!quiet){sound("buy");hired1(i,n);paint()}return true;
+  S.forms-=c;S.own[i]+=n;lights();if(!quiet){sound("buy");lastHire=Date.now();paint()}return true;
 }
 function reform(id){
   const u=UPS.find(u=>u.id===id);if(!u||S.ups.includes(id)||S.forms<upCost(u)||noReforms())return;
@@ -423,6 +428,38 @@ function passAll(quiet){ // cheapest first, for as long as the papers last
   for(;;){const u=mults().left.find(u=>u.show(S)&&upCost(u)<=S.forms);if(!u)break;S.forms-=upCost(u);S.ups.push(u.id);last=u.n;n++}
   if(n&&!quiet){sound("buy");toast(n===1?`Reform passed: ${last}`:`${n} reforms passed`)}
   if(n&&!quiet)paint();
+}
+/* a partner's minister */
+// S.guest: {m, at, w}. at is ask while the box is waiting, in once you've said yes, and backed after one silly thing. w: seconds until the next. Gone by the election.
+// They bring their own chair, so they never use one of your seats. S.met: the ones who have asked, so new ones come first
+const guest=()=>S.guest?GUESTS[S.partner].find(m=>m.id===S.guest.m):null;
+const spell=([a,b])=>a+Math.random()*(b-a); // seconds, from a range
+function askSeat(){ // straight after you choose a partner. The first partner who can ask always does, so that everybody meets it. carryOn() shows the box
+  const all=GUESTS[S.partner];if(!all||!oppOn()||S.ch==="chairs"||S.met.length&&Math.random()>=GUEST.odds)return;
+  const fresh=all.filter(m=>!S.met.includes(m.id)),from=fresh.length?fresh:all,m=from[Math.floor(Math.random()*from.length)];
+  S.guest={m:m.id,at:"ask",w:0};
+}
+function offerSeat(){
+  const m=guest(),p=partner();
+  show(`<h2>One more thing</h2><p>${p.n} would like a seat at the cabinet table. They've brought their own minister, and their own chair.</p>
+   <p style="margin-top:8px"><b>${m.n}.</b> Responsible for ${m.d}.</p><p style="margin-top:8px">If they do something silly, it will cost you approval.</p>
+   <button class="opt" data-x="y"><b>Make room at the table</b>${m.does}, until the election, or until they go.</button><button class="opt" data-x="n"><b>Keep the table as it is</b>They'll understand. They'll say so on breakfast radio.</button>`,x=>{
+    S.met=[...S.met.filter(id=>id!==m.id),m.id];S.guest=x==="y"?{m:m.id,at:"in",w:Math.random()<GUEST.good?1e9:spell(GUEST.first)}:null;
+    save();$("dlg").close();if(x==="y"){sound("buy");toast(`Welcome to cabinet, ${m.n}.`)}else flash("table");paint();
+  },true,{sure:true});
+}
+function seatOut(){ // they go, and take any trouble of theirs with them
+  S.guest=null;if(S.gaffe!=="guest")return;S.gaffe=null;if(S.brief==="gaffe"){S.brief=null;S.nextBrief=60;tray()}
+}
+function guestTick(dt){ // only while you're governing and watching
+  const G=S.guest;if(!G||G.at==="ask"||S.gaffe||S.talks||S.camp!==null||document.hidden||(G.w=Math.max(0,G.w-dt))>0)return;
+  if(G.at==="backed"){const m=guest();seatOut();opinion(GUEST.out);strip(m.bye+".");sound("wrong");toast(`The ${m.n} did it again, and has gone. ${effect({a:GUEST.out})}.`);save();return}
+  S.gaffe="guest";S.nextGaffe=Math.max(S.nextGaffe,300);if(S.brief===null)S.nextBrief=Math.min(S.nextBrief,3); // your own ministers wait their turn
+}
+function guestBrief(){
+  const m=guest();return {t:`${m.n} in trouble`,p:`They ${m.oops}.`,o:[
+    ["Back them",{a:GUEST.back,note:"they stay, for now"},null,()=>{S.guest={...S.guest,at:"backed",w:spell(GUEST.again)}}],
+    ["Let them go",{a:GUEST.go,note:"their help stops"},null,()=>{S.guest=null;strip(m.bye+".")}]]};
 }
 // Each cabinet seat can change hands once a term. Whoever is brought in to replace a minister stays until the election, so approval can't be stood down to nothing.
 // A seat that hasn't been filled yet this term is filled first, and doesn't count as a change
@@ -435,58 +472,76 @@ function appoint(id){
   save();paint();
 }
 const slots=()=>SLOTS.filter(n=>S.seats>=n).length+(law("car")?1:0);
-function refill(s){ // one more announcement every minute, until five are waiting
+function refill(s){ // one more announcement every three minutes, until three are waiting
   while(s>0&&S.annN<ANN.max){const u=Math.min(s,S.annCd);S.annCd-=u;s-=u;if(S.annCd<=1e-9){S.annN++;S.annCd=S.annN<ANN.max?ANN.every:0}}
 }
-const topic=id=>TOPICS.find(T=>T.id===id),topicsNow=()=>TOPICS.filter(T=>!T.old&&(T.id!=="swipe"||oppOn()));
-const annCost=T=>Math.ceil(baseFps()*T.c),annHalf=T=>S.heard[T.id]>0?.5:1;
-function annGives(T){ // {a: approval, o: points off your rivals, s: seconds of extra speed, say: all that in words}
-  const h=annHalf(T)*lineX(T),room=(S.ch==="grump"?40:100)-S.apv,a=Math.min(room,fx().ann*T.a*h),o=T.id==="swipe"?Math.min(Math.max(0,S.opp-3),ANN.swipe*h):0,s=T.id==="plan"?Math.min(ANN.planMax-S.plan,ANN.plan*h):0,w=[];
-  if(T.a)w.push(a<.05?"Approval is already full":`+${r1(a)} approval`);
-  if(s>0)w.push(`floors 50% faster for ${Math.round(s)}s${baseFps()?`, about ${fmt(baseFps()*(ANN.planX-1)*s,true)} papers`:""}`);
-  if(T.id==="swipe")w.push(o<.05?"They can't go any lower":`${RIVAL} drop ${r1(o)} points`);
-  return {a,o,s,say:w.join(", ")};
+/* announcements */
+// Three on offer: one for each place, and one of each kind once The Other Lot are here. Players see what and where, and find out the rest.
+// S.cards: the ids on offer, kept so that closing the box doesn't deal again. S.said: ids already offered, oldest first
+const topic=id=>TOPICS.find(T=>T.id===id),sayOf=id=>SAYS.find(C=>C.id===id),placeOf=C=>PLACES.find(P=>P.id===C.at),anyOf=a=>a[Math.floor(Math.random()*a.length)];
+function cards(){
+  if(S.cards.length<PLACES.length){
+    const kinds=["good","plan",oppOn()?"swipe":"good"];for(let i=2;i>0;i--){const j=Math.floor(Math.random()*(i+1));[kinds[i],kinds[j]]=[kinds[j],kinds[i]]}
+    S.cards=PLACES.map((P,i)=>{const pool=SAYS.filter(C=>C.at===P.id&&C.k===kinds[i]),fresh=pool.filter(C=>!S.said.includes(C.id)),old=pool.map(C=>[S.said.indexOf(C.id),C]).sort((a,b)=>a[0]-b[0]);return (fresh.length?anyOf(fresh):anyOf(old.slice(0,2))[1]).id});
+    S.said=[...S.said.filter(id=>!S.cards.includes(id)),...S.cards];
+  }
+  return S.cards.map(sayOf);
 }
-// Why you can't announce this right now, or null if you can. The buttons always answer, so they never look broken
-function annStop(T=topic("good")){
-  const c=annCost(T);
-  if(S.annN<1)return `You can announce again in ${wait(S.annCd)}.`;
-  if(S.forms<c)return `That costs ${fmt(c)} papers. You need ${fmt(Math.ceil(c-S.forms))} more.`;
-  return null;
+const newHere=()=>S.terms<2&&!S.laws.length; // nothing goes badly wrong in a first term
+const canSulk=()=>S.partner&&S.partner!=="alone"&&!walked()&&!S.sulk&&!S.talks;
+function fate(C){ // how it goes: up, flat, down, back, sulk or rival
+  if(Math.random()<placeOf(C).good)return "up";
+  if(C.at==="press"||newHere())return "flat";if(C.at==="email")return "down";
+  return anyOf(["down","down","back","back",...canSulk()?["sulk","sulk","sulk"]:[],...oppOn()?["rival"]:[]]);
 }
-let annNews="",annOpen=false;const annLast={};
-function announce(id="good"){
-  const T=topic(id),no=annStop(T);if(no){toast(no);return false}
-  const g=annGives(T);S.forms-=annCost(T);if(S.annN===ANN.max)S.annCd=ANN.every;S.annN--;S.ta++;S.heard[id]=ANN.stale;
-  opinion(g.a);if(g.o)rival(-g.o);S.plan+=g.s;
-  let k=Math.floor(Math.random()*(T.h.length-1));if(k>=annLast[id])k++;annLast[id]=k;annNews=T.h[k]; // never the same headline twice running
-  strip(annNews+".");if(!annOpen)toast(`Announced. ${g.say.replace(/^./,x=>x.toUpperCase())}.`);paint();return true;
+// Why you can't announce right now, or null if you can. The buttons always answer, so they never look broken
+const annStop=()=>S.annN<1?`You can announce again in ${wait(S.annCd)}.`:null;
+const moved=was=>{const d=Math.round(S.apv)-Math.round(was);return d?`Approval ${d>0?"up":"down"} ${Math.abs(d)}`:S.apv>=(S.ch==="grump"?40:100)-.5?"Approval is already full":"Approval hasn't moved"}; // as the meter shows it
+const lose=(x,most=ANN.worst)=>opinion(-Math.min(x,most,Math.max(0,S.apv-ANN.floor))); // an announcement can't sink a government
+let annOpen=false;
+function announce(at="press",how){
+  const no=annStop();if(no){toast(no);return false}
+  const C=cards().find(C=>C.at===at),P=placeOf(C),T=topic(C.k),was=S.apv,x=lineX(T),L=Math.max(1,fx().ann);how??=fate(C);
+  if(S.annN===ANN.max)S.annCd=ANN.every;S.annN--;S.ta++;S.cards=[];if(at==="email")refill(ANN.quick); // an email takes no time
+  let head=C.up,say="";
+  if(how==="up"||how==="back"||how==="sulk"||how==="rival"){
+    const part=how==="up"?1:.5;if(how!=="rival")opinion(Math.min(ANN.most,L*T.a*P.lift*x*part));say=moved(was);
+    const opp=S.opp;if(how!=="rival"){if(C.k==="plan"){S.plan=Math.min(ANN.planMax,S.plan+ANN.plan*x);say="Every floor speeds up"}if(C.k==="swipe"){rival(-ANN.swipe*P.lift*x);const d=Math.round(opp)-Math.round(S.opp);say=d>0?`${RIVAL} drop ${d}`:"They can't go any lower"}}
+    if(how==="back")S.turn={id:C.id,w:ANN.turn,a:S.apv-was+Math.min(8,L*.4),o:opp-S.opp};
+    if(how==="rival"){rival(ANN.rival);head=anyOf(ON_AIR.rival);say=`${RIVAL} gain ${ANN.rival}`}
+    if(how==="sulk"){S.sulk={w:ANN.sulk,ask:true};head=anyOf(ON_AIR.sulk).replace("{P}",partner().n);if(S.brief===null)S.nextBrief=Math.min(S.nextBrief,3)}
+  }else{head=C.down;if(how==="down")lose(L*(at==="email"?.5:1));say=moved(was)}
+  strip(`${head}. ${say}.`);sound(how==="up"||how==="back"?"ribbon":how==="flat"?"bell":"wrong");paint();return true;
+}
+function annTick(dt){ // what comes back later. Only while you're watching
+  if(document.hidden)return;
+  if(S.sulk&&(S.sulk.w-=dt)<=0){S.sulk=null;if(S.brief==="sulk"){S.brief=null;laterBrief()}tray();toast(`${partner().n} have got over it.`)}
+  if(S.turn&&(S.turn.w-=dt)<=0){
+    const {id,a,o}=S.turn,C=sayOf(id),was=S.apv;S.turn=null;lose(a,99);if(C.k==="plan")S.plan=0;if(o>0)rival(o);strip(`${C.back}. ${moved(was)}.`);sound("wrong");
+  }
+}
+function sulkBrief(){
+  return {t:"Your partner heard it on the radio",p:`${partner().n} found out from talkback, like everybody else. They've stopped helping.`,o:[
+    ["Say sorry",{a:-ANN.sorry,note:"they help again"},null,()=>{S.sulk=null}],
+    ["Say it wasn't an announcement",{note:`no help for ${wait(S.sulk.w)}`},null,()=>{S.sulk={...S.sulk,ask:false}}]]};
 }
 function annMenu(){
-  if(!shown("desk")||(S.tut>=0&&$("announce").hidden))return;annNews="";why=null;
+  if(!shown("desk")||(S.tut>=0&&$("announce").hidden))return;why=null;const L=lineNow();
   show(`<h2>Announce something</h2><p class="annS"><span class="pips" aria-hidden="true">${"<i></i>".repeat(ANN.max)}</span><span id="annS"></span></p>
-   <p class="hugh" id="hugh" hidden></p>
-   ${topicsNow().map(T=>`<button class="opt topic" data-x="${T.id}"><b>${T.n}</b><span class="g"></span><small></small></button>`).join("")}
-   <p class="annN" id="annN" aria-live="polite"></p><button class="opt" data-x="ok"><b>Back to the game</b></button>`,x=>{
-    if(x==="ok"){$("dlg").close();return}
-    if(announce(x)&&S.annN<1)$("dlg").close();else paintAnn(); // nothing left to say, so back to work
-  });
+   ${L?`<p class="hugh" id="hugh"><b>${L.n}.</b> ${topic(L.works).n} counts double. ${L.why}. Anything else counts half.</p>`:""}
+   ${cards().map(C=>`<button class="opt topic${L?.works===C.k?" best":""}" data-x="${C.at}"><b>${C.n}</b>${L?`<small>${topic(C.k).n}</small>`:""}<span>${placeOf(C).n}</span></button>`).join("")}
+   <button class="opt" data-x="ok"><b>Back to the game</b></button>`,x=>{if(x==="ok"||announce(x))$("dlg").close()},false,{sure:true});
   annOpen=true;paintAnn();($("dlg").querySelector(".topic.best")||$("dlg").querySelector(".topic")).focus({preventScroll:true});
 }
 function paintAnn(){
   const d=$("dlg");if(!annOpen||!d.open||!d.querySelector(".annS"))return;
-  txt(d.querySelector("#annS"),annReady());const L=lineNow();hid(d.querySelector("#hugh"),!L);if(L)html(d.querySelector("#hugh"),`<b>${L.n}.</b> ${topic(L.works).n} counts double. ${L.why}. Anything else counts half.`);d.querySelectorAll(".pips i").forEach((e,k)=>cls(e,"on",k<S.annN));
-  d.querySelectorAll(".topic").forEach(b=>{
-    const T=topic(b.dataset.x);cls(b,"best",L?.works===T.id);const c=annCost(T),no=annStop(T),old=S.heard[T.id];cls(b,"off",no);if(b.getAttribute("aria-disabled")!==String(!!no))b.setAttribute("aria-disabled",!!no);
-    txt(b.querySelector(".g"),annGives(T).say.replace(/^./,x=>x.toUpperCase()));
-    txt(b.querySelector("small"),`${c?`Costs ${fmt(c,true)} papers`:"Free"}${S.annN&&S.forms<c?`, you need ${fmt(Math.ceil(c-S.forms),true)} more`:""}.${old>0?` Half strength for ${Math.ceil(old)}s, as they've just heard it.`:""}`);
-  });
-  txt(d.querySelector("#annN"),annNews?`Breaking: ${annNews}.`:"");
+  txt(d.querySelector("#annS"),annReady());d.querySelectorAll(".pips i").forEach((e,k)=>cls(e,"on",k<S.annN));
+  d.querySelectorAll(".topic").forEach(b=>{const no=!!annStop();cls(b,"off",no);if(b._off!==no){b._off=no;b.setAttribute("aria-disabled",no)}});
 }
-const annReady=()=>S.annN<1?`Ready in ${Math.ceil(S.annCd)}s`:S.annN>=ANN.max?`${S.annN} ready, full`:`${S.annN} ready, next in ${Math.ceil(S.annCd)}s`;
+const annReady=()=>S.annN<1?`Ready in ${clock(S.annCd)}`:S.annN>=ANN.max?`${S.annN} ready, full`:`${S.annN} ready, next in ${clock(S.annCd)}`;
 function urgency(){
   if(S.urgCd>0)return;if(S.talks){toast("No urgency in caretaker mode. Sign a coalition agreement first.");return}const f=fx();
-  S.urg=f.urgLen;S.urgCd=f.urgCd;S.tu++;if(S.tu%3===0)flash("urgency");opinion(-f.urgA);sound("bell");toast(`The House is in urgency. Triple processing for ${f.urgLen} seconds.`);paint();
+  S.urg=f.urgLen;S.urgCd=f.urgCd;S.tu++;flash("urgency");opinion(-f.urgA);sound("bell");toast(`The House is in urgency. Triple processing for ${wait(f.urgLen)}.`);paint();
 }
 const wt=id=>MINISTERS.find(m=>m.id===id).n;
 const rival=x=>{if(oppOn())S.opp=Math.min(95,Math.max(3,S.opp+x))};
@@ -502,11 +557,12 @@ function brief(){ // the briefing on the desk: an ordinary one, the current scan
         else{const c=trust(-1,"blown");S.scandal=null;opinion(-15);rival(12);remember("blown");flash("blown");sound("wrong");toast(X.n+` blew up. Approval down 15 points${c?`, and confidence down ${-c}`:""}.`)}}]]};
   }
   if(S.brief==="gaffe"){
-    const id=S.gaffe;
+    const id=S.gaffe;if(id==="guest")return guestBrief();
     return {t:"Trouble on breakfast radio",p:`Your ${wt(id)} ${GAFFES[id]}.`,o:[["Back them",{a:-5},null,()=>{}],
       ["Stand them down",{a:4,o:-3,note:"seat empties"},null,()=>vacate(id)]]};
   }
   if(S.brief==="ask")return {t:"Question time, 2:00pm",p:`${RIVAL} have three questions for you. ${S.relaxed?"Go in whenever you are ready.":"Go in before the bells stop, while your officials are still briefing you."}`,o:[["Go in, fully briefed",{note:`up to +6 approval, rivals −${-3*OPP.askRight*(law("wit")?2:1)}`},null,askMe],["Send a junior minister",{o:OPP.skip},null,()=>{remember("skip");clueSkip()}]]};
+  if(S.brief==="sulk")return sulkBrief();
   if(S.brief==="talks")return {t:"Nobody has the numbers",p:dropped()<HUNG.drops?"You're running a caretaker government. The longer you hold out, the less your partners ask for, and the less voters like it.":"You're running a caretaker government. Your partners have made their final offer.",o:[["Go to the coalition talks",{note:"no reforms, urgency or Budget until you sign"},null,()=>{}]]};
   if(S.brief==="trail"){
     const X=trailTale();if(X)return meetBrief(X);
@@ -672,9 +728,9 @@ function putOnTrial(id){
   const c=DRAFTS.find(c=>c.id===id);if(!trialDue()||!c)return;
   S.trial=id;strip(c.t.h+".");sound("ribbon");save();$("dlg").close();paint();toast(`“${c.n}” is on trial. ${c.t.d}.`);
 }
-function newTerm(){return {budget:null,offer:null,lastBudget:budgetOf()?.id||null,forms:0,term:0,partner:null,urg:0,urgCd:0,annCd:ANN.every,annN:1,heard:{},plan:0,fever:0,brief:null,nextBrief:45,nextBird:60,
+function newTerm(){return {budget:null,offer:null,lastBudget:budgetOf()?.id||null,forms:0,term:0,partner:null,urg:0,urgCd:S.urgCd,annCd:ANN.every,annN:1,cards:[],sulk:null,turn:null,plan:0,fever:0,brief:null,nextBrief:45,nextBird:60,
   memo:[],begun:0,promise:null,lastVow:S.promise,gsets:0,tb:0,tk:0,tu:0,tc:0,ta:0,tlow:100,follow:null,
-  opp:OPP.start,termT:0,age:0,camp:null,trail:null,talks:null,deal:null,bill:null,give:null,line:null,nextMove:240,nextAsk:200,scandal:null,gaffe:null,nextGaffe:420,vacant:0,subs:[],trip:[],place:null,debated:false}}
+  opp:OPP.start,termT:0,age:0,camp:null,trail:null,talks:null,deal:null,bill:null,give:null,line:null,nextMove:240,nextAsk:200,scandal:null,gaffe:null,nextGaffe:420,vacant:0,subs:[],guest:null,trip:[],place:null,debated:false}}
 function convene(){
   if(!lawsDue())return;
   if(S.laws.length===FINISHED-1&&clueDue()){cluesFirst(convene);return}
@@ -685,7 +741,7 @@ function convene(){
 }
 function runConvention(){
   if(!lawsDue())return;
-  S.ch=S.nextCh=null;taleBack();Object.assign(S,newTerm(),{own:DEPTS.map(()=>0),ups:[],hs:0,hr:0,apv:55,seats:0,conf:CONF.max,cab:[],exp:{},picks:1,pending:false,goals:[]});
+  S.ch=S.nextCh=null;taleBack();Object.assign(S,newTerm(),{own:DEPTS.map(()=>0),ups:[],hs:0,hr:0,urgCd:0,apv:55,seats:0,conf:CONF.max,cab:[],exp:{},picks:1,pending:false,goals:[]});
   sound("bell");lights();tray();save();paint();pickLaw();
 }
 function pickLaw(){
@@ -701,7 +757,7 @@ function pickLaw(){
 // Five clauses finish the game, and it ends once. Saves from when it took eight get their ending the next time they open
 function finish(){if(S.p1||S.picks||!S.done&&S.laws.length<FINISHED)return false;S.done=true;save();paint();ending();return true}
 // Whatever has to happen before play goes on: after opening a save, and after closing a box
-function carryOn(){if(broken){if(!$("dlg").open)stopped();return}if(paused){if(!$("dlg").open)elsewhere();return}if(S.picks)pickLaw();else if(S.pending)coalition();else if(!finish()&&!partCard()){fall();backNote()}}
+function carryOn(){if(broken){if(!$("dlg").open)stopped();return}if(paused){if(!$("dlg").open)elsewhere();return}if(S.picks)pickLaw();else if(S.pending)coalition();else if(S.guest?.at==="ask")offerSeat();else if(!finish()&&!partCard()){fall();backNote()}}
 /* ---- legacy page ---- */
 const headlines=()=>LEGACY.filter(l=>l[0](S)).slice(0,5).map(l=>l[1](S));
 function drawLegacy(){
@@ -785,7 +841,7 @@ function coalition(before=S.seats){ // only asks who with. The result has had it
   show(`<h2>Form a government${esc(withComma())}</h2>
    <p>${maj?`You hold ${fmt(S.seats)} seats, an outright majority. ${first?"Under this voting system that was not supposed to happen. ":""}Partners are now optional.`:`You hold ${fmt(S.seats)} of 120 seats. You need 61 to govern alone, so choose a partner for this term.`}</p>
    ${opts.map(p=>`<button class="opt" data-x="${p.id}"><b>${p.n}</b>${p.d}</button>`).join("")}`,id=>{
-    S.partner=id;S.pending=false;save();$("dlg").close();setTab("hire");paint();
+    S.partner=id;S.pending=false;askSeat();save();$("dlg").close();setTab("hire");paint();
   },true,{sure:true});
 }
 let must=false,sureAt=0;
@@ -793,7 +849,7 @@ let must=false,sureAt=0;
 // first 300 ms doesn't count, so a second Enter or a double click on the way in can't make it for you.
 // A box's last button is its way out, and stays at the foot of the box while a long one scrolls behind it (.wayout in style.css). o.out:false when the last button is just another choice
 function show(html,cb,forced=false,o={}){
-  const d=$("dlg");hush();must=forced;sureAt=o.sure?Date.now():0;d.innerHTML=html;cls(d,"wide3",!!d.querySelector(".buds"));cls(d,"house",!!d.querySelector(".eve"));
+  const d=$("dlg");hush();annOpen=false;must=forced;sureAt=o.sure?Date.now():0;d.innerHTML=html;cls(d,"wide3",!!d.querySelector(".buds"));cls(d,"house",!!d.querySelector(".eve"));
   if(!forced&&o.out!==false&&d.lastElementChild?.matches("button.opt"))d.lastElementChild.classList.add("wayout");
   d.onclick=e=>{const b=e.target.closest("[data-x]");if(b&&!(sureAt&&e.isTrusted&&Date.now()-sureAt<=300))cb(b.dataset.x)};
   if(!d.open){d.showModal();d.scrollTop=0}
@@ -830,13 +886,20 @@ const toasts=[],TOAST_MAX=6;let toasting=false;
 function toast(t){if(S.tut>0&&!/saves/.test(t))return; // the tour card has the floor
   if(!toasts.includes(t)){toasts.push(t);if(toasts.length>TOAST_MAX)toasts.shift()} // messages queue instead of replacing each other. Only a few wait, newest kept, so what's on screen is never long out of date
   if(!toasting)nextToast()}
-// Where a message sits. On a phone: under the headlines or the top bar, whichever is lower and on screen. On a computer: under the paper counter and any boosts, so it covers neither those nor the news. The bar grows with a long headline, so paint() checks again
-const underNews=()=>css($("toast"),"top",Math.round(Math.max(5,...(phone?["mh","newsbar"].map($):[$("count").closest(".tally"),$("boost")]).filter(e=>e.getClientRects().length).map(e=>e.getBoundingClientRect().bottom+6)))+"px");
+// Where a message sits. On the Beehive tab: under the headlines. On a phone's other tabs: at the foot of the page, because the buttons used most are at the top. It stands on whatever is lowest there, or on a tip.
+// On a computer: under the paper counter and any boosts, so it covers neither those nor the news. The bar grows with a long headline, so paint() checks again
+const boxes=(...e)=>e.filter(e=>e.getClientRects().length).map(e=>e.getBoundingClientRect());
+function placeToast(){
+  const n=$("toast"),low=phone&&!side&&tab!=="home";cls(n,"low",low);
+  if(!low){css(n,"bottom","auto");css(n,"top",Math.round(Math.max(5,...(phone?boxes($("mh"),$("newsbar")):boxes($("count").closest(".tally"),$("boost"))).map(r=>r.bottom+6)))+"px");return}
+  let y=Math.min(...boxes($("campN"),$("nx"),$("tabs")).map(r=>r.top));for(const r of boxes($("coach")))if(r.bottom>y-40&&r.top>innerHeight/3)y=r.top;
+  css(n,"top","auto");css(n,"bottom",Math.round(innerHeight-y+8)+"px");
+}
 function nextToast(){
   if(eve){setTimeout(nextToast,500);return} // nobody would see them behind election night
   const n=$("toast"),t=toasts.shift();toasting=!!t;
   if(!t){n.classList.remove("show");return}
-  n.textContent=t;underNews();n.classList.add("show");
+  n.textContent=t;placeToast();n.classList.add("show");
   setTimeout(nextToast,t===FORM.vote?6000:toasts.length?1500:2800);
 }
 
@@ -920,7 +983,15 @@ function lights(){ // only touch floors whose number of lit windows has changed
   let n=0;for(let i=0;i<4;i++)if(S.own[10+i]>0)n=i+1;if(n!==dug)ground();
 }
 let dug=-1;
+// On a phone held upright, is there room for the in-tray to stand over the foot of the Beehive, with enough of the building left to stamp? If not, it goes under the buttons
+const PEEK=72,STAMPABLE=44; // and at larger text, the longest briefings stop short of the last STAMPABLE pixels and scroll
+function popTray(){
+  let on=false,room=0;
+  if(phone&&!side){const h=e=>e.getBoundingClientRect(),s=h($("scene")),t=h(document.querySelector(".tally")),a=Math.max(58,h(document.querySelector(".acts")).height);if(!s.height)return;room=Math.floor(s.bottom-t.bottom-a-16);on=!document.body.classList.contains("welcome")&&room+$("campN").offsetHeight/* so it doesn't move for a campaign */-parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--tray"))>=PEEK}
+  cls(document.documentElement,"pop",on);css($("tray"),"maxHeight",on?room-STAMPABLE+"px":"");const at=on?"xMidYMax meet":"xMidYMid meet",v=$("hiveSvg");if(v.getAttribute("preserveAspectRatio")!==at)v.setAttribute("preserveAspectRatio",at); // it stands on the buttons, not in the middle of the sky
+}
 function ground(){ // show dug-out basements, then line the lawn and hills up with the foot of the building
+  popTray();
   let n=0;for(let i=0;i<4;i++)if(S.own[10+i]>0)n=i+1;
   if(n!==dug){dug=n;for(let i=0;i<4;i++)$("b"+i).style.display=i<n?"":"none";$("hiveSvg").setAttribute("viewBox",`-22 0 444 ${392+n*21}`)}
   const sc=$("scene").getBoundingClientRect();if(!sc.height)return;const y=sc.bottom-$("base").getBoundingClientRect().bottom;
@@ -947,8 +1018,8 @@ function buildLists(){
   DEPTS.forEach((D,i)=>{
     const b=document.createElement("button");b.className="dept";b.title=D.d+"\n\nShift-click hires 10. Ctrl-click hires as many as you can afford. Hold to keep hiring.";
     hold(b,()=>hire(i),170);b.onclick=e=>{if(!held||!e.detail)hire(i,e.shiftKey?10:e.ctrlKey||e.metaKey?"max":bulk)}; // a click from the keyboard never ends a hold
-    b.innerHTML=`<span class="lv">${LV(i)}</span><span><span class="nm"></span><span class="rt"></span><span class="ds"></span></span><span class="price"></span>`;
-    $("depts").append(b);deptEls.push({b,nm:b.querySelector(".nm"),ds:b.querySelector(".ds"),rt:b.querySelector(".rt"),pr:b.querySelector(".price")});
+    b.innerHTML=`<span class="lv">${LV(i)}</span><span class="mid"><span class="nm"></span><span class="rt"></span><span class="togo" hidden><em></em><span><i></i></span></span><span class="ds"></span></span><span class="price"></span>`;
+    $("depts").append(b);deptEls.push({b,nm:b.querySelector(".nm"),ds:b.querySelector(".ds"),rt:b.querySelector(".rt"),go:b.querySelector(".togo"),goT:b.querySelector(".togo em"),goB:b.querySelector(".togo i"),pr:b.querySelector(".price")});
   });
   const more=document.createElement("button");more.id="more";more.className="more";more.hidden=true;more.innerHTML='<i></i><span id="moreN"></span>';$("depts").append(more);
   more.onclick=()=>{const all=shownRows();glide(all[more.classList.contains("end")?0:all.length-1].b,more.classList.contains("end")?"start":"end")};
@@ -959,10 +1030,11 @@ function effect(e){
   if(e.g)return `50/50: ${effect(e.g[0])} or ${effect(e.g[1])}`;
   return [e.f?`${plus(secs(e.f))} papers`:"",e.a?`${e.a>0?"+":"\u2212"}${Math.abs(e.a)} approval`:"",e.o?`rivals ${e.o>0?"+":"\u2212"}${Math.abs(e.o)}`:"",e.m?`${e.place} ${e.m>0?"+":"\u2212"}${Math.abs(e.m)}`:"",e.v?`${e.v>0?"+":"\u2212"}${Math.round(Math.abs(e.v)*MARK.each*100)}% at the polls`:"",e.c?`${e.c>0?"+":"\u2212"}${Math.abs(e.c)} confidence`:"",e.note||""].filter(Boolean).join(", ");
 }
+let trayWas="",landedAt=0; // what the in-tray says, and since when
 function tray(){
-  const t=$("tray");t.classList.toggle("empty",S.brief===null);
-  if(S.brief===null){t.innerHTML="<p style='margin:0'>"+(S.scandal?`${SCANDALS[S.scandal.i].n} is in the news, and costing you approval.`:"In-tray empty. Enjoy it while it lasts.")+"</p>";return}
-  const B=brief();t.classList.toggle("hot",typeof S.brief==="string"&&S.brief!=="place"&&S.brief!=="ask"&&!OWN.includes(S.brief));
+  popTray();const t=$("tray");t.classList.toggle("empty",S.brief===null);t.classList.toggle("note",!!S.scandal);
+  if(S.brief===null){trayWas="";t.innerHTML="<p style='margin:0'>"+(S.scandal?`${SCANDALS[S.scandal.i].n} is in the news, and costing you approval.`:S.sulk?`${partner().n} aren't speaking to you. They'll get over it.`:"In-tray empty. Enjoy it while it lasts.")+"</p>";return}
+  const B=brief();if(trayWas!==B.t+B.p){trayWas=B.t+B.p;landedAt=performance.now()}t.classList.toggle("hot",typeof S.brief==="string"&&S.brief!=="place"&&S.brief!=="ask"&&!OWN.includes(S.brief));
   t.innerHTML=`<h2>${B.t}${S.brief==="ask"&&!S.relaxed?'<em class="bell"></em>':""}</h2><p>${B.p}</p><div class="choices">${B.o.map((o,k)=>`<button data-k="${k}"${B.o.length<2?' class="wide"':""}>${o[0]}<span></span></button>`).join("")}</div>`;
   trayEls=[...t.querySelectorAll(".choices span")];trayFx();
 }
@@ -971,6 +1043,8 @@ function trayFx(){const bell=S.brief==="ask"&&$("tray").querySelector(".bell");i
   const [name,e]=brief().o[k],short=priceOf(e)-S.forms,b=s.parentNode;if(S.brief==="bill"&&b.firstChild.data!==name)b.firstChild.data=name;txt(s,effect(e)+(short>0?`. You need ${fmt(Math.ceil(short),true)} more`:""));
   cls(b,"off",short>0);if(b._off!==(short>0)){b._off=short>0;b.setAttribute("aria-disabled",b._off)}
 })}
+// What a reform improves: a floor, stamping or the whole building. The Reforms page is in that order, then by floor. Pass all still goes cheapest first
+const UPS_FOR=["Make a floor faster","Make stamping count for more","Improve the whole building"],floorOf=u=>u.dept??u.helps,upsFor=u=>floorOf(u)!=null?0:u.m||u.p?1:2,upsOrder=u=>upsFor(u)*100+(floorOf(u)??0);
 let upsAt=0,allGives="",cabAt=0,upsSig=null,cabSig=null,seatSig=null,seatEls=[],upEls=[],trayEls=[];
 // These remember what they last wrote, so an unchanged value never touches the page
 const txt=(n,t)=>{if(n._t===t)return;n._t=t;const c=n.firstChild;if(c&&c===n.lastChild&&c.nodeType===3)c.data=t;else n.textContent=t};
@@ -981,31 +1055,35 @@ const step200=x=>`scaleX(${Math.round(x*200)/200})`; // steps too small to see, 
 const ANN_BAR=$("announce").querySelector("i"),URG_BAR=$("urgency").querySelector("i");
 const html=(n,t)=>{if(n._h!==t){n._h=t;n.innerHTML=t}};
 // Rows get shorter until nine fill the screen. After that they keep their size and the list scrolls
-let rowText=null,dense=false,narrow=false,mini=false,fitSig="",rowsWere=0,showT,lastHire=0;
+let rowText=null,dense=false,narrow=false,mini=false,small=false,beside=false,fitSig="",rowsWere=0,showT,lastHire=0;
 const NINE=9,calm=matchMedia("(prefers-reduced-motion:reduce)");
 function rowSays(i,n){ // what you have, and what the button would add
   const el=deptEls[i];
-  const each=deptEach(i),mine=each*S.own[i],slim=narrow;el.n=S.own[i];el.k=n;el.gain=`+${rateFmt(each*n,true)} a second`;
-  html(el.rt,el.got?`<b class="note">+${GROUPED.format(el.got)} hired, now ${GROUPED.format(S.own[i])}</b>`:S.own[i]?`<b>${mini?"Have":"You have"} ${GROUPED.format(S.own[i])}</b>${slim?`, ${rateFmt(mine,true).replace(" ","\u00a0")}/s`:`, making ${rateFmt(mine,dense)} a second`}`:`<b>You have none yet</b>${helped(i)?`, Treasury pays ${Math.round(helped(i)*100)}%`:""}`);
+  const each=deptEach(i),mine=each*S.own[i],slim=narrow||beside;el.n=S.own[i];el.k=n;el.gain=`+${rateFmt(each*n,true)} a second`;
+  const o=S.own[i],k=TIERS.findIndex(T=>o<T.at),from=k>0?TIERS[k-1].at:0; // the step the people you have are working towards, which is also when the next reform turns up
+  hid(el.go,!o||k<0);if(o&&k>=0){css(el.goB,"transform",`scaleX(${Math.max(.04,(o-from)/(TIERS[k].at-from)).toFixed(3)})`);txt(el.goT,`${small||beside?"":"Next: "}${DEPTS[i].grow[k]} at ${TIERS[k].at}`)}
+  html(el.rt,S.own[i]?`<b>${mini?"Have":"You have"} ${GROUPED.format(S.own[i])}</b>${slim?`, ${rateFmt(mine,true).replace(" ","\u00a0")}/s`:`, making ${rateFmt(mine,dense)} a second`}`:`<b>You have none yet</b>${helped(i)?`, Treasury pays ${Math.round(helped(i)*100)}%`:""}`);
 }
 rowText=()=>DEPTS.forEach((_,i)=>{if(!deptEls[i].b.hidden&&isOpen(i))rowSays(i,buyN(i))});
 function fit(n){
   const sig=[n,innerWidth,innerHeight,S.big,$("nx").hidden,$("bulk").hidden,$("depts").offsetWidth>0].join();
   if(sig!==fitSig){
     fitSig=sig;const box=$("depts"),pane=$("p-hire"),z=[1,1.12,1.26][S.big],at=box.scrollTop;
-    narrow=box.offsetWidth<530;cls(pane,"slim",narrow);mini=box.offsetWidth<300;cls(pane,"mini",mini); // by the width of the panel, so large text counts too
+    narrow=box.offsetWidth<530;cls(pane,"slim",narrow);mini=box.offsetWidth<300;small=box.offsetWidth<360||!phone&&narrow;const mid=deptEls[0].rt.parentNode.clientWidth;cls(pane,"mini",mini); // by the width of the panel, so large text counts too
+    cls(box,"dense",false);cls(box,"long",false);cls(box,"tiny",false);cls(box,"beside",beside=false);cls(box,"bare",side&&mid<140);
     deptEls.forEach(e=>e.n=null);if(rowText)rowText();
-    cls(box,"dense",false);cls(box,"long",false);cls(box,"tiny",false);cls(pane,"tight",false);css(box,"--max","none");
+    cls(pane,"tight",false);css(box,"--max","none");
     const space=()=>pane.getBoundingClientRect().bottom-box.getBoundingClientRect().top-pane.scrollTop;
     dense=box.getBoundingClientRect().height>space()-10;
-    if(dense&&phone){cls(box,"dense",true);cls(pane,"tight",true);css(box,"--rh",(side?48:58)+"px")} // the list scrolls, so every row can be a comfortable size
+    if(dense&&phone){cls(box,"dense",true);cls(pane,"tight",true);css(box,"--rh",(side?48:72)+"px")} // the list scrolls, so every row can be a comfortable size
     else if(dense){
+      if(mid>=315){cls(box,"beside",beside=true);deptEls.forEach(e=>e.n=null);rowText()}
       cls(box,"dense",true);cls(pane,"tight",true);const room=space()-6,all=room/n/z,long=n>NINE&&all<56;
-      css(box,"--rh",Math.max(38,Math.min(60,Math.floor((long?(room-34*z)/NINE/z:all)*10)/10))+"px");
+      const tall=()=>css(box,"--rh",Math.max(38,Math.min(60,Math.floor((long?(room-34*z)/NINE/z:all)*10)/10))+"px");tall();
       // names that take two lines get their room from the rows that don't
       const nine=shownRows().slice(0,NINE),aim=long?room-34*z:room;
       const trim=()=>{for(let k=0;k<6;k++){const over=nine.at(-1).b.getBoundingClientRect().bottom-nine[0].b.getBoundingClientRect().top-aim,at=parseFloat(box.style.getPropertyValue("--rh"));if(over<=0||at<=34)return over<=0;css(box,"--rh",Math.max(34,at-Math.max(.5,over/n/z*(n>NINE?n/NINE:1)))+"px")}return false};
-      if(!trim()){cls(box,"tiny",true);trim()}
+      if(!trim()){cls(box,"bare",true);tall();if(!trim()){cls(box,"tiny",true);trim()}}
       cls(box,"long",long);css(box,"--foot","0px");if(long){css(box,"--max",Math.floor(room/z)+"px");box.scrollTop=at}
     }
     css($("bulk"),"--gut",(!box.classList.contains("long")?0:box.offsetWidth-box.clientWidth+8)+"px"); // keep Hire all in line with the buttons when the list has a scrollbar
@@ -1020,7 +1098,8 @@ function below(){ // how many floors are still to come further down
   hid(more,false);const end=more.getBoundingClientRect().top+4,n=shownRows().filter(e=>e.b.getBoundingClientRect().bottom>end).length;
   cls(more,"end",!n);txt($("moreN"),n?`${n} more ${n===1?"floor":"floors"} below`:"Back to level 1");
 }
-const glide=(e,block)=>e.scrollIntoView({block,behavior:calm.matches?"auto":"smooth"});
+let slid=0; // when a page last scrolled, or was sent somewhere: see remeasure()
+const glide=(e,block)=>{slid=Date.now();e.scrollIntoView({block,behavior:calm.matches?"auto":"smooth"})};
 function showNew(){ // wait for a pause in hiring, so a button never moves from under someone's finger
   if(tab!=="hire"||$("dlg").open||!phone&&!$("depts").classList.contains("long"))return;
   if(held||Date.now()-lastHire<900){showT=setTimeout(showNew,400);return}
@@ -1029,7 +1108,7 @@ function showNew(){ // wait for a pause in hiring, so a button never moves from 
 const tabs=[...document.querySelectorAll("[data-tab]")],subs=[...document.querySelectorAll("[data-sub]")];
 let dealFor=-1,rateWas=null,perWas=0,frame=0; // each floor's rate is refreshed once a second, or at once when you hire
 function paint(){
-  frame++;reveals();paintNext();if(toasting)underNews();if(why&&frame%10===0)paintWhy();
+  frame++;reveals();paintNext();if(toasting)placeToast();if(why&&frame%10===0)paintWhy();
   hid($("whyF"),!S.own.some(n=>n)||S.tut>=0);hid($("whyA"),!shown("apv")||S.tut>=0);
   const fps=speed(),x=boostX();
   const have=fmt(S.forms),papers=papersOf(have);txt($("count"),have);txt($("countL"),papers+" to spend");txt($("bal"),`${have} ${papers}`);
@@ -1037,23 +1116,23 @@ function paint(){
   const now=fps*x,per=clickVal();if(frame%10===1||!S.all||rateWas===null||Math.abs(now-rateWas)>rateWas*.005||Math.abs(per-perWas)>perWas*.005){rateWas=now;perWas=per;txt($("rate"),!S.all?(TOUCH?"Tap":"Click")+" the Beehive to stamp your first paper.":`${rateFmt(now)} per second. ${rateFmt(per)} per stamp.`)}
   const bs=[];if(S.fever>0)bs.push(`Kererū fever ×7, ${Math.ceil(S.fever)}s`);if(S.urg>0)bs.push(`Urgency ×3, ${Math.ceil(S.urg)}s`);
   if(S.plan>0)bs.push(`New strategy ×1.5, ${Math.ceil(S.plan)}s`);
-  hid($("aim"),$("t-elect").hidden);if(!$("aim").hidden)txt($("aimT"),aimText());
+  hid($("aim"),$("t-elect").hidden||S.terms<2&&!S.seats); // a count of seats means nothing before you've had an election
+  if(!$("aim").hidden)txt($("aimT"),aimText());
   if(phone){
     const big=fmt(S.forms),r=rateFmt(rateWas||0),n=$("mhR");txt($("mhC"),big.length>13?fmt(S.forms,true):big);txt(n,rateWas?r.length>8?rateFmt(rateWas||0,true)+" a second":r+" papers a second":papers+" to spend");cls(n,"fast",bs.length); // yellow while something is speeding you up
     hid($("mhA"),!shown("apv"));txt($("mhV"),Math.round(S.apv)+"%");
     const ask=S.brief==="ask"&&!S.relaxed;hid($("homeN"),S.brief===null||tab==="home");txt($("homeS"),ask?Math.ceil(S.askT)+"s":"");cls($("homeN"),"secs",ask);
-    hid($("stampB"),S.tut>=0||side||tab==="home");
   }
   hid($("campN"),!phone||S.camp===null||S.tut>=0||!!S.talks);if(!$("campN").hidden)txt($("campN"),S.camp>0?`Campaign: polls open in ${clock(S.camp)}`:"It's polling day. Go when you're ready");
   hid($("boost"),!bs.length);txt($("boost"),bs.join(" and "));
   txt($("apv"),Math.round(S.apv)+"%");txt($("apvx"),`Processing at ${Math.round(apvX()*100)}%`);css($("apvbar"),"transform",`scaleX(${(S.apv/100).toFixed(2)})`);
-  css($("sock"),"transform",`rotate(${Math.round((65-S.apv)*1.1)}deg)`);
+  css($("sock"),"transform",`rotate(${Math.round((65-S.apv)*(S.apv>65?.17:1.1))}deg)`); // level at 65%. Above that it only lifts a little: no flag flies uphill
   const F=fx();
   const off=(e,no)=>{cls(e,"off",no);if(e.getAttribute("aria-disabled")!==String(!!no))e.setAttribute("aria-disabled",!!no)};
   cls($("announce"),"off",S.annN<1);txt($("announceT"),annReady());if(annOpen)paintAnn();
   css(ANN_BAR,"transform",step200(S.annCd/ANN.every));
   dis($("urgency"),S.urgCd>0||!!S.talks);
-  txt($("urgencyT"),S.talks?"Not in caretaker mode":S.urgCd>0?`Ready in ${Math.ceil(S.urgCd)}s`:phone&&S.big?`×3 for ${F.urgLen}s, −${r1(F.urgA)} approval`:fps?`+${fmt(baseFps()*2*F.urgLen,true)} papers over ${F.urgLen}s, −${r1(F.urgA)} approval`:`Triple for ${F.urgLen}s, −${r1(F.urgA)} approval`);
+  txt($("urgencyT"),S.talks?"Not in caretaker mode":S.urgCd>0?`Ready in ${wait(S.urgCd)}`:`${phone&&S.big?"×3":"Triple"} for ${Math.round(F.urgLen/60)} min, −${r1(F.urgA)} approval`);
   css(URG_BAR,"transform",step200(S.urgCd/F.urgCd));
   trayFx();
   txt($("day"),oppOn()?`${RIVAL} are on ${Math.round(S.opp)}%. ${lead()>=0?"You lead":"You trail"} by ${Math.abs(Math.round(S.apv)-Math.round(S.opp))}.${lineNow()?` ${lineNow().n.replace("The Other Leader","Their leader")}.`:""}`:"");
@@ -1094,19 +1173,20 @@ function paint(){
     fit(rows);
   }
   if(tab==="ups"){
+    ready.sort((a,b)=>upsOrder(a)-upsOrder(b));
     const none=ready.length?null:noReform(),sig=ready.map(u=>u.id).join()+(PHASES[phase()].off||"")+(none||"");
-    const shut=S.ch==="quo"?"quo":S.talks?"care":"";if((shut||sig)!==upsSig){upsSig=shut||sig;$("ups").innerHTML=shut==="care"?"<h2>No reforms in caretaker mode</h2><p>Sign a coalition agreement first. Your first 100 days start then.</p>":shut?"<h2>No reforms this term</h2><p>That's the challenge.</p>":ready.length?ready.map(u=>`<button class="up" data-u="${u.id}"><span><b>${u.n}</b>${u.d}</span><span class="price">Pass for ${fmt(upCost(u),true)}<small></small></span></button>`).join(""):`<h2>${none[0]}</h2><p>${none[1]}</p>`;upEls=[...$("ups").querySelectorAll(".up")];upsAt=0}
+    const shut=S.ch==="quo"?"quo":S.talks?"care":"";if((shut||sig)!==upsSig){upsSig=shut||sig;$("ups").innerHTML=shut==="care"?"<h2>No reforms in caretaker mode</h2><p>Sign a coalition agreement first. Your first 100 days start then.</p>":shut?"<h2>No reforms this term</h2><p>That's the challenge.</p>":ready.length?ready.map((u,k)=>`${k&&upsFor(u)===upsFor(ready[k-1])?"":`<h3 class="upg">${UPS_FOR[upsFor(u)]}</h3>`}<button class="up${upsFor(u)?"":" fl"}" data-u="${u.id}">${upsFor(u)?`<span><b>${u.n}</b>${u.d}</span>`:`<span class="lv">${LV(floorOf(u))}</span><span><b>${DEPTS[floorOf(u)].n}</b>${u.does}<i>${u.n}</i></span>`}<span class="price">Pass for ${fmt(upCost(u),true)}<small></small></span></button>`).join(""):`<h2>${none[0]}</h2><p>${none[1]}</p>`;upEls=[...$("ups").querySelectorAll(".up")];upsAt=0}
     if(Date.now()>=upsAt){upsAt=Date.now()+1000;upEls.forEach((b,k)=>txt(b.querySelector("small"),reformGives(ready[k])));allGives=can?result({ups:[...S.ups,...able.map(u=>u.id)]}):""}
     upEls.forEach((b,k)=>{const ok=upCost(ready[k])<=S.forms;b.disabled=!ok;b.classList.toggle("can",ok)});
     dis($("passAll"),!can);txt($("passAll"),can?`Pass ${can===1?"the 1 reform":`all ${can} reforms`} you can afford${allGives?`: ${allGives}`:""}`:"No affordable reforms yet");txt($("upsNote"),`${S.ups.length} of ${UPS.length} passed this term.${phase()==="first"?` ${PHASES.first.off*100}% off for ${clock(TERM.first-S.age)} more, as it's your first 100 days.`:""}`);
   }
   if(tab==="bud")paintBudget();
   if(tab==="cab"){
-    const n=slots(),sig=n+"|"+S.cab+"|"+S.subs+"|"+S.vacant+"|"+JSON.stringify(S.exp)+"|"+S.trip.map(v=>v.m+v.i);
+    const n=slots(),sig=n+"|"+S.guest?.m+S.guest?.at+"|"+S.cab+"|"+S.subs+"|"+S.vacant+"|"+JSON.stringify(S.exp)+"|"+S.trip.map(v=>v.m+v.i);
     txt($("cabTitle"),n?`Cabinet: ${S.cab.length} of ${n} ${n===1?"seat":"seats"} filled`:"No cabinet yet");
     const nx=SLOTS.find(x=>S.seats<x);html($("cabText"),(n?"Ministers stay on through elections. They get 10% better with each election they serve through, up to 50%. Standing one down costs 5 approval and their experience, and each seat can change hands once a term."+(replacing()?" <b>Whoever you appoint next stays until the election.</b>":""):"Win your first election to appoint a minister.")+(nx&&n?` The next cabinet seat opens at ${seatsOf(nx)} in the House.`:""));
-    if(sig!==cabSig){cabSig=sig;$("cabs").innerHTML=MINISTERS.map(m=>{const on=S.cab.includes(m.id),stays=S.subs.includes(m.id);return `<button class="up${on?" in":S.cab.length<n?" can":""}" data-m="${m.id}" ${stays||!on&&S.cab.length>=n?"disabled":""}><span><b>${m.n}</b>${m.d}${on&&(m.fx||m.id==="auto")&&S.exp[m.id]?` <strong>${S.exp[m.id]*10}% better with experience.</strong>`:""}${here(m.id)?"":` <strong>Away in ${REGIONS[tripOf(m.id).i].n}.</strong>`}</span><span class="price">${stays?"Staying put":on?"Stand down":"Appoint"}<small>${stays?"until the election":on?"\u22125 approval":""}</small></span></button>`}).join("");cabAt=0}
-    if(Date.now()>=cabAt){cabAt=Date.now()+1000;$("cabs").querySelectorAll(".up").forEach((b,k)=>{const m=MINISTERS[k];if(!S.cab.includes(m.id))txt(b.querySelector("small"),ministerGives(m))})}
+    if(sig!==cabSig){cabSig=sig;const g=S.guest?.at!=="ask"&&guest();$("cabs").innerHTML=(g?`<div class="up in guest"><span><b>${g.n}</b>From ${partner().n}. Responsible for ${g.d}. <strong>${g.does}.</strong></span><span class="price">On loan<small>until the election</small></span></div>`:"")+MINISTERS.map(m=>{const on=S.cab.includes(m.id),stays=S.subs.includes(m.id);return `<button class="up${on?" in":S.cab.length<n?" can":""}" data-m="${m.id}" ${stays||!on&&S.cab.length>=n?"disabled":""}><span><b>${m.n}</b>${m.d}${on&&(m.fx||m.id==="auto")&&S.exp[m.id]?` <strong>${S.exp[m.id]*10}% better with experience.</strong>`:""}${here(m.id)?"":` <strong>Away in ${REGIONS[tripOf(m.id).i].n}.</strong>`}</span><span class="price">${stays?"Staying put":on?"Stand down":"Appoint"}<small>${stays?"until the election":on?"\u22125 approval":""}</small></span></button>`}).join("");cabAt=0}
+    if(Date.now()>=cabAt){cabAt=Date.now()+1000;$("cabs").querySelectorAll("button.up").forEach((b,k)=>{const m=MINISTERS[k];if(!S.cab.includes(m.id))txt(b.querySelector("small"),ministerGives(m))})}
   }
   if(tab==="elect"){
     txt($("elTitle"),`Term ${S.terms}`);txt($("chN"),fmt(S.seats,true));
@@ -1161,7 +1241,7 @@ const attr=(n,k,v)=>{v=String(v);if(n.getAttribute(k)!==v)n.setAttribute(k,v)};
 const SWITCHES={ // what each one says when it's on and off
   hcB:[()=>S.contrast,"Bolder colours","Usual colours"],relB:[()=>!S.relaxed,"Answers are timed","Take your time"],
   skyB:[()=>S.sky,"Rain, wind and dark","Always fine"],papB:[()=>S.paper,"Paper everywhere","A tidy office"],
-  barB:[()=>S.bar,"Says what to do next","You know what to do"],
+  barB:[()=>S.bar,"Shows what you're working towards","You know what to do"],
   nitB:[()=>!S.quick,"Every region, one by one","Straight to the result"]};
 function savedText(){ // how long ago the browser last kept the game
   if(!canSave)return "This browser is blocking it. Save a copy to keep your game.";
@@ -1239,16 +1319,17 @@ const early=()=>S.guide===1&&S.terms===1,guided=()=>S.bar;
 // In a new player's first term, each part of the screen turns up when it starts to matter
 const SHOW={
   ups:()=>S.tut<0||S.tut>=3||S.ups.length>0,apv:()=>S.tips.includes("apv")||tip?.id==="apv"||S.ta>0,desk:()=>S.tips.includes("apv")||S.ta>0||S.briefs>0,
-  bulk:()=>S.own[0]>=10,goals:()=>S.own[2]>0,day:()=>S.own[2]>0,urg:()=>S.own[2]>=3||S.tu>0,hon:()=>S.own[1]>0,elect:()=>S.own[3]>0||seatGain()>0,cab:()=>slots()>0||SHOW.elect()
+  bulk:()=>S.own[0]>=10,goals:()=>S.own[2]>0,day:()=>S.own[2]>0,urg:()=>SHOW.desk(),hon:()=>S.own[1]>0,elect:()=>S.own[3]>0||seatGain()>0
 };
 const shown=k=>!early()||SHOW[k]();
 let booted=false;
 const reveal=(el,k)=>unveil(el,shown(k));
 function unveil(el,on){if(el.hidden===on){el.hidden=!on;el.classList.toggle("new",on&&booted)}}
 function reveals(){
-  reveal($("t-ups"),"ups");reveal($("t-cab"),"cab");reveal($("t-elect"),"elect");reveal($("t-hon"),"hon");reveal($("t-rec"),"hon");
+  reveal($("t-ups"),"ups");reveal($("t-elect"),"elect");reveal($("t-hon"),"hon");reveal($("t-rec"),"hon");
   reveal($("bulk"),"bulk");reveal($("t-goals"),"goals");reveal($("announce"),"desk");reveal($("tray"),"desk");reveal($("urgency"),"urg");
-  reveal($("t-reg"),"elect");unveil($("t-bud"),S.tut<0&&S.terms>=budgetFrom());unveil($("t-gov"),subsOf("gov").length>0);unveil($("t-prog"),subsOf("prog").length>0);
+  for(const t of ["t-cab","t-reg"])unveil($(t),S.terms>1||S.seats>0); // there's no government to look at until you've won an election, even if you skipped the walkthrough. A new constitution takes your seats, but not these
+  unveil($("t-bud"),S.tut<0&&S.terms>=budgetFrom());unveil($("t-gov"),subsOf("gov").length>0);cls($("tabs"),"four",$("t-gov").hidden&&!$("t-elect").hidden);unveil($("t-prog"),subsOf("prog").length>0);
   cls($("top"),"pre",!shown("apv"));booted=true;
 }
 // What you're aiming for, on the main screen. The whole game in one line
@@ -1256,10 +1337,12 @@ function aimText(){
   const n=S.laws.length,s=fmt(S.seats);
   return S.done?"Constitution finished":lawsDue()?`Ready to write clause ${n+1} of ${FINISHED}`:S.seats>=clauseNeeds()?"Win an election to get the House back":n?`${n} of ${FINISHED} clauses. ${s} of ${clauseNeeds()} seats for the next`:S.seats<61?`${s} of 61 seats to govern alone`:`${s} of ${clauseNeeds()} seats to write your first clause`;
 }
-// One clear thing to do next: whatever costs least and moves you on
+// What the bar shows. In your first term that's a goal: whatever costs least and moves you on. After that you know how hiring and reforms work, so it only speaks up when something needs you
+let pollsT=0; // the term it last said an election was worth calling. It doesn't take that back when approval wobbles
 function nextUp(){
+  const first=S.terms<2;
   const F=S.forms,fps=speed()*boostX(),click=clickVal();
-  const buy=(c,t,o)=>{const left=c-F,n=Math.ceil(left/click);return {t,...o,x:F/c,ready:left<=0,n:left<=0?"Ready now":`${fmt(F)} of ${fmt(c,true)} papers`+(n<=99?`, ${n} more ${n===1?TAP.toLowerCase():TAP.toLowerCase()+"s"}`:fps>0&&left/fps<5400?`, about ${wait(left/fps)}`:"")}};
+  const buy=(c,t,o)=>{const left=c-F;return {t,...o,x:F/c,ready:left<=0,n:left<=0?"Ready now":`${fmt(F)} of ${fmt(c,true)} papers`+(left>click*99&&fps>0&&left/fps<5400?`, about ${wait(left/fps)}`:"")}};
   if(S.talks)return {t:"Form a government",n:"You are in caretaker mode until you do",tab:"home",at:()=>$("tray"),x:1,ready:true};
   if(lawsDue())return {t:"Write a clause",n:`Your seats will buy clause ${S.laws.length+1}`+(S.done?"":` of ${FINISHED}`),tab:"elect",at:()=>tab==="elect"?$("conB"):$("t-elect"),x:1,ready:true};
   if(trialDue())return {t:"Put a clause on trial",n:"Try a draft before you write one",tab:"elect",at:()=>tab==="elect"?$("conB"):$("t-elect"),x:1,ready:true};
@@ -1267,37 +1350,41 @@ function nextUp(){
   if(budgetDue())return {t:"Pick a Budget",n:"Treasury has three on the table",tab:"bud",at:()=>tab==="bud"?$("budB"):way("bud"),x:1,ready:true};
   if(S.brief==="bill"&&S.bill.at==="draft")return {t:"Pick a bill",n:"The Backbencher has written three",tab:"home",at:()=>$("tray"),x:1,ready:true};
   const ref=noReforms()?[]:mults().left.filter(u=>u.show(S)).sort((a,b)=>a.c-b.c)[0];
-  const rc=ref&&upCost(ref),pass=ref&&ref.c?()=>buy(rc,`Pass a reform: ${ref.n}`,{tab:"ups",at:()=>tab==="ups"?document.querySelector(`[data-u="${ref.id}"]`):$("t-ups")}):null;
-  if(pass&&rc<=F)return pass();
+  const rc=ref&&upCost(ref),pass=ref&&ref.c?()=>buy(rc,ref.n,{tab:"ups",at:()=>tab==="ups"?document.querySelector(`[data-u="${ref.id}"]`):$("t-ups")}):null;
+  if(first&&pass&&rc<=F)return {...pass(),n:"Reform, ready to pass"};
   if(regOn()){const left=S.works.map((n,i)=>i).filter(i=>S.works[i]<3),i=left.length?left.reduce((a,b)=>workCost(b)<workCost(a)?b:a):-1; // the cheapest one, once you can pay for it
-    if(i>=0&&workCost(i)<=F)return {t:"Fund a regional project",n:`In ${REGIONS[i].n}. The bonus is for good`,tab:"reg",go:()=>{regSel=i;paint()},at:()=>tab==="reg"?$("regFund"):way("reg"),x:1,ready:true}}
+    if(i>=0&&workCost(i)<=F)return {t:"Fund a regional project",n:`In ${REGIONS[i].n}. The bonus is for good`,tab:"reg",go:()=>{regSel=i;paint()},on:()=>regSel===i,at:()=>tab==="reg"?$("regFund"):way("reg"),x:1,ready:true}}
   const g=seatGain(),wary=S.seats>=clauseNeeds()&&S.conf<CONF.need,back=wary?" and 1 confidence":"";if(g>0&&S.camp===0)return {t:"Open the polls",n:`Worth ${seatsOf(g)}${back} now`,tab:"elect",at:()=>tab==="elect"?$("callEl"):$("t-elect"),x:1,ready:true};
-  if(g>=(S.terms<=2||wary?1:Math.max(3,Math.ceil(S.seats*.2)))&&S.camp===null&&canCall())return {t:"Call an election",n:`Worth ${seatsOf(g)}${back} now. Waiting wins more`,tab:"elect",at:()=>tab==="elect"?$("callEl"):$("t-elect"),x:1,ready:true};
+  if((g>=(S.terms<=2||wary?1:Math.max(3,Math.ceil(S.seats*.2)))||g>0&&pollsT===S.terms)&&S.camp===null&&canCall()){pollsT=S.terms;return {t:"Call an election",n:`Worth ${seatsOf(g)}${back} now. Waiting wins more`,tab:"elect",at:()=>tab==="elect"?$("callEl"):$("t-elect"),x:1,ready:true}}
+  if(!first)return null;
   if(S.apv<45&&shown("desk")&&S.annN>0)return {t:"Announce something",n:"Approval is low, so work is slow",tab:"home",at:()=>$("announce"),x:1,ready:true};
   const list=pass?[[rc,pass]]:[];
   const i=S.own.findIndex((n,i)=>!n&&isOpen(i));
-  if(i>=0){const c=costOf(i,1);list.push([c,()=>buy(c,`Open level ${LV(i)}`,{tab:"hire",at:()=>tab==="hire"?deptEls[i].b:$("t-hire")})])}
+  if(i>=0){const c=costOf(i,1);list.push([c,()=>buy(c,DEPTS[i].n,{tab:"hire",at:()=>tab==="hire"?deptEls[i].b:$("t-hire")})])}
   let k=0;for(let i=DEPTS.length-1;i>=0&&k<3;i--)if(S.own[i]&&isOpen(i)&&nextTier(i)){
     k++;const at=nextTier(i),c=costOf(i,at-S.own[i]),one=costOf(i,1);
-    list.push([c,()=>({...buy(one,`Hire more on level ${LV(i)}`,{tab:"hire",at:()=>tab==="hire"?deptEls[i].b:$("t-hire")}),x:S.own[i]/at,n:`${S.own[i]} of ${at}. At ${at} you unlock an upgrade`})]);
+    list.push([c,()=>({...buy(one,DEPTS[i].grow[TIERS.findIndex(T=>T.at===at)],{tab:"hire",at:()=>tab==="hire"?deptEls[i].b:$("t-hire")}),x:S.own[i]/at,n:`${S.own[i]} of ${at} on level ${LV(i)}`})]);
   }
   return list.length?list.reduce((a,b)=>b[0]<a[0]?b:a)[1]():{t:S.done?"Keep governing":"Win more seats",n:aimText(),tab:"elect",at:()=>tab==="elect"?$("callEl"):$("t-elect"),x:0,ready:false};
 }
-let nxNow=null,nxEl=null;
+let nxNow=null,nxAt=0;
+// Once you're on the right page with the thing itself in view, the bar has nowhere to take you. Then it's a label, and nothing about it says press me
+const inView=el=>{const r=el.getBoundingClientRect(),box=phone&&el.closest(".pane")?.getBoundingClientRect();return box?r.top>=box.top-1&&r.bottom<=box.bottom+1:phone||r.top>=130&&r.bottom<=innerHeight-80};
+const nextGoes=q=>{if(q.tab!==tab&&(phone||q.tab!=="home")||q.on&&!q.on())return true;const el=q.at();return !!el&&!inView(el)};
 function paintNext(){
   const hide=!guided()||(S.tut>=0&&S.tut<TOUR.length-1)||!phone&&$("dlg").open;
   nxNow=hide?null:nextUp();const q=nxNow;
-  if($("nx").hidden===!!q)$("nx").hidden=!q;
+  if($("nx").hidden===!!q){$("nx").hidden=!q;movedAt=performance.now()}
   cls(document.body,"guided",guided()&&S.tut<0);cls(document.body,"touring",S.tut>=0);
-  const el=q&&S.tut<0?q.at():null;if(el!==nxEl){nxEl?.classList.remove("aim");nxEl=el}if(el&&!el.classList.contains("aim"))el.classList.add("aim");
   if(!q)return;
-  txt($("nxT"),q.t);txt($("nxN"),q.n);css($("nxB"),"transform",`scaleX(${Math.min(1,q.x).toFixed(3)})`);cls($("nx"),"ready",q.ready);
+  txt($("nxT"),q.t);txt($("nxN"),q.n);css($("nxB"),"transform",`scaleX(${Math.min(1,q.x).toFixed(3)})`);
+  const now=Date.now();if(now>=nxAt||q.t+tab!==$("nx")._for){nxAt=now+250;$("nx")._for=q.t+tab;const go=nextGoes(q);cls($("nx"),"flat",!go);attr($("nx"),"aria-disabled",!go)}
 }
-const smooth=()=>matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth";
+const smooth=()=>{slid=Date.now();return matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"};
 function goNext(){
-  const q=nxNow;if(!q)return;if(q.tab&&q.tab!==tab)setTab(q.tab);q.go?.();
+  const q=nxNow;if(!q||!nextGoes(q))return;if(q.tab&&q.tab!==tab)setTab(q.tab);q.go?.();
   const el=q.at();if(!el)return;
-  const r=el.getBoundingClientRect(),box=phone&&el.closest(".pane")?.getBoundingClientRect();if(box?r.top<box.top||r.bottom>box.bottom:!phone&&(r.top<130||r.bottom>innerHeight-80))el.scrollIntoView({block:"center",behavior:smooth()});
+  if(!inView(el))el.scrollIntoView({block:"center",behavior:smooth()});
   el.classList.remove("wave");void el.offsetWidth;el.classList.add("wave");
 }
 
@@ -1405,11 +1492,11 @@ function placeCoach(el,dim){
 function step(dt){
   const cut=k=>{const u=Math.min(S[k],dt)/dt;S[k]=Math.max(0,S[k]-dt);return u};
   const boost=(1+2*cut("urg"))*(1+6*cut("fever"))*(1+(ANN.planX-1)*cut("plan"));
-  earn(baseFps()*boost*dt);cut("urgCd");if(shown("desk"))refill(dt);for(const k in S.heard)if(S.heard[k]>0)S.heard[k]=Math.max(0,S.heard[k]-dt);
+  earn(baseFps()*boost*dt);cut("urgCd");if(shown("desk"))refill(dt);annTick(dt);
   const F=fx();
   if(shown("apv"))S.apv+=(F.base-S.apv)*(1-Math.exp(-.002*F.decay*dt));opinion(F.rise*dt); // even at 0, this keeps approval inside its limits
   if(S.tut<0&&shown("day")&&(S.nextNews-=dt)<=0){S.nextNews=GAP.news+Math.random()*180;breaking()}
-  termTick(dt);campaign(dt);regionsTick(dt);
+  termTick(dt);campaign(dt);guestTick(dt);regionsTick(dt);
   if(!S.talks&&!document.hidden)for(const x of S.tales)x.w=Math.max(0,x.w-dt); // only time you spend playing counts
   if(billLive()&&S.brief!=="bill"&&!S.talks&&!document.hidden&&(S.bill.w=Math.max(0,S.bill.w-dt))<=0&&S.camp===null)S.nextBrief=Math.min(S.nextBrief,3);
   S.tlow=Math.min(S.tlow,S.apv);
@@ -1421,9 +1508,9 @@ function step(dt){
     if(k===null){const pool=BRIEFS.map((_,i)=>i).filter(i=>!BRIEFS[i].id&&!BRIEFS[i].old&&!S.seen.includes(i));k=pool[Math.floor(Math.random()*pool.length)]}
     S.follow=null;S.briefAge=0;
     if(!S.gaffe&&!S.scandal&&!(oppOn()&&S.nextAsk<=0)&&!S.camp){const own=billNext()?"bill":favourNext()?"favour":taleNext(false)?"tale":held!==null?null:clueDue()&&!clueAsked()?"clue":inviteDue()?"invite":taleNext()?"tale":null;if(own){S.follow=held;k=own}else if(held===null&&regOn()&&Math.random()<REG.briefs)k=localBrief()}
-    if(S.gaffe){S.follow=held;k="gaffe"}else if(S.scandal){S.follow=held;k="scandal"}else if(S.camp>0){S.follow=held;k="trail";S.trail=nextStop()}else if(oppOn()&&S.nextAsk<=0){S.follow=held;k="ask";S.askT=GAP.bell;$("sr").textContent="Question time is at 2:00pm. You have 45 seconds to go in."}
+    if(S.sulk?.ask&&!S.camp){S.follow=held;k="sulk"}else if(S.gaffe){S.follow=held;k="gaffe"}else if(S.scandal){S.follow=held;k="scandal"}else if(S.camp>0){S.follow=held;k="trail";S.trail=nextStop()}else if(oppOn()&&S.nextAsk<=0){S.follow=held;k="ask";S.askT=GAP.bell;$("sr").textContent="Question time is at 2:00pm. You have 45 seconds to go in."}
     if(early()&&!S.briefs)k=BRIEFS.findIndex(b=>b.t===FIRST_BRIEF); // an easy one to start with
-    S.brief=k;tray();$("sr").textContent="New briefing: "+brief().t;
+    S.brief=k;tray();$("sr").textContent="New briefing: "+brief().t;if(k==="gaffe"&&S.gaffe==="guest")strip(guest().h+"."); // the news has it as you do
   }
   if((S.tut<0||!early())&&(S.nextBird-=dt)<=0){S.nextBird=(90+Math.random()*90)*F.bird;if(!document.hidden)releaseBird()}
   HONOURS.forEach((h,i)=>{if(!S.hon.includes(i)&&h[2](S)){S.hon.push(i);if(S.tut<0)toast(`Honour awarded: ${h[0]}`)}});
@@ -1438,7 +1525,7 @@ let work=0;
 function staffWork(dt){ // ministers who do things for you
   const has=id=>S.cab.includes(id)&&here(id);if(!S.cab.length||S.ch==="chairs")return;
   earn(doorsRate()*dt);
-  if(S.brief!==null&&S.brief!=="talks"){S.briefAge+=dt;if(has("diary")&&!OWN.includes(S.brief)&&(S.brief==="ask"?!S.relaxed&&S.askT<=2:S.briefAge>=10)){const v=o=>o.g?(o.g[0].a||0)/2+(o.g[1].a||0)/2:o.a||0,o=brief().o,k=o.length<2?0:S.brief==="ask"?1:typeof S.brief==="string"&&!["trail","place"].includes(S.brief)||v(o[0][1])>=v(o[1][1])?0:1;if(priceOf(o[k][1])<=S.forms)answer(k)}} // waits, without a word, until you can afford the answer. Its button says how much more it needs
+  if(S.brief!==null&&S.brief!=="talks"){S.briefAge+=dt;if(has("diary")&&!OWN.includes(S.brief)&&!(S.brief==="gaffe"&&S.gaffe==="guest")&&(S.brief==="ask"?!S.relaxed&&S.askT<=2:S.briefAge>=10)){const v=o=>o.g?(o.g[0].a||0)/2+(o.g[1].a||0)/2:o.a||0,o=brief().o,k=o.length<2?0:S.brief==="ask"?1:typeof S.brief==="string"&&!["trail","place"].includes(S.brief)||v(o[0][1])>=v(o[1][1])?0:1;if(priceOf(o[k][1])<=S.forms)answer(k)}} // waits, without a word, until you can afford the answer. Its button says how much more it needs
   if((work+=dt)<1)return;work=0;
   if(has("deleg"))passAll(true);
   if(has("chief"))for(let k=0;k<5;k++){
@@ -1450,7 +1537,7 @@ function away(sec){ // reduced speed and limited hours, both improvable
   S.nextNews=Math.max(S.nextNews,40);
   regionsTick(sec);termTick(sec);
   const F=fx(),t=Math.min(sec,F.cap*3600),g=baseFps()*t*F.away;
-  S.wait+=t*F.away;S.urg=S.fever=S.plan=0;S.urgCd=Math.max(0,S.urgCd-sec);S.heard={};if(shown("desk"))refill(sec);
+  S.wait+=t*F.away;S.urg=S.fever=S.plan=0;S.urgCd=Math.max(0,S.urgCd-sec);S.sulk=S.turn=null;if(S.brief==="sulk"){S.brief=null;laterBrief()}if(shown("desk"))refill(sec);
   if(g<1)return;earn(g);back={g:g+(back?.g||0),at:F.away};
   if(!S.pending&&!S.picks)backNote();
 }
@@ -1586,16 +1673,16 @@ function panel(body,buttons,act){
 }
 function paintWhy(){const n=why&&$("dlg").open&&$("dlg").querySelector(".why-in");if(n){html(n,why()); // another box may have just taken its place
   const b=$("dlg").querySelector("[data-x=ann] span");if(b)txt(b,annReady())}}
-$("dlg").addEventListener("close",()=>{why=null;annOpen=false});
+$("dlg").addEventListener("close",()=>{if($("dlg").open)return;why=null;annOpen=false}); // it says so a moment later, and another box may be open by then
 function formSteps(){ // from staff alone to the full rate, one thing at a time, so the steps always multiply out exactly
-  const none={ups:[],apv:50,laws:[],trial:null,seats:0,hon:[],chDone:[],partner:null,cab:[],works:S.works.map(()=>0),budget:null,bill:null,give:null},sn=season,o=[];
+  const none={ups:[],apv:50,laws:[],trial:null,seats:0,hon:[],chDone:[],partner:null,cab:[],works:S.works.map(()=>0),budget:null,bill:null,give:null,guest:null},sn=season,o=[];
   const at=()=>whatIf(none,baseFps);season=null;
   try{
     let was=at();o.push(["Your staff",(n=>`${fmt(n)} ${n===1?"person":"people"}, before anything else`)(S.own.reduce((a,b)=>a+b,0)),was]);
     const put=(k,n,t,always)=>{if(k==="season")season=sn;else delete none[k];const now=at(),x=was?now/was:1;was=now;if(always||Math.abs(x-1)>.0005)o.push([n,t,x])};
     put("ups","Reforms",`${S.ups.length} passed`);put("apv","Approval",`${Math.round(S.apv)}%. Halfway is normal speed`);put("laws","The constitution",`${S.laws.length} written`);put("trial","The clause on trial",onTrial(S)?.n);
     put("seats","Seats",`${fmt(S.seats)} in the House`);put("hon","Honours",`${S.hon.length} awarded`);put("chDone","Challenges",`${S.chDone.length} complete`);
-    put("partner","Coalition",partner().n);if(["gave","walked"].includes(S.give?.how)){const out=walked();if(out||S.give.how==="gave")put("give",out?`${asker().n} walked out`:favour().n,out?"What they gave you is gone until the election":`What you agreed with ${asker().n.replace(/^The/,"the")}. ${favour().d}`,true);else delete none.give}else delete none.give;put("cab","Cabinet","Ministers who speed up the floors");put("budget",budgetName(),"Until the next election");put("bill",billOf()?.n,"Law until the next election");put("works","Regional projects",`${built()} built`);put("season","The season",sn?.n);
+    put("partner","Coalition",partner().n);if(["gave","walked"].includes(S.give?.how)){const out=walked();if(out||S.give.how==="gave")put("give",out?`${asker().n} walked out`:favour().n,out?"What they gave you is gone until the election":`What you agreed with ${asker().n.replace(/^The/,"the")}. ${favour().d}`,true);else delete none.give}else delete none.give;if(S.guest?.at!=="ask")put("guest",guest()?.n,"On loan until the election");else delete none.guest;put("cab","Cabinet","Ministers who speed up the floors");put("budget",budgetName(),"Until the next election");put("bill",billOf()?.n,"Law until the next election");put("works","Regional projects",`${built()} built`);put("season","The season",sn?.n);
     return o;
   }finally{season=sn}
 }
@@ -1635,7 +1722,7 @@ function apvPanel(){
    ${Math.abs(F.decay-1)>.005?`<p style="margin-top:8px">It moves ${Math.round(Math.abs(1-F.decay)*100)}% ${F.decay<1?"slower":"faster"} than usual.</p>`:""}
    <h3>What it's worth</h3><p>At ${a}% every floor works at ${Math.round(apvX()*100)}% speed.${one>0?` One more point is worth ${rateFmt(one,true)} papers a second.`:""} Higher approval also wins more seats.${oppOn()?` ${pollText()}`:""}</p>
    ${confShown()?`<h3>The confidence of the House</h3><p>You have <b>${confOf(S.conf)}</b>.${S.lostTo&&S.conf<CONF.max?` Last lost to: ${memoSays(S.lostTo).replace(/^The/,"the")}.`:""} ${S.conf<CONF.max?"Win an election to get 1 back. ":""}A convention needs all ${CONF.need}. At 0 there's a snap election${spared()?`, but not before term ${S.fellT+CONF.spare}`:""}.</p>`:""}
-   <h3>What you can do</h3><p>Announcements, popular briefing choices and good answers in question time lift it. Going into urgency costs ${r1(F.urgA)}.</p>${B?.about?`<p style="margin-top:8px"><b>${B.n}:</b> ${B[B.about][0].toLowerCase()+B[B.about].slice(1)}.</p>`:""}`;
+   <h3>What you can do</h3><p>Popular briefing choices and good answers in question time lift it. Announcements usually do. Going into urgency costs ${r1(F.urgA)}.</p>${B?.about?`<p style="margin-top:8px"><b>${B.n}:</b> ${B[B.about][0].toLowerCase()+B[B.about].slice(1)}.</p>`:""}`;
 }
 function whyApv(){if(!shown("apv")||$("dlg").open)return;panel(apvPanel,`<button class="opt" data-x="ann"><b>Announce something</b><span></span></button>`,()=>annMenu())}
 let canSave=true,savedAt=Date.now(),warned=false,paused=false;
@@ -1678,11 +1765,11 @@ function hold(el,fn,ms){el.addEventListener("pointerdown",e=>{
   holdT=setTimeout(()=>{held=true;holdI=setInterval(()=>fn(e),ms)},400);
 })}
 for(const ev of ["pointerup","pointercancel","blur"])addEventListener(ev,()=>{clearTimeout(holdT);clearInterval(holdI);if(held)holdT=setTimeout(()=>{held=false},300)}); // the click that ends a hold comes straight after letting go. Then the hold is over
-hold($("hive"),stamp,180);hold($("stampB"),stamp,180);$("stampB").onclick=e=>{if(!held||!e.detail)stamp(e)};
+hold($("hive"),stamp,180);
 $("hive").addEventListener("click",e=>{if(!held||!e.detail)stamp(e)});
 // after a mouse click, let go of the button so Space goes back to stamping
 document.addEventListener("click",e=>{if(e.detail&&!$("dlg").open)e.target.closest("button,summary,a")?.blur()});
-const KEYS=[["Space","Stamp a paper (or hold the mouse down)"],["1 to 9, 0","Hire on levels 1 to 10"],["Shift + 1 to 4","Hire in basements B1 to B4"],["M","Change how many you hire at once"],["H","Hire all: the best hires you can afford"],["R","Pass every reform you can afford"],["F","See where your papers come from"],["W","See why approval is moving"],["A","Choose something to announce, then 1 to 3"],["N","Announce good news straight away"],["B","Pick a Budget, once a term"],["U","Go into urgency"],["Z and X","Answer a briefing, left or right"],["K","Catch the kererū"],["T","Take question time, when it's in the in-tray"],["G","Go to the regions"],["Q and E","Previous and next tab"],["?","Show this list"]];
+const KEYS=[["Space","Stamp a paper (or hold the mouse down)"],["1 to 9, 0","Hire on levels 1 to 10"],["Shift + 1 to 4","Hire in basements B1 to B4"],["M","Change how many you hire at once"],["H","Hire all: the best hires you can afford"],["R","Pass every reform you can afford"],["F","See where your papers come from"],["W","See why approval is moving"],["A","Choose something to announce, then 1 to 3"],["N","Announce it at the press conference, straight away"],["B","Pick a Budget, once a term"],["U","Go into urgency"],["Z and X","Answer a briefing, left or right"],["K","Catch the kererū"],["T","Take question time, when it's in the in-tray"],["G","Go to the regions"],["Q and E","Previous and next tab"],["?","Show this list"]];
 const keyList=()=>`<dl class="keys">${KEYS.map(k=>`<dt>${k[0]}</dt><dd>${k[1]}</dd>`).join("")}</dl>`;
 const help=()=>show(`<h2>Keyboard shortcuts</h2>${keyList()}<button class="opt" data-x="ok"><b>Close</b></button>`,()=>$("dlg").close());
 document.addEventListener("keydown",e=>{
@@ -1707,8 +1794,15 @@ document.addEventListener("keydown",e=>{
   if(f)f();
 });
 $("hive").addEventListener("keydown",e=>{if(e.repeat&&(e.key==="Enter"||e.key===" "))e.preventDefault()});
-$("budB").onclick=pickBudget;$("aim").onclick=()=>$("t-elect").click();$("mhP").onclick=()=>{if(S.tut<0)whyForms()};$("mhA").onclick=()=>{if(S.tut<0)whyApv()};$("whyF").onclick=whyForms;$("whyA").onclick=whyApv;$("announce").onclick=annMenu;$("urgency").onclick=urgency;$("callEl").onclick=callElection;
-$("tray").onclick=e=>{const b=e.target.closest("[data-k]");if(b)answer(+b.dataset.k)};
+$("budB").onclick=pickBudget;$("aim").onclick=()=>$("t-elect").click();$("mhP").onclick=()=>{if(S.tut<0)whyForms()};$("mhA").onclick=()=>{if(S.tut<0)whyApv()};$("whyF").onclick=whyForms;$("whyA").onclick=whyApv;$("announce").onclick=e=>{if(sure||!e.detail)annMenu()};$("urgency").onclick=e=>{if(sure||!e.detail)urgency()};$("callEl").onclick=callElection;
+// Where the in-tray pops up over the Beehive, a briefing can land under a thumb that's busy stamping. So a press only answers it if it began on the in-tray, half a second after the last stamp and a second after the briefing landed. After three seconds any press does, so tapping again and again always gets an answer
+let stampedAt=-1e9,meant=true;const popped=()=>document.documentElement.classList.contains("pop");
+// When the bar comes or goes, Announce and Urgency move. For three seconds after that, a press straight after a stamp was meant for the Beehive
+let movedAt=-1e9,sure=true;
+for(const k of ["announce","urgency"])$(k).addEventListener("pointerdown",()=>{const now=performance.now(),up=now-movedAt;sure=up>=3000||now-stampedAt>=500&&(up>=400||k==="announce");if(!sure)stampedAt=now}); // Announce only opens a box, so it needn't wait
+$("hive").addEventListener("pointerdown",()=>{stampedAt=performance.now();meant=false});
+$("tray").addEventListener("pointerdown",()=>{const now=performance.now(),up=now-landedAt;meant=!popped()||up>=1000&&now-stampedAt>=500||up>=3000;if(!meant)stampedAt=now});
+$("tray").onclick=e=>{const b=e.target.closest("[data-k]");if(b&&(meant||!e.detail||!popped()))answer(+b.dataset.k)};
 $("ups").onclick=e=>{const b=e.target.closest("[data-u]");if(b)reform(b.dataset.u)};
 $("bulk").onclick=e=>{const b=e.target.closest("[data-n]");if(b)setBulk(+b.dataset.n||b.dataset.n)};$("hireAll").onclick=hireAll;
 [tabs,subs].forEach(set=>set.forEach((b,i)=>{const id=b=>b.dataset.tab||b.dataset.sub,ok=b=>!b.hidden&&!b.classList.contains("away");
@@ -1733,8 +1827,8 @@ function shape(){
   const p=PHONE.matches,s=p&&SIDE.matches;if(shapedW&&p===phone&&s===side)return;
   if(shapedW===innerWidth&&TOUCH)return; // a phone that keeps its width hasn't turned: that's only the keyboard
   shapedW=innerWidth;phone=p;side=s;const c=document.documentElement.classList;c.toggle("ph",p);c.toggle("side",s);
-  if(p){$("game").append($("campN"),$("nx"),$("stampB"),$("tabs"));$("mhI").append($("t-prog"),$("t-set"));$("mhA").append($("apvM"));$("elTerm").append($("term"),$("day"))}
-  else{$("top").append($("campN"),$("nx"),$("stampB"),$("tabs"));$("tabs").append($("t-prog"),$("t-set"));$("mrow").prepend($("apvM"));document.querySelector(".approval").append($("term"),$("day"))}
+  if(p){$("game").append($("campN"),$("nx"),$("tabs"));$("mhI").append($("t-prog"),$("t-set"));$("mhA").append($("apvM"));$("elTerm").append($("term"),$("day"))}
+  else{$("top").append($("campN"),$("nx"),$("tabs"));$("tabs").append($("t-prog"),$("t-set"));$("mrow").prepend($("apvM"));document.querySelector(".approval").append($("term"),$("day"))}
   (s?$("p-home"):$("scene")).append(document.querySelector(".desk"));
   $("t-home").hidden=!p;css($("coach"),"width","");fitSig="";tourEl=null;
   if(!p&&tab==="home")setTab("hire");
@@ -1748,6 +1842,19 @@ function level(){
   const v=window.visualViewport;if(!phone||!(scrollX||scrollY||v?.offsetLeft||v?.offsetTop)||(v?.scale||1)>1.01||document.activeElement?.matches("#pmNew,#pmSet"))return;
   scrollTo({left:0,top:0,behavior:"instant"});
 }
+// Safari on an iPhone measures the page part way through a turn, while it's still wide. Then it can keep those heights when the page narrows, so a button's words wrap and hang out of the bottom.
+// Once a turn has settled, this takes away everything with words in it and puts it back before anything is drawn, so it's all measured again. Not while someone is typing, or the keyboard would close, and it waits for a page that's still scrolling, or it would stop short
+const lying=()=>innerWidth>innerHeight;
+let settling=[],lay=lying(),turnedAt=0;
+function remeasure(){
+  if(!phone||document.activeElement?.matches("#pmNew,#pmSet"))return;
+  if(lay!==lying()){lay=!lay;turnedAt=Date.now()}if(Date.now()-turnedAt>3000)return; // nothing has turned
+  if(Date.now()-slid<150){settling.push(setTimeout(remeasure,200));return}
+  const g=$("game"),at=[...g.querySelectorAll(".pane:not([hidden]),.tray")].map(n=>[n,n.scrollTop]);
+  g.classList.add("anew");g.offsetHeight;g.classList.remove("anew");for(const [n,y] of at)n.scrollTop=y;
+}
+addEventListener("scroll",()=>{slid=Date.now()},{capture:true,passive:true});
+addEventListener("resize",()=>{settling.forEach(clearTimeout);settling=[60,350,1000].map(t=>setTimeout(remeasure,t))}); // a slow phone can still be turning after the first
 const groundWatch=new ResizeObserver(ground);groundWatch.observe($("scene"));groundWatch.observe($("hive")); // the buttons below can change height too
 $("vol").oninput=e=>{S.vol=e.target.value/100;paint()};$("vol").onchange=()=>{if(S.vol)S.loud=S.vol;sound("ribbon");save()};
 flip("spk",()=>{S.vol=S.vol?0:S.loud;sound("ribbon")});

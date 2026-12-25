@@ -61,7 +61,7 @@ A first term has no parts. From term 2 it has three:
 |---|---|---|
 | **First 100 days** | 3 minutes | Reforms cost 25% less, and approval settles 10 points higher |
 | **Governing** | Until you call an election, 11 minutes into the term at the earliest | Briefings, question time and scandals |
-| **Campaign** | 3 minutes | Campaign stops replace briefings, announcements win 2 points more, and rivals launch policies twice as often. Polling day then waits for you |
+| **Campaign** | 3 minutes | Campaign stops replace briefings, announcements win 4 points more, and rivals launch policies twice as often. Polling day then waits for you |
 
 New things arrive a term at a time for new players: Cabinet in term 2, the Budget in 3, the rival and question time in 4, regions (with 10 seats) and hung Parliaments in 5, and promises in 6.
 
@@ -69,6 +69,7 @@ New things arrive a term at a time for new players: Cabinet in term 2, the Budge
 
 - **The Other Lot** rise when your approval drops, the longer you govern, and when you pass 75%. A 20 point lead wins your full seats, and trailing costs up to half. They remember scandals and skipped question times.
 - **Hung Parliament.** Under 61 seats, with a lead below 25 points, nobody wins outright. So does the first result that can. You're a caretaker until you sign a deal: floors work at 75%, with no reforms, urgency or Budget. Holding out drops up to two demands, for 3 approval each.
+- **A partner's own minister.** Straight after you choose a partner, they may ask for a seat at the cabinet table: always the first time once The Other Lot have arrived, then half the time, and never in an “Empty chairs” term. The minister brings their own chair, so none of your seats go, and gives a small bonus. Three in four do something silly, 2 to 7 minutes in. Backing them costs 5 approval, and the next silly thing costs 3 and they go. Letting them go costs 2. Either way it makes the news, and they're gone by the election. Saying no costs nothing.
 - **Confidence of the House.** You have three. From term 4, a scandal that blows up costs one, a story that blows up costs one or two, and each election you win gives one back. It shows beside approval once you lose some or hold 61 seats, and a clause needs all three.
 - **Snap elections.** At no confidence your government falls: you lose seats, voters judge the term, and you start again on one. It never happens while you're away, or again for two terms.
 - **Election night.** The result is saved, then shown region by region over the 120 seats, in 20 seconds at most. A fallen government sees its losses first. The last few slow down when it ends within 8 seats of 61. The final screen lists what made the result, in seats, and always adds up. **Skip to the result** is there from the start, and a switch in Settings, or asking your device for less motion, goes straight to it. The new term's clock waits until every region is in. It's in `src/night.js`.
@@ -77,7 +78,11 @@ New things arrive a term at a time for new players: Cabinet in term 2, the Budge
 - **Budget day.** Once a term, pick one of three: one for speed, one for approval, one for style of play. Each has a cost and lasts until the next election.
 - **Regions.** Each has a mood, three projects and its own briefing. The average mood moves where your approval settles. Under 40, a region's projects close until it cheers up.
 - **Goals** come in threes, for as long as the term lasts. The first set earns an extra seat. A promise can be one of them. Keeping it wins 20% more seats. Breaking it, or not finishing it, loses 15%. In a snap election a kept one earns nothing, an unfinished one is let go, and only a broken one counts.
-- **Announcements.** One is ready every minute, and up to five can wait. Repeats within 45 seconds are half strength.
+- **Announcements can go wrong.** You pick what to announce and see where you'd say it, never what it will do, because real ones don't come with a number. The place is the only hint, so it's a fair one. The post-cabinet press conference goes well 85% of the time, and otherwise nobody notices. Talkback radio lifts approval 1.8 times as much, but goes wrong 35% of the time. An email at 4.55pm on a Friday counts for half and the next announcement is ready 90 seconds sooner, but one time in five a reporter reads it.
+  - **On radio it goes wrong four ways:** callers don't like it, you take it back a minute later, your partner heard it with everybody else, or The Other Lot do better out of it. An annoyed partner stops helping for three minutes, or until you say sorry for 5 approval. What they cost you stays.
+  - **It's fair.** One is ready every three minutes and three can wait. Nothing goes badly wrong in a first term. One can't lift approval by more than 30, drop it by more than 20 or take it below 20, and it never touches confidence.
+  - **Each is one of three kinds:** good news, a strategy that speeds every floor up for three minutes, or a swipe at The Other Lot. There's always one of each on offer. The kind only shows when the Other Leader has a line to answer.
+  - **It used to be one a minute, five waiting, with what each gave on its button.** Active players made about 220 a game and knew every answer. The words are in `SAYS` in `src/content.js`.
 - **Treasury help.** After half an hour without a new floor, the Treasury pays part of the next one, up to 99%.
 - **Feedback.** “Tell the Beehive” in Settings opens a form with the version, term and type of device filled in, and nothing else from the save.
 
@@ -87,7 +92,16 @@ Used when the screen is up to 900px wide or 500px tall. `shape()` in `src/game.j
 
 - **The page never moves.** Only lists and boxes scroll, and two fingers can always zoom.
 - **The Beehive is a tab,** called `home`, which computers don't have.
+- **Held upright, the in-tray pops up over the foot of the Beehive,** so the building can sit lower, within reach of a thumb. `popTray()` in `src/game.js` does it only when at least `PEEK` pixels of the building still show, or a little less during a campaign. Otherwise the in-tray stays where it was. The longest briefings scroll, so there's always some building to stamp. A press there only answers if it began on the in-tray, half a second after the last stamp and a second after the briefing landed, so one that lands under a busy thumb isn't answered by accident. After three seconds any press does.
+- **Held upright, stamping is done on the Beehive and nowhere else.** The other tabs had a stamp button of their own until 1.6.0. The space bar follows the same rule there. On a computer, or sideways, the Beehive is always in view, so nothing changes.
+- **The Government tab arrives with the first election win,** even for players who skipped the walkthrough. Until then there's nothing in it to use, so the other four tabs fill the row. A new constitution takes the seats but not the tab, because one clause gives a cabinet seat at no seats at all.
+- **Floors is for hiring, and Reforms makes the people you've hired better.** Under each floor is the next thing it grows into, with a bar: a Working group of 6 is on its way to being a Reference group at 10. The steps are 10, 25, 50, 100, 150 and 200, when that floor's reforms turn up. The names follow how each part of government really grows. Policy analysts start in an agency and end up in a Minister's office, a press office is on the political side, and Crown entities move further out of a Minister's reach. They're only names, so they can change without touching a save. A bar is left off when nine floors wouldn't fit on a computer's screen with it, or when large text is on and the phone is held sideways.
+- **Reforms says what gets better before it says the joke.** The page is in three groups: a floor, stamping, or the whole building. A floor's reform has the same number and name as on Floors, and the step that brought it, so a “Next: Policy branch at 25” there becomes “Policy branch: twice as fast” here. The groups are only how the page is laid out: Pass all still buys the cheapest first.
+- **On a phone, messages wait at the foot of the page,** except on the Beehive tab, because the buttons used most are at the top.
 - **The first screen shows the Beehive at dusk.** It's the building already on the page, with one window lit. Words go below it, or beside it sideways and on a computer.
+- **The bar names a goal. It doesn't give orders.** It used to say “Next: Pass a reform” and put a yellow box around what to press, and the owner said that felt like a tutorial that never ended. In the first term it names what you're working towards, such as “Policy branch, 21 of 25 on level 2”. After the first election it says nothing about hiring, reforms or low approval, and only appears when something needs you: a free cabinet seat, a Budget, a clause, a bill, a region's project, or an election worth calling. Once it has said an election is worth calling, it doesn't take that back that term.
+- **It's only a button when it has somewhere to take you.** Then it has an arrow. On the right page, with the thing itself in view, it's a plain line of text. It gives papers and rough times, never how many taps are left.
+- **When it comes or goes, Announce and Urgency move.** For three seconds they ignore a press that comes straight after a stamp, so nobody goes into urgency by accident.
 - **The walkthrough has three steps, not five.** Tips marked `dup` repeat the Next bar, so phones skip them.
 - **A shorter screen of the same width is the keyboard opening,** not the phone turning.
 
@@ -126,7 +140,7 @@ To run them again: `node tests/pacing.js`, or `node tests/habits.js` for five st
 | Where | What |
 |---|---|
 | Chromium | Every test, on every pull request |
-| Firefox and WebKit | 58 checks each, on version 1.5.0. WebKit is the engine inside Safari, but it isn't Safari |
+| Firefox and WebKit | 60 checks each, on version 1.6.0. WebKit is the engine inside Safari, but it isn't Safari |
 | A real iPhone | Versions 29 and 30, and the 1.0.0 beta on an iPhone 17 Pro, by the owner |
 | A real Android phone | Version 30, by the owner, and the 1.0.0 beta |
 | A real Mac | The 1.0.0 beta |
@@ -141,7 +155,7 @@ To run them again: `node tests/pacing.js`, or `node tests/habits.js` for five st
 - what each partner `wants`
 - the walkthrough's steps
 
-They hold these by id, so never rename or reuse one: reforms, ministers, partners, clauses, challenges, promises, Budgets, tips, stories and their parts, bills, the Other Leader's lines, the kinds of goal, and the steps in the visitor count (`MILES`). Never change the save name, `beehive-save-v1`.
+They hold these by id, so never rename or reuse one: reforms, ministers, partners, the ministers partners bring, clauses, challenges, promises, Budgets, tips, stories and their parts, bills, the Other Leader's lines, the kinds of goal, and the steps in the visitor count (`MILES`). Never change the save name, `beehive-save-v1`.
 
 The browser holds four more things beside the save, each named after it: `-last` is the game put away when you start over or open a copy, `-unreadable` is a save that couldn't be opened, `-kept` counts how often the browser has been asked to keep the game's storage, and `-tab` says which tab is playing. The beta has its own of each. A game put away is a whole save, so everything above applies to it too.
 
@@ -154,6 +168,8 @@ The browser holds four more things beside the save, each named after it: `-last`
 **People have titles, not names.** Write the Backbencher or the Other Leader, never an invented name. Headlines drop “The”. The ids and names in the code, such as `BUSTER` and `HUGH`, stay as they are.
 
 **Bills, the partner and the Other Leader.** The words are in `BILLS`, `BUSTER` and `LINES` in `src/tales.js`, and the numbers in `BILL`, `FAVOUR` and `HUGH`. They're saved as `S.bill`, `S.give` and `S.line`, and all three are cleared by an election. `S.card` is the last part whose card has been read. The Diary Secretary never answers a bill or a partner.
+
+**A partner's own minister.** The words are in `GUESTS` and the numbers in `GUEST`, in `src/content.js`. They're saved as `S.guest`, which an election clears, and `S.met`, the ones who have asked, so new ones come first. Each partner has three. Their trouble uses the same briefing as your own ministers' trouble, and the Diary Secretary never answers it.
 
 **The building.** `drawHive()` in `src/game.js` draws it, measured from a photo taken on the forecourt. Every level keeps 16 windows, because the lights count them. The legacy picture copies the same shapes, so use only plain fills, lines and the `round` shading. `tests/building.js` checks both.
 
@@ -194,6 +210,7 @@ The browser holds four more things beside the save, each named after it: `-last`
 - **A government falls in front of you.** The box waits until you're there and nothing else is open, and any choice that can cost confidence says so first.
 - **Question time waits for you.** You get 45 seconds to go in, and the clock stops while a box is open or the game is in the background.
 - **A hidden tab is time away.** After two minutes out of sight a tab's clock stops, and coming back counts the gap as a closed tab's would be: slower, and for a limited time. It used to run at full speed for as long as it stayed open, so on a computer the reforms for time away did nothing.
+- **Urgency is rare and worth it.** Its button turns up with Announce, before the first briefing, so players know it's there. After that it's greyed out until it's ready. It triples everything for 3 minutes, costs 15 approval and takes three hours to be ready again, through elections and time away. However much is stacked up, it never takes less than half an hour. It used to be 30 seconds for 8 approval every three minutes, which paid 7.5 seconds of papers a point. Briefings pay 8 to 25, and about 12 in the middle. It now pays 24. Over three simulated games each way the time to the ending moved less than it does from one game to the next. Nobody is asked to promise to stay out of it while it can't be used.
 - **One minister can't replace the building.** The Minister for Automatic Doors' stamps count up to five times over. Five is what the Minister of Stationery gives, so the pair still works. With no limit, everything that multiplies stamping stacked to 225 times.
 - **Replacing a game keeps it.** Starting over and opening a copy both said they couldn't be undone, and they couldn't. The game being replaced is now put away, and Settings brings it back by swapping the two.
 - **A game that goes wrong stops.** Three failures in a row and it stops running and saving, and says so. A game that quietly freezes keeps saving whatever it has.
@@ -230,7 +247,6 @@ None of these is agreed. The owner picks. Each should replace something, not add
 | Option | What it is | Size |
 |---|---|---|
 | **A campaign you run** | Send a bus to five regions, in place of random stops. There's a mockup, not yet signed off. [More below](#a-campaign-you-run) | Large |
-| **Livelier announcements** | Ones that come back later (“on track”), topics that suit the moment, and the Friday afternoon release. Perhaps fewer of them, and bigger | Small |
 | **A reason to keep governing** | In simulated games, active players finish soonest by calling every election the moment they can. Staying past 11 minutes should sometimes pay | Not sized |
 | **A choice when you catch a kererū** | Now it's a sack of papers or a productive mood, by luck. You'd pick | Not sized |
 | **Dress the Beehive** | Flags, lights and seasonal decorations, earned through honours | Medium |

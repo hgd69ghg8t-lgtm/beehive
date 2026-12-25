@@ -2,7 +2,7 @@
 
 **An idle game about running New Zealand from a round building.**
 
-Stamp papers. Hire people to stamp papers. Hire consultants to review the papers. Win an election, somehow. Be in the House by 2:00pm.
+Sign papers. Hire people to sign papers. Hire consultants to review the papers. Win an election, somehow. Be in the House by 2:00pm.
 
 ![The Beehive with its lights on, a ferry story that has come back, two of five clauses written and a list of floors to hire for](docs/screenshot.png)
 
@@ -20,9 +20,11 @@ Nothing to download, and it saves as you go. Click the Beehive. You're the Prime
 
 ## Hot off the photocopier
 
-**Version 1.5.0: Unnamed Sources**
+**Version 1.6.0: Bring Your Own Chair**
 
-- Fresh headlines every week, inspired by the real news. Names are withheld, mostly out of kindness.
+- Coalition partners may now want a minister of their own in your cabinet. You can say no. They've already brought the chair.
+- Announcements can now go wrong. You choose what to say and where. The rest is out of your hands.
+- On most phones held upright, the Beehive sits lower, closer to your thumb, and the in-tray pops up over it. The thumb was consulted.
 
 Earlier releases are in the [change log](CHANGELOG.md).
 
