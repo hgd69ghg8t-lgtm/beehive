@@ -58,7 +58,7 @@ function answer(k){
   const short=priceOf(brief().o[k][1])-S.forms;if(short>0){toast(`You need ${fmt(Math.ceil(short))} more papers for that.`);return}
   if(typeof S.brief==="string"){
     const [,o,,act]=brief().o[k],e=gamble(o);if(e.f)earn(secs(e.f));opinion(e.a||0);rival(e.o||0);act(e);
-    if(S.brief==="gaffe")S.gaffe=null;if(S.brief==="ask")laterAsk();S.brief=S.place=null;S.briefs++;S.tb++;laterBrief();tray();paint();return;
+    if(S.brief==="gaffe")S.gaffe=null;if(S.brief==="ask")laterAsk();S.brief=S.place=null;S.briefs++;S.tb++;laterBrief();tray();paint();if(round)save();return; // going in is kept at once, so loading the page again isn't a way out
   }
   const [,o,next]=brief().o[k];
   // choices that cost you popularity can come back to bite

@@ -4,6 +4,17 @@ Every release from version 22, newest first. "What's new" in the game shows only
 
 **We've changed how we number releases.** They used to be counted, up to version 31. The release after that is 1.0.0. The first number goes up when the game plays differently, the second when there's something new, and the third for fixes.
 
+## Version 1.7.5
+
+- "Go to the polls?" is worked out again when you press Open the polls. If the seats, the cabinet places, confidence, a hung Parliament or a challenge's result have moved against what the box said, it shows the new numbers and asks again. More seats than quoted, with nothing else changed, goes straight through. If your only seat has gone, a box says so and takes you back to your desk; before, the button did nothing.
+- What the election box promises and what election night does now come from one sum. A snap election's starting rate counted ministers who were about to lose their seats.
+- If the government is due to fall, the Election button and the campaign box show that instead, and an ordinary election can no longer be held ahead of it.
+- Question time and the leaders' debate are saved as they go. Loading the page again brings back the same questions, score, answer on screen and seconds left, once. Closing the tab is not a walkout; walking out is still charged, once.
+- Each retraction is kept in turn instead of the latest replacing the one before. It takes back only the strategy time its own announcement added and you haven't used, oldest time first, and its fall in approval is held to 20 points. Saves from before this open with the one retraction they had, which takes back no strategy time.
+- A partner who has signed for all three demands asks for nothing more that term, and one who has signed for some asks only for the rest. A save that was being charged twice for one demand is charged once when it opens.
+- On a campaign, a story you've finished comes round again even when there are four or fewer to tell.
+- The good van only begins when there is a partner to want it.
+
 ## Version 1.7.4
 
 - While the announcement box is open it now follows the Other Leader's line: the advice, the choice marked in yellow and what each choice pays always agree. A press within a second of the advice changing spends nothing and says "The advice just changed. Choose again."

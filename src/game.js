@@ -1,7 +1,7 @@
 /* ============ time ============ */
 function step(dt){
   const cut=k=>{const u=Math.min(S[k],dt)/dt;S[k]=Math.max(0,S[k]-dt);return u};
-  const boost=(1+2*cut("urg"))*(1+6*cut("fever"))*(1+(ANN.planX-1)*cut("plan"));
+  const had=S.plan,boost=(1+2*cut("urg"))*(1+6*cut("fever"))*(1+(ANN.planX-1)*cut("plan"));annSpend(had-S.plan); // whose strategy seconds those were, for taking one back
   earn(baseFps()*boost*dt);cut("urgCd");if(shown("desk"))refill(dt);annTick(dt);
   const F=fx();
   if(shown("apv"))S.apv+=(F.base-S.apv)*(1-Math.exp(-.002*F.decay*dt));opinion(F.rise*dt); // even at 0, this keeps approval inside its limits
@@ -60,7 +60,7 @@ function away(sec){ // reduced speed and limited hours, both improvable
   S.nextNews=Math.max(S.nextNews,40);
   regionsTick(sec);termTick(sec);
   const F=fx(),t=Math.min(sec,F.cap*3600),g=baseFps()*t*F.away;
-  S.wait+=t*F.away;S.urg=S.fever=S.plan=0;S.urgCd=Math.max(0,S.urgCd-sec);S.sulk=S.turn=null;if(S.brief==="sulk"){S.brief=null;laterBrief()}if(shown("desk"))refill(sec);
+  S.wait+=t*F.away;S.urg=S.fever=S.plan=0;S.urgCd=Math.max(0,S.urgCd-sec);S.sulk=S.turn=null;S.turns=[];if(S.brief==="sulk"){S.brief=null;laterBrief()}if(shown("desk"))refill(sec);
   if(g<1)return;earn(g);back={g:g+(back?.g||0),at:F.away};
   if(!S.pending&&!S.picks)backNote();
 }

@@ -37,7 +37,7 @@ document.addEventListener("touchmove",e=>{
 },{passive:false});
 $("dlg").addEventListener("cancel",e=>{if(must)e.preventDefault()});
 addEventListener("keydown",e=>{if(must&&e.key==="Escape"&&$("dlg").open)e.preventDefault()},true); // browsers let a page refuse to close a box only once, then shut it anyway. Stopping the key means it never shuts, so it can't flicker
-$("dlg").addEventListener("close",()=>{if(!$("dlg").open)hush();keepStill();if(round){clearTimeout(round.timer);if(!round.deb&&round.n<3)walkOut();round=null}{const f=afterBox;afterBox=null;if(f&&!$("dlg").open){f();if($("dlg").open)return}}/* an answer from the briefing's box. If it opened a box of its own, the rest waits for that one to shut */carryOn();if(fromTray&&!$("dlg").open){fromTray=false;const on=document.activeElement;if(byKeys&&(on===document.body||$("dlg").contains(on)))landTray()}});
+$("dlg").addEventListener("close",()=>{if(!$("dlg").open)hush();keepStill();{const f=afterBox;afterBox=null;if(f&&!$("dlg").open){f();if($("dlg").open)return}}/* an answer from the briefing's box. If it opened a box of its own, the rest waits for that one to shut */carryOn();if(fromTray&&!$("dlg").open){fromTray=false;const on=document.activeElement;if(byKeys&&(on===document.body||$("dlg").contains(on)))landTray()}});
 const toasts=[],TOAST_MAX=6;let toasting=false;
 function toast(t){if(S.tut>0&&!/saves/.test(t))return; // the tour card has the floor
   if(!toasts.includes(t)){toasts.push(t);if(toasts.length>TOAST_MAX)toasts.shift()} // messages queue instead of replacing each other. Only a few wait, newest kept, so what's on screen is never long out of date

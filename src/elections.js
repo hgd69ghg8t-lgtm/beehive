@@ -1,20 +1,39 @@
-function callElection(){
+// What a player weighs up in an offer. More seats than it said is no reason to ask again. Fewer is, and so is any of the rest changing
+const sameOffer=(p,q)=>p.g>=q.g&&p.hung===q.hung&&p.alone===q.alone&&p.places===q.places&&p.conf===q.conf&&p.dare?.done===q.dare?.done;
+function noSeat(){ // the only seat on offer went while its box was open. Say so, rather than leave a button that does nothing
+  show(`<h2>No seat to win right now</h2><p>The numbers moved while you were deciding. At <b>${Math.round(S.apv)}%</b> approval, the papers you've processed this term no longer win a seat.</p>
+   <p style="margin-top:8px">${S.camp===0?"The polls stay open, so you": "You"} can try again once the Election tab shows a seat to win.</p>
+   <button class="opt" data-x="no"><b>Back to your desk</b>The voters will wait. They're queueing for a sausage anyway.</button>`,()=>$("dlg").close());
+}
+function callElection(moved=false){ // moved: the last offer changed before it was taken, so this one says so
+  if(fallDue()){fall(true);return} // the House gets in first. An election you call would hand its confidence back
   if(S.camp>0){debate();return}
-  const g=seatGain();if(g<1||!canCall())return;
+  const g=seatGain();if(!canCall())return;if(g<1){if(moved===true)noSeat();return}
   if(!canVote()){
     show(`<h2>Call an election?</h2><p>That starts a <b>${TERM.camp/60} minute campaign</b>. Then the polls open, and wait until you're ready.</p>
      <ul class="plain"><li>The House rises, so question time stops and briefings become campaign stops.</li><li>Announcements lift approval by ${PHASES.camp.fx.ann} more points.</li>${oppOn()?`<li>${RIVAL} launch policies twice as often. You can debate them once.</li>`:""}<li>Your floors keep working, so you may win more by polling day.</li>${budgetDue()?"<li><b>You haven't picked a Budget.</b> Once the campaign starts, it's too late for this term.</li>":""}${billLive()?`<li><b>${billOf().n} hasn't had its vote.</b> It's lost once the campaign starts.</li>`:""}</ul>
      <p style="margin-top:8px">On current numbers you would gain <b>${seatsOf(g)}</b>. You can't call it off.</p>
      <button class="opt" data-x="camp"><b>Start the campaign</b>Hoardings go up overnight. Half are vandalised by breakfast.</button>
-     <button class="opt" data-x="no"><b>Keep governing</b>Rule out an early election, then refuse to rule it out.</button>`,x=>{$("dlg").close();if(x==="camp")startCampaign()},false,{sure:true});
+     <button class="opt" data-x="no"><b>Keep governing</b>Rule out an early election, then refuse to rule it out.</button>`,x=>{
+      if(x!=="camp")$("dlg").close();else if(fallDue())fall(true);else if(seatGain()<1)noSeat();else{$("dlg").close();startCampaign()}
+    },false,{sure:true});
     return;
   }
-  show(`<h2>Go to the polls?</h2><p>On current numbers you gain <b>${seatsOf(g)}</b>. Your cabinet stays.${memoLine()?` ${memoLine()}`:""}</p>${dealTable(g)}${oppOn()?`<p style="margin-top:8px">${pollText()}</p>`:""}${willHang(g)?`<p style="margin-top:8px"><b>Expect a hung Parliament.</b> You'd be short of 61 seats, so you would start in caretaker mode and negotiate with a partner.</p>`:""}${S.ch?`<p style="margin-top:8px">Your challenge, “${CHALLENGES.find(c=>c.id===S.ch).n}”, needs ${seatsOf(dareNeeds())}. ${g>=dareNeeds()?"This would complete it.":"This would end it unfinished."}</p>`:""}${swept()?`<p style="margin-top:8px">Meeting all three goals earned one of those seats.</p>`:""}
+  const q=electionPlan(false,g); // what this box promises
+  show(`<h2>Go to the polls?</h2>${moved===true?`<p style="margin-bottom:8px"><b>The numbers moved while you were deciding.</b> These are the new ones.</p>`:""}<p>On current numbers you gain <b>${seatsOf(g)}</b>. Your cabinet stays.${memoLine()?` ${memoLine()}`:""}</p>${dealTable(g)}${oppOn()?`<p style="margin-top:8px">${pollText()}</p>`:""}${q.hung?`<p style="margin-top:8px"><b>Expect a hung Parliament.</b> You'd be short of 61 seats, so you would start in caretaker mode and negotiate with a partner.</p>`:""}${q.dare?`<p style="margin-top:8px">Your challenge, “${CHALLENGES.find(c=>c.id===S.ch).n}”, needs ${seatsOf(q.dare.needs)}. ${q.dare.done?"This would complete it.":"This would end it unfinished."}</p>`:""}${swept()?`<p style="margin-top:8px">Meeting all three goals earned one of those seats.</p>`:""}
    <button class="opt" data-x="go"><b>Open the polls</b>Bring your own pen. Someone always takes the pen.</button>${oppOn()&&!S.debated?`
    <button class="opt" data-x="debate"><b>Debate ${RIVAL} first</b>Three rounds, once a term. A good night moves the polls.</button>`:""}
    <button class="opt" data-x="no"><b>Not yet</b>One more lap of the mall.</button>`,x=>{
-    if(x==="go")runElection();else if(x==="debate")debate();else $("dlg").close();
+    if(x==="go")openPolls(q);else if(x==="debate")debate();else $("dlg").close();
   },false,{sure:true});
+}
+// The floors keep working and approval keeps slipping while the box is open, so look again before taking the offer.
+// If what it promised has gone, show the new offer and let them choose again. Papers a second drifting is not a reason
+function openPolls(q){
+  if(fallDue()){fall(true);return}
+  if(!canVote())return;
+  const p=electionPlan();
+  if(p.g<1)noSeat();else if(!sameOffer(p,q))callElection(true);else runElection();
 }
 function pollText(){
   const l=Math.round(lead()),x=pollX(lead()),p=Math.round(Math.abs(x-1)*100);
@@ -37,9 +56,9 @@ function putOnTrial(id){
   const c=DRAFTS.find(c=>c.id===id);if(!trialDue()||!c)return;
   S.trial=id;strip(c.t.h+".");sound("ribbon");save();$("dlg").close();paint();toast(`“${c.n}” is on trial. ${c.t.d}.`);
 }
-function newTerm(){return {budget:null,offer:null,lastBudget:budgetOf()?.id||null,forms:0,term:0,partner:null,urg:0,urgCd:S.urgCd,annCd:ANN.every,annN:1,cards:[],sulk:null,turn:null,plan:0,fever:0,brief:null,nextBrief:45,nextBird:60,
+function newTerm(){return {budget:null,offer:null,lastBudget:budgetOf()?.id||null,forms:0,term:0,partner:null,urg:0,urgCd:S.urgCd,annCd:ANN.every,annN:1,cards:[],sulk:null,turn:null,turns:[],plan:0,fever:0,brief:null,nextBrief:45,nextBird:60,
   memo:[],begun:0,promise:null,lastVow:S.promise,gsets:0,tb:0,tk:0,tu:0,tc:0,ta:0,tlow:100,follow:null,
-  opp:OPP.start,termT:0,age:0,camp:null,trail:null,talks:null,deal:null,bill:null,give:null,line:null,nextMove:240,nextAsk:200,scandal:null,gaffe:null,nextGaffe:420,vacant:0,subs:[],guest:null,trip:[],place:null,debated:false}}
+  opp:OPP.start,termT:0,age:0,camp:null,trail:null,talks:null,deal:null,bill:null,give:null,line:null,nextMove:240,nextAsk:200,scandal:null,gaffe:null,nextGaffe:420,vacant:0,subs:[],guest:null,trip:[],place:null,debated:false,round:null}}
 function convene(){
   if(!lawsDue())return;
   if(S.laws.length===FINISHED-1&&clueDue()){cluesFirst(convene);return}
@@ -67,7 +86,7 @@ function pickLaw(){
 // Five clauses finish the game, and it ends once. Saves from when it took eight get their ending the next time they open
 function finish(){if(S.p1||S.picks||!S.done&&S.laws.length<FINISHED)return false;S.done=true;save();paint();ending();return true}
 // Whatever has to happen before play goes on: after opening a save, and after closing a box
-function carryOn(){if(broken){if(!$("dlg").open)stopped();return}if(paused){if(!$("dlg").open)elsewhere();return}if(S.picks)pickLaw();else if(S.pending)coalition();else if(S.guest?.at==="ask")offerSeat();else if(!finish()&&!partCard()){fall();backNote()}}
+function carryOn(){if(broken){if(!$("dlg").open)stopped();return}if(paused){if(!$("dlg").open)elsewhere();return}if(S.picks)pickLaw();else if(S.pending)coalition();else if(S.guest?.at==="ask")offerSeat();else if(!finish()&&!partCard()){resumeRound();if(!$("dlg").open){fall();backNote()}}} // a round the page shut on comes back before a fall, as it would have finished before one
 /* ---- legacy page ---- */
 const headlines=()=>LEGACY.filter(l=>l[0](S)).slice(0,5).map(l=>l[1](S));
 function drawLegacy(){
@@ -112,12 +131,12 @@ async function legacy(next){ // next: in the last scene, where to go afterwards
 }
 const esc=t=>t.replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
 // At 0 confidence there's a snap election. It waits for any other box, and only comes up while you're here
-function fall(){
-  if(!fallDue()||$("dlg").open||document.hidden||paused)return;
-  const g=snapGain(),n=S.seats+g,go=S.cab.slice(whatIf({seats:n},slots)),line=t=>`<p style="margin-top:8px">${t}</p>`;sound("wrong");
+function fall(over=false){ // over: in place of the box that's open, which was offering an ordinary election
+  if(!fallDue()||$("dlg").open&&over!==true||document.hidden||paused)return;
+  const p=electionPlan(true),g=p.g,go=p.out,line=t=>`<p style="margin-top:8px">${t}</p>`;sound("wrong");
   show(`<h2>The House has lost confidence in you</h2><p>The vote was close, until it was counted. There's an election, and it's today.</p>
    ${line(`With no campaign, you win half the seats you usually would. You also lose ${Math.round(CONF.hit*100)}% of the seats you hold. On current numbers you ${g?`${g<0?"lose":"gain"} <b>${seatsOf(Math.abs(g))}</b>`:"<b>hold what you have</b>"}. ${memoLine(true)}`)}${dealTable(g,true)}
-   ${go.length?line(`Losing their seat too: your ${go.map(wt).join(" and your ")}.`):""}${willHang(g)?line("<b>Expect a hung Parliament.</b> You'd be short of 61 seats, so you would start in caretaker mode and negotiate with a partner."):""}${S.ch?line("Your challenge ends unfinished."):""}
+   ${go.length?line(`Losing their seat too: your ${go.map(wt).join(" and your ")}.`):""}${p.hung?line("<b>Expect a hung Parliament.</b> You'd be short of 61 seats, so you would start in caretaker mode and negotiate with a partner."):""}${S.ch?line("Your challenge ends unfinished."):""}
    ${line(`The House can't do this again before term ${S.terms+1+CONF.spare}.`)}
    <button class="opt" data-x="go"><b>Go to the polls</b>Smile. There are cameras.</button>`,()=>runElection(true),true,{sure:true}); // it arrives by itself, perhaps while Enter is held on a floor
 }
@@ -130,15 +149,15 @@ function keepStorage(){
   navigator.storage.persisted().then(ok=>{if(ok)return;try{localStorage.setItem(ASKED,n+1)}catch{}return navigator.storage.persist()}).catch(()=>{});
 }
 function runElection(snap=false){
+  if(!snap&&fallDue()){fall(true);return} // a fall that's due is the only election there is, and it happens once
   if(snap&&!fallDue())return;
-  const g=snap?snapGain():seatGain(),before=S.seats;if(g<1&&!snap)return;const why=madeBy(snap),lost=snap?Math.floor(seatGain(true)*CONF.half)-g:0;
+  const p=electionPlan(snap),g=p.g,before=S.seats;if(g<1&&!snap)return;const why=madeBy(snap),lost=snap?Math.floor(seatGain(true)*CONF.half)-g:0;
   if(!snap&&promise()?.kept(S))S.kept++;
-  const hung=willHang(g),how=snap?"fell":hung?"hung":!oppOn()?"election":lead()>=60?"landslide":lead()<0?"behind":"election";if(!snap&&oppOn()){if(lead()>=60)S.slides++;if(lead()<0)S.upsets++}
-  const exp={...S.exp};S.cab.forEach(id=>exp[id]=Math.min(5,(exp[id]||0)+1));
-  if(!snap&&S.ch&&g>=dareNeeds()){if(!S.chDone.includes(S.ch))S.chDone=[...S.chDone,S.ch];toast(`Challenge complete: ${CHALLENGES.find(c=>c.id===S.ch).n}. Everything is 10% faster for good.`)}
+  const hung=p.hung,how=snap?"fell":hung?"hung":!oppOn()?"election":lead()>=60?"landslide":lead()<0?"behind":"election";if(!snap&&oppOn()){if(lead()>=60)S.slides++;if(lead()<0)S.upsets++}
+  if(p.dare?.done){if(!S.chDone.includes(S.ch))S.chDone=[...S.chDone,S.ch];toast(`Challenge complete: ${CHALLENGES.find(c=>c.id===S.ch).n}. Everything is 10% faster for good.`)}
   S.ch=S.nextCh;S.nextCh=null;taleBack();
-  Object.assign(S,newTerm(),headStart(before+g),{apv:55,seats:before+g,terms:S.terms+1,pending:!hung,exp,conf:snap?CONF.after:Math.min(CONF.max,S.conf+1),...snap?{fell:S.fell+1,fellT:S.terms+1}:{}});opinion(0);
-  S.cab=S.cab.slice(0,slots()); // some ministers have lost their seats too
+  Object.assign(S,newTerm(),headStart(before+g),{apv:55,seats:before+g,terms:S.terms+1,pending:!hung,exp:p.exp,conf:p.conf,...snap?{fell:S.fell+1,fellT:S.terms+1}:{}});opinion(0);
+  S.cab=p.cab; // some ministers have lost their seats too
   if(hung){S.talks={t:0};S.brief="talks"}
   setGoals();
   lights();tray();save();keepStorage();paint();night(g,before,()=>{if(hung)hangs(g);else coalition(before);flash(how)},lost,why);

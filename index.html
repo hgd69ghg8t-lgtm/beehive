@@ -1486,6 +1486,7 @@ const VISITS={key:"A-EU-6433739578",site:"hgd69ghg8t-lgtm.github.io"};
 // A new major or minor release replaces everything in this list. A fix goes on top. CHANGELOG.md keeps the older ones
 // It's a summary: five lines at most for a release. When more than that changed, group them and keep the jokes. CHANGELOG.md has every line
 const CHANGES=[
+ {v:53,ver:"1.7.5",fix:["The election box could quote a result the voters had since withdrawn. It now checks again when you press it, and says so if the numbers moved. A snap election no longer counts ministers who are about to lose their seats.","Reloading the page in the middle of question time used to get you out of it. The Speaker has noticed. You come back to the same questions, the same score and the same clock.","A retracted announcement took back every strategy second you had, whoever earned them, and could cost more than 20 points of approval. It now takes back only what it gave.","A coalition partner who already had everything could ask for one of them again and bill you twice. They now ask for each demand once, like anyone with manners.","Campaign stops kept coming round only if you had five or more stories to hear. Now they come round however few there are."]},
  {v:52,ver:"1.7.4",fix:["If the Other Leader changed their line while you were choosing an announcement, the one marked as best could pay half. The box now keeps up, and if the advice changes under your thumb it asks again before spending anything.","A radio complaint could push a story, a bill or a partner's request off your desk for good. Now everything waits its turn, like a proper order paper.","Choosing a clause, replaying the walkthrough or starting a campaign could leave you a goal from the wrong part, or one nobody could meet. Goals now belong to the part you're in.","A region could be content on the map and grumpy when you asked it. It has been made to pick one. Mood numbers now round down, so 39.7 is 39 and still grumpy."]},
  {v:51,ver:"1.7.3",fix:["If the browser refused a save just as you brought back your last game, a government could vanish. Now both are written down before either moves, like a proper handover.","The game only says a game is kept, opened or back once the browser confirms it. Otherwise it says the browser is blocking saves, which is more candour than most press releases manage.","A damaged save is no longer written over unless there's a spare copy of it, in the browser or in a file you've saved."]},
  {v:50,ver:"1.7.2",fix:["Sideways on the smallest phones, at the larger text sizes, some briefings still made you scroll for the answers. They get the Open button too, and the answers arrive side by side, like a joint press conference.","Boxes with Decide later, like choosing a bill, have their full-size headings back. The briefing box had lent them its smaller one without asking."]},
@@ -1722,6 +1723,7 @@ const TALES=[
   bang:"Snow taskforce seeks plough, finds sheds",
   end:{open:"{R} was ready for the snow. It has kept the jersey on.",own:"The plough was in the shed. {R} has forgiven the shed.",blow:"{R} has four sheds and no plough.",quiet:"It was blossom."}},
  // One for each part after the first, in part order. act is the clauses written when it can start. soon: it comes back in minutes, because there may be only two terms left
+// duo: it's about your partners, so it only begins while you have some. Once begun it runs to its end, whoever is left
  {id:"speech",act:1,n:"The long speech",
   start:{t:"The Backbencher has the floor",p:"It has been six hours. She'd like to know what the bill is about.",straight:"Let her finish",short:"Hold the vote while she talks"},
   good:{t:"She has finished",p:"It took nine days. She thanked you, and now she votes for things.",credit:"Thank her in the House",share:"Give her a committee"},
@@ -1730,7 +1732,7 @@ const TALES=[
   quiet:"Speech ends. Nobody can say when",
   bang:"Backbencher starts again from page one. Gallery sends for blankets",
   end:{good:"The Backbencher still speaks for hours. Now it's in your favour.",own:"You held the vote twice. It came out the same, but everyone felt better.",blow:"The Backbencher is still speaking. There's a gift shop.",quiet:"The speech was never minuted. It may not have happened."}},
- {id:"van",act:2,n:"The good van",
+ {id:"van",act:2,duo:1,n:"The good van",
   start:{t:"Your partners want the good van",p:"There is only one good van. It has a heater.",straight:"Give them the van",short:"Paint it in your colours"},
   good:{t:"The van is back",p:"It has been washed. There's a thank-you card, and most of a quiche.",credit:"Drive it through town",share:"Share the quiche"},
   caught:{t:"Someone has painted over it",p:"The van is now three colours, and booked for two rallies at once.",own:"Buy a second van",dig:"Take the wheels home"},
@@ -1761,9 +1763,11 @@ const ENDS={credit:"good",share:"good",own:"own",fix:"own",open:"open",blame:"bl
 const taleOf=id=>TALES.find(T=>T.id===id),taleKeys=()=>STEPS[S.beat.b==="start"&&taleOf(S.beat.id).warn?"warn":S.beat.b];
 const inR=(s,r)=>s.replaceAll("{R}",REGIONS[r]?.n||"the regions"),between=([a,b])=>a+Math.random()*(b-a);
 const taleOn=()=>S.terms>=TALE.from&&S.tut<0;
+// Governing alone, before a partner is chosen, or after they've walked out, there is nobody to want the van
+const allied=(s=S)=>PARTNERS.some(p=>p.id===s.partner)&&!(s.give?.how==="walked"&&s.give.who===s.partner),taleFits=(T,s=S)=>!T.duo||allied(s);
 function taleNew(){ // a story to start, or nothing. Once every one has been told they come round again, longest ago first
   if(S.begun>=TALE.term||S.tales.length>=TALE.most||Math.random()>=TALE.share)return null;
-  const all=TALES.filter(T=>T.act<=S.laws.length),told=Object.keys(S.past),again=all.every(T=>told.includes(T.id));
+  const all=TALES.filter(T=>T.act<=S.laws.length&&taleFits(T)),told=Object.keys(S.past),again=all.every(T=>told.includes(T.id));
   let pool=all.filter(T=>(!T.warn||regOn()&&confOn())&&!S.tales.some(x=>x.id===T.id)&&(again||!told.includes(T.id)));
   if(again)pool=pool.sort((a,b)=>told.indexOf(a.id)-told.indexOf(b.id)).slice(0,3);
   const own=pool.find(T=>T.act&&T.act===S.laws.length&&!told.includes(T.id)),T=own||pool[Math.floor(Math.random()*pool.length)];if(!T)return null; // the story that belongs to this part goes first
@@ -1771,6 +1775,7 @@ function taleNew(){ // a story to start, or nothing. Once every one has been tol
 }
 function taleNext(fresh=true){ // puts a story on the desk if there's one to tell. One that's due comes first. fresh: a new one may start
   if(!taleOn()||S.talks||choosing())return false;
+  if(S.tales.some(x=>x.b==="start"&&!taleFits(taleOf(x.id))))S.tales=S.tales.filter(x=>x.b!=="start"||taleFits(taleOf(x.id))); // an election sent it back before it began, and now there's nobody in it
   const due=S.tales.find(x=>x.w<=0),x=due||fresh&&taleNew();if(!x)return false;
   if(due)S.tales=S.tales.filter(y=>y!==due);
   S.beat={id:x.id,b:x.b,r:x.r,flip:Math.random()<.5};
@@ -1815,7 +1820,8 @@ const ended=(s,how)=>Object.values(s.past).filter(x=>x===how).length;
 function cleanTales(o,f,num){ // what a save says about stories, with anything odd left out
   const has=(x,k)=>x&&typeof x==="object"&&Object.hasOwn(x,k),part=x=>{const T=x&&taleOf(x.id);return T&&typeof x.b==="string"&&has(STEPS,x.b)&&x.b!=="warn"&&has(T,x.b)?T:null};
   const at=(T,r)=>!T.warn?-1:Number.isInteger(r)&&REGIONS[r]?r:0;
-  const B=o.brief==="tale"&&!f.talks?part(o.beat):null;f.beat=B?{id:B.id,b:o.beat.b,r:at(B,o.beat.r),flip:!!o.beat.flip}:null;if(B)f.brief="tale";
+  const on=o.brief==="tale"&&!f.talks?part(o.beat):null,B=on&&(o.beat.b!=="start"||taleFits(on,f))?on:null; // after f.partner. One on the desk that hasn't begun, with nobody in it, is left out. One that's waiting is for taleNext, once a partner has been chosen or not
+  f.beat=B?{id:B.id,b:o.beat.b,r:at(B,o.beat.r),flip:!!o.beat.flip}:null;if(B)f.brief="tale";
   f.tales=[];for(const x of Array.isArray(o.tales)?o.tales:[]){const T=part(x);if(T&&T!==B&&!f.tales.some(y=>y.id===T.id))f.tales.push({id:T.id,b:x.b,r:at(T,x.r),w:num(x.w,0,0,TALE.wait[1])})}
   f.past={};f.spot={};if(o.past&&typeof o.past==="object")for(const id of Object.keys(o.past)){const T=taleOf(id),end=o.past[id];if(!T||typeof end!=="string"||!has(T.end,end))continue;f.past[id]=end;if(T.warn)f.spot[id]=at(T,o.spot?.[id])} // in the order they ended
 }
@@ -1894,10 +1900,12 @@ const FAVOUR_NEWS={gave:["{P} thank government, ask what else there is","Backben
 // A want's b is a shorter d, for the button. S.give: {who, i, how}. how is ask while it's in the in-tray, then gave, bluff or walked. It's kept apart from S.deal, which has its own terms
 const asker=(id=S.give?.who)=>PARTNERS.find(p=>p.id===id)||BUSTER,walked=()=>S.give?.how==="walked"&&S.give.who===S.partner;
 const favour=()=>S.give?asker().wants[S.give.i]:null;
-const favourDue=()=>inPart(3)&&!choosing()&&!S.give&&S.terms>=TERM.from&&S.tut<0&&phase()==="gov"&&S.age>=TERM.first+FAVOUR.after;
+// What they could still ask for. A partner who signed for all three has nothing left, so nobody asks this term: asking again would charge for it twice
+const suitor=()=>PARTNERS.find(p=>p.id===S.partner)||BUSTER,agreed=(p,i,deal=S.deal)=>p!==BUSTER&&!!deal?.includes(i),unasked=(p=suitor())=>p.wants.map((_,i)=>i).filter(i=>!agreed(p,i)); // with no partner, it's your own backbencher
+const favourDue=()=>inPart(3)&&!choosing()&&!S.give&&S.terms>=TERM.from&&S.tut<0&&phase()==="gov"&&S.age>=TERM.first+FAVOUR.after&&unasked().length>0;
 function favourNext(){
-  if(!favourDue())return false;const p=PARTNERS.find(p=>p.id===S.partner)||BUSTER; // with no partner, it's your own backbencher
-  const free=p.wants.map((_,i)=>i).filter(i=>!(p!==BUSTER&&S.deal?.includes(i)));S.give={who:p.id,i:free.length?free[Math.floor(Math.random()*free.length)]:Math.floor(Math.random()*p.wants.length),how:"ask"};return true;
+  if(!favourDue())return false;const p=suitor(),free=unasked(p);
+  S.give={who:p.id,i:free[Math.floor(Math.random()*free.length)],how:"ask"};return true;
 }
 function favourBrief(){
   const p=asker(),W=favour(),own=p===BUSTER,done=how=>{const mark=FAVOUR[how];S.give={...S.give,how};if(mark)recall(how,mark);strip(FAVOUR_NEWS[how][own?1:0].replace("{P}",p.n)+".")};
@@ -1926,10 +1934,13 @@ const MEET={
  good:[["Shake hands",{a:4}]],blow:[["Face it",{a:-4,v:1}],["Take the back door",{o:4}]],
  quiet:[["Say nothing",{note:"nothing happens"}],["Tell them",{g:[{a:8},{a:-8}]}]]};MEET.open=MEET.own=MEET.good;
 const trailTale=(k=S.trail,past=S.past)=>{const T=typeof k==="string"&&k.startsWith("tale:")?taleOf(k.slice(5)):null;return T&&Object.hasOwn(past,T.id)?T:null};
-const met=[]; // stories met on the trail lately
+// Stories met on the trail, the latest last. It isn't saved, and it belongs to one game: S is only replaced when another game is opened, so that's when it starts again. S.met is something else, the visiting ministers
+let met=[],metIn=null;
 function meetStop(){
-  if(part()<5||Math.random()<.5)return null;const pool=Object.keys(S.past).filter(id=>taleOf(id)&&!met.includes(id));if(!pool.length)return null;
-  const id=pool[Math.floor(Math.random()*pool.length)];met.push(id);if(met.length>4)met.shift();return "tale:"+id;
+  if(part()<5||Math.random()<.5)return null;if(metIn!==S){metIn=S;met=[]}
+  const all=Object.keys(S.past).filter(id=>taleOf(id));if(!all.length)return null;
+  const n=Math.min(4,all.length-1),late=n?met.filter(id=>all.includes(id)).slice(-n):[]; // always leaves one to meet. slice(-0) would be all of them
+  const pool=all.filter(id=>!late.includes(id)),id=pool[Math.floor(Math.random()*pool.length)];met=[...met.filter(x=>x!==id),id];return "tale:"+id;
 }
 const meetBrief=T=>({t:T.n,p:taleLast(T),o:MEET[S.past[T.id]].map(([t,e])=>[t,e,null,()=>{S.trail=null;recall("tale:"+T.id,e.v||0)}])});
 function cleanParts(o,f,num){ // after cleanTales. Anything odd is left out, and is offered again
@@ -1939,7 +1950,7 @@ function cleanParts(o,f,num){ // after cleanTales. Anything odd is left out, and
     else if(["first","third","law","failed","pulled","gone"].includes(B.at)&&has(B.id))f.bill={id:B.id,at:B.at,w:num(B.w,0,0,BILL.vote),odds:B.at!=="third"?0:B.odds===BILL.advice?BILL.advice:BILL.own};
     else if(B.at==="none"||B.at==="gone"&&B.id==null)f.bill={id:null,at:B.at,w:0,odds:0}; // gone with no id: the campaign started before one of the three was picked
   }
-  if(at(3)&&G&&typeof G==="object"&&["ask","gave","bluff","walked"].includes(G.how)&&(G.who===BUSTER.id||G.who===f.partner&&PARTNERS.some(p=>p.id===G.who))&&Number.isInteger(G.i)&&asker(G.who).wants[G.i])f.give={who:G.who,i:G.i,how:G.how};
+  if(at(3)&&G&&typeof G==="object"&&["ask","gave","bluff","walked"].includes(G.how)&&(G.who===BUSTER.id||G.who===f.partner&&PARTNERS.some(p=>p.id===G.who))&&Number.isInteger(G.i)&&asker(G.who).wants[G.i]&&!(["ask","gave"].includes(G.how)&&agreed(asker(G.who),G.i,f.deal)))f.give={who:G.who,i:G.i,how:G.how}; // one that was signed for already isn't asked for, or charged for, a second time
   if(at(4)&&LINES.some(l=>l.id===o.line))f.line=o.line;
   if(f.camp===null&&!f.talks&&(o.brief==="bill"&&f.bill&&(f.bill.at==="draft"||["first","third"].includes(f.bill.at)&&f.bill.w<=0)||o.brief==="favour"&&f.give?.how==="ask"))f.brief=o.brief;
   else if(f.give?.how==="ask")f.give=null;
@@ -2178,14 +2189,14 @@ const SEAT_CURVE=.25,HOUSE_SEATS=120,FIRST_SEAT=1e6;
 // How far a player has got. Each is counted once, the first time. Saves hold the ids, and so does the count, so never rename or reuse one
 const MILES=[{id:"tour_over",at:g=>g.tut<0},{id:"first_election",at:g=>g.terms>1},{id:"fifth_term",at:g=>g.terms>4},{id:"first_clause",at:g=>g.laws.length>0},{id:"third_clause",at:g=>g.laws.length>2},{id:"finished",at:g=>g.done}];
 const fresh=()=>({v:1,forms:0,term:0,all:0,clicks:0,own:DEPTS.map(()=>0),ups:[],apv:55,seats:0,terms:1,partner:null,pending:false,
-  hon:[],briefs:0,birds:0,brief:null,lastBrief:-1,nextBrief:45,nextBird:75,urg:0,urgCd:0,annCd:ANN.every,annN:1,cards:[],said:[],sulk:null,turn:null,plan:0,fever:0,t:Date.now(),
+  hon:[],briefs:0,birds:0,brief:null,lastBrief:-1,nextBrief:45,nextBird:75,urg:0,urgCd:0,annCd:ANN.every,annN:1,cards:[],said:[],sulk:null,turn:null,turns:[],plan:0,fever:0,t:Date.now(),
   pm:"",cab:[],promise:null,lastVow:null,kept:0,tb:0,tk:0,tu:0,tlow:100,gwins:0,seen:[],follow:null,briefAge:0,num:"words",paper:true,
   laws:[],trial:null,picks:0,done:false,conf:CONF.max,memo:[],tales:[],beat:null,past:{},spot:{},begun:0,clue:0,p1:0,fell:0,fellT:0,lostTo:null,ch:null,nextCh:null,chDone:[],dares:false,
   opp:OPP.start,termT:0,age:0,camp:null,trail:null,talks:null,deal:null,hungs:0,nextMove:240,nextAsk:200,askT:0,scandal:null,nextGaffe:420,gaffe:null,exp:{},vacant:0,subs:[],guest:null,met:[],asked:[],aces:0,weathered:0,slides:0,upsets:0,relaxed:false,
   works:REGIONS.map(()=>0),moods:REGIONS.map(()=>REG.rest),trip:[],trips:0,place:null,debated:false,debates:0,grudges:[],incidents:0,nextNews:200,vol:.7,loud:.7,big:0,contrast:false,hcSet:false,keys:true,sky:true,
   budget:null,lastBudget:null,offer:null,budgets:0,
   best:-1,wait:0,goals:[],gsets:0,gdone:0,sweeps:0,hs:0,hr:0,tc:0,ta:0,
-  quick:false,card:1,bill:null,give:null,line:null,gentle:false,told:[],miles:[],tut:0,guide:3,bar:true,gift:false,tips:[]}); // tut: tour step, or -1 when finished. guide: 3 and 1 show things as they matter in term 1, 2 and 0 show everything, and 0 is for people who already know the game. Games begun up to 1.6.0 have 1, which keeps Hire all and Pass all in term 1: see earned(). bar: the Next bar
+  quick:false,card:1,bill:null,give:null,line:null,gentle:false,told:[],miles:[],tut:0,guide:3,bar:true,gift:false,tips:[],round:null}); // tut: tour step, or -1 when finished. guide: 3 and 1 show things as they matter in term 1, 2 and 0 show everything, and 0 is for people who already know the game. Games begun up to 1.6.0 have 1, which keeps Hire all and Pass all in term 1: see earned(). bar: the Next bar
 let S=fresh(),bulk=1,tab="hire";
 
 function clean(o){ // only accept well-formed values, so a mangled save can't break the game
@@ -2209,7 +2220,7 @@ function clean(o){ // only accept well-formed values, so a mangled save can't br
   const G=o.guest;f.guest=G&&typeof G==="object"&&GUESTS[f.partner]?.some(m=>m.id===G.m)&&["ask","in","backed"].includes(G.at)?{m:G.m,at:G.at,w:num(G.w,300,0,1e9)}:null;
   f.said=known(SAYS,o.said);f.cards=known(SAYS,o.cards);if(PLACES.some((P,i)=>sayOf(f.cards[i])?.at!==P.id))f.cards=[]; // dealt again when it's next looked at
   const K=o.sulk,U=o.turn;f.sulk=K&&typeof K==="object"&&PARTNERS.some(p=>p.id===f.partner)?{w:num(K.w,ANN.sulk,1,ANN.sulk),ask:K.ask===true}:null;
-  f.turn=U&&typeof U==="object"&&sayOf(U.id)?.back?{id:U.id,w:num(U.w,ANN.turn,0,ANN.turn),a:num(U.a,0,0,60),o:num(U.o,0,0,60)}:null;
+  const B=annTurns(U,o.turns,f.plan);f.turn=B.shift()||null;f.turns=B; // turn is the next to be taken back, turns the rest. An older save has only turn
   f.gaffe=o.gaffe==="guest"&&f.guest?.at==="in"?"guest":typeof o.gaffe==="string"&&GAFFES[o.gaffe]&&Array.isArray(o.cab)&&o.cab.includes(o.gaffe)?o.gaffe:null;
   f.brief=o.brief==="ask"&&f.terms>1||o.brief==="scandal"&&f.scandal||o.brief==="gaffe"&&f.gaffe||o.brief==="sulk"&&f.sulk?.ask?o.brief:typeof o.brief==="number"&&BRIEFS[o.brief]?o.brief:null;
   f.askT=f.brief==="ask"?num(o.askT,0,0,GAP.bell)||GAP.bell:0;
@@ -2258,6 +2269,7 @@ function clean(o){ // only accept well-formed values, so a mangled save can't br
   if(o.brief==="invite"&&f.p1===P1.invite&&!f.talks&&f.camp!==0)f.brief="invite";
   if(o.brief==="clue"&&!f.done&&!f.talks&&f.camp!==0&&CLUES[f.clue]?.o&&CLUES[f.clue].when(f))f.brief="clue";
   cleanParts(o,f,num);
+  f.round=cleanRound(o.round,f); // question time or the debate, cut short. See src/questions.js
   f.v=1;f.t=Math.min(f.t,Date.now());
   return f;
 }
@@ -2415,17 +2427,26 @@ const reformGives=u=>result({ups:[...S.ups,u.id]},u.fx);
 const ministerGives=m=>m.id==="auto"?`+${rateFmt(doorsVal(),true)} a second`:m.fx?result({cab:[...S.cab,m.id]},m.fx):"Works by itself";
 const projectGives=i=>result({works:S.works.map((w,k)=>k===i?w+1:w),moods:S.moods.map((m,k)=>Math.min(100,Math.max(0,m+(k===i?REG.thanks:-REG.envy))))},REGIONS[i].fx);
 function canPass(list){let left=S.forms,n=0;for(const u of list){const c=upCost(u);if(c>left)break;left-=c;n++}return list.slice(0,n)} // all together, cheapest first
+// An election held this instant, worked out without holding it. The table, the box that offers it and the election itself all read this,
+// so none of them can promise what another won't deliver. It changes nothing: not the game, not the sums kept by mults(), not the dice
+function electionPlan(snap=false,g=snap?snapGain():seatGain()){
+  const n=S.seats+g,hung=willHang(g),needs=!snap&&S.ch?dareNeeds():0,done=needs>0&&g>=needs,head=whatIf({ch:S.nextCh,seats:n},()=>headStart(n));
+  const exp={...S.exp};S.cab.forEach(id=>exp[id]=Math.min(5,(exp[id]||0)+1)); // ministers learn, even the ones about to lose their seats
+  const places=whatIf({seats:n},slots),cab=S.cab.slice(0,places),conf=snap?CONF.after:Math.min(CONF.max,S.conf+1); // the first appointed stay, as many as there are places for
+  const after={...newTerm(),own:head.own,ups:head.ups,exp,cab,chDone:done&&!S.chDone.includes(S.ch)?[...S.chDone,S.ch]:S.chDone,ch:S.nextCh,seats:n,terms:S.terms+1,apv:S.nextCh==="grump"?40:55,conf};
+  if(hung)after.talks={t:0}; // you would start in caretaker mode
+  const [bonus,rate]=whatIf(after,()=>[seatBonus(),speed()]);
+  return {snap,g,seats:n,hung,alone:n>=61,places,cab,out:S.cab.slice(places),exp,conf,dare:needs?{needs,done}:null,head,bonus,rate};
+}
+const seatBonus=()=>Math.round((seatX(S.seats)-1)*100);
 function electionDeal(g,snap=false){ // [what, now, after]
-  const n=S.seats+g,bonus=()=>Math.round((seatX(S.seats)-1)*100),h=whatIf({ch:S.nextCh,seats:n},()=>headStart(n)),sum=a=>a.reduce((x,y)=>x+y,0);
-  const exp={...S.exp},won=!snap&&S.ch&&g>=dareNeeds()&&!S.chDone.includes(S.ch);S.cab.forEach(id=>exp[id]=Math.min(5,(exp[id]||0)+1)); // ministers learn, and a finished challenge pays
-  const after={...newTerm(),exp,chDone:won?[...S.chDone,S.ch]:S.chDone,ch:S.nextCh,seats:n,own:h.own,ups:h.ups,apv:55};if(S.nextCh==="grump")after.apv=Math.min(40,after.apv);
-  if(willHang(g))after.talks={t:0}; // you would start in caretaker mode
-  const [b2,f2,s2]=whatIf(after,()=>[bonus(),speed(),slots()]),o=[["Seats, kept for good",fmt(S.seats),fmt(n)],["Extra speed from seats","+"+pctOf(bonus()),"+"+pctOf(b2)]];
-  if(s2!==slots())o.push(["Cabinet seats",slots(),s2]);
-  if(confShown())o.push(["Confidence",confOf(S.conf),confOf(snap?CONF.after:Math.min(CONF.max,S.conf+1))]);
-  if(snap)return [...o,["Papers a second",rateFmt(speed(),true),rateFmt(f2,true)]];
+  const p=electionPlan(snap,g),n=p.seats,h=p.head,sum=a=>a.reduce((x,y)=>x+y,0);
+  const o=[["Seats, kept for good",fmt(S.seats),fmt(n)],["Extra speed from seats","+"+pctOf(seatBonus()),"+"+pctOf(p.bonus)]];
+  if(p.places!==slots())o.push(["Cabinet seats",slots(),p.places]);
+  if(confShown())o.push(["Confidence",confOf(S.conf),confOf(p.conf)]);
+  if(snap)return [...o,["Papers a second",rateFmt(speed(),true),rateFmt(p.rate,true)]];
   if(S.terms>=budgetFrom())o.push(["Budget",budgetName().replace(/^The | Budget$/g,"").replace("Budget","Set"),"Three to pick from"]);
-  o.push(["Staff",fmt(sum(S.own)),fmt(h.hs)],["Reforms",S.ups.length,h.hr],["Papers to spend",fmt(S.forms,true),"0"],["Papers a second",rateFmt(speed(),true),rateFmt(f2,true)]);
+  o.push(["Staff",fmt(sum(S.own)),fmt(h.hs)],["Reforms",S.ups.length,h.hr],["Papers to spend",fmt(S.forms,true),"0"],["Papers a second",rateFmt(speed(),true),rateFmt(p.rate,true)]);
   if(!S.gentle&&S.seats<REG.from&&n>=REG.from&&!regOn())o.push(["Regions map","Closed","Opens"]);
   return o;
 }
@@ -2677,6 +2698,24 @@ function fate(C){ // how it goes: up, flat, down, back, sulk or rival
 const annStop=()=>S.annN<1?`You can announce again in ${wait(S.annCd)}.`:null;
 const moved=was=>{const d=Math.round(S.apv)-Math.round(was);return d?`Approval ${d>0?"up":"down"} ${Math.abs(d)}`:S.apv>=(S.ch==="grump"?40:100)-.5?"Approval is already full":"Approval hasn't moved"}; // as the meter shows it
 const lose=(x,most=ANN.worst)=>opinion(-Math.min(x,most,Math.max(0,S.apv-ANN.floor))); // an announcement can't sink a government
+// Taking it back. S.turn is the next one due and S.turns those waiting behind it, oldest first, so a second never writes over the first.
+// Each is {id,w,a,o,p,q}: the card, seconds to go, the approval and Opposition points to undo, and for a strategy p, the seconds it added that are still unspent, and q, the older strategy seconds that run out before its own.
+// Strategy time is used oldest first, so taking one back removes only what that one added and hasn't yet given: time from before it, and from after it, stays.
+const annList=()=>[S.turn,...(S.turns||[])].filter(Boolean),annSet=l=>{S.turn=l[0]||null;S.turns=l.slice(1)};
+// What a save holds, made safe: every one still waiting, in order. plan is the save's strategy seconds, which p and q can't add up to more than.
+// An older save has only turn, with no p. Nobody knows how much of its strategy time that card added, so it takes none back: only the approval and The Other Lot.
+function annTurns(turn,more,plan=ANN.planMax){
+  const num=(x,d,hi)=>typeof x==="number"&&isFinite(x)?Math.min(hi,Math.max(0,x)):d,out=[];
+  for(const U of [turn,...(Array.isArray(more)?more:[])]){
+    if(!U||typeof U!=="object"||!sayOf(U.id)?.back||out.length>=ANN.max*2)continue;
+    const is=sayOf(U.id).k==="plan",q=is?num(U.q,0,plan):0;
+    out.push({id:U.id,w:num(U.w,ANN.turn,ANN.turn),a:num(U.a,0,60),o:num(U.o,0,60),p:is?num(U.p,0,plan-q):0,q});
+  }
+  return out;
+}
+function annSpend(sec){ // strategy seconds just used, from step(): the oldest go first
+  for(const R of annList()){const d=Math.min(R.q||0,sec);R.q=(R.q||0)-d;R.p=Math.max(0,(R.p||0)-(sec-d))}
+}
 let annOpen=false;
 function announce(at="press",how){
   const no=annStop();if(no){toast(no);return false}
@@ -2685,8 +2724,8 @@ function announce(at="press",how){
   let head=C.up,say="";
   if(how==="up"||how==="back"||how==="sulk"||how==="rival"){
     const part=how==="up"?1:.5;if(how!=="rival")opinion(Math.min(ANN.most,L*T.a*P.lift*x*part));say=moved(was);
-    const opp=S.opp;if(how!=="rival"){if(C.k==="plan"){S.plan=Math.min(ANN.planMax,S.plan+ANN.plan*x);say="Every floor speeds up"}if(C.k==="swipe"){rival(-ANN.swipe*P.lift*x);const d=Math.round(opp)-Math.round(S.opp);say=d>0?`${RIVAL} drop ${d}`:"They can't go any lower"}}
-    if(how==="back")S.turn={id:C.id,w:ANN.turn,a:S.apv-was+Math.min(8,L*.4),o:opp-S.opp};
+    const opp=S.opp,had=S.plan;if(how!=="rival"){if(C.k==="plan"){S.plan=Math.min(ANN.planMax,S.plan+ANN.plan*x);say="Every floor speeds up"}if(C.k==="swipe"){rival(-ANN.swipe*P.lift*x);const d=Math.round(opp)-Math.round(S.opp);say=d>0?`${RIVAL} drop ${d}`:"They can't go any lower"}}
+    if(how==="back")annSet([...annList(),{id:C.id,w:ANN.turn,a:S.apv-was+Math.min(8,L*.4),o:opp-S.opp,p:S.plan-had,q:S.plan>had?had:0}]); // p is what it really added, which at the nine-minute limit can be nothing
     if(how==="rival"){rival(ANN.rival);head=anyOf(ON_AIR.rival);say=`${RIVAL} gain ${ANN.rival}`}
     if(how==="sulk"){S.sulk={w:ANN.sulk,ask:true};head=anyOf(ON_AIR.sulk).replace("{P}",partner().n);if(S.brief===null)S.nextBrief=Math.min(S.nextBrief,3)}
   }else{head=C.down;if(how==="down")lose(L*(at==="email"?.5:1));say=moved(was)}
@@ -2695,9 +2734,14 @@ function announce(at="press",how){
 function annTick(dt){ // what comes back later. Only while you're watching
   if(document.hidden)return;
   if(S.sulk&&(S.sulk.w-=dt)<=0){S.sulk=null;if(S.brief==="sulk"){S.brief=null;laterBrief()}tray();toast(`${partner().n} have got over it.`)}
-  if(S.turn&&(S.turn.w-=dt)<=0){
-    const {id,a,o}=S.turn,C=sayOf(id),was=S.apv;S.turn=null;lose(a,99);if(C.k==="plan")S.plan=0;if(o>0)rival(o);strip(`${C.back}. ${moved(was)}.`);sound("wrong");
-  }
+  const all=annList();if(!all.length)return;
+  all.forEach(R=>{R.w-=dt});annSet(all.filter(R=>R.w>0));
+  all.forEach((R,i)=>{
+    if(R.w>0)return;
+    // Approval falls by no more than any announcement can cost, and not below the floor. Only its own unspent strategy time goes, and those behind it had that much less in front of them
+    const C=sayOf(R.id),was=S.apv,p=Math.min(R.p||0,S.plan),left=S.plan-p;lose(R.a);S.plan=left<1e-6?0:left;all.slice(i+1).forEach(N=>{N.q=Math.max(0,(N.q||0)-p)});
+    if(R.o>0)rival(R.o);strip(`${C.back}. ${moved(was)}.`);sound("wrong");
+  });
 }
 function sulkBrief(){
   return {t:"Your partner heard it on the radio",p:`${partner().n} found out from talkback, like everybody else. They've stopped helping.`,o:[
@@ -2799,7 +2843,7 @@ function answer(k){
   const short=priceOf(brief().o[k][1])-S.forms;if(short>0){toast(`You need ${fmt(Math.ceil(short))} more papers for that.`);return}
   if(typeof S.brief==="string"){
     const [,o,,act]=brief().o[k],e=gamble(o);if(e.f)earn(secs(e.f));opinion(e.a||0);rival(e.o||0);act(e);
-    if(S.brief==="gaffe")S.gaffe=null;if(S.brief==="ask")laterAsk();S.brief=S.place=null;S.briefs++;S.tb++;laterBrief();tray();paint();return;
+    if(S.brief==="gaffe")S.gaffe=null;if(S.brief==="ask")laterAsk();S.brief=S.place=null;S.briefs++;S.tb++;laterBrief();tray();paint();if(round)save();return; // going in is kept at once, so loading the page again isn't a way out
   }
   const [,o,next]=brief().o[k];
   // choices that cost you popularity can come back to bite
@@ -2811,40 +2855,69 @@ function answer(k){
   laterBrief();tray();paint();
 }
 /* ---- question time ---- */
-let round=null;
+// round is the one on screen. S.round is the same one as the save keeps it, so a page that's loaded again picks it up where it was, and a browser that shuts isn't a walkout.
+// d: 1 for the leaders' debate. p: its three questions. n: how many are answered. r: how many were right. f: the reply on screen ("-" when time ran out), or null while a question waits.
+// l: milliseconds left to reply. w: the papers three from three paid. t: the term it belongs to, so it can't turn up in another
+let round=null,going=false; // going: a round's box is up, so the next box to shut is that one
+const clockLeft=()=>round.at?Math.max(1,round.left-(Date.now()-round.at)):round.left;
+const keepRound=()=>{S.round={d:round.deb?1:0,p:round.pick,n:round.n,r:round.right,f:round.f||null,l:Math.round(clockLeft()),w:round.w||0,t:S.terms}};
+// What a save says about a round, made safe. g: the rest of that game, already checked. Anything that doesn't add up is no round at all, which costs nothing
+function cleanRound(o,g){
+  if(!o||typeof o!=="object"||!Array.isArray(o.p)||g.terms<2||o.t!==g.terms)return null;
+  const d=o.d===1,pool=d?DEBATE:QUESTIONS,int=(x,lo,hi)=>Number.isInteger(x)&&x>=lo&&x<=hi,f=o.f==null?null:o.f;
+  if(d&&!g.debated||o.p.length!==3||new Set(o.p).size!==3||!o.p.every((i,k)=>Number.isInteger(i)&&pool[i]&&(d||i!==CLUE_Q||!k)))return null; // the Archivist's question only ever comes first
+  if(!int(o.n,0,3)||!int(o.r,0,o.n)||(f===null?o.n>2:o.n<1||typeof f!=="string"||f!=="-"&&!Object.hasOwn(d?DEBATE_REPLIES:REPLIES,f)))return null;
+  const l=typeof o.l==="number"&&o.l>=1?Math.min(15000,Math.round(o.l)):15000,w=!d&&o.n===3&&o.r===3&&typeof o.w==="number"&&isFinite(o.w)&&o.w>0?o.w:0;
+  return {d:d?1:0,p:[...o.p],n:o.n,r:o.r,f,l:f===null?l:0,w,t:o.t};
+}
+// Puts a saved round back on screen, once, when nothing else has the floor: the same questions, the same score and the seconds that were left. Nothing is paid or charged again
+function resumeRound(){
+  if(!S.round||round||paused||broken||$("dlg").open)return;
+  const o=oppOn()?cleanRound(S.round,S):null;if(!o){S.round=null;return}
+  round={pick:o.p,n:o.n,right:o.r,f:o.f,w:o.w,timer:0};if(o.d)round.deb=true;going=true;
+  if(o.f)told();else askNext(o.l);
+}
+function endRound(){if(round)clearTimeout(round.timer);round=S.round=null;going=false;save()}
+// The round's box has shut. A box that shut earlier and reports it late, with the round already up, isn't this one
+function closeRound(){if(!going||$("dlg").open)return;if(round&&!round.deb&&round.n<3)walkOut();endRound()}
+$("dlg").addEventListener("close",()=>{closeRound();setTimeout(resumeRound)}); // a saved round waits for whatever box came first, and for what that box leads to
 function askMe(){
   if($("dlg").open)return;
   const pool=QUESTIONS.map((_,i)=>i).filter(i=>!S.asked.includes(i)&&i!==CLUE_Q),pick=[];
   while(pick.length<3)pick.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]);
   if(clueAsked()){pick[0]=CLUE_Q;clueSeen()}
-  S.asked=[...S.asked,...pick].slice(-30);round={pick,n:0,right:0,timer:0};sound("bell");askNext();
+  S.asked=[...S.asked,...pick].slice(-30);round={pick,n:0,right:0,timer:0};going=true;sound("bell");askNext();
 }
-function askNext(){
-  const deb=round.deb,Q=(deb?DEBATE:QUESTIONS)[round.pick[round.n]],secs=15;
-  show(`<p class="kick">${deb?`Leaders' debate, round ${round.n+1} of 3. ${RIVAL} say:`:`Question ${round.n+1} of 3, from ${RIVAL}${S.pm?` to ${esc(S.pm)}`:""}`}</p><h2>${S.pm?Q.q.replace("the Prime Minister",()=>esc(S.pm)):Q.q}</h2>${S.relaxed?"":`<div class="clock"><i style="animation-duration:${secs}s"></i></div>`}
+function askNext(left){ // left: the milliseconds a saved round had to go
+  const deb=round.deb,Q=(deb?DEBATE:QUESTIONS)[round.pick[round.n]],secs=15;left=S.relaxed?0:left||secs*1000;
+  show(`<p class="kick">${deb?`Leaders' debate, round ${round.n+1} of 3. ${RIVAL} say:`:`Question ${round.n+1} of 3, from ${RIVAL}${S.pm?` to ${esc(S.pm)}`:""}`}</p><h2>${S.pm?Q.q.replace("the Prime Minister",()=>esc(S.pm)):Q.q}</h2>${S.relaxed?"":`<div class="clock"><i style="animation-duration:${secs}s;animation-delay:${left/1000-secs}s"></i></div>`}
    ${Object.entries(deb?DEBATE_REPLIES:REPLIES).map(([k,t])=>`<button class="opt" data-x="${k}"><b>${t}</b></button>`).join("")}`,k=>reply(k),false,{out:false,sure:true});
   $("dlg").querySelector(".opt").focus();
-  round.left=S.relaxed?0:secs*1000;round.at=0;askClock();
+  round.f=null;round.left=left;round.at=0;askClock();keepRound();
 }
 // The seconds for a reply only pass while the tab is on screen, as the bells before question time do, and the bar waits with them
 function askClock(){
   if(!round?.left)return;clearTimeout(round.timer);
   const bar=$("dlg").querySelector(".clock i");if(bar)bar.style.animationPlayState=document.hidden?"paused":"";
   if(!document.hidden){round.at=Date.now();round.timer=setTimeout(()=>round&&reply(null),round.left)}
-  else if(round.at){round.left=Math.max(1,round.left-(Date.now()-round.at));round.at=0}
+  else if(round.at){round.left=clockLeft();round.at=0}
 }
 document.addEventListener("visibilitychange",askClock);
 function reply(k){
-  clearTimeout(round.timer);round.left=0;
-  const deb=round.deb,Q=(deb?DEBATE:QUESTIONS)[round.pick[round.n]],ok=k===Q.k,up=deb?3:2,down=deb?2:1,hit=deb?-6:OPP.askRight*(law("wit")?2:1),back=deb?5:OPP.askWrong;
+  clearTimeout(round.timer);round.left=round.at=0;
+  const deb=round.deb,Q=(deb?DEBATE:QUESTIONS)[round.pick[round.n]],ok=k===Q.k,{up,down,hit,back}=stakes(deb);
   if(ok){round.right++;opinion(up);rival(hit)}else{opinion(-down);rival(back)}
-  round.n++;const last=round.n===3,right=round.right;let prize="";
+  round.n++;const last=round.n===3,right=round.right;
   if(last&&right===3&&deb)S.debates++;
-  if(last&&right===3&&!deb){const f=Math.max(50,baseFps()*300);earn(f);S.aces++;flash("aces");prize=` Three from three earns ${fmt(f)} papers.`}
-  sound(ok?"buy":"wrong");
+  if(last&&right===3&&!deb){const f=Math.max(50,baseFps()*300);earn(f);S.aces++;flash("aces");round.w=f}
+  sound(ok?"buy":"wrong");round.f=k||"-";keepRound();save();if(!round)return; /* saving found the game in another tab, which ends the round here */told(); // kept before it's shown, so loading the page again can't answer the same question twice
+}
+const stakes=deb=>({up:deb?3:2,down:deb?2:1,hit:deb?-6:OPP.askRight*(law("wit")?2:1),back:deb?5:OPP.askWrong});
+function told(){ // what came of the last reply. It only says so, which is why a saved round can show it again
+  const deb=round.deb,k=round.f==="-"?null:round.f,Q=(deb?DEBATE:QUESTIONS)[round.pick[round.n-1]],ok=k===Q.k,{up,down,hit,back}=stakes(deb),last=round.n===3,right=round.right,prize=round.w?` Three from three earns ${fmt(round.w)} papers.`:"";
   show(`<p class="kick">${ok?"That worked":k?"That did not land":"Out of time"}</p><h2>${ok?Q.r:k?`They wanted ${{a:"a straight answer",d:"a dodge",j:"a joke",f:"figures",v:"a vision",c:"charm"}[Q.k]}.`:deb?"The moderator moves on without you.":"The Speaker moves on without you."}</h2>
    <p>${last?`You got ${right} of 3. ${RIVAL} are on ${Math.round(S.opp)}%, and you are on ${Math.round(S.apv)}%.${prize}`:ok?`Approval up ${up}, and your rivals slip ${-hit}.`:`Approval down ${down}, and your rivals gain ${back}.`}</p>
-   <button class="opt" data-x="next"><b>${last?deb?"Back to the campaign":"Back to work":deb?"Next round":"Next question"}</b></button>`,()=>{if(!last)askNext();else if(deb){round=null;if(canVote())callElection();else $("dlg").close()}else $("dlg").close()},false,{sure:true});
+   <button class="opt" data-x="next"><b>${last?deb?"Back to the campaign":"Back to work":deb?"Next round":"Next question"}</b></button>`,()=>{if(!last)askNext();else if(deb){endRound();if(canVote())callElection();else $("dlg").close()}else $("dlg").close()},false,{sure:true});
   $("dlg").querySelector(".opt").focus();
 }
 // Closing the box before the third answer, with Escape, costs what sending a junior minister does. Otherwise a hard question has a free way out
@@ -2852,7 +2925,7 @@ function walkOut(){const e={o:OPP.skip};rival(e.o);remember("skip");sound("wrong
 function debate(){
   if(S.debated||!oppOn())return;
   S.debated=true;const pool=DEBATE.map((_,i)=>i),pick=[];while(pick.length<3)pick.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]);
-  round={deb:true,pick,n:0,right:0,timer:0};sound("bell");save();askNext();
+  round={deb:true,pick,n:0,right:0,timer:0};going=true;sound("bell");askNext();save();
 }
 function campaign(dt){ // the Opposition, question time, scandals and ministers in trouble
   if(!oppOn())return;
@@ -2867,7 +2940,8 @@ function campaign(dt){ // the Opposition, question time, scandals and ministers 
   }
   if(lineOn()&&!S.line&&S.age>=TERM.first)strip(newLine()+"."); // he takes his first line once you're governing
   if(S.scandal){opinion(-.02*(S.scandal.at+1)*dt)}
-  if(!round&&S.brief!=="ask")S.nextAsk-=dt; // once it runs out, question time is next into the in-tray
+  if(round&&S.round)S.round.l=Math.round(clockLeft()); // so a save taken at any moment has the seconds left
+  if(!round&&!S.round&&S.brief!=="ask")S.nextAsk-=dt; // once it runs out, question time is next into the in-tray
   // the clock waits while a box, a tip or the walkthrough is open, or the game is in the background
   if(S.brief==="ask"&&!S.relaxed&&!tip&&S.tut<0&&!$("dlg").open&&!document.hidden&&(S.askT-=Math.min(dt,1))<=0)late();
   if(S.cab.length&&!S.gaffe&&(S.nextGaffe-=dt)<=0){S.nextGaffe=480+Math.random()*300;S.gaffe=S.cab[Math.floor(Math.random()*S.cab.length)]}
@@ -2887,23 +2961,42 @@ function releaseBird(){
   $(phone?"game":"scene").append(b);$("sr").textContent=said;sound("land");setTimeout(gone,15000);
 }
 
-function callElection(){
+// What a player weighs up in an offer. More seats than it said is no reason to ask again. Fewer is, and so is any of the rest changing
+const sameOffer=(p,q)=>p.g>=q.g&&p.hung===q.hung&&p.alone===q.alone&&p.places===q.places&&p.conf===q.conf&&p.dare?.done===q.dare?.done;
+function noSeat(){ // the only seat on offer went while its box was open. Say so, rather than leave a button that does nothing
+  show(`<h2>No seat to win right now</h2><p>The numbers moved while you were deciding. At <b>${Math.round(S.apv)}%</b> approval, the papers you've processed this term no longer win a seat.</p>
+   <p style="margin-top:8px">${S.camp===0?"The polls stay open, so you": "You"} can try again once the Election tab shows a seat to win.</p>
+   <button class="opt" data-x="no"><b>Back to your desk</b>The voters will wait. They're queueing for a sausage anyway.</button>`,()=>$("dlg").close());
+}
+function callElection(moved=false){ // moved: the last offer changed before it was taken, so this one says so
+  if(fallDue()){fall(true);return} // the House gets in first. An election you call would hand its confidence back
   if(S.camp>0){debate();return}
-  const g=seatGain();if(g<1||!canCall())return;
+  const g=seatGain();if(!canCall())return;if(g<1){if(moved===true)noSeat();return}
   if(!canVote()){
     show(`<h2>Call an election?</h2><p>That starts a <b>${TERM.camp/60} minute campaign</b>. Then the polls open, and wait until you're ready.</p>
      <ul class="plain"><li>The House rises, so question time stops and briefings become campaign stops.</li><li>Announcements lift approval by ${PHASES.camp.fx.ann} more points.</li>${oppOn()?`<li>${RIVAL} launch policies twice as often. You can debate them once.</li>`:""}<li>Your floors keep working, so you may win more by polling day.</li>${budgetDue()?"<li><b>You haven't picked a Budget.</b> Once the campaign starts, it's too late for this term.</li>":""}${billLive()?`<li><b>${billOf().n} hasn't had its vote.</b> It's lost once the campaign starts.</li>`:""}</ul>
      <p style="margin-top:8px">On current numbers you would gain <b>${seatsOf(g)}</b>. You can't call it off.</p>
      <button class="opt" data-x="camp"><b>Start the campaign</b>Hoardings go up overnight. Half are vandalised by breakfast.</button>
-     <button class="opt" data-x="no"><b>Keep governing</b>Rule out an early election, then refuse to rule it out.</button>`,x=>{$("dlg").close();if(x==="camp")startCampaign()},false,{sure:true});
+     <button class="opt" data-x="no"><b>Keep governing</b>Rule out an early election, then refuse to rule it out.</button>`,x=>{
+      if(x!=="camp")$("dlg").close();else if(fallDue())fall(true);else if(seatGain()<1)noSeat();else{$("dlg").close();startCampaign()}
+    },false,{sure:true});
     return;
   }
-  show(`<h2>Go to the polls?</h2><p>On current numbers you gain <b>${seatsOf(g)}</b>. Your cabinet stays.${memoLine()?` ${memoLine()}`:""}</p>${dealTable(g)}${oppOn()?`<p style="margin-top:8px">${pollText()}</p>`:""}${willHang(g)?`<p style="margin-top:8px"><b>Expect a hung Parliament.</b> You'd be short of 61 seats, so you would start in caretaker mode and negotiate with a partner.</p>`:""}${S.ch?`<p style="margin-top:8px">Your challenge, “${CHALLENGES.find(c=>c.id===S.ch).n}”, needs ${seatsOf(dareNeeds())}. ${g>=dareNeeds()?"This would complete it.":"This would end it unfinished."}</p>`:""}${swept()?`<p style="margin-top:8px">Meeting all three goals earned one of those seats.</p>`:""}
+  const q=electionPlan(false,g); // what this box promises
+  show(`<h2>Go to the polls?</h2>${moved===true?`<p style="margin-bottom:8px"><b>The numbers moved while you were deciding.</b> These are the new ones.</p>`:""}<p>On current numbers you gain <b>${seatsOf(g)}</b>. Your cabinet stays.${memoLine()?` ${memoLine()}`:""}</p>${dealTable(g)}${oppOn()?`<p style="margin-top:8px">${pollText()}</p>`:""}${q.hung?`<p style="margin-top:8px"><b>Expect a hung Parliament.</b> You'd be short of 61 seats, so you would start in caretaker mode and negotiate with a partner.</p>`:""}${q.dare?`<p style="margin-top:8px">Your challenge, “${CHALLENGES.find(c=>c.id===S.ch).n}”, needs ${seatsOf(q.dare.needs)}. ${q.dare.done?"This would complete it.":"This would end it unfinished."}</p>`:""}${swept()?`<p style="margin-top:8px">Meeting all three goals earned one of those seats.</p>`:""}
    <button class="opt" data-x="go"><b>Open the polls</b>Bring your own pen. Someone always takes the pen.</button>${oppOn()&&!S.debated?`
    <button class="opt" data-x="debate"><b>Debate ${RIVAL} first</b>Three rounds, once a term. A good night moves the polls.</button>`:""}
    <button class="opt" data-x="no"><b>Not yet</b>One more lap of the mall.</button>`,x=>{
-    if(x==="go")runElection();else if(x==="debate")debate();else $("dlg").close();
+    if(x==="go")openPolls(q);else if(x==="debate")debate();else $("dlg").close();
   },false,{sure:true});
+}
+// The floors keep working and approval keeps slipping while the box is open, so look again before taking the offer.
+// If what it promised has gone, show the new offer and let them choose again. Papers a second drifting is not a reason
+function openPolls(q){
+  if(fallDue()){fall(true);return}
+  if(!canVote())return;
+  const p=electionPlan();
+  if(p.g<1)noSeat();else if(!sameOffer(p,q))callElection(true);else runElection();
 }
 function pollText(){
   const l=Math.round(lead()),x=pollX(lead()),p=Math.round(Math.abs(x-1)*100);
@@ -2926,9 +3019,9 @@ function putOnTrial(id){
   const c=DRAFTS.find(c=>c.id===id);if(!trialDue()||!c)return;
   S.trial=id;strip(c.t.h+".");sound("ribbon");save();$("dlg").close();paint();toast(`“${c.n}” is on trial. ${c.t.d}.`);
 }
-function newTerm(){return {budget:null,offer:null,lastBudget:budgetOf()?.id||null,forms:0,term:0,partner:null,urg:0,urgCd:S.urgCd,annCd:ANN.every,annN:1,cards:[],sulk:null,turn:null,plan:0,fever:0,brief:null,nextBrief:45,nextBird:60,
+function newTerm(){return {budget:null,offer:null,lastBudget:budgetOf()?.id||null,forms:0,term:0,partner:null,urg:0,urgCd:S.urgCd,annCd:ANN.every,annN:1,cards:[],sulk:null,turn:null,turns:[],plan:0,fever:0,brief:null,nextBrief:45,nextBird:60,
   memo:[],begun:0,promise:null,lastVow:S.promise,gsets:0,tb:0,tk:0,tu:0,tc:0,ta:0,tlow:100,follow:null,
-  opp:OPP.start,termT:0,age:0,camp:null,trail:null,talks:null,deal:null,bill:null,give:null,line:null,nextMove:240,nextAsk:200,scandal:null,gaffe:null,nextGaffe:420,vacant:0,subs:[],guest:null,trip:[],place:null,debated:false}}
+  opp:OPP.start,termT:0,age:0,camp:null,trail:null,talks:null,deal:null,bill:null,give:null,line:null,nextMove:240,nextAsk:200,scandal:null,gaffe:null,nextGaffe:420,vacant:0,subs:[],guest:null,trip:[],place:null,debated:false,round:null}}
 function convene(){
   if(!lawsDue())return;
   if(S.laws.length===FINISHED-1&&clueDue()){cluesFirst(convene);return}
@@ -2956,7 +3049,7 @@ function pickLaw(){
 // Five clauses finish the game, and it ends once. Saves from when it took eight get their ending the next time they open
 function finish(){if(S.p1||S.picks||!S.done&&S.laws.length<FINISHED)return false;S.done=true;save();paint();ending();return true}
 // Whatever has to happen before play goes on: after opening a save, and after closing a box
-function carryOn(){if(broken){if(!$("dlg").open)stopped();return}if(paused){if(!$("dlg").open)elsewhere();return}if(S.picks)pickLaw();else if(S.pending)coalition();else if(S.guest?.at==="ask")offerSeat();else if(!finish()&&!partCard()){fall();backNote()}}
+function carryOn(){if(broken){if(!$("dlg").open)stopped();return}if(paused){if(!$("dlg").open)elsewhere();return}if(S.picks)pickLaw();else if(S.pending)coalition();else if(S.guest?.at==="ask")offerSeat();else if(!finish()&&!partCard()){resumeRound();if(!$("dlg").open){fall();backNote()}}} // a round the page shut on comes back before a fall, as it would have finished before one
 /* ---- legacy page ---- */
 const headlines=()=>LEGACY.filter(l=>l[0](S)).slice(0,5).map(l=>l[1](S));
 function drawLegacy(){
@@ -3001,12 +3094,12 @@ async function legacy(next){ // next: in the last scene, where to go afterwards
 }
 const esc=t=>t.replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
 // At 0 confidence there's a snap election. It waits for any other box, and only comes up while you're here
-function fall(){
-  if(!fallDue()||$("dlg").open||document.hidden||paused)return;
-  const g=snapGain(),n=S.seats+g,go=S.cab.slice(whatIf({seats:n},slots)),line=t=>`<p style="margin-top:8px">${t}</p>`;sound("wrong");
+function fall(over=false){ // over: in place of the box that's open, which was offering an ordinary election
+  if(!fallDue()||$("dlg").open&&over!==true||document.hidden||paused)return;
+  const p=electionPlan(true),g=p.g,go=p.out,line=t=>`<p style="margin-top:8px">${t}</p>`;sound("wrong");
   show(`<h2>The House has lost confidence in you</h2><p>The vote was close, until it was counted. There's an election, and it's today.</p>
    ${line(`With no campaign, you win half the seats you usually would. You also lose ${Math.round(CONF.hit*100)}% of the seats you hold. On current numbers you ${g?`${g<0?"lose":"gain"} <b>${seatsOf(Math.abs(g))}</b>`:"<b>hold what you have</b>"}. ${memoLine(true)}`)}${dealTable(g,true)}
-   ${go.length?line(`Losing their seat too: your ${go.map(wt).join(" and your ")}.`):""}${willHang(g)?line("<b>Expect a hung Parliament.</b> You'd be short of 61 seats, so you would start in caretaker mode and negotiate with a partner."):""}${S.ch?line("Your challenge ends unfinished."):""}
+   ${go.length?line(`Losing their seat too: your ${go.map(wt).join(" and your ")}.`):""}${p.hung?line("<b>Expect a hung Parliament.</b> You'd be short of 61 seats, so you would start in caretaker mode and negotiate with a partner."):""}${S.ch?line("Your challenge ends unfinished."):""}
    ${line(`The House can't do this again before term ${S.terms+1+CONF.spare}.`)}
    <button class="opt" data-x="go"><b>Go to the polls</b>Smile. There are cameras.</button>`,()=>runElection(true),true,{sure:true}); // it arrives by itself, perhaps while Enter is held on a floor
 }
@@ -3019,15 +3112,15 @@ function keepStorage(){
   navigator.storage.persisted().then(ok=>{if(ok)return;try{localStorage.setItem(ASKED,n+1)}catch{}return navigator.storage.persist()}).catch(()=>{});
 }
 function runElection(snap=false){
+  if(!snap&&fallDue()){fall(true);return} // a fall that's due is the only election there is, and it happens once
   if(snap&&!fallDue())return;
-  const g=snap?snapGain():seatGain(),before=S.seats;if(g<1&&!snap)return;const why=madeBy(snap),lost=snap?Math.floor(seatGain(true)*CONF.half)-g:0;
+  const p=electionPlan(snap),g=p.g,before=S.seats;if(g<1&&!snap)return;const why=madeBy(snap),lost=snap?Math.floor(seatGain(true)*CONF.half)-g:0;
   if(!snap&&promise()?.kept(S))S.kept++;
-  const hung=willHang(g),how=snap?"fell":hung?"hung":!oppOn()?"election":lead()>=60?"landslide":lead()<0?"behind":"election";if(!snap&&oppOn()){if(lead()>=60)S.slides++;if(lead()<0)S.upsets++}
-  const exp={...S.exp};S.cab.forEach(id=>exp[id]=Math.min(5,(exp[id]||0)+1));
-  if(!snap&&S.ch&&g>=dareNeeds()){if(!S.chDone.includes(S.ch))S.chDone=[...S.chDone,S.ch];toast(`Challenge complete: ${CHALLENGES.find(c=>c.id===S.ch).n}. Everything is 10% faster for good.`)}
+  const hung=p.hung,how=snap?"fell":hung?"hung":!oppOn()?"election":lead()>=60?"landslide":lead()<0?"behind":"election";if(!snap&&oppOn()){if(lead()>=60)S.slides++;if(lead()<0)S.upsets++}
+  if(p.dare?.done){if(!S.chDone.includes(S.ch))S.chDone=[...S.chDone,S.ch];toast(`Challenge complete: ${CHALLENGES.find(c=>c.id===S.ch).n}. Everything is 10% faster for good.`)}
   S.ch=S.nextCh;S.nextCh=null;taleBack();
-  Object.assign(S,newTerm(),headStart(before+g),{apv:55,seats:before+g,terms:S.terms+1,pending:!hung,exp,conf:snap?CONF.after:Math.min(CONF.max,S.conf+1),...snap?{fell:S.fell+1,fellT:S.terms+1}:{}});opinion(0);
-  S.cab=S.cab.slice(0,slots()); // some ministers have lost their seats too
+  Object.assign(S,newTerm(),headStart(before+g),{apv:55,seats:before+g,terms:S.terms+1,pending:!hung,exp:p.exp,conf:p.conf,...snap?{fell:S.fell+1,fellT:S.terms+1}:{}});opinion(0);
+  S.cab=p.cab; // some ministers have lost their seats too
   if(hung){S.talks={t:0};S.brief="talks"}
   setGoals();
   lights();tray();save();keepStorage();paint();night(g,before,()=>{if(hung)hangs(g);else coalition(before);flash(how)},lost,why);
@@ -3088,7 +3181,7 @@ document.addEventListener("touchmove",e=>{
 },{passive:false});
 $("dlg").addEventListener("cancel",e=>{if(must)e.preventDefault()});
 addEventListener("keydown",e=>{if(must&&e.key==="Escape"&&$("dlg").open)e.preventDefault()},true); // browsers let a page refuse to close a box only once, then shut it anyway. Stopping the key means it never shuts, so it can't flicker
-$("dlg").addEventListener("close",()=>{if(!$("dlg").open)hush();keepStill();if(round){clearTimeout(round.timer);if(!round.deb&&round.n<3)walkOut();round=null}{const f=afterBox;afterBox=null;if(f&&!$("dlg").open){f();if($("dlg").open)return}}/* an answer from the briefing's box. If it opened a box of its own, the rest waits for that one to shut */carryOn();if(fromTray&&!$("dlg").open){fromTray=false;const on=document.activeElement;if(byKeys&&(on===document.body||$("dlg").contains(on)))landTray()}});
+$("dlg").addEventListener("close",()=>{if(!$("dlg").open)hush();keepStill();{const f=afterBox;afterBox=null;if(f&&!$("dlg").open){f();if($("dlg").open)return}}/* an answer from the briefing's box. If it opened a box of its own, the rest waits for that one to shut */carryOn();if(fromTray&&!$("dlg").open){fromTray=false;const on=document.activeElement;if(byKeys&&(on===document.body||$("dlg").contains(on)))landTray()}});
 const toasts=[],TOAST_MAX=6;let toasting=false;
 function toast(t){if(S.tut>0&&!/saves/.test(t))return; // the tour card has the floor
   if(!toasts.includes(t)){toasts.push(t);if(toasts.length>TOAST_MAX)toasts.shift()} // messages queue instead of replacing each other. Only a few wait, newest kept, so what's on screen is never long out of date
@@ -3813,7 +3906,7 @@ function placeCoach(el,dim){
 /* ============ time ============ */
 function step(dt){
   const cut=k=>{const u=Math.min(S[k],dt)/dt;S[k]=Math.max(0,S[k]-dt);return u};
-  const boost=(1+2*cut("urg"))*(1+6*cut("fever"))*(1+(ANN.planX-1)*cut("plan"));
+  const had=S.plan,boost=(1+2*cut("urg"))*(1+6*cut("fever"))*(1+(ANN.planX-1)*cut("plan"));annSpend(had-S.plan); // whose strategy seconds those were, for taking one back
   earn(baseFps()*boost*dt);cut("urgCd");if(shown("desk"))refill(dt);annTick(dt);
   const F=fx();
   if(shown("apv"))S.apv+=(F.base-S.apv)*(1-Math.exp(-.002*F.decay*dt));opinion(F.rise*dt); // even at 0, this keeps approval inside its limits
@@ -3872,7 +3965,7 @@ function away(sec){ // reduced speed and limited hours, both improvable
   S.nextNews=Math.max(S.nextNews,40);
   regionsTick(sec);termTick(sec);
   const F=fx(),t=Math.min(sec,F.cap*3600),g=baseFps()*t*F.away;
-  S.wait+=t*F.away;S.urg=S.fever=S.plan=0;S.urgCd=Math.max(0,S.urgCd-sec);S.sulk=S.turn=null;if(S.brief==="sulk"){S.brief=null;laterBrief()}if(shown("desk"))refill(sec);
+  S.wait+=t*F.away;S.urg=S.fever=S.plan=0;S.urgCd=Math.max(0,S.urgCd-sec);S.sulk=S.turn=null;S.turns=[];if(S.brief==="sulk"){S.brief=null;laterBrief()}if(shown("desk"))refill(sec);
   if(g<1)return;earn(g);back={g:g+(back?.g||0),at:F.away};
   if(!S.pending&&!S.picks)backNote();
 }
@@ -4304,7 +4397,7 @@ function useSave(game,said="Copy opened.",why,lone){
   game.miles=MILES.map(s=>s.id).filter(id=>game.miles.includes(id)||S.miles.includes(id)); // so nothing is counted twice
   const how=bringIn(game,why,lone);if(!how)return;
   booted=false;looks();tourAt=tip=back=null;replay=false;last=Date.now();toasts.length=0;lights();tray();setBulk(1);toast(how==="kept"?said:said.replace(/\.$/,BLOCKED));
-  carryOn();
+  carryOn();resumeRound(); // the game brought in may have been in the middle of question time
 }
 $("imp").onclick=$("coBring").onclick=()=>$("file").click();
 $("file").onchange=async e=>{
@@ -4338,6 +4431,7 @@ lights();tray();setBulk(1);setTab(phone?"home":"hire");news();
 if(gone>60)away(gone);
 if(damaged)tellDamaged();
 if(!$("dlg").open)carryOn(); // if it is, closing it does this
+resumeRound(); // question time or the debate, if the page shut in the middle of one. It waits for any box above
 $("verS").textContent=`Version ${VERSION}${BETA?" Beta":""}`;if(newcomer&&!BETA){try{localStorage.setItem(SEEN,CHANGES[0].v)}catch{}}else newsOnce(); // nothing is news to a new player, unless they've come to try the beta
 reportOpen();
 $("newB").onclick=()=>whatsNew();$("infoB").onclick=()=>about();
