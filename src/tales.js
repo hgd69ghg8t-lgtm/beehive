@@ -4,7 +4,7 @@
 // quiet: the headline if nobody notices. bang: the headline when it blows up. hit: the headline when a warning was real. act: clauses written before it can start
 // from: first term. share: chance that a free slot starts one. most: how many can wait at once. term: new ones a term. wait, dig, mend: seconds before one comes back,
 // comes back after digging in, comes back either way in the last part, and needs cleaning up. caught: chance a shortcut is noticed. blow: chance digging in blows up. staff, soft: what each person on B1 takes off opening the bunker, and the most they can
-const TALE={from:2,share:.5,most:3,term:1,wait:[480,1380],dig:[300,900],soon:[120,360],mend:[100,300],caught:.65,blow:.75,staff:.02,soft:.8};
+const TALE={from:2,share:.5,most:3,term:1,wait:[480,1380],dig:[300,900],soon:[120,360],mend:[100,300],caught:.65,blow:.75,staff:.02,soft:.8,then:20};
 // a = approval, v = marks voters remember, c = confidence, m = the region's mood. A story's own `pay` changes these for that story alone
 const PAY={
  straight:{a:-5,note:"comes good later"},short:{a:6,v:1,note:"may return"},

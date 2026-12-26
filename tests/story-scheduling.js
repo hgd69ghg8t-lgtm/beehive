@@ -158,4 +158,11 @@ r=await ev(()=>{load(4,{conf:1,begun:1,past:{[LASTID]:'blow'},lostTo:'tale:'+LAS
 T('a save that took that ending when it cost 2 opens as it was',J(r.a)===J([1,'blow','tale:'+r.a[2].slice(5)]),r.a);
 T('a save part-way through opens as it was, and is charged 1 when it gets there',J(r.b)===J([3,1,'blow',50])&&J(r.c)===J(['tale','blow',3,-1])&&J(r.after)===J([2,'blow']),r);
 
+// the story takes an opening a favour was waiting for, and a favour is gone when the campaign starts. So after an answer to this story, with a favour due, the next opening comes soon
+r=await ev(()=>{const go=(id,give,o={})=>fixed(.5,()=>{load(4,{begun:1,give,age:400,...o});S.beat={id,b:'good',r:-1,flip:false};S.brief='tale';tray();const due=favourDue();answer(0);const w=S.nextBrief;let at=null;for(let t=0;t<60&&at===null;t+=.5){step(.5);if(S.brief!==null)at=[t+.5,what()]}return {due,w,at}});
+  return {own:go(LASTID,null),noFav:go(LASTID,{who:'farm',i:0,how:'gave'}),other:go(OTHER,null),earlier:go(PREV,null,{laws:LAWS.slice(0,3)}),then:TALE.then,gap:GAP.brief}});
+T('after an answer to the last part\'s story, a favour that is due is asked within '+r.then+' seconds',r.own.due&&r.own.w<=r.then&&r.own.at&&r.own.at[1]==='favour'&&r.own.at[0]<=r.then+1,r.own);
+T('with no favour due, the next briefing comes at the ordinary pace',!r.noFav.due&&r.noFav.w>r.then&&r.noFav.at===null,r.noFav);
+T('and an answer to any other story hurries nothing, favour or not',r.other.due&&r.other.w>r.then&&r.other.at===null,r.other);
+
 T('no errors',!errs.length,errs);await b.close();console.log(bad?`\n${bad} FAILED`:'\nall passed');process.exit(bad?1:0)})().catch(e=>{console.log('CRASH',e.message.slice(0,800));process.exit(1)});

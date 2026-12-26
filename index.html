@@ -1634,7 +1634,7 @@ function paintRegions(){
 // quiet: the headline if nobody notices. bang: the headline when it blows up. hit: the headline when a warning was real. act: clauses written before it can start
 // from: first term. share: chance that a free slot starts one. most: how many can wait at once. term: new ones a term. wait, dig, mend: seconds before one comes back,
 // comes back after digging in, comes back either way in the last part, and needs cleaning up. caught: chance a shortcut is noticed. blow: chance digging in blows up. staff, soft: what each person on B1 takes off opening the bunker, and the most they can
-const TALE={from:2,share:.5,most:3,term:1,wait:[480,1380],dig:[300,900],soon:[120,360],mend:[100,300],caught:.65,blow:.75,staff:.02,soft:.8};
+const TALE={from:2,share:.5,most:3,term:1,wait:[480,1380],dig:[300,900],soon:[120,360],mend:[100,300],caught:.65,blow:.75,staff:.02,soft:.8,then:20};
 // a = approval, v = marks voters remember, c = confidence, m = the region's mood. A story's own `pay` changes these for that story alone
 const PAY={
  straight:{a:-5,note:"comes good later"},short:{a:6,v:1,note:"may return"},
@@ -2860,8 +2860,10 @@ function answer(k){
   if(S.brief==="bill"&&S.bill.at==="draft"&&k===0){pickBill();return}
   const short=priceOf(brief().o[k][1])-S.forms;if(short>0){toast(`You need ${fmt(Math.ceil(short))} more papers for that.`);return}
   if(typeof S.brief==="string"){
-    const [,o,,act]=brief().o[k],e=gamble(o);if(e.f)earn(secs(e.f));opinion(e.a||0);rival(e.o||0);act(e);
-    if(S.brief==="gaffe")S.gaffe=null;if(S.brief==="ask")laterAsk();S.brief=S.place=null;S.briefs++;S.tb++;laterBrief();tray();paint();if(round)save();return; // going in is kept at once, so loading the page again isn't a way out
+    const [,o,,act]=brief().o[k],e=gamble(o),own=S.brief==="tale"&&taleOwn()?.id===S.beat.id;if(e.f)earn(secs(e.f));opinion(e.a||0);rival(e.o||0);act(e);
+    if(S.brief==="gaffe")S.gaffe=null;if(S.brief==="ask")laterAsk();S.brief=S.place=null;S.briefs++;S.tb++;laterBrief();
+    if(own&&favourDue())S.nextBrief=Math.min(S.nextBrief,TALE.then); // the last part's story took the opening a favour was waiting for, and a favour is gone once the campaign starts. So it gets the next one soon
+    tray();paint();if(round)save();return; // going in is kept at once, so loading the page again isn't a way out
   }
   const [,o,next]=brief().o[k];
   // choices that cost you popularity can come back to bite
