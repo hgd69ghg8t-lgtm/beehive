@@ -1,5 +1,5 @@
 // One briefing gets the desk, and only that one is taken from where it was waiting. Whatever lost its turn is still there, once
-const {chromium,GAME}=require('./play');(async()=>{const b=await chromium.launch(),errs=[];let bad=0;const T=(n,ok,x='')=>{if(!ok)bad++;console.log((ok?'pass ':'FAIL ')+n,ok?'':JSON.stringify(x))};
+const {chromium,GAME,OLD}=require('./play');(async()=>{const b=await chromium.launch(),errs=[];let bad=0;const T=(n,ok,x='')=>{if(!ok)bad++;console.log((ok?'pass ':'FAIL ')+n,ok?'':JSON.stringify(x))};
 const p=await(await b.newContext({viewport:{width:1366,height:768}})).newPage();p.on('pageerror',e=>errs.push(e.message));await p.goto(GAME);
 await p.evaluate(()=>{
   globalThis.load=(o={})=>{$('dlg').open&&$('dlg').close();S=fresh();Object.assign(S,{tut:-1,guide:0,tips:TIPS.map(t=>t.id),hon:HONOURS.map((_,i)=>i),own:DEPTS.map((_,i)=>[60,56,52,48,40,30,20,12,4][i]||0),best:8,terms:6,clue:6,seats:50,partner:'farm',term:4e11,forms:1e30,apv:60,age:400,line:'attack',laws:['pencil','team','kettle','bolt'],card:5,nextBird:1e9,nextNews:1e9,nextBrief:0,nextMove:1e9,nextAsk:1e9,nextGaffe:1e9,goals:[{k:'bird',n:1e9}]},o);toasts.length=0;looks();lights();tray();paint()};
@@ -79,6 +79,9 @@ T('in the walkthrough a waiting bill does not rush the desk',r.a.length===1&&r.a
 // a save taken in the loop opens into the ordinary pace
 r=await ev(()=>fixed(.99,()=>{load({bill:due,give:gave,begun:9,scandal:{i:0,at:1},nextBrief:3});clean(JSON.parse(JSON.stringify(S)));S.nextBrief=140;for(let t=0;t<10;t+=.5)step(.5);return [S.brief,Math.round(S.nextBrief)]}));
 T('a wait already running behind a scandal is left alone',r[0]===null&&r[1]===130,r);
+// a save from 1.7.5, taken with a bill waiting behind a scandal and the desk already hurried: the scandal lands once, as that game had it coming, and then keeps the ordinary pace
+r=await ev(o=>fixed(.99,()=>{$('dlg').open&&$('dlg').close();S=clean(JSON.parse(JSON.stringify(o)));tray();const seen=[];for(let t=0;t<100;t+=.5){step(.5);if(S.brief!==null){seen.push([t,String(S.brief)]);answer(1)}}return {was:[o.scandal.at,o.bill.at,o.bill.w,o.nextBrief<=3],seen,at:S.scandal?.at,bill:S.bill.at,seats:S.seats===o.seats}}),OLD.v53);
+T('a 1.7.5 save caught in the loop opens, and the scandal comes once',r.was.join()==='1,first,0,true'&&r.seen.length===1&&r.seen[0][1]==='scandal'&&r.seen[0][0]<=3&&r.at===2&&r.bill==='first'&&r.seats,r);
 
 // the very first briefing of a new game
 r=await ev(()=>{load({terms:1,guide:1,laws:[],card:1,seats:0,partner:null,works:REGIONS.map(()=>1),follow:null});const e=early();const k=fixed(.01,slot);return {e,t:brief().t,place:S.place}});
