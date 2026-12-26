@@ -166,13 +166,6 @@ T('after an answer to the last part\'s story, a favour that is due is asked with
 T('with no favour due, the next briefing comes at the ordinary pace',!r.noFav.due&&r.noFav.w>r.then&&r.noFav.at===null,r.noFav);
 T('and an answer to any other story hurries nothing, favour or not',r.other.due&&r.other.w>r.then&&r.other.at===null,r.other);
 
-// 20 seconds is "the next briefing", and the Other Leader took it as often as the favour did. So the favour has that one opening ahead of question time, and only that one
-r=await ev(()=>{const go=(id,answered)=>fixed(.5,()=>{load(4,{begun:1,give:null,age:400,nextAsk:0});if(answered){S.beat={id,b:'good',r:-1,flip:false};S.brief='tale';tray();answer(0)}else S.nextBrief=20;const seen=[];let on=false;
-    for(let t=0;t<400&&seen.length<2;t+=.5){step(.5);if(S.brief===null)on=false;else if(!on){on=true;seen.push(what());answer(S.brief==='ask'?1:0)}}return seen});
-  return {own:go(LASTID,true),other:go(OTHER,true),none:go(LASTID,false)}});
-T('after an answer to the last part\'s story, a waiting favour goes ahead of question time, once',r.own[0]==='favour'&&r.own[1]==='ask',r.own);
-T('after any other story, and with no answer at all, question time is first as ever',r.other[0]==='ask'&&r.none[0]==='ask',r);
-
 // the look and the take have to agree: a look that says "story" with nothing behind it leaves the desk holding a story that isn't there
 r=await ev(()=>fixed(0,()=>{const out={};for(const [n,o] of [['talks',{talks:{}}],['a clause being chosen',{picks:1}]]){load(4,o);const look=[deskFirst(),taleFirst()];S.nextBrief=0;step(.1);out[n]={look,brief:S.brief}}return out}));
 T('in coalition talks the look says no story, and none lands',r.talks.look[0]!=='tale'&&!r.talks.look[1]&&r.talks.brief!=='tale',r.talks);

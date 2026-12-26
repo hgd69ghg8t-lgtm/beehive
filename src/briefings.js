@@ -59,7 +59,7 @@ function answer(k){
   if(typeof S.brief==="string"){
     const [,o,,act]=brief().o[k],e=gamble(o),own=S.brief==="tale"&&taleOwn()?.id===S.beat.id;if(e.f)earn(secs(e.f));opinion(e.a||0);rival(e.o||0);act(e);
     if(S.brief==="gaffe")S.gaffe=null;if(S.brief==="ask")laterAsk();S.brief=S.place=null;S.briefs++;S.tb++;laterBrief();
-    if(own&&favourDue()){S.nextBrief=Math.min(S.nextBrief,TALE.then);favFirst=true} // the last part's story took the opening a favour was waiting for, and a favour is gone once the campaign starts. So it gets the next one soon
+    if(own&&favourDue())S.nextBrief=Math.min(S.nextBrief,TALE.then); // the last part's story took the opening a favour was waiting for, and a favour is gone once the campaign starts. So it gets the next one soon
     tray();paint();if(round)save();return; // going in is kept at once, so loading the page again isn't a way out
   }
   const [,o,next]=brief().o[k];
