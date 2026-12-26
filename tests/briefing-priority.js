@@ -54,6 +54,32 @@ for(const [n,o] of [['a minister in trouble',{gaffe:'m'}],['a scandal',{scandal:
   T(n+' takes nothing else off its pile',typeof r.k==='string'&&r.k!=='tale'&&r.tales===1&&!r.beat&&!r.bill&&!r.give&&!r.place,r);
 }
 
+// A bill that's due hurries the desk along only when the next opening is its own. Behind a scandal you ride out it brought the scandal back every 3 seconds, for good
+// ride: a minute of play with a bill waiting at the select committee, answering whatever lands. Each entry is [seconds in, what landed]. It stops when the bill gets the desk
+await ev(()=>{globalThis.due={id:'cones',at:'first',w:0,odds:0};
+  globalThis.ride=(o,pick=()=>1,secs=60)=>fixed(.99,()=>{load({bill:due,give:gave,begun:9,...o});const seen=[];for(let t=0;t<secs;t+=.5){step(.5);if(S.brief===null)continue;seen.push([t,String(S.brief)]);if(S.brief==='bill')break;answer(pick(t))}return seen})});
+const J=JSON.stringify;
+r=await ev(()=>({due:(load({bill:due,give:gave}),billDue()),gap:GAP.brief,a:ride({scandal:{i:0,at:0}}),at:S.scandal?.at,apv:S.apv,b:ride({scandal:{i:0,at:0},laws:['pencil','team','kettle','bolt','calm']}),c:ride({scandal:{i:0,at:0},bill:noBill})}));
+T('a scandal you ride out comes back no sooner because a bill is waiting',r.due&&r.gap>=60&&J(r.a)==='[[0,"scandal"]]'&&r.at===1&&r.apv>50&&J(r.a)===J(r.c),r);
+T('nor under No surprises, where it can never end badly',J(r.b)==='[[0,"scandal"]]',r.b);
+r=await ev(()=>{const a=ride({scandal:{i:0,at:0}},()=>1,400);return {a,gap:GAP.brief,most:GAP.brief+GAP.more}});
+T('it comes back at the ordinary pace, and the bill waits behind it',r.a.length>=3&&r.a.every(x=>x[1]==='scandal')&&r.a.slice(1).every((x,i)=>x[0]-r.a[i][0]>=r.gap&&x[0]-r.a[i][0]<=r.most+1),r);
+r=await ev(()=>ride({scandal:{i:0,at:0}},()=>0));T('once the scandal is over, the bill has the desk within 3 seconds',J(r.map(x=>x[1]))==='["scandal","bill"]'&&r[1][0]<=3.5,r);
+r=await ev(()=>ride({scandal:{i:0,at:0}},t=>t<200?1:0,400));T('however long it was ridden out first',r.length>=3&&r.at(-1)[1]==='bill'&&r.at(-1)[0]-r.at(-2)[0]<=3.5,r);
+// everything else that goes ahead of a bill is gone once it's answered, so the bill is 3 seconds behind it
+for(const [n,o,k] of [['a minister in trouble',{gaffe:'m'},0],['question time',{nextAsk:0},1],['a complaint',{sulk:true},0],['a complaint you deny',{sulk:true},1]]){
+  r=await ev(([o,k])=>{const x={...o};if(o.gaffe)x.cab=[x.gaffe=MINISTERS[0].id];if(o.sulk)x.sulk={w:ANN.sulk,ask:true};return ride(x,()=>k)},[o,k]);
+  T(n+' is answered once, and the bill follows within 3 seconds',r.length===2&&r[1][1]==='bill'&&r[1][0]<=3.5,r);
+}
+r=await ev(()=>ride({}));T('with nothing ahead of it, the bill has the desk at once',J(r)==='[[0,"bill"]]',r);
+r=await ev(()=>ride({bill:{...due,w:20}},()=>0));T('an ordinary briefing does not hold a bill up either',r.length===2&&r[1][1]==='bill'&&r[1][0]>=19&&r[1][0]<=23.5,r);
+// a bill that can't be put in front of you doesn't hurry anything: replaying the walkthrough used to bring a briefing every 3 seconds
+r=await ev(()=>{const a=ride({tut:0}),due=billDue(),w=S.bill.w;S.tut=-1;const seen=[];fixed(.99,()=>{for(let t=0;t<4&&S.brief!=='bill';t+=.5){step(.5);if(S.brief==='bill')seen.push(t)}});return {a,due,w,seen}});
+T('in the walkthrough a waiting bill does not rush the desk',r.a.length===1&&r.a[0][1]!=='bill'&&!r.due&&r.w===0,r);T('and it has the desk within 3 seconds of the walkthrough ending',r.seen.length===1&&r.seen[0]<=3.5,r);
+// a save taken in the loop opens into the ordinary pace
+r=await ev(()=>fixed(.99,()=>{load({bill:due,give:gave,begun:9,scandal:{i:0,at:1},nextBrief:3});clean(JSON.parse(JSON.stringify(S)));S.nextBrief=140;for(let t=0;t<10;t+=.5)step(.5);return [S.brief,Math.round(S.nextBrief)]}));
+T('a wait already running behind a scandal is left alone',r[0]===null&&r[1]===130,r);
+
 // the very first briefing of a new game
 r=await ev(()=>{load({terms:1,guide:1,laws:[],card:1,seats:0,partner:null,works:REGIONS.map(()=>1),follow:null});const e=early();const k=fixed(.01,slot);return {e,t:brief().t,place:S.place}});
 T('the first briefing picks nothing else',r.e&&r.t==='School kids are visiting'&&!r.place,r);

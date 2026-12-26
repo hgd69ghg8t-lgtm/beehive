@@ -263,7 +263,7 @@ function billGoal(){const w=S.goals[0];if(w?.k==="bill"&&!w.done&&billLost())swa
 function checkGoals(){
   if(choosing())return;
   const w=S.goals[0],P=w?.k==="vow"&&promise();
-  if(P&&!w.done&&P.kept(S)===false){swapGoal();toast(`Promise broken. That's ${pcMark(-MARK.vow)} at the next election.`)}
+  if(P&&!w.done&&P.kept(S)===false){swapGoal();remember("promise");toast(`Promise broken. That's ${pcMark(-MARK.vow)} at the next election.`)}
   billGoal();
   S.goals.forEach(g=>{
     if(g.done||GOALS[g.k].now(S,g)<g.n)return;
