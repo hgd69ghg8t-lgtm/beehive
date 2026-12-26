@@ -2,7 +2,8 @@
 const {chromium,GAME,OLD}=require('./play');(async()=>{const b=await chromium.launch(),errs=[];let bad=0;const T=(n,ok,x='')=>{if(!ok)bad++;console.log((ok?'pass ':'FAIL ')+n,ok?'':JSON.stringify(x))};
 const p=await(await b.newContext({viewport:{width:1366,height:768}})).newPage();p.on('pageerror',e=>errs.push(e.message));await p.goto(GAME);
 await p.evaluate(()=>{
-  globalThis.load=(o={})=>{$('dlg').open&&$('dlg').close();S=fresh();Object.assign(S,{tut:-1,guide:0,tips:TIPS.map(t=>t.id),hon:HONOURS.map((_,i)=>i),own:DEPTS.map((_,i)=>[60,56,52,48,40,30,20,12,4][i]||0),best:8,terms:6,clue:6,seats:50,partner:'farm',term:4e11,forms:1e30,apv:60,age:400,line:'attack',laws:['pencil','team','kettle','bolt'],card:5,nextBird:1e9,nextNews:1e9,nextBrief:0,nextMove:1e9,nextAsk:1e9,nextGaffe:1e9,goals:[{k:'bird',n:1e9}]},o);toasts.length=0;looks();lights();tray();paint()};
+  globalThis.load=(o={})=>{$('dlg').open&&$('dlg').close();S=fresh();Object.assign(S,{tut:-1,guide:0,tips:TIPS.map(t=>t.id),hon:HONOURS.map((_,i)=>i),own:DEPTS.map((_,i)=>[60,56,52,48,40,30,20,12,4][i]||0),best:8,terms:6,clue:6,seats:50,partner:'farm',term:4e11,forms:1e30,apv:60,age:400,line:'attack',laws:['pencil','team','kettle','bolt'],card:5,nextBird:1e9,nextNews:1e9,nextBrief:0,nextMove:1e9,nextAsk:1e9,nextGaffe:1e9,goals:[{k:'bird',n:1e9}],past:Object.fromEntries(TALES.filter(T=>T.act===FINISHED-1).map(T=>[T.id,'quiet']))},o);toasts.length=0;looks();lights();tray();paint()};
+  // This is the last part, where everything is switched on. Its own story has been told here, so the order below is everybody else's: story-scheduling.js has where that one goes
   globalThis.cross=()=>{S.sulk={w:ANN.sulk,ask:true}}; // the partner heard it on the radio
   globalThis.reload=()=>clean(JSON.parse(JSON.stringify(S)));
   globalThis.slot=()=>{S.nextBrief=0;step(.1);return S.brief}; // the next opening in the in-tray

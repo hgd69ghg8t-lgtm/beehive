@@ -5,7 +5,7 @@
 // from: first term. share: chance that a free slot starts one. most: how many can wait at once. term: new ones a term. wait, dig, mend: seconds before one comes back,
 // comes back after digging in, comes back either way in the last part, and needs cleaning up. caught: chance a shortcut is noticed. blow: chance digging in blows up. staff, soft: what each person on B1 takes off opening the bunker, and the most they can
 const TALE={from:2,share:.5,most:3,term:1,wait:[480,1380],dig:[300,900],soon:[120,360],mend:[100,300],caught:.65,blow:.75,staff:.02,soft:.8};
-// a = approval, v = marks voters remember, c = confidence, m = the region's mood
+// a = approval, v = marks voters remember, c = confidence, m = the region's mood. A story's own `pay` changes these for that story alone
 const PAY={
  straight:{a:-5,note:"comes good later"},short:{a:6,v:1,note:"may return"},
  credit:{v:2},share:{v:1,c:1},
@@ -101,6 +101,7 @@ const TALES=[
   end:{open:"{R} was ready for the snow. It has kept the jersey on.",own:"The plough was in the shed. {R} has forgiven the shed.",blow:"{R} has four sheds and no plough.",quiet:"It was blossom."}},
  // One for each part after the first, in part order. act is the clauses written when it can start. soon: it comes back in minutes, because there may be only two terms left
 // duo: it's about your partners, so it only begins while you have some. Once begun it runs to its end, whoever is left
+// pay: the last one's worst ending costs 1 confidence, not 2. The last clause needs all 3, and 2 down that late was two elections to win back
  {id:"speech",act:1,n:"The long speech",
   start:{t:"The Backbencher has the floor",p:"It has been six hours. She'd like to know what the bill is about.",straight:"Let her finish",short:"Hold the vote while she talks"},
   good:{t:"She has finished",p:"It took nine days. She thanked you, and now she votes for things.",credit:"Thank her in the House",share:"Give her a committee"},
@@ -125,7 +126,7 @@ const TALES=[
   quiet:"Rival loses folder. Rival's plan unaffected",
   bang:"Folder video released. Government seen reading with its lips",
   end:{good:"The Other Leader tells people you're decent. He changes his mind on Thursdays.",own:"You gave page 9 back. It had been improved by the gravy.",blow:"The folder video is shown to new members on their first day.",quiet:"The folder was full of blank paper. You've told nobody."}},
- {id:"friday",act:4,soon:1,n:"The Mail Clerk's contract",
+ {id:"friday",act:4,soon:1,pay:{sack:{c:-1}},n:"The Mail Clerk's contract",
   start:{t:"The mail contract ends on Friday",p:"It has ended every Friday since 2011. The Mail Clerk would like a word.",straight:"Make him permanent",short:"Give him another week"},
   good:{t:"The Mail Clerk is permanent",p:"He has bought a plant. The mailroom is faster now, and has a plant.",credit:"Cut a ribbon for the plant",share:"Water the plant"},
   caught:{t:"It is Friday again",p:"The Mail Clerk has handed in his lanyard. Nobody else knows where anything goes.",own:"Go down and ask him back",dig:"Sort the mail yourself"},
@@ -142,18 +143,24 @@ const inR=(s,r)=>s.replaceAll("{R}",REGIONS[r]?.n||"the regions"),between=([a,b]
 const taleOn=()=>S.terms>=TALE.from&&S.tut<0;
 // Governing alone, before a partner is chosen, or after they've walked out, there is nobody to want the van
 const allied=(s=S)=>PARTNERS.some(p=>p.id===s.partner)&&!(s.give?.how==="walked"&&s.give.who===s.partner),taleFits=(T,s=S)=>!T.duo||allied(s);
+// The last part's own story can't wait its turn like the others: the game may be two terms from over. taleOwn: that story, while the last part is being played.
+// ownNew: it can begin now. Still one new story a term and the queue's limit, and only its first telling. Both only look
+const taleOwn=()=>{const T=TALES.find(T=>T.act===FINISHED-1);return T&&S.laws.length===T.act?T:null};
+const ownNew=()=>{const T=taleOwn();return !!T&&S.begun<TALE.term&&S.tales.length<TALE.most&&!S.past[T.id]&&S.beat?.id!==T.id&&!S.tales.some(x=>x.id===T.id)&&taleFits(T)};
+// It has something for the desk: a reply that's due, or its beginning. deskFirst() asks this, so it only looks
+const taleFirst=()=>{const T=taleOwn();return !!T&&taleOn()&&!S.talks&&!choosing()&&(S.tales.some(x=>x.id===T.id&&x.w<=0&&(x.b!=="start"||taleFits(T)))||ownNew())};
 function taleNew(){ // a story to start, or nothing. Once every one has been told they come round again, longest ago first
-  if(S.begun>=TALE.term||S.tales.length>=TALE.most||Math.random()>=TALE.share)return null;
+  if(S.begun>=TALE.term||S.tales.length>=TALE.most||!ownNew()&&Math.random()>=TALE.share)return null; // no coin toss for the last part's own story
   const all=TALES.filter(T=>T.act<=S.laws.length&&taleFits(T)),told=Object.keys(S.past),again=all.every(T=>told.includes(T.id));
   let pool=all.filter(T=>(!T.warn||regOn()&&confOn())&&!S.tales.some(x=>x.id===T.id)&&(again||!told.includes(T.id)));
   if(again)pool=pool.sort((a,b)=>told.indexOf(a.id)-told.indexOf(b.id)).slice(0,3);
   const own=pool.find(T=>T.act&&T.act===S.laws.length&&!told.includes(T.id)),T=own||pool[Math.floor(Math.random()*pool.length)];if(!T)return null; // the story that belongs to this part goes first
   S.begun++;return {id:T.id,b:"start",r:T.warn?Math.floor(Math.random()*REGIONS.length):-1};
 }
-function taleNext(fresh=true){ // puts a story on the desk if there's one to tell. One that's due comes first. fresh: a new one may start
-  if(!taleOn()||S.talks||choosing())return false;
+function taleNext(fresh=true,own=false){ // puts a story on the desk if there's one to tell. One that's due comes first. fresh: a new one may start. own: only the last part's own story, which has said it has something
+  if(!taleOn()||S.talks||choosing()||own&&!taleFirst())return false;
   if(S.tales.some(x=>x.b==="start"&&!taleFits(taleOf(x.id))))S.tales=S.tales.filter(x=>x.b!=="start"||taleFits(taleOf(x.id))); // an election sent it back before it began, and now there's nobody in it
-  const due=S.tales.find(x=>x.w<=0),x=due||fresh&&taleNew();if(!x)return false;
+  const mine=own&&taleOwn().id,due=S.tales.find(x=>x.w<=0&&(!own||x.id===mine)),x=due||fresh&&(!own||ownNew())&&taleNew();if(!x)return false;
   if(due)S.tales=S.tales.filter(y=>y!==due);
   S.beat={id:x.id,b:x.b,r:x.r,flip:Math.random()<.5};
   if(x.b==="blow"){sound("wrong");strip(inR(taleOf(x.id).bang,x.r)+".")}
@@ -167,7 +174,7 @@ function talePay(k){ // what a button really does today
     const x={...e};if(x.m)x.place="mood";
     if(x.c){const least=spared()?1:0;x.c=x.c>0?Math.min(x.c,CONF.max-S.conf):confOn()?-Math.min(-x.c,Math.max(0,S.conf-least)):0} // only what can be won or lost
     return x;
-  },x=real(PAY[k]),h=k==="open"?bunkerHelp():0;
+  },x=real({...PAY[k],...taleOf(S.beat.id).pay?.[k]}),h=k==="open"?bunkerHelp():0;
   if(h){x.a=Math.round(x.a*(1-h));x.m=Math.round(x.m*(1-h));x.note=`staff soften it ${Math.round(h*100)}%`}
   return x;
 }

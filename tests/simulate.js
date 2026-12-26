@@ -64,9 +64,9 @@ function simulate(o){
     if(state==='unopened'){story.chances++;if(c.reached)story.reached++;if(!mine)c.reached&&c.why?bump(story.refused,c.why):bump(story.lostTo,kind(k))}
     if(state==='due'&&!mine)bump(story.dueLostTo,kind(k));
     return k}}
-  {const was=taleNext;taleNext=(fresh=true)=>{
+  {const was=taleNext;taleNext=(fresh=true,own=false)=>{
     const why=!cur||!fresh?null:!taleOn()||S.talks?'off':S.tales.some(x=>x.w<=0)?null:S.begun>=TALE.term?'one a term':S.tales.length>=TALE.most?'queue full':'chance';
-    const r=was(fresh);if(cur&&fresh){cur.reached=true;cur.why=r?null:why||'chance'}return r}}
+    const r=was(fresh,own);if(cur&&fresh){cur.reached=true;cur.why=r?null:why||'chance'}return r}}
   {const was=taleMove;taleMove=(k,e)=>{const {id,b}=S.beat,i=TALES.findIndex(T=>T.id===id);X.replies[i]++;if(i===LI)story.answers.push([b,k,min()]);
     const r=was(k,e);if(i===LI&&S.past[id]&&story.endAt===null){story.outcome=S.past[id];story.endAt=min()}return r}}
   {const was=taleBack;taleBack=()=>{if(S.brief==='tale'&&S.beat){X.sentBack++;if(S.beat.id===LAST.id)story.sentBack++}return was()}}
