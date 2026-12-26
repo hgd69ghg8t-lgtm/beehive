@@ -50,12 +50,14 @@ h1,h2,h3,p{margin:0}
 .hive:focus-visible{outline-offset:-6px}.news:focus-visible,.pane:focus-visible{outline-offset:-3px}.news:not(.breaking):focus-visible,.tray:not(.empty) :focus-visible,.sw [aria-pressed=true]:focus-visible{outline-color:var(--copper)}
 .hive svg{will-change:transform;width:100%;height:100%;display:block;overflow:visible;pointer-events:none}
 .hive .bld{transform-origin:200px 385px;transition:transform .12s}
+/* With a mouse, only the building stamps. The button is as wide as the sky, so its picture takes the clicks instead: #hit is the building's outline and #hitF the flag's (drawHive() in view.js). A thumb keeps the whole of it */
+@media (hover:hover){.hive{pointer-events:none}#hit,#hitF{pointer-events:all}.welcome :is(#hit,#hitF){pointer-events:none}}
 .hive.hit .bld{transform:scale(1.025,.965);transition-duration:.03s}
 .win{fill:#2C4A55}
 .win.on{fill:var(--kowhai)}
 .win.lone{fill:#FFD152}
 .lamp{fill:#FFF3C9}
-#sock{transform-origin:201px 6px;transition:transform 1.2s}
+#sock,#hitF{transform-origin:201px 6px;transition:transform 1.2s}
 .sheet{position:absolute;z-index:4;pointer-events:none;background:var(--paper);color:var(--ink);font-weight:800;font-size:15px;
   padding:8px 9px 5px;border-radius:2px;border-top:4px solid var(--copper);animation:fly .95s ease-out forwards;white-space:nowrap}
 .sheet.p1{font-size:21px;padding:12px 14px 8px;border-top-width:6px;animation-duration:2.4s;animation-timing-function:cubic-bezier(.3,.1,.6,1)}
@@ -1497,7 +1499,7 @@ const VISITS={key:"A-EU-6433739578",site:"hgd69ghg8t-lgtm.github.io"};
 // A new major or minor release replaces everything in this list. A fix goes on top. CHANGELOG.md keeps the older ones
 // It's a summary: five lines at most for a release. When more than that changed, group them and keep the jokes. CHANGELOG.md has every line
 const CHANGES=[
- {v:55,ver:"1.8.0",n:"Worth the Walk",better:["Floors gets a yellow dot like the other tabs, when hiring is worth the walk: a floor to open, or a fifth more papers a second. You can always afford a temp, so a temp alone doesn't count."],fix:["With a bill waiting, a scandal you rode out was back on your desk three seconds later, and three seconds after that. It now comes round at the usual pace, like any other story the press gallery won't drop.","On an iPhone, every box opened with a ring round its first choice, as if you'd already made up your mind. The ring now waits for a keyboard, which is more patience than the press gallery has.","On the shortest phones held sideways, with the largest text, a briefing's answers hid behind Decide later. They now stay in view while the words scroll behind them, which is how briefings usually go.","The Other Lot wrote a line about the promise you broke and never got to use it. Break one now and they will. Empty chairs, meanwhile, admits its ministers can still visit regions."]}
+ {v:55,ver:"1.8.0",n:"Worth the Walk",better:["Floors gets a yellow dot like the other tabs, when hiring is worth the walk: a floor to open, or a fifth more papers a second. You can always afford a temp, so a temp alone doesn't count.","On a computer, only the Beehive itself takes a click, and the line above it stops at papers a second. The sky was never hired, and the flying paper already says what a stamp is worth."],fix:["With a bill waiting, a scandal you rode out was back on your desk three seconds later, and three seconds after that. It now comes round at the usual pace, like any other story the press gallery won't drop.","On an iPhone, every box opened with a ring round its first choice, as if you'd already made up your mind. The ring now waits for a keyboard. And on the shortest phones held sideways, a briefing's answers no longer hide behind Decide later: they stay in view while the words scroll behind them, which is how briefings usually go.","The Other Lot wrote a line about the promise you broke and never got to use it. Break one now and they will. Empty chairs, meanwhile, admits its ministers can still visit regions."]}
 ];
 
 /* ============ the regions ============ */
@@ -3305,7 +3307,12 @@ function drawHive(){
     for(let w=0;w<16;w++)s+=`<path class="win" data-f="${10+i}" data-w="${w}" d="M${30+w*21.500} ${y+4}h16v9h-16Z"/>`;
     s+="</g>";
   }
-  s+="</g>";
+  // With a mouse, only the building takes a click (style.css), and this is its outline: the same rings, with the steps between them filled in, so no gap between two columns is a miss. It starts with the forecourt, the terrace, the flagpole and the lamp that stands clear of the hall. The flag has its own, which droops with it (paint()).
+  // They stay outside .bld: the legacy picture would paint them, and a stamp squashes the building, which would duck out from under the next click. ground() adds the basements dug so far
+  const nine={y:103,a:124,s:25};
+  hull="M-20 379H420V392H-20ZM-18 371Q200 366 418 371L404 380Q200 384 -4 380ZM197 3h6v40h-6ZM381 301h22v9h-22ZM390 305h4v84h-4Z"+band({y:372,a:190,s:3},ring(0,0,LIP))+[0,1,2,3,4,5].map(i=>band(ring(i,0,LIP),ring(i,deep(i),LIP))+(i<5?band(ring(i,0,LIP),ring(i+1,0,LIP)):"")).join("")
+    +band(shift(nine,19),nine)+band(nine,{y:98,a:138,s:25})+band({y:99.6,a:138,s:25},{y:56,a:137,s:18})+band(lidLo,shift(lidHi,-1.8));
+  s+=`</g><path id="hit" d="${hull}" fill="none"/><path id="hitF" d="M201 5h42v22h-42Z" fill="none"/>`;
   $("hiveSvg").innerHTML=s;
   let h="";const R=["#B9563F","#E3DCCB","#7FA3A1","#D8A93A","#C9C3B4"];
   for(let i=0;i<34;i++){const x=(i*97)%790,y=160+((i*53)%60);h+=`<path d="M${x} ${y}v-7l6-5 6 5v7Z" fill="${R[i%5]}" opacity=".75"/>`}
@@ -3317,7 +3324,7 @@ function lights(){ // only touch floors whose number of lit windows has changed
   S.own.forEach((n,f)=>{const lit=Math.ceil(16*Math.min(1,n/50));if(litNow[f]===lit)return;litNow[f]=lit;for(const [w,k] of wins[f])cls(w,"on",k<lit)});
   let n=0;for(let i=0;i<4;i++)if(S.own[10+i]>0)n=i+1;if(n!==dug)ground();
 }
-let dug=-1;
+let dug=-1,hull="";
 // On a phone held upright, the in-tray stands on the two buttons, over the foot of the Beehive. Is there room for a whole briefing there, with enough of the building left to stamp?
 // If not it's slim: one line, which opens the briefing in a box (openBrief). Under the buttons, where it used to go, its answers were below the edge of a small phone
 // Sideways, the in-tray is under the two buttons, in the page beside the Beehive. A briefing too long for what's left there takes the place of the two buttons until it's answered (.over).
@@ -3343,7 +3350,7 @@ function popTray(){
 function ground(){ // show dug-out basements, then line the lawn and hills up with the foot of the building
   popTray();if(slim!==drawnSlim||side&&sideRoom()!==drawnFor)drawTray(); // the text size or the window has changed what there's room for
   let n=0;for(let i=0;i<4;i++)if(S.own[10+i]>0)n=i+1;
-  if(n!==dug){dug=n;for(let i=0;i<4;i++)$("b"+i).style.display=i<n?"":"none";$("hiveSvg").setAttribute("viewBox",`-22 0 444 ${392+n*21}`)}
+  if(n!==dug){dug=n;for(let i=0;i<4;i++)$("b"+i).style.display=i<n?"":"none";$("hiveSvg").setAttribute("viewBox",`-22 0 444 ${392+n*21}`);$("hit").setAttribute("d",hull+(n?`M20 392H380V${392+n*21}H20Z`:""))}
   const sc=$("scene").getBoundingClientRect();if(!sc.height)return;const y=sc.bottom-$("base").getBoundingClientRect().bottom;
   document.querySelector(".lawn").style.height=y+28+"px";document.querySelector(".hills").style.bottom=y+10+"px";
 }
@@ -3516,7 +3523,7 @@ function paint(){
   const fps=speed(),x=boostX();
   const have=fmt(S.forms),papers=papersOf(have);txt($("count"),have);txt($("countL"),papers+" to spend");txt($("bal"),`${have} ${papers}`);
   // approval drifts all the time, so this line waits for a second to pass or a change worth seeing
-  const now=fps*x,per=clickVal();if(frame%10===1||!S.all||rateWas===null||Math.abs(now-rateWas)>rateWas*.005||Math.abs(per-perWas)>perWas*.005){rateWas=now;perWas=per;txt($("rate"),!S.all?(TOUCH?"Tap":"Click")+" the Beehive to stamp your first paper.":`${rateFmt(now)} per second. ${rateFmt(per)} per stamp.`)}
+  const now=fps*x,per=S.paper?0:clickVal();if(frame%10===1||!S.all||rateWas===null||Math.abs(now-rateWas)>rateWas*.005||Math.abs(per-perWas)>perWas*.005){rateWas=now;perWas=per;txt($("rate"),!S.all?(TOUCH?"Tap":"Click")+" the Beehive to stamp your first paper.":`${rateFmt(now)} per second.${per?` ${rateFmt(per)} per stamp.`:""}`)} // the flying paper says what a stamp is worth. With that switched off, this line still does
   const bs=[];if(S.fever>0)bs.push(`Kererū fever ×7, ${Math.ceil(S.fever)}s`);if(S.urg>0)bs.push(`Urgency ×3, ${Math.ceil(S.urg)}s`);
   if(S.plan>0)bs.push(`New strategy ×1.5, ${Math.ceil(S.plan)}s`);
   hid($("aim"),$("t-elect").hidden||S.terms<2&&!S.seats); // a count of seats means nothing before you've had an election
@@ -3529,7 +3536,7 @@ function paint(){
   hid($("campN"),!phone||S.camp===null||S.tut>=0||!!S.talks);if(!$("campN").hidden)txt($("campN"),S.camp>0?`Campaign: polls open in ${clock(S.camp)}`:"It's polling day. Go when you're ready");
   hid($("boost"),!bs.length);txt($("boost"),bs.join(" and "));
   txt($("apv"),Math.round(S.apv)+"%");txt($("apvx"),`Processing at ${Math.round(apvX()*100)}%`);css($("apvbar"),"transform",`scaleX(${(S.apv/100).toFixed(2)})`);
-  css($("sock"),"transform",`rotate(${Math.round((65-S.apv)*(S.apv>65?.17:1.1))}deg)`); // level at 65%. Above that it only lifts a little: no flag flies uphill
+  for(const k of ["sock","hitF"])css($(k),"transform",`rotate(${Math.round((65-S.apv)*(S.apv>65?.17:1.1))}deg)`); // level at 65%. Above that it only lifts a little: no flag flies uphill. hitF: where a click on it counts
   const F=fx();
   const off=(e,no)=>{cls(e,"off",no);if(e.getAttribute("aria-disabled")!==String(!!no))e.setAttribute("aria-disabled",!!no)};
   cls($("announce"),"off",S.annN<1);txt($("announceT"),annReady());if(annOpen)paintAnn();

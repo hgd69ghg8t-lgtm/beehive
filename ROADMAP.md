@@ -207,6 +207,10 @@ The browser holds five more things beside the save, each named after it: `-last`
 
 **Papers a second.** `baseFps()` is the floors alone, and prices and rewards are worked out from it. `speed()` adds the Minister for Automatic Doors, and is only for showing.
 
+**Where a click stamps.** `tests/stamping.js` covers this. The stamp button is as wide as the sky. With a mouse it takes no clicks itself: they go to `#hit`, the building's outline, and `#hitF`, the flag's, which `drawHive()` in `src/view.js` draws from the same rings as the building. So a click on the sky does nothing, and a change to the drawing needs the outline changed with it. A thumb still gets the whole button, and so does the keyboard. The outlines stay outside `.bld`, because a stamp squashes the building and the legacy picture paints everything in it. A test that stamps should press the building, not the corner of the button.
+
+**The line above the Beehive** gives papers a second. What a stamp is worth is on the flying paper, so the line only says it when Flying paper is switched off.
+
 **Switches in Settings** need an entry in `SWITCHES` in `src/view.js` and a button in `src/page.html`.
 
 **Source.** Edit `src/`, run `node build.js`, then `node tests/run.js`. For other browsers, `python3 tests/browsers.py firefox` or `webkit`. The tests need Playwright and Selenium.

@@ -34,9 +34,9 @@ Nothing to download, and it saves as you go. There's a paper on your desk. There
 **Version 1.8.0: Worth the Walk**
 
 - Floors gets a yellow dot like the other tabs, when hiring is worth the walk: a floor to open, or a fifth more papers a second.
+- On a computer, only the Beehive itself takes a click, and the line above it stops at papers a second.
 - With a bill waiting, a scandal you rode out was back on your desk three seconds later. It now comes round at the usual pace.
-- On an iPhone, every box opened with a ring round its first choice. The ring now waits for a keyboard.
-- On the shortest phones held sideways, a briefing's answers stay in view while the words scroll behind them.
+- On an iPhone, the ring round a box's first choice now waits for a keyboard. On the shortest phones held sideways, a briefing's answers stay in view while the words scroll behind them.
 - The Other Lot finally get to use their line about the promise you broke. Empty chairs admits its ministers can still visit regions.
 
 Earlier releases are in the [change log](CHANGELOG.md).
