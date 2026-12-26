@@ -504,6 +504,14 @@ dialog .opt.off:not(.topic){opacity:.78;cursor:not-allowed}
 .side dialog.brief{--w:max(58%,min(100%,600px));--foot:calc(10px + env(safe-area-inset-bottom));width:var(--w);border-top-width:6px;padding-top:8px;padding-bottom:var(--foot);padding-left:max(20px,calc(env(safe-area-inset-left) + var(--w) - 100% + 6px))}
 .side dialog.brief h2{margin-bottom:4px}.side dialog.brief p{margin-bottom:0;line-height:1.3}.side dialog.brief .pair{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
 .side dialog.brief .opt{margin-top:0;padding:8px 12px 6px}.side dialog.brief .later{margin-top:8px}
+/* On the shortest phones at the largest text, the box can't always hold all of a briefing either. Then only its words scroll, behind its answers, as a long briefing's do in the page: the answers stay on the screen, on top of Decide later.
+   Where even that leaves no room for the heading and a line of its words, all of it scrolls (.whole, from fitBox() in view.js), and Decide later goes to the end of it, which leaves its room to the answers.
+   Either way a shadow says there is more underneath, until there isn't (.fold): along the top of the answers, or along the foot of the box. 44px is Decide later, 8px the gap above it */
+.side dialog.brief:not(.whole) .pair{position:sticky;z-index:1;bottom:calc(44px/var(--zoom,1) + 8px);background:var(--paper);box-shadow:0 -6px var(--paper)}
+.side dialog.brief.fold:not(.whole) .pair::before,.side dialog.brief.fold.whole::after{content:"";display:block;height:10px;background:linear-gradient(transparent,rgba(9,32,30,.3));pointer-events:none}
+.side dialog.brief.fold:not(.whole) .pair::before{position:absolute;left:0;right:0;bottom:calc(100% + 6px)}
+.side dialog.brief.fold.whole::after{position:sticky;z-index:2;bottom:calc(0px - var(--foot));margin:-10px -20px 0}
+.side dialog.brief.whole .later{position:static}.side dialog.brief.whole .later::before,.side dialog.brief.whole .later::after{content:none}
 .anew :is(.mh,.news,.desk,.nx,.campn,.tabs,.subs,.pane){display:none!important} /* for a moment that is never drawn: see remeasure() */
 /* the other tabs */
 .ph .pane{overflow:auto;overscroll-behavior:contain;padding:12px 14px 20px}.ph .subs{margin:10px 14px;flex:none}.ph .subs button{min-height:44px;padding:9px 4px 6px}.ph .subs:not([hidden])~.pane{padding-top:12px;border-top:1px solid #34705D}
@@ -1246,7 +1254,7 @@ const CHALLENGES=[
  {id:"hands",n:"Hands off",d:"You can't stamp papers yourself."},
  {id:"grump",n:"Deeply unpopular",d:"Approval can't go above 40%."},
  {id:"rise",n:"Pay rise",d:"Hiring costs twice as much.",fx:{cost:2}},
- {id:"chairs",n:"Empty chairs",d:"Your ministers do nothing."},
+ {id:"chairs",n:"Empty chairs",d:"Your ministers do nothing in the building. They can still visit regions."},
  {id:"quo",n:"Status quo",d:"You can't pass any reforms."}
 ];
 // Headlines for the legacy page, best match first
@@ -1490,13 +1498,7 @@ const VISITS={key:"A-EU-6433739578",site:"hgd69ghg8t-lgtm.github.io"};
 // A new major or minor release replaces everything in this list. A fix goes on top. CHANGELOG.md keeps the older ones
 // It's a summary: five lines at most for a release. When more than that changed, group them and keep the jokes. CHANGELOG.md has every line
 const CHANGES=[
- {v:54,ver:"1.7.6",better:["Floors gets a yellow dot like the other tabs, when hiring is worth the walk: a floor to open, or a fifth more papers a second. You can always afford a temp, so a temp alone doesn't count."],fix:["On an iPhone, every box opened with a ring round its first choice, as if you'd already made up your mind. The ring now waits for a keyboard, which is more patience than the press gallery has.","With no announcements left, the box opens on Back to the game, not on a choice you can't make."]},
- {v:53,ver:"1.7.5",fix:["The election box could quote a result the voters had since withdrawn. It now checks again when you press it, and says so if the numbers moved. A snap election no longer counts ministers who are about to lose their seats.","Reloading the page in the middle of question time used to get you out of it. The Speaker has noticed. You come back to the same questions, the same score and the same clock.","A retracted announcement took back every strategy second you had, whoever earned them, and could cost more than 20 points of approval. It now takes back only what it gave.","A coalition partner who already had everything could ask for one of them again and bill you twice. They now ask for each demand once, like anyone with manners.","Campaign stops kept coming round only if you had five or more stories to hear. Now they come round however few there are."]},
- {v:52,ver:"1.7.4",fix:["If the Other Leader changed their line while you were choosing an announcement, the one marked as best could pay half. The box now keeps up, and if the advice changes under your thumb it asks again before spending anything.","A radio complaint could push a story, a bill or a partner's request off your desk for good. Now everything waits its turn, like a proper order paper.","Choosing a clause, replaying the walkthrough or starting a campaign could leave you a goal from the wrong part, or one nobody could meet. Goals now belong to the part you're in.","A region could be content on the map and grumpy when you asked it. It has been made to pick one. Mood numbers now round down, so 39.7 is 39 and still grumpy."]},
- {v:51,ver:"1.7.3",fix:["If the browser refused a save just as you brought back your last game, a government could vanish. Now both are written down before either moves, like a proper handover.","The game only says a game is kept, opened or back once the browser confirms it. Otherwise it says the browser is blocking saves, which is more candour than most press releases manage.","A damaged save is no longer written over unless there's a spare copy of it, in the browser or in a file you've saved."]},
- {v:50,ver:"1.7.2",fix:["Sideways on the smallest phones, at the larger text sizes, some briefings still made you scroll for the answers. They get the Open button too, and the answers arrive side by side, like a joint press conference.","Boxes with Decide later, like choosing a bill, have their full-size headings back. The briefing box had lent them its smaller one without asking."]},
- {v:49,ver:"1.7.1",better:["Announcements you can make are green, and the ones you can't are grey. Telling them apart no longer takes a select committee."],fix:["With no announcements left, the choices stay grey when you press them. They used to light up as if something had been said. Nothing had, which was at least realistic.","On small phones, a briefing's answers sat below the edge of the screen. Now it has an Open button, and the answers come to you.","Sideways on a small phone, long headlines lost their first and last lines. They now turn over a few lines at a time. The press gallery asked to be quoted in full.","Sideways, a long briefing stands in front of Announce and Urgency until you've dealt with it, answers in reach. Briefings were always going to come first."]},
- {v:48,ver:"1.7.0",n:"Back from the Bach",add:["Come back from the bach to a list of what's ready, instead of one very large number.","On a computer, the browser tab now says when a briefing, question time or the polls are waiting. You can pretend not to see it.","Your legacy now has a Share button, where your browser allows one. Choose your group chat carefully."],better:["Hire all and Pass all now arrive with your first election win. If you already have them, you keep them."]}
+ {v:55,ver:"1.8.0",n:"Worth the Walk",better:["Floors gets a yellow dot like the other tabs, when hiring is worth the walk: a floor to open, or a fifth more papers a second. You can always afford a temp, so a temp alone doesn't count."],fix:["With a bill waiting, a scandal you rode out was back on your desk three seconds later, and three seconds after that. It now comes round at the usual pace, like any other story the press gallery won't drop.","On an iPhone, every box opened with a ring round its first choice, as if you'd already made up your mind. The ring now waits for a keyboard, which is more patience than the press gallery has.","On the shortest phones held sideways, with the largest text, a briefing's answers hid behind Decide later. They now stay in view while the words scroll behind them, which is how briefings usually go.","The Other Lot wrote a line about the promise you broke and never got to use it. Break one now and they will. Empty chairs, meanwhile, admits its ministers can still visit regions."]}
 ];
 
 /* ============ the regions ============ */
@@ -1588,6 +1590,7 @@ function fund(i){
   sound("ribbon");flash("ribbon",REGIONS[i].n);toast(`Ribbon cut in ${REGIONS[i].n}: ${REGIONS[i].w[n].toLowerCase()}.`);save();paint();
 }
 const visitor=i=>S.trip.find(v=>v.i===i); // one minister to a region is plenty
+// Empty chairs switches ministers off in the building only. A visit is still theirs to make, and still pays: the owner's ruling
 function sendTo(m,i){
   if(!here(m)||visitor(i)||!S.cab.includes(m)||!regOn())return;
   S.trip=[...S.trip,{m,i,t:REG.trip}];sound("trip");toast(`Your ${wt(m)} is off to ${REGIONS[i].n} for ${REG.trip/60} minutes.`);save();paint();
@@ -1621,7 +1624,7 @@ function paintRegions(){
   html($("regList"),R.w.map((w,k)=>`<li class="${k<n?"got":""}"><span>${w}</span><b>${k<n?"Built":k===n?"Next":"Later"}</b></li>`).join(""));
   $("regFund").hidden=n>=3;$("regFund").disabled=S.forms<c;txt($("regFund"),`Fund ${n<3?R.w[n].replace(/^(A|An|The|Seats|Insulation|Night|Joining) /,x=>x.toLowerCase()):""}: ${fmt(c,true)} papers`);txt($("regGives"),n<3?`${projectGives(regSel)||"Built"}, and this region's mood up ${REG.thanks}`:"");
   const v=visitor(regSel),free=S.cab.filter(here),left=v=>wait(Math.max(1,v.t));
-  txt($("regTrip"),v?`Your ${wt(v.m)} is here for another ${left(v)}.`:free.length?`Send a minister for ${REG.trip/60} minutes to lift the mood by ${REG.visit}. You can have one in each region, but you go without their help until they're back.`:S.cab.length?"All your ministers are away.":"Appoint a minister and you can send them to visit.");
+  txt($("regTrip"),v?`Your ${wt(v.m)} is here for another ${left(v)}.`:free.length?`Send a minister for ${REG.trip/60} minutes to lift the mood by ${REG.visit}. You can have one in each region, ${S.ch==="chairs"?"and as they do nothing in the building this term, they won't be missed":"but you go without their help until they're back"}.`:S.cab.length?"All your ministers are away.":"Appoint a minister and you can send them to visit.");
   html($("regSend"),v?"":free.map(id=>`<button class="btn" data-s="${id}">${wt(id)}</button>`).join(""));
   const others=S.trip.filter(x=>x!==v);hid($("regAway"),!others.length);
   html($("regAway"),others.length?`<b>${v?"Also away":"Away now"}</b>${others.map(x=>`<br>${wt(x.m)}, ${REGIONS[x.i].n}, back in ${left(x)}`).join("")}`:"");
@@ -2188,7 +2191,7 @@ function settle(e){ // the final screen, however you got here
 }
 // Beta shares a web address with the live game, so everything it stores goes under its own names. build.js switches this on,
 // by putting that beta's own mark here: a few letters that are different in every beta
-const BETA="e4990eb9",STORE=BETA?"beehive-beta-":"beehive-";
+const BETA="7a3fe1d1",STORE=BETA?"beehive-beta-":"beehive-";
 const KEY=STORE+"save-v1",els={},$=id=>els[id]||(els[id]=document.getElementById(id));
 const SEAT_CURVE=.25,HOUSE_SEATS=120,FIRST_SEAT=1e6;
 // How far a player has got. Each is counted once, the first time. Saves hold the ids, and so does the count, so never rename or reuse one
@@ -2550,7 +2553,7 @@ function billGoal(){const w=S.goals[0];if(w?.k==="bill"&&!w.done&&billLost())swa
 function checkGoals(){
   if(choosing())return;
   const w=S.goals[0],P=w?.k==="vow"&&promise();
-  if(P&&!w.done&&P.kept(S)===false){swapGoal();toast(`Promise broken. That's ${pcMark(-MARK.vow)} at the next election.`)}
+  if(P&&!w.done&&P.kept(S)===false){swapGoal();remember("promise");toast(`Promise broken. That's ${pcMark(-MARK.vow)} at the next election.`)}
   billGoal();
   S.goals.forEach(g=>{
     if(g.done||GOALS[g.k].now(S,g)<g.n)return;
@@ -3422,11 +3425,18 @@ function openBrief(){
   },false,{sure:true,brief:true});
   briefBox=trayWas;boxEls=[...$("dlg").querySelectorAll(".opt:not(.later) span")];trayFx();
 }
+// Sideways on a short phone, the box may not hold all of it. Its words scroll behind its answers if that leaves room for its heading and a line of them, as popTray() asks of the in-tray. If not, all of it scrolls (whole).
+// And while there's more underneath, the box says so (fold): see style.css. Measured from what doesn't move: the foot of the heading, a line, and everything from the foot of the words down
+function fitBox(){
+  const d=$("dlg");if(!briefBox||!d.open)return;const y=e=>e.getBoundingClientRect().bottom-d.getBoundingClientRect().top-d.clientTop+d.scrollTop,hd=d.querySelector("h2"),p=d.querySelector("p");
+  cls(d,"whole",side&&!!hd&&!!p&&y(hd)+LINE*[1,1.12,1.26][S.big]+d.scrollHeight-y(p)>d.clientHeight+1);cls(d,"fold",side&&d.scrollHeight-d.clientHeight-d.scrollTop>1);
+}
+$("dlg").addEventListener("scroll",fitBox,{passive:true});
 function trayFx(){if(S.brief==="ask")for(const bell of document.querySelectorAll(briefBox?"#tray .bell,#dlg .bell":"#tray .bell")){txt(bell,`${Math.ceil(S.askT)}s to go`);cls(bell,"soon",S.askT<=10)}
   if(S.brief!==null)for(const els of briefBox===trayWas?[trayEls,boxEls]:[trayEls])els.forEach((s,k)=>{
   const [name,e]=brief().o[k],short=priceOf(e)-S.forms,b=s.parentNode,label=b.firstChild.firstChild||b.firstChild;if(S.brief==="bill"&&label.data!==name)label.data=name;txt(s,effect(e)+(short>0?`. You need ${fmt(Math.ceil(short),true)} more`:""));
   cls(b,"off",short>0);if(b._off!==(short>0)){b._off=short>0;b.setAttribute("aria-disabled",b._off)}
-})}
+});if(briefBox)fitBox()} // an answer's small print may have taken a line, or given one back
 // What a reform improves: a floor, stamping or the whole building. The Reforms page is in that order, then by floor. Pass all still goes cheapest first
 const UPS_FOR=["Make a floor faster","Make stamping count for more","Improve the whole building"],floorOf=u=>u.dept??u.helps,upsFor=u=>floorOf(u)!=null?0:u.m||u.p?1:2,upsOrder=u=>upsFor(u)*100+(floorOf(u)??0);
 let upsAt=0,allGives="",cabAt=0,upsSig=null,cabSig=null,seatSig=null,seatEls=[],upEls=[],trayEls=[];
@@ -3925,7 +3935,7 @@ function step(dt){
   if(S.tut<0&&shown("day")&&(S.nextNews-=dt)<=0){S.nextNews=GAP.news+Math.random()*180;breaking()}
   termTick(dt);campaign(dt);guestTick(dt);regionsTick(dt);
   if(!S.talks&&!choosing()&&!document.hidden)for(const x of S.tales)x.w=Math.max(0,x.w-dt); // only time you spend playing counts
-  if(billLive()&&S.brief!=="bill"&&!S.talks&&!document.hidden&&(S.bill.w=Math.max(0,S.bill.w-dt))<=0&&S.camp===null)S.nextBrief=Math.min(S.nextBrief,3);
+  if(billLive()&&S.brief!=="bill"&&!S.talks&&!document.hidden&&(S.bill.w=Math.max(0,S.bill.w-dt))<=0&&billDue()&&!deskFirst())S.nextBrief=Math.min(S.nextBrief,3); // only when the next opening is the bill's. Pulled in behind a scandal you're riding out, it brought the scandal back every 3 seconds
   S.tlow=Math.min(S.tlow,S.apv);
   S.wait+=dt;for(let i=S.best+1;i<DEPTS.length;i++)if(S.own[i]>0){S.best=i;S.wait=0}
   if(!S.goals.length)setGoals();checkGoals();
@@ -3940,13 +3950,20 @@ function step(dt){
 }
 // What gets the desk next, the most pressing first. Each line only looks, and takes nothing from where it waits unless it's the one that wins.
 // So a story, a bill, a favour or a follow-up that loses its turn is still there, once, for the next opening. Nothing above a line may be put below it without checking that
-function deskNext(){
+// What goes ahead of a bill, a favour and a story, if anything does. It only looks. A scandal you ride out stays here, so nothing may hurry the desk along while this has an answer
+function deskFirst(){
   if(early()&&!S.briefs)return BRIEFS.findIndex(b=>b.t===FIRST_BRIEF); // an easy one to start with
   if(S.sulk?.ask&&!S.camp)return "sulk";
   if(S.gaffe)return "gaffe";
   if(S.scandal)return "scandal";
-  if(S.camp>0){S.trail=nextStop();return "trail"}
-  if(oppOn()&&S.nextAsk<=0){S.askT=GAP.bell;return "ask"}
+  if(S.camp>0)return "trail";
+  if(oppOn()&&S.nextAsk<=0)return "ask";
+  return null;
+}
+function deskNext(){
+  const k=deskFirst();
+  if(k==="trail")S.trail=nextStop();if(k==="ask")S.askT=GAP.bell;
+  if(k!==null)return k;
   if(billNext())return "bill";if(favourNext())return "favour";if(taleNext(false))return "tale"; // each of these says no before it touches anything
   if(S.follow!==null){const k=S.follow;S.follow=null;return k} // what your last answer led to
   if(clueDue()&&!clueAsked())return "clue";
