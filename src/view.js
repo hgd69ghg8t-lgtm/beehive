@@ -269,11 +269,18 @@ function openBrief(){
   },false,{sure:true,brief:true});
   briefBox=trayWas;boxEls=[...$("dlg").querySelectorAll(".opt:not(.later) span")];trayFx();
 }
+// Sideways on a short phone, the box may not hold all of it. Its words scroll behind its answers if that leaves room for its heading and a line of them, as popTray() asks of the in-tray. If not, all of it scrolls (whole).
+// And while there's more underneath, the box says so (fold): see style.css. Measured from what doesn't move: the foot of the heading, a line, and everything from the foot of the words down
+function fitBox(){
+  const d=$("dlg");if(!briefBox||!d.open)return;const y=e=>e.getBoundingClientRect().bottom-d.getBoundingClientRect().top-d.clientTop+d.scrollTop,hd=d.querySelector("h2"),p=d.querySelector("p");
+  cls(d,"whole",side&&!!hd&&!!p&&y(hd)+LINE*[1,1.12,1.26][S.big]+d.scrollHeight-y(p)>d.clientHeight+1);cls(d,"fold",side&&d.scrollHeight-d.clientHeight-d.scrollTop>1);
+}
+$("dlg").addEventListener("scroll",fitBox,{passive:true});
 function trayFx(){if(S.brief==="ask")for(const bell of document.querySelectorAll(briefBox?"#tray .bell,#dlg .bell":"#tray .bell")){txt(bell,`${Math.ceil(S.askT)}s to go`);cls(bell,"soon",S.askT<=10)}
   if(S.brief!==null)for(const els of briefBox===trayWas?[trayEls,boxEls]:[trayEls])els.forEach((s,k)=>{
   const [name,e]=brief().o[k],short=priceOf(e)-S.forms,b=s.parentNode,label=b.firstChild.firstChild||b.firstChild;if(S.brief==="bill"&&label.data!==name)label.data=name;txt(s,effect(e)+(short>0?`. You need ${fmt(Math.ceil(short),true)} more`:""));
   cls(b,"off",short>0);if(b._off!==(short>0)){b._off=short>0;b.setAttribute("aria-disabled",b._off)}
-})}
+});if(briefBox)fitBox()} // an answer's small print may have taken a line, or given one back
 // What a reform improves: a floor, stamping or the whole building. The Reforms page is in that order, then by floor. Pass all still goes cheapest first
 const UPS_FOR=["Make a floor faster","Make stamping count for more","Improve the whole building"],floorOf=u=>u.dept??u.helps,upsFor=u=>floorOf(u)!=null?0:u.m||u.p?1:2,upsOrder=u=>upsFor(u)*100+(floorOf(u)??0);
 let upsAt=0,allGives="",cabAt=0,upsSig=null,cabSig=null,seatSig=null,seatEls=[],upEls=[],trayEls=[];

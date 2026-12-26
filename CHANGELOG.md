@@ -4,11 +4,19 @@ Every release from version 22, newest first. "What's new" in the game shows only
 
 **We've changed how we number releases.** They used to be counted, up to version 31. The release after that is 1.0.0. The first number goes up when the game plays differently, the second when there's something new, and the third for fixes.
 
-## Version 1.7.6
+## Version 1.8.0: Worth the Walk
+
+This holds what was built as 1.7.6 and 1.7.7. Those went to the beta or were waiting for it, and never reached the live game.
 
 - The Floors tab has a yellow dot, like Reforms, Government and Election. It shows when hiring is worth the trip: your papers would open a new floor, or add a fifth or more to papers a second, and a button there can be pressed. Being able to afford one temp doesn't count: in simulated games that was true 98% of the time or more. It doesn't show during the walkthrough.
 - The ring that shows where the keyboard is now waits until a key is pressed. iPhones drew it whenever a box opened, round the first choice, as if it had been chosen. A finger or a mouse takes it away again and any key brings it back; typing in a box doesn't, but Tab does. A phone starts without it. Windows' high contrast mode keeps it.
 - With no announcements ready, the announcement box opens on Back to the game. It used to open on its first choice, which was grey and could only say when the next one is ready. With one ready it still opens on the choice marked as best, or the first.
+- A scandal you ride out comes back at the ordinary pace, 110 to 180 seconds, whether or not a bill is waiting. A bill due for its next stage hurried the desk along on every tick, but a scandal goes ahead of a bill, so the scandal landed instead, 3 seconds later, every time: four times in 10 seconds before it blew up, or 20 times a minute under No surprises. The bill now hurries the desk only when the next opening is its own, and has it within 3 seconds of the scandal ending. A bill waits behind a scandal for as long as you ride it out.
+- Replaying the walkthrough with a bill due no longer brings an ordinary briefing every 3 seconds.
+- Breaking a promise is remembered by The Other Lot, like their other four grudges: their next launch can "remind everyone about the promise you broke", for 3 more points. The line was written and nothing set it.
+- An opened briefing fits the shortest phones held sideways. At 568 by 320 with the largest text, the answers could be cut off behind Decide later with nothing to say the box scrolled. Now the words scroll behind the answers, with a shadow where they go under. Where even that can't fit, the whole box scrolls and Decide later moves to the end.
+- The Empty chairs card says "Your ministers do nothing in the building. They can still visit regions." That was already the rule. During the challenge the Visit box no longer warns that you go without a minister's help while they're away.
+- Tests: the pacing simulations share one seeded player that can be repeated, with a second player that sends ministers on visits, waits for unlocks and takes time to read. The time-away simulation, which had crashed since 1.7.0, runs again.
 
 ## Version 1.7.5
 
