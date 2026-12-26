@@ -226,8 +226,11 @@ function effect(e){
 // So a list that's about to be redrawn asks keepPlace() first, and calls what it gives back once the list is right again. You land on the same button if it still says the same thing, or on the next one after it, or on a heading when nothing is left.
 // Only when it was done with a key or a screen reader, so a mouse or a finger never makes an outline appear
 let byKeys=false,typed=false; // typed: a real keyboard has been used. The one on a phone's screen only ever types in a box
-addEventListener("keydown",e=>{if(!e.ctrlKey&&!e.metaKey&&!e.altKey)byKeys=true;if(!e.target.matches?.("input,textarea"))typed=true},true);addEventListener("pointerdown",()=>{byKeys=false},true);
-addEventListener("click",e=>{if(e.isTrusted&&!e.detail)byKeys=true},true); // a press that counts no clicks came from a key or a screen reader
+// The ring round the keyboard's place waits for the same thing. Browsers decide for themselves when to draw it, and an iPhone draws it whenever a box opens, round a choice nobody has made
+// Typing in a box doesn't bring it back, as a phone's own keyboard does that: Tab does. A phone starts without it, and a computer as its browser sees fit
+const ringOn=on=>document.documentElement.classList.toggle("byhand",!on);ringOn(!TOUCH);
+addEventListener("keydown",e=>{if(!e.ctrlKey&&!e.metaKey&&!e.altKey){byKeys=true;if(e.key==="Tab"||!e.target.matches?.("input,textarea"))ringOn(true)}if(!e.target.matches?.("input,textarea"))typed=true},true);addEventListener("pointerdown",()=>{byKeys=false;ringOn(false)},true);
+addEventListener("click",e=>{if(e.isTrusted&&!e.detail){byKeys=true;ringOn(true)}},true); // a press that counts no clicks came from a key or a screen reader
 const landOn=el=>{if(!el?.getClientRects().length)return false;if(!el.matches("button"))el.tabIndex=-1;el.focus({preventScroll:true});el.scrollIntoView({block:"nearest"});return true};
 function keepPlace(box,key,heading){
   const on=document.activeElement;if(!byKeys||on===box||!box.contains(on))return ()=>{};
@@ -271,11 +274,18 @@ function openBrief(){
   },false,{sure:true,brief:true});
   briefBox=trayWas;boxEls=[...$("dlg").querySelectorAll(".opt:not(.later) span")];trayFx();
 }
+// Sideways on a short phone, the box may not hold all of it. Its words scroll behind its answers if that leaves room for its heading and a line of them, as popTray() asks of the in-tray. If not, all of it scrolls (whole).
+// And while there's more underneath, the box says so (fold): see style.css. Measured from what doesn't move: the foot of the heading, a line, and everything from the foot of the words down
+function fitBox(){
+  const d=$("dlg");if(!briefBox||!d.open)return;const y=e=>e.getBoundingClientRect().bottom-d.getBoundingClientRect().top-d.clientTop+d.scrollTop,hd=d.querySelector("h2"),p=d.querySelector("p");
+  cls(d,"whole",side&&!!hd&&!!p&&y(hd)+LINE*[1,1.12,1.26][S.big]+d.scrollHeight-y(p)>d.clientHeight+1);cls(d,"fold",side&&d.scrollHeight-d.clientHeight-d.scrollTop>1);
+}
+$("dlg").addEventListener("scroll",fitBox,{passive:true});
 function trayFx(){if(S.brief==="ask")for(const bell of document.querySelectorAll(briefBox?"#tray .bell,#dlg .bell":"#tray .bell")){txt(bell,`${Math.ceil(S.askT)}s to go`);cls(bell,"soon",S.askT<=10)}
   if(S.brief!==null)for(const els of briefBox===trayWas?[trayEls,boxEls]:[trayEls])els.forEach((s,k)=>{
   const [name,e]=brief().o[k],short=priceOf(e)-S.forms,b=s.parentNode,label=b.firstChild.firstChild||b.firstChild;if(S.brief==="bill"&&label.data!==name)label.data=name;txt(s,effect(e)+(short>0?`. You need ${fmt(Math.ceil(short),true)} more`:""));
   cls(b,"off",short>0);if(b._off!==(short>0)){b._off=short>0;b.setAttribute("aria-disabled",b._off)}
-})}
+});if(briefBox)fitBox()} // an answer's small print may have taken a line, or given one back
 // What a reform improves: a floor, stamping or the whole building. The Reforms page is in that order, then by floor. Pass all still goes cheapest first
 const UPS_FOR=["Make a floor faster","Make stamping count for more","Improve the whole building"],floorOf=u=>u.dept??u.helps,upsFor=u=>floorOf(u)!=null?0:u.m||u.p?1:2,upsOrder=u=>upsFor(u)*100+(floorOf(u)??0);
 let upsAt=0,allGives="",cabAt=0,upsSig=null,cabSig=null,seatSig=null,seatEls=[],upEls=[],trayEls=[];
@@ -376,6 +386,7 @@ function paint(){
 
   const ready=noReforms()?[]:mults().left.filter(u=>u.show(S)),able=canPass(ready),can=able.length;
   hid($("upsN"),!can);
+  if(Date.now()>=allAt||allFor!==S){allAt=Date.now()+500;allFor=S;allPlan=planAll()}hid($("hireN"),S.tut>=0||!worthHiring(allPlan)); // worked out twice a second, and at once for another game. The walkthrough does its own pointing
   const rg=regOn();cls($("p-reg"),"shut",!rg);hid($("regK"),rg);if(!rg)txt($("regLock"),S.seats<REG.from?`The map opens when you hold ${REG.from} seats. You have ${fmt(S.seats)} so far, and every election adds more.`:`You have the seats. The map opens in term ${OPENS.reg}.`);
   if($("t-"+tab).hidden)setTab(mainOf(tab)===tab?"hire":mainOf(tab));
   const g=seatGain();hid($("electN"),!lawsDue()&&!trialDue()&&!(g>0&&S.camp===0)&&!(S.camp===null&&canCall()&&g>=(S.seats?Math.max(3,Math.ceil(S.seats*.2)):1)));paintTerm(); // only when it's worth going
@@ -402,7 +413,6 @@ function paint(){
     dis(el.b,!ok);cls(el.b,"can",ok);
   });
   if(rows){
-    if(!$("bulk").hidden&&Date.now()>=allAt){allAt=Date.now()+500;allPlan=planAll()}
     html($("hireAll"),`Hire all${allPlan.n?` ${GROUPED.format(allPlan.n)}`:""}<small>${allPlan.n?`+${rateFmt(allPlan.gain,true)} a second`:"Not enough papers yet"}</small>`);cls($("hireAll"),"ready",allPlan.n);cls($("hireAll"),"lots",$("hireAll").lastChild.textContent.length>21);
     fit(rows);
   }
