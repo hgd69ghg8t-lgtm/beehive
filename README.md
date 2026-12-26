@@ -31,12 +31,13 @@ Nothing to download, and it saves as you go. There's a paper on your desk. There
 
 ## Hot off the photocopier
 
-**Version 1.7.0: Back from the Bach**
+**Version 1.8.0: Worth the Walk**
 
-- Come back from the bach to a list of what's ready, instead of one very large number.
-- On a computer, the browser tab now says when a briefing, question time or the polls are waiting. You can pretend not to see it.
-- Your legacy now has a Share button, where your browser allows one. Choose your group chat carefully.
-- Hire all and Pass all now arrive with your first election win. If you already have them, you keep them.
+- Floors gets a yellow dot like the other tabs, when hiring is worth the walk: a floor to open, or a fifth more papers a second.
+- On a computer, only the Beehive itself takes a click, and the line above it stops at papers a second.
+- With a bill waiting, a scandal you rode out was back on your desk three seconds later. It now comes round at the usual pace.
+- On an iPhone, the ring round a box's first choice now waits for a keyboard. On the shortest phones held sideways, a briefing's answers stay in view while the words scroll behind them.
+- The last part's own story now has the first opening, and its worst moment is a real choice between votes and confidence. The Other Lot finally get to use their line about the promise you broke. Empty chairs admits its ministers can still visit regions.
 
 Earlier releases are in the [change log](CHANGELOG.md).
 
