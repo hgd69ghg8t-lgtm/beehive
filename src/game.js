@@ -24,18 +24,21 @@ function step(dt){
 // What gets the desk next, the most pressing first. Each line only looks, and takes nothing from where it waits unless it's the one that wins.
 // So a story, a bill, a favour or a follow-up that loses its turn is still there, once, for the next opening. Nothing above a line may be put below it without checking that
 // What goes ahead of a bill, a favour and a story, if anything does. It only looks. A scandal you ride out stays here, so nothing may hurry the desk along while this has an answer
+// "tale" is the last part's own story, opening or replying. It waits for the four lines above it and for a bill stage that's due, which dies if the campaign starts first, and for nothing else.
+// So while a bill stage is due this answers as it always did, and step() can still ask it whether the next opening is the bill's
 function deskFirst(){
   if(early()&&!S.briefs)return BRIEFS.findIndex(b=>b.t===FIRST_BRIEF); // an easy one to start with
   if(S.sulk?.ask&&!S.camp)return "sulk";
   if(S.gaffe)return "gaffe";
   if(S.scandal)return "scandal";
+  if(!billDue()&&taleFirst())return "tale";
   if(S.camp>0)return "trail";
   if(oppOn()&&S.nextAsk<=0)return "ask";
   return null;
 }
 function deskNext(){
   const k=deskFirst();
-  if(k==="trail")S.trail=nextStop();if(k==="ask")S.askT=GAP.bell;
+  if(k==="trail")S.trail=nextStop();if(k==="ask")S.askT=GAP.bell;if(k==="tale")taleNext(true,true); // only the winner takes anything
   if(k!==null)return k;
   if(billNext())return "bill";if(favourNext())return "favour";if(taleNext(false))return "tale"; // each of these says no before it touches anything
   if(S.follow!==null){const k=S.follow;S.follow=null;return k} // what your last answer led to

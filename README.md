@@ -37,7 +37,7 @@ Nothing to download, and it saves as you go. There's a paper on your desk. There
 - On a computer, only the Beehive itself takes a click, and the line above it stops at papers a second.
 - With a bill waiting, a scandal you rode out was back on your desk three seconds later. It now comes round at the usual pace.
 - On an iPhone, the ring round a box's first choice now waits for a keyboard. On the shortest phones held sideways, a briefing's answers stay in view while the words scroll behind them.
-- The Other Lot finally get to use their line about the promise you broke. Empty chairs admits its ministers can still visit regions.
+- The last part's own story now has the first opening, and its worst moment is a real choice between votes and confidence. The Other Lot finally get to use their line about the promise you broke. Empty chairs admits its ministers can still visit regions.
 
 Earlier releases are in the [change log](CHANGELOG.md).
 
