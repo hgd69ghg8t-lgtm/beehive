@@ -13,6 +13,8 @@ body{font:500 16px/1.4 var(--font);color:var(--ink);background:var(--leather);fo
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-action:manipulation}
 button:disabled{cursor:default}
 :focus-visible{outline:3px solid var(--kowhai);outline-offset:2px}
+/* The ring is for keyboards. An iPhone draws it wherever a box puts the keyboard's place, finger or not, as if something had been chosen. So it waits for a key (ringOn() in view.js). A box you type in keeps its own mark */
+.byhand :focus-visible:not(input,textarea,select){outline-style:none}
 h1,h2,h3,p{margin:0}
 [hidden]{display:none!important}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -590,6 +592,7 @@ dialog .opt.off:not(.topic){opacity:.78;cursor:not-allowed}
   :where(button:not(.hive,.hex,.dept,.up),.btn,.price,.goals,.region,.tray,.toast,.coach){outline:1px solid CanvasText;outline-offset:-1px}:where(#mhP,#mhA){outline-offset:3px}dialog{border-right:1px solid;border-bottom:1px solid;border-left:1px solid}
   :where(:disabled,:disabled .price){outline-color:GrayText}
   .ring{outline:3px solid Highlight}
+  .byhand :focus-visible:not(input,textarea,select){outline-style:solid} /* here an outline is also a button's edge, so it stays */
   :is([role=tab][aria-selected=true],.sw [aria-pressed=true],.seg [aria-pressed=true]){forced-color-adjust:none;background:Highlight!important;color:HighlightText!important}
   :is(.meter,.poll div,.clock,.share i){forced-color-adjust:none;background:Canvas;border:1px solid CanvasText}:is(.meter,.poll,.clock) i,.share u{background:CanvasText!important}
   .meter::after{background:GrayText}.meter u{background:Highlight;box-shadow:0 0 0 1.5px Canvas}

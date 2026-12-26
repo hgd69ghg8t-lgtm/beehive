@@ -24,6 +24,8 @@ body{font:500 16px/1.4 var(--font);color:var(--ink);background:var(--leather);fo
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-action:manipulation}
 button:disabled{cursor:default}
 :focus-visible{outline:3px solid var(--kowhai);outline-offset:2px}
+/* The ring is for keyboards. An iPhone draws it wherever a box puts the keyboard's place, finger or not, as if something had been chosen. So it waits for a key (ringOn() in view.js). A box you type in keeps its own mark */
+.byhand :focus-visible:not(input,textarea,select){outline-style:none}
 h1,h2,h3,p{margin:0}
 [hidden]{display:none!important}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -601,6 +603,7 @@ dialog .opt.off:not(.topic){opacity:.78;cursor:not-allowed}
   :where(button:not(.hive,.hex,.dept,.up),.btn,.price,.goals,.region,.tray,.toast,.coach){outline:1px solid CanvasText;outline-offset:-1px}:where(#mhP,#mhA){outline-offset:3px}dialog{border-right:1px solid;border-bottom:1px solid;border-left:1px solid}
   :where(:disabled,:disabled .price){outline-color:GrayText}
   .ring{outline:3px solid Highlight}
+  .byhand :focus-visible:not(input,textarea,select){outline-style:solid} /* here an outline is also a button's edge, so it stays */
   :is([role=tab][aria-selected=true],.sw [aria-pressed=true],.seg [aria-pressed=true]){forced-color-adjust:none;background:Highlight!important;color:HighlightText!important}
   :is(.meter,.poll div,.clock,.share i){forced-color-adjust:none;background:Canvas;border:1px solid CanvasText}:is(.meter,.poll,.clock) i,.share u{background:CanvasText!important}
   .meter::after{background:GrayText}.meter u{background:Highlight;box-shadow:0 0 0 1.5px Canvas}
@@ -672,7 +675,7 @@ dialog .opt.off:not(.topic){opacity:.78;cursor:not-allowed}
     <button class="nx" id="nx" hidden><span class="sr">Next: </span><span class="nxm"><b id="nxT"></b><span id="nxN"></span></span><i id="nxB"></i></button>
     <div class="tabs" id="tabs" role="tablist" aria-label="Main">
       <button role="tab" id="t-home" data-tab="home" aria-controls="p-home" hidden><svg class="ti" viewBox="0 0 32 32" aria-hidden="true"><path d="M10 3h12v2h4l2 6H4l2-6h4zM5 13h22l2 5.5H3zM3 20.5h26V29h-6v-6h-5v6H3z"/></svg>Beehive<em class="dot" id="homeN" hidden><b id="homeS"></b><span class="sr">, a briefing is waiting</span></em></button>
-      <button role="tab" id="t-hire" data-tab="hire" aria-controls="p-hire"><svg class="ti" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 5h24v6H4zM4 13h24v6H4zM4 21h24v6H4z"/></svg>Floors</button>
+      <button role="tab" id="t-hire" data-tab="hire" aria-controls="p-hire"><svg class="ti" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 5h24v6H4zM4 13h24v6H4zM4 21h24v6H4z"/></svg>Floors<em class="dot" id="hireN" hidden><span class="sr">, worth hiring</span></em></button>
       <button role="tab" id="t-ups" data-tab="ups" aria-controls="p-ups"><svg class="ti" viewBox="0 0 32 32" aria-hidden="true"><path fill-rule="evenodd" d="M7 3h13l6 6v20H7zm4 10v3h11v-3zm0 6v3h11v-3z"/></svg>Reforms<em class="dot" id="upsN" hidden><span class="sr">, some ready to pass</span></em></button>
       <button role="tab" id="t-gov" data-tab="gov" aria-controls="subs"><svg class="ti" viewBox="0 0 32 32" aria-hidden="true"><circle cx="10" cy="11" r="5"/><circle cx="22" cy="11" r="5"/><path d="M1 28c0-7 4-10 9-10s9 3 9 10zM21 28c0-4-1-7-3-9 1-1 3-1 4-1 5 0 9 3 9 10z"/></svg>Government<em class="dot" id="govN" hidden><span class="sr">, something is waiting</span></em></button>
       <button role="tab" id="t-elect" data-tab="elect" aria-controls="p-elect"><svg class="ti" viewBox="0 0 32 32" aria-hidden="true"><path fill-rule="evenodd" d="M5 14h22v14H5zM9 17v2h14v-2zM11 3h10v9H11z"/></svg>Election<em class="dot" id="electN" hidden><span class="sr">, worth calling</span></em></button>
@@ -1486,6 +1489,7 @@ const VISITS={key:"A-EU-6433739578",site:"hgd69ghg8t-lgtm.github.io"};
 // A new major or minor release replaces everything in this list. A fix goes on top. CHANGELOG.md keeps the older ones
 // It's a summary: five lines at most for a release. When more than that changed, group them and keep the jokes. CHANGELOG.md has every line
 const CHANGES=[
+ {v:54,ver:"1.7.6",better:["Floors gets a yellow dot like the other tabs, when hiring is worth the walk: a floor to open, or a fifth more papers a second. You can always afford a temp, so a temp alone doesn't count."],fix:["On an iPhone, every box opened with a ring round its first choice, as if you'd already made up your mind. The ring now waits for a keyboard, which is more patience than the press gallery has.","With no announcements left, the box opens on Back to the game, not on a choice you can't make."]},
  {v:53,ver:"1.7.5",fix:["The election box could quote a result the voters had since withdrawn. It now checks again when you press it, and says so if the numbers moved. A snap election no longer counts ministers who are about to lose their seats.","Reloading the page in the middle of question time used to get you out of it. The Speaker has noticed. You come back to the same questions, the same score and the same clock.","A retracted announcement took back every strategy second you had, whoever earned them, and could cost more than 20 points of approval. It now takes back only what it gave.","A coalition partner who already had everything could ask for one of them again and bill you twice. They now ask for each demand once, like anyone with manners.","Campaign stops kept coming round only if you had five or more stories to hear. Now they come round however few there are."]},
  {v:52,ver:"1.7.4",fix:["If the Other Leader changed their line while you were choosing an announcement, the one marked as best could pay half. The box now keeps up, and if the advice changes under your thumb it asks again before spending anything.","A radio complaint could push a story, a bill or a partner's request off your desk for good. Now everything waits its turn, like a proper order paper.","Choosing a clause, replaying the walkthrough or starting a campaign could leave you a goal from the wrong part, or one nobody could meet. Goals now belong to the part you're in.","A region could be content on the map and grumpy when you asked it. It has been made to pick one. Mood numbers now round down, so 39.7 is 39 and still grumpy."]},
  {v:51,ver:"1.7.3",fix:["If the browser refused a save just as you brought back your last game, a government could vanish. Now both are written down before either moves, like a proper handover.","The game only says a game is kept, opened or back once the browser confirms it. Otherwise it says the browser is blocking saves, which is more candour than most press releases manage.","A damaged save is no longer written over unless there's a spare copy of it, in the browser or in a file you've saved."]},
@@ -2608,12 +2612,15 @@ function planAll(){
   }
   return {add,n,gain};
 }
+// Floors gets its dot when hiring is worth the trip, as Election does: a floor to open, or a fifth more papers a second, and something there to press.
+// A temp can nearly always be afforded, so "you can hire" alone left it lit 98% of the time in simulated games, which says nothing
+const WORTH=.2,worthHiring=p=>p.n>0&&(p.add.some((n,i)=>n&&!S.own[i])||p.gain>=WORTH*baseFps())&&(shown("bulk")&&earned()||DEPTS.some((_,i)=>isOpen(i)&&S.forms>=costOf(i,buyN(i))));
 function hireAll(){
   const p=planAll();if(!p.n){toast("Not enough papers to hire anyone yet.");return}
   let got=0,floors=0;p.add.forEach((n,i)=>{if(n&&hire(i,n,true)){got+=n;floors++;lastHire=Date.now()}});
   sound("buy");toast(`Hired ${GROUPED.format(got)} ${got===1?"person":"people"} on ${floors} ${floors===1?"floor":"floors"}. That's ${rateFmt(p.gain)} more a second.`);allAt=0;paint();
 }
-let allAt=0,allPlan={n:0,gain:0};
+let allAt=0,allFor=null,allPlan={n:0,gain:0};
 function hire(i,how=bulk,quiet){
   if(!isOpen(i))return false;
   const n=buyN(i,how),c=costOf(i,n);if(S.forms<c)return false;
@@ -2761,7 +2768,8 @@ function annMenu(){
     // He can change his line while the box is open. A press made on the old advice, or within a moment of the new, spends nothing: the box shows the new advice and the player chooses again
     if(!annStop()&&(annAdvice()||Date.now()-annAt<ANN_AGAIN)){toast("The advice just changed. Choose again.");return}
     if(announce(x))$("dlg").close()},false,{sure:true});
-  annOpen=true;annL=L?L.id:null;annAt=0;paintAnn();($("dlg").querySelector(".topic.best")||$("dlg").querySelector(".topic")).focus({preventScroll:true});
+  // With none ready the choices are grey and only say when, so the box opens on the one thing that can be done. An iPhone draws the ring wherever a box opens, keyboard or not
+  annOpen=true;annL=L?L.id:null;annAt=0;paintAnn();($("dlg").querySelector(annStop()?"[data-x=ok]":".topic.best")||$("dlg").querySelector(".topic")).focus({preventScroll:true});
 }
 function annAdvice(){ // brings the open box's advice, marked choice and labels up to the line in force, in place: the focus, the order and what's on offer stay. True if it had to
   const d=$("dlg"),L=lineNow(),id=L?L.id:null;if(id===annL)return false;annL=id;annAt=Date.now();
@@ -3365,8 +3373,11 @@ function effect(e){
 // So a list that's about to be redrawn asks keepPlace() first, and calls what it gives back once the list is right again. You land on the same button if it still says the same thing, or on the next one after it, or on a heading when nothing is left.
 // Only when it was done with a key or a screen reader, so a mouse or a finger never makes an outline appear
 let byKeys=false,typed=false; // typed: a real keyboard has been used. The one on a phone's screen only ever types in a box
-addEventListener("keydown",e=>{if(!e.ctrlKey&&!e.metaKey&&!e.altKey)byKeys=true;if(!e.target.matches?.("input,textarea"))typed=true},true);addEventListener("pointerdown",()=>{byKeys=false},true);
-addEventListener("click",e=>{if(e.isTrusted&&!e.detail)byKeys=true},true); // a press that counts no clicks came from a key or a screen reader
+// The ring round the keyboard's place waits for the same thing. Browsers decide for themselves when to draw it, and an iPhone draws it whenever a box opens, round a choice nobody has made
+// Typing in a box doesn't bring it back, as a phone's own keyboard does that: Tab does. A phone starts without it, and a computer as its browser sees fit
+const ringOn=on=>document.documentElement.classList.toggle("byhand",!on);ringOn(!TOUCH);
+addEventListener("keydown",e=>{if(!e.ctrlKey&&!e.metaKey&&!e.altKey){byKeys=true;if(e.key==="Tab"||!e.target.matches?.("input,textarea"))ringOn(true)}if(!e.target.matches?.("input,textarea"))typed=true},true);addEventListener("pointerdown",()=>{byKeys=false;ringOn(false)},true);
+addEventListener("click",e=>{if(e.isTrusted&&!e.detail){byKeys=true;ringOn(true)}},true); // a press that counts no clicks came from a key or a screen reader
 const landOn=el=>{if(!el?.getClientRects().length)return false;if(!el.matches("button"))el.tabIndex=-1;el.focus({preventScroll:true});el.scrollIntoView({block:"nearest"});return true};
 function keepPlace(box,key,heading){
   const on=document.activeElement;if(!byKeys||on===box||!box.contains(on))return ()=>{};
@@ -3515,6 +3526,7 @@ function paint(){
 
   const ready=noReforms()?[]:mults().left.filter(u=>u.show(S)),able=canPass(ready),can=able.length;
   hid($("upsN"),!can);
+  if(Date.now()>=allAt||allFor!==S){allAt=Date.now()+500;allFor=S;allPlan=planAll()}hid($("hireN"),S.tut>=0||!worthHiring(allPlan)); // worked out twice a second, and at once for another game. The walkthrough does its own pointing
   const rg=regOn();cls($("p-reg"),"shut",!rg);hid($("regK"),rg);if(!rg)txt($("regLock"),S.seats<REG.from?`The map opens when you hold ${REG.from} seats. You have ${fmt(S.seats)} so far, and every election adds more.`:`You have the seats. The map opens in term ${OPENS.reg}.`);
   if($("t-"+tab).hidden)setTab(mainOf(tab)===tab?"hire":mainOf(tab));
   const g=seatGain();hid($("electN"),!lawsDue()&&!trialDue()&&!(g>0&&S.camp===0)&&!(S.camp===null&&canCall()&&g>=(S.seats?Math.max(3,Math.ceil(S.seats*.2)):1)));paintTerm(); // only when it's worth going
@@ -3541,7 +3553,6 @@ function paint(){
     dis(el.b,!ok);cls(el.b,"can",ok);
   });
   if(rows){
-    if(!$("bulk").hidden&&Date.now()>=allAt){allAt=Date.now()+500;allPlan=planAll()}
     html($("hireAll"),`Hire all${allPlan.n?` ${GROUPED.format(allPlan.n)}`:""}<small>${allPlan.n?`+${rateFmt(allPlan.gain,true)} a second`:"Not enough papers yet"}</small>`);cls($("hireAll"),"ready",allPlan.n);cls($("hireAll"),"lots",$("hireAll").lastChild.textContent.length>21);
     fit(rows);
   }
