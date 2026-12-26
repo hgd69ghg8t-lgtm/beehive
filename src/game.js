@@ -14,7 +14,7 @@ function step(dt){
   if(!S.goals.length)setGoals();checkGoals();
   staffWork(dt);
   if(S.brief===null&&!choosing()&&S.camp!==0&&shown("desk")&&(S.nextBrief-=dt)<=0){ // nothing lands, and this wait stands still, while a clause is being chosen: it would belong to the part that's ending
-    const k=S.brief=deskNext();S.briefAge=0;tray();
+    const k=S.brief=deskNext();favFirst=false;S.briefAge=0;tray();
     $("sr").textContent="New briefing: "+brief().t+(k==="ask"&&!S.relaxed?`. You have ${GAP.bell} seconds to go in.`:""); // said once, and the bells only when they're ringing
     if(k==="gaffe"&&S.gaffe==="guest")strip(guest().h+"."); // the news has it as you do
   }
@@ -26,6 +26,7 @@ function step(dt){
 // What goes ahead of a bill, a favour and a story, if anything does. It only looks. A scandal you ride out stays here, so nothing may hurry the desk along while this has an answer
 // "tale" is the last part's own story, opening or replying. It waits for the four lines above it and for a bill stage that's due, which dies if the campaign starts first, and for nothing else.
 // So while a bill stage is due this answers as it always did, and step() can still ask it whether the next opening is the bill's
+let favFirst=false; // an answer to the last part's story sets it, and the next thing to land clears it. It isn't saved: after a reload the favour takes its ordinary turn
 function deskFirst(){
   if(early()&&!S.briefs)return BRIEFS.findIndex(b=>b.t===FIRST_BRIEF); // an easy one to start with
   if(S.sulk?.ask&&!S.camp)return "sulk";
@@ -33,7 +34,7 @@ function deskFirst(){
   if(S.scandal)return "scandal";
   if(!billDue()&&taleFirst())return "tale";
   if(S.camp>0)return "trail";
-  if(oppOn()&&S.nextAsk<=0)return "ask";
+  if(oppOn()&&S.nextAsk<=0&&!(favFirst&&favourDue()))return "ask"; // the favour that the story kept waiting has this one opening ahead of the Other Leader
   return null;
 }
 function deskNext(){

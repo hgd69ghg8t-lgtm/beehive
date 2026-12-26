@@ -126,7 +126,7 @@ const TALES=[
   quiet:"Rival loses folder. Rival's plan unaffected",
   bang:"Folder video released. Government seen reading with its lips",
   end:{good:"The Other Leader tells people you're decent. He changes his mind on Thursdays.",own:"You gave page 9 back. It had been improved by the gravy.",blow:"The folder video is shown to new members on their first day.",quiet:"The folder was full of blank paper. You've told nobody."}},
- {id:"friday",act:4,soon:1,pay:{sack:{c:-1}},n:"The Mail Clerk's contract",
+ {id:"friday",act:4,soon:1,pay:{blame:{c:0},sack:{c:-1}},n:"The Mail Clerk's contract",
   start:{t:"The mail contract ends on Friday",p:"It has ended every Friday since 2011. The Mail Clerk would like a word.",straight:"Make him permanent",short:"Give him another week"},
   good:{t:"The Mail Clerk is permanent",p:"He has bought a plant. The mailroom is faster now, and has a plant.",credit:"Cut a ribbon for the plant",share:"Water the plant"},
   caught:{t:"It is Friday again",p:"The Mail Clerk has handed in his lanyard. Nobody else knows where anything goes.",own:"Go down and ask him back",dig:"Sort the mail yourself"},

@@ -148,7 +148,8 @@ T('from full confidence that leaves 2 of the 3 the last clause needs: one electi
 r=await ev(()=>[3,2,1,0].map(c=>worst(LASTID,c,1)).concat([worst(LASTID,2,1,{fell:1,fellT:6}),worst(LASTID,3,1,{terms:3})]));
 T('whatever confidence there is, what is shown is what is charged',r.every(x=>x.shown===x.took&&x.v===x.ev)&&J(r.map(x=>x.took))===J([-1,-1,-1,0,-1,0]),r);
 r=await ev(()=>({first:worst(LASTID,3,0),pay:[PAY.blame,PAY.sack],others:TALES.filter(T=>T.id!==LASTID).map(T=>[worst(T.id,3,1),worst(T.id,3,0)]),ends:['good','own','blow','quiet'].every(k=>taleOf(LASTID).end[k])}));
-T('its other button, and its marks with voters, are what they were',r.first.took===r.pay[0].c&&r.first.ev===r.pay[0].v&&r.first.end==='blow'&&r.ends,r.first);
+// with both buttons at 1 the milder one was simply better. So the harsh one costs votes alone, and the choice is votes against confidence
+T('its other button costs no confidence and says so, and its marks with voters are what they were',r.first.took===0&&r.first.shown===0&&r.first.said===''&&r.pay[0].c===-1&&r.first.ev===r.pay[0].v&&r.first.end==='blow'&&r.ends,r.first);
 T('every other story\'s worst ending costs what it did',r.pay[1].c===-2&&r.others.every(([a,b])=>a.took===-2&&a.shown===-2&&a.ev===r.pay[1].v&&b.took===r.pay[0].c&&a.end==='blow'),r.others.filter(([a])=>a.took!==-2).length);
 // saves: the cost is charged when the button is pressed and only the ending is kept, so nothing already paid is paid back or charged again
 r=await ev(()=>{load(4,{conf:1,begun:1,past:{[LASTID]:'blow'},lostTo:'tale:'+LASTID});const a=clean(JSON.parse(J(S)));
@@ -164,6 +165,13 @@ r=await ev(()=>{const go=(id,give,o={})=>fixed(.5,()=>{load(4,{begun:1,give,age:
 T('after an answer to the last part\'s story, a favour that is due is asked within 20 seconds',r.then===20&&r.own.due&&r.own.w<=r.then&&r.own.at&&r.own.at[1]==='favour'&&r.own.at[0]<=r.then+1,r.own);
 T('with no favour due, the next briefing comes at the ordinary pace',!r.noFav.due&&r.noFav.w>r.then&&r.noFav.at===null,r.noFav);
 T('and an answer to any other story hurries nothing, favour or not',r.other.due&&r.other.w>r.then&&r.other.at===null,r.other);
+
+// 20 seconds is "the next briefing", and the Other Leader took it as often as the favour did. So the favour has that one opening ahead of question time, and only that one
+r=await ev(()=>{const go=(id,answered)=>fixed(.5,()=>{load(4,{begun:1,give:null,age:400,nextAsk:0});if(answered){S.beat={id,b:'good',r:-1,flip:false};S.brief='tale';tray();answer(0)}else S.nextBrief=20;const seen=[];let on=false;
+    for(let t=0;t<400&&seen.length<2;t+=.5){step(.5);if(S.brief===null)on=false;else if(!on){on=true;seen.push(what());answer(S.brief==='ask'?1:0)}}return seen});
+  return {own:go(LASTID,true),other:go(OTHER,true),none:go(LASTID,false)}});
+T('after an answer to the last part\'s story, a waiting favour goes ahead of question time, once',r.own[0]==='favour'&&r.own[1]==='ask',r.own);
+T('after any other story, and with no answer at all, question time is first as ever',r.other[0]==='ask'&&r.none[0]==='ask',r);
 
 // the look and the take have to agree: a look that says "story" with nothing behind it leaves the desk holding a story that isn't there
 r=await ev(()=>fixed(0,()=>{const out={};for(const [n,o] of [['talks',{talks:{}}],['a clause being chosen',{picks:1}]]){load(4,o);const look=[deskFirst(),taleFirst()];S.nextBrief=0;step(.1);out[n]={look,brief:S.brief}}return out}));
