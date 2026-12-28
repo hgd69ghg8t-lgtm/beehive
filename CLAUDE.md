@@ -10,4 +10,11 @@
 - `node build.js beta` writes `beta/index.html`. Only commit it in a pull request that puts out a beta.
 - Every release goes on the beta first. Don't say a release's pull request is ready to merge until the beta is showing it.
 
+## Saving tokens
+
+- Helpers (subagents) run on Opus, even when the chat doesn't: pass `model: "opus"` when you start one.
+- Helpers never wait for long test runs. They finish and report back, and the main chat runs the tests.
+- Use at most 3 helpers for a job and one round of review, unless the owner asks for more.
+- Before starting a job, check that no other chat is already doing it: look at the open pull requests and recent branches.
+
 `ROADMAP.md` explains how the game works and why.
