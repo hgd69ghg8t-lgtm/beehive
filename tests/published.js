@@ -1,8 +1,9 @@
 // What the website gives out. GitHub Pages publishes every file on main that _config.yml doesn't hold back,
 // so each file and folder at the top of the repo has to be on one list or the other. Needs no browser.
 const fs=require("fs"),path=require("path"),{execFileSync}=require("child_process"),ROOT=path.join(__dirname,"..");
-// The game, its icon, this week's headlines and the beta. Then the pages for people: what's counted, the play test guide, what's allowed.
-const PUBLISHED=["index.html","apple-touch-icon.png","headlines.json","beta","PRIVACY.md","PLAYTEST.pdf","LICENSE.txt"];
+// The game, its icon, this week's headlines and the beta. Then the pages for people: what's counted, the play test guide, what's allowed,
+// and the website about the game, which is one page in site/ with nothing of the source in it.
+const PUBLISHED=["index.html","apple-touch-icon.png","headlines.json","beta","PRIVACY.md","PLAYTEST.pdf","LICENSE.txt","site"];
 try{let bad=0;const T=(n,ok,x="")=>{if(!ok)bad++;console.log((ok?"pass ":"FAIL ")+n,ok?"":JSON.stringify(x))};
 const files=execFileSync("git",["ls-files","-z"],{cwd:ROOT,encoding:"utf8"}).split("\0").filter(Boolean);
 const top=[...new Set(files.map(f=>f.split("/")[0]))].filter(n=>!/^[._#~]/.test(n)); // GitHub Pages never publishes those
