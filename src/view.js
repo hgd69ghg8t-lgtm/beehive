@@ -522,9 +522,15 @@ function setTab(t){
   if(GROUPS[t]){const on=subsOf(t);t=on.find(x=>$(x+"N")?.matches(".dot:not([hidden])"))||(on.includes(lastSub[t])?lastSub[t]:on[0])||"hire"} // go where something is waiting, or back to where you were
   if(squat&&t!==tab)$("game").scrollTop=0; // here the pages share one scroll
   tab=t;const g=mainOf(t);if(g!==t)lastSub[g]=t;
-  tabs.forEach(b=>{const on=b.dataset.tab===g;b.setAttribute("aria-selected",on);b.tabIndex=on?0:-1});
+  tabs.forEach(b=>{const on=b.dataset.tab===g;b.setAttribute("aria-selected",on);if(GROUPS[b.dataset.tab])b.setAttribute("aria-controls","p-"+(lastSub[b.dataset.tab]||GROUPS[b.dataset.tab][0]))}); // a group's tab names the section it shows
   subs.forEach(b=>{const on=b.dataset.sub===t;b.classList.toggle("away",mainOf(b.dataset.sub)!==g);b.setAttribute("aria-selected",on);b.tabIndex=on?0:-1});
   if(g!==t)attr($("subs"),"aria-label",g==="gov"?"Government":"Progress");$("subs").hidden=g===t;$("game").classList.toggle("at-home",t==="home");PANES.forEach(k=>$("p-"+k).hidden=k!==t);if(t==="home")popTray();if(t==="set")save();paint(); // so what Settings says about saving is true
+  rove(); // last, because paint() can hide a tab
+}
+// The Tab key stops once in each list of tabs: on the open one or, in a list where none is open, on the one it stopped at before. A phone has two lists, with Progress and Settings in the top bar
+function rove(){
+  for(const id of ["tabs","mhI"]){const list=tabs.filter(b=>b.parentNode===$(id)),seen=list.filter(b=>!b.hidden),stop=seen.find(b=>b.getAttribute("aria-selected")==="true")||seen.find(b=>b.tabIndex===0)||seen[0];
+    list.forEach(b=>{b.tabIndex=b===stop?0:-1})}
 }
 function setBulk(n){bulk=n;document.querySelectorAll("#bulk [data-n]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.n===String(n)));paint()}
 function paintTerm(){ // where you are in the term
