@@ -3,6 +3,7 @@ import sys,time,os
 from selenium import webdriver
 from selenium.webdriver.common.by import By
 from selenium.webdriver.common.action_chains import ActionChains
+from selenium.webdriver.common.actions.action_builder import ActionBuilder
 from selenium.webdriver.common.keys import Keys
 k=sys.argv[1]; HERE=os.path.dirname(os.path.abspath(__file__)); OUT=os.path.join(HERE,'out'); os.makedirs(OUT,exist_ok=True); os.chdir(OUT); PAGE=os.path.join(OUT,'page-%s.html'%k); open(PAGE,'w').write(open(os.path.join(HERE,'..','index.html')).read().replace('<meta charset="utf-8">','<meta charset="utf-8"><script>const g=Storage.prototype.getItem;Storage.prototype.getItem=function(k){return k==="beehive-seen"?"1e9":g.call(this,k)};window.ERR=[];Date.prototype.getMonth=()=>5;addEventListener("error",e=>ERR.push(e.message));addEventListener("unhandledrejection",e=>ERR.push(""+e.reason))</script>',1)); FF=os.environ.get('FIREFOX','firefox'); GD=os.environ.get('GECKODRIVER','geckodriver')
 if k=='firefox':
@@ -15,6 +16,15 @@ else:
     d=webdriver.WebKitGTK(options=o,service=Service('/usr/bin/WebKitWebDriver'))
 ok=[];J=lambda s:d.execute_script('return window.eval(arguments[0])',s)
 def T(n,c): ok.append(bool(c)); print(('pass ' if c else 'FAIL ')+n)
+# With a mouse only the building stamps: the button is as wide as the sky, so its picture takes the clicks (#hit in view.js). WebKit's driver won't press a button that leaves its presses to its picture,
+# and Firefox's won't press a picture with nothing painted in it. So stamping here is done as a mouse does it, by where the building is on the screen
+def press(x,y,hold=0):
+    a=ActionBuilder(d);a.pointer_action.move_to_location(int(x),int(y)).pointer_down()
+    if hold: a.pointer_action.pause(hold)
+    a.pointer_action.pointer_up();a.perform();time.sleep(.05);return J('S.clicks')
+def stamp(hold=0):
+    while J('$("dlg").open&&sureAt&&Date.now()-sureAt<=320'): time.sleep(.05)
+    b=J('(()=>{const r=document.querySelector("#hiveSvg .bld").getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]})()');return press(b[0],b[1],hold)
 def q(s):
     while J('$("dlg").open&&sureAt&&Date.now()-sureAt<=320'): time.sleep(.05) # a box that can't be undone ignores its first moment (show)
     return d.find_element(By.CSS_SELECTOR,s)
@@ -22,18 +32,22 @@ try:
     d.set_window_size(1366,860); U='file://'+PAGE; d.get(U); time.sleep(.6)
     print(k,d.capabilities.get('browserVersion'))
     T('tour opens',J('!$("coach").hidden')); q('#coGo').click()
-    for i in range(15): q('#hive').click()
+    for i in range(15): stamp()
     time.sleep(.4);T('15 stamps, tour moves on',J('S.tut')==2); q('.dept').click();time.sleep(.3);T('hire',J('S.own[0]')==1 and J('S.tut')==3)
     q('#t-ups').click();time.sleep(.5);q('#ups .up').click();time.sleep(.5);T('reform',J('S.ups.length')==1)
     T('card leaves the Beehive clickable',J('(()=>{const r=$("hive").getBoundingClientRect();return !!document.elementFromPoint(r.left+r.width/2,r.top+r.height/2).closest("#hive")})()'))
-    for i in range(9): q('#hive').click()
+    for i in range(9): stamp()
     time.sleep(.3);q('.dept').click();J('(S.forms=21,0)');time.sleep(.4);q('.dept').click();time.sleep(.5);T('last step',J('S.tut')==5);d.save_screenshot(k+'_goals.png');q('#coGo').click();time.sleep(.3)
     T('tour done, the bar names the next goal',J('S.tut')==-1 and J('$("nxT").textContent')=='Policy analyst')
     T('building drawn: 14 floors of 16 windows',J('wins.every(w=>w.length===16)'));J('(S.guide=0,paint(),0)')
     q('#t-prog').click();time.sleep(.2);T('goals listed',J('document.querySelectorAll("#goals p").length')==3);q('#t-hire').click();time.sleep(.2)
     J('(S.tips=TIPS.map(t=>t.id),S.nextBird=1e9,S.nextDay=1e9,0)')
     n=J('S.clicks');ActionChains(d).send_keys(Keys.SPACE).perform();time.sleep(.1);T('space stamps',J('S.clicks')==n+1)
-    n=J('S.clicks');a=ActionChains(d);a.click_and_hold(q('#hive')).pause(1.4).release().perform();time.sleep(.3);h=J('S.clicks')-n;time.sleep(.4);T('hold stamps %d then stops'%h,h>=3 and J('S.clicks')-n==h)
+    n=J('S.clicks');stamp(1.4);time.sleep(.3);h=J('S.clicks')-n;time.sleep(.4);T('hold stamps %d then stops'%h,h>=3 and J('S.clicks')-n==h)
+    b=J('(()=>{const r=$("hive").getBoundingClientRect();return [r.left+14,r.right-14,r.left+r.width/2,r.top+r.height/2]})()');n=J('S.clicks')
+    T('a click on the sky beside the building stamps nothing, on either side',J('matchMedia("(hover:hover)").matches') and press(b[0],b[3])==n and press(b[1],b[3])==n)
+    T('one on the building stamps, and takes the hand with it',press(b[2],b[3])==n+1 and J('getComputedStyle($("hit")).cursor')=='pointer');time.sleep(.2)
+    J('(S.apv=30,paint(),0)');time.sleep(1.4);b=J('(()=>{const f=$("sock").firstChild.getBoundingClientRect();return [(f.left+f.right)/2,(f.top+f.bottom)/2]})()');T('so does a click on the flag, where it hangs',press(b[0],b[1])==n+2)
     J('(S.forms=1e9,S.term=1e9,S.all=1e9,0)');ActionChains(d).send_keys('r').perform();time.sleep(.2);T('R passes reforms',J('S.ups.length')>3)
     J('(S.gentle=false,S.camp=S.terms>1?0:null,0)');q('#t-elect').click();time.sleep(.4);d.save_screenshot(k+'_elect.png');q('#callEl').click();time.sleep(.2);q('[data-x=go]').click();time.sleep(.2);q('[data-x=skip]').click();time.sleep(.6);q('[data-x=skip]').click();time.sleep(.2);q('[data-x=compost]').click();time.sleep(.3)
     q('dialog [data-x=y]').click();time.sleep(.2);J("setTab('cab')");T('the partner brings a minister',J('S.guest.at')=='in' and J('$("cabs").firstElementChild.className')=='up in guest')
@@ -98,11 +112,16 @@ try:
     # version 1.7.1: with no announcement ready, a choice stays grey under the pointer. An iPhone keeps the hover colour on whatever was pressed last, so it looked as though it had worked
     J('($("dlg").open&&$("dlg").close(),S.annN=0,S.annCd=100,S.brief=null,S.big=0,looks(),tray(),setTab("hire"),paint(),annMenu(),0)');time.sleep(.5);bg='[...document.querySelectorAll(".topic")].map(b=>getComputedStyle(b).backgroundColor).join("|")';was=J(bg);ActionChains(d).move_to_element(q('.topic')).perform();time.sleep(.3)
     T('with no announcement ready, a choice stays grey under the pointer',J('annOpen&&document.querySelectorAll(".topic.off").length')==3 and len(set(was.split('|')))==1 and J(bg)==was);J('(S.annN=1,paint(),0)');time.sleep(.3);r=J(bg).split('|');T('and lights up again once one is ready',r[0]!=r[1] and r[1]==r[2] and r[1]!=was.split('|')[1]);J('($("dlg").close(),0)');ActionChains(d).move_to_element(q('#t-set')).perform();time.sleep(.2)
+    # version 1.7.6: an iPhone drew the ring round a box's first choice, though a finger had opened it. WebKit draws it whenever a script moves the keyboard's place and the last press put it nowhere, as a finger on an iPhone's button does. So: a press on the count of papers, which takes no keyboard, then the box
+    ring='(e=>{const c=getComputedStyle(e);return [$("dlg").open&&$("dlg").contains(e),e.dataset.x==="ok"?"out":e.matches(".topic[aria-disabled=false]")?"choice":"other",c.outlineStyle!=="none"&&parseFloat(c.outlineWidth)>0].join()})(document.activeElement)'
+    for n,name,want in ((0,'none ready, a box opened after a press draws no ring, and starts on Back to the game','out'),(1,'one ready it draws none either, and starts on a choice you can make','choice')):
+        J('($("dlg").open&&$("dlg").close(),S.annN=%d,S.annCd=100,paint(),document.activeElement.blur(),0)'%n);time.sleep(.3);q('#count').click();J('(annMenu(),0)');time.sleep(.5);r=J(ring);T('with '+name,r=='true,%s,false'%want);r=='true,%s,false'%want or print(r)
+    key(Keys.TAB);r=J(ring);T('and Tab brings the ring',r.startswith('true,') and r.endswith(',true'));r.endswith(',true') or print(r);J('($("dlg").close(),0)');time.sleep(.3)
     # the phone layout, upright then sideways
     d.set_window_size(500,900);time.sleep(.4);J('($("dlg").open&&$("dlg").close(),S=fresh(),tip=null,tourAt=null,naming=false,booted=false,looks(),lights(),tray(),setTab("home"),tour(),0)');time.sleep(.4)
     still='scrollY===0&&document.documentElement.scrollWidth<=innerWidth&&Math.round($("game").getBoundingClientRect().top)===0&&Math.abs($("tabs").getBoundingClientRect().bottom-innerHeight)<2'
     T('phone: layout, welcome',J('phone&&!side&&document.querySelector(".first")!==null') and J(still));q('#coGo').click();time.sleep(.3);T('phone: asks your name',J('document.activeElement===$("pmNew")'));q('#pmNew').send_keys('Mere');q('#coGo').click();time.sleep(.5)
-    for i in range(15): q('#hive').click()
+    for i in range(15): stamp()
     time.sleep(.7);q('.dept').click();time.sleep(.6);T('phone: three steps',J('S.tut===TOUR.length-1&&$("coN").textContent')=='3 of 3');d.save_screenshot(k+'_phone_tour.png');q('#coGo').click();time.sleep(.3);T('phone: walkthrough done, page still',J('S.tut')==-1 and J(still))
     J('(S.tips=TIPS.map(t=>t.id),S.own=DEPTS.map(()=>9),S.terms=8,S.seats=88,S.partner="alone",S.brief=8,S.nextBird=1e9,tray(),paint(),0)');time.sleep(.3);d.save_screenshot(k+'_phone_floors.png');q('#t-home').click();time.sleep(.3);T('phone: Beehive tab in order',J('["mh","newsbar","aim","hive","tray","announce","nx","tabs"].map(i=>$(i).getBoundingClientRect().top).every((y,i,a)=>!i||y>a[i-1])'))
     T('phone: the in-tray is over the Beehive, and clear of the buttons',J('(r=>r("tray").top<r("hive").bottom&&r("tray").bottom<=r("announce").top&&r("tray").top>r("aim").bottom)(i=>$(i).getBoundingClientRect())'))

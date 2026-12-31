@@ -88,6 +88,7 @@ function fund(i){
   sound("ribbon");flash("ribbon",REGIONS[i].n);toast(`Ribbon cut in ${REGIONS[i].n}: ${REGIONS[i].w[n].toLowerCase()}.`);save();paint();
 }
 const visitor=i=>S.trip.find(v=>v.i===i); // one minister to a region is plenty
+// Empty chairs switches ministers off in the building only. A visit is still theirs to make, and still pays: the owner's ruling
 function sendTo(m,i){
   if(!here(m)||visitor(i)||!S.cab.includes(m)||!regOn())return;
   S.trip=[...S.trip,{m,i,t:REG.trip}];sound("trip");toast(`Your ${wt(m)} is off to ${REGIONS[i].n} for ${REG.trip/60} minutes.`);save();paint();
@@ -121,7 +122,7 @@ function paintRegions(){
   html($("regList"),R.w.map((w,k)=>`<li class="${k<n?"got":""}"><span>${w}</span><b>${k<n?"Built":k===n?"Next":"Later"}</b></li>`).join(""));
   $("regFund").hidden=n>=3;$("regFund").disabled=S.forms<c;txt($("regFund"),`Fund ${n<3?R.w[n].replace(/^(A|An|The|Seats|Insulation|Night|Joining) /,x=>x.toLowerCase()):""}: ${fmt(c,true)} papers`);txt($("regGives"),n<3?`${projectGives(regSel)||"Built"}, and this region's mood up ${REG.thanks}`:"");
   const v=visitor(regSel),free=S.cab.filter(here),left=v=>wait(Math.max(1,v.t));
-  txt($("regTrip"),v?`Your ${wt(v.m)} is here for another ${left(v)}.`:free.length?`Send a minister for ${REG.trip/60} minutes to lift the mood by ${REG.visit}. You can have one in each region, but you go without their help until they're back.`:S.cab.length?"All your ministers are away.":"Appoint a minister and you can send them to visit.");
+  txt($("regTrip"),v?`Your ${wt(v.m)} is here for another ${left(v)}.`:free.length?`Send a minister for ${REG.trip/60} minutes to lift the mood by ${REG.visit}. You can have one in each region, ${S.ch==="chairs"?"and as they do nothing in the building this term, they won't be missed":"but you go without their help until they're back"}.`:S.cab.length?"All your ministers are away.":"Appoint a minister and you can send them to visit.");
   html($("regSend"),v?"":free.map(id=>`<button class="btn" data-s="${id}">${wt(id)}</button>`).join(""));
   const others=S.trip.filter(x=>x!==v);hid($("regAway"),!others.length);
   html($("regAway"),others.length?`<b>${v?"Also away":"Away now"}</b>${others.map(x=>`<br>${wt(x.m)}, ${REGIONS[x.i].n}, back in ${left(x)}`).join("")}`:"");

@@ -141,7 +141,12 @@ function drawHive(){
     for(let w=0;w<16;w++)s+=`<path class="win" data-f="${10+i}" data-w="${w}" d="M${30+w*21.500} ${y+4}h16v9h-16Z"/>`;
     s+="</g>";
   }
-  s+="</g>";
+  // With a mouse, only the building takes a click (style.css), and this is its outline: the same rings, with the steps between them filled in, so no gap between two columns is a miss. It starts with the forecourt, the terrace, the flagpole and the lamp that stands clear of the hall. The flag has its own, which droops with it (paint()).
+  // They stay outside .bld: the legacy picture would paint them, and a stamp squashes the building, which would duck out from under the next click. ground() adds the basements dug so far
+  const nine={y:103,a:124,s:25};
+  hull="M-20 379H420V392H-20ZM-18 371Q200 366 418 371L404 380Q200 384 -4 380ZM197 3h6v40h-6ZM381 301h22v9h-22ZM390 305h4v84h-4Z"+band({y:372,a:190,s:3},ring(0,0,LIP))+[0,1,2,3,4,5].map(i=>band(ring(i,0,LIP),ring(i,deep(i),LIP))+(i<5?band(ring(i,0,LIP),ring(i+1,0,LIP)):"")).join("")
+    +band(shift(nine,19),nine)+band(nine,{y:98,a:138,s:25})+band({y:99.6,a:138,s:25},{y:56,a:137,s:18})+band(lidLo,shift(lidHi,-1.8));
+  s+=`</g><path id="hit" d="${hull}" fill="none"/><path id="hitF" d="M201 5h42v22h-42Z" fill="none"/>`;
   $("hiveSvg").innerHTML=s;
   let h="";const R=["#B9563F","#E3DCCB","#7FA3A1","#D8A93A","#C9C3B4"];
   for(let i=0;i<34;i++){const x=(i*97)%790,y=160+((i*53)%60);h+=`<path d="M${x} ${y}v-7l6-5 6 5v7Z" fill="${R[i%5]}" opacity=".75"/>`}
@@ -153,7 +158,7 @@ function lights(){ // only touch floors whose number of lit windows has changed
   S.own.forEach((n,f)=>{const lit=Math.ceil(16*Math.min(1,n/50));if(litNow[f]===lit)return;litNow[f]=lit;for(const [w,k] of wins[f])cls(w,"on",k<lit)});
   let n=0;for(let i=0;i<4;i++)if(S.own[10+i]>0)n=i+1;if(n!==dug)ground();
 }
-let dug=-1;
+let dug=-1,hull="";
 // On a phone held upright, the in-tray stands on the two buttons, over the foot of the Beehive. Is there room for a whole briefing there, with enough of the building left to stamp?
 // If not it's slim: one line, which opens the briefing in a box (openBrief). Under the buttons, where it used to go, its answers were below the edge of a small phone
 // Sideways, the in-tray is under the two buttons, in the page beside the Beehive. A briefing too long for what's left there takes the place of the two buttons until it's answered (.over).
@@ -179,7 +184,7 @@ function popTray(){
 function ground(){ // show dug-out basements, then line the lawn and hills up with the foot of the building
   popTray();if(slim!==drawnSlim||side&&sideRoom()!==drawnFor)drawTray(); // the text size or the window has changed what there's room for
   let n=0;for(let i=0;i<4;i++)if(S.own[10+i]>0)n=i+1;
-  if(n!==dug){dug=n;for(let i=0;i<4;i++)$("b"+i).style.display=i<n?"":"none";$("hiveSvg").setAttribute("viewBox",`-22 0 444 ${392+n*21}`)}
+  if(n!==dug){dug=n;for(let i=0;i<4;i++)$("b"+i).style.display=i<n?"":"none";$("hiveSvg").setAttribute("viewBox",`-22 0 444 ${392+n*21}`);$("hit").setAttribute("d",hull+(n?`M20 392H380V${392+n*21}H20Z`:""))}
   const sc=$("scene").getBoundingClientRect();if(!sc.height)return;const y=sc.bottom-$("base").getBoundingClientRect().bottom;
   document.querySelector(".lawn").style.height=y+28+"px";document.querySelector(".hills").style.bottom=y+10+"px";
 }
@@ -221,8 +226,11 @@ function effect(e){
 // So a list that's about to be redrawn asks keepPlace() first, and calls what it gives back once the list is right again. You land on the same button if it still says the same thing, or on the next one after it, or on a heading when nothing is left.
 // Only when it was done with a key or a screen reader, so a mouse or a finger never makes an outline appear
 let byKeys=false,typed=false; // typed: a real keyboard has been used. The one on a phone's screen only ever types in a box
-addEventListener("keydown",e=>{if(!e.ctrlKey&&!e.metaKey&&!e.altKey)byKeys=true;if(!e.target.matches?.("input,textarea"))typed=true},true);addEventListener("pointerdown",()=>{byKeys=false},true);
-addEventListener("click",e=>{if(e.isTrusted&&!e.detail)byKeys=true},true); // a press that counts no clicks came from a key or a screen reader
+// The ring round the keyboard's place waits for the same thing. Browsers decide for themselves when to draw it, and an iPhone draws it whenever a box opens, round a choice nobody has made
+// Typing in a box doesn't bring it back, as a phone's own keyboard does that: Tab does. A phone starts without it, and a computer as its browser sees fit
+const ringOn=on=>document.documentElement.classList.toggle("byhand",!on);ringOn(!TOUCH);
+addEventListener("keydown",e=>{if(!e.ctrlKey&&!e.metaKey&&!e.altKey){byKeys=true;if(e.key==="Tab"||!e.target.matches?.("input,textarea"))ringOn(true)}if(!e.target.matches?.("input,textarea"))typed=true},true);addEventListener("pointerdown",()=>{byKeys=false;ringOn(false)},true);
+addEventListener("click",e=>{if(e.isTrusted&&!e.detail){byKeys=true;ringOn(true)}},true); // a press that counts no clicks came from a key or a screen reader
 const landOn=el=>{if(!el?.getClientRects().length)return false;if(!el.matches("button"))el.tabIndex=-1;el.focus({preventScroll:true});el.scrollIntoView({block:"nearest"});return true};
 function keepPlace(box,key,heading){
   const on=document.activeElement;if(!byKeys||on===box||!box.contains(on))return ()=>{};
@@ -266,11 +274,18 @@ function openBrief(){
   },false,{sure:true,brief:true});
   briefBox=trayWas;boxEls=[...$("dlg").querySelectorAll(".opt:not(.later) span")];trayFx();
 }
+// Sideways on a short phone, the box may not hold all of it. Its words scroll behind its answers if that leaves room for its heading and a line of them, as popTray() asks of the in-tray. If not, all of it scrolls (whole).
+// And while there's more underneath, the box says so (fold): see style.css. Measured from what doesn't move: the foot of the heading, a line, and everything from the foot of the words down
+function fitBox(){
+  const d=$("dlg");if(!briefBox||!d.open)return;const y=e=>e.getBoundingClientRect().bottom-d.getBoundingClientRect().top-d.clientTop+d.scrollTop,hd=d.querySelector("h2"),p=d.querySelector("p");
+  cls(d,"whole",side&&!!hd&&!!p&&y(hd)+LINE*[1,1.12,1.26][S.big]+d.scrollHeight-y(p)>d.clientHeight+1);cls(d,"fold",side&&d.scrollHeight-d.clientHeight-d.scrollTop>1);
+}
+$("dlg").addEventListener("scroll",fitBox,{passive:true});
 function trayFx(){if(S.brief==="ask")for(const bell of document.querySelectorAll(briefBox?"#tray .bell,#dlg .bell":"#tray .bell")){txt(bell,`${Math.ceil(S.askT)}s to go`);cls(bell,"soon",S.askT<=10)}
   if(S.brief!==null)for(const els of briefBox===trayWas?[trayEls,boxEls]:[trayEls])els.forEach((s,k)=>{
   const [name,e]=brief().o[k],short=priceOf(e)-S.forms,b=s.parentNode,label=b.firstChild.firstChild||b.firstChild;if(S.brief==="bill"&&label.data!==name)label.data=name;txt(s,effect(e)+(short>0?`. You need ${fmt(Math.ceil(short),true)} more`:""));
   cls(b,"off",short>0);if(b._off!==(short>0)){b._off=short>0;b.setAttribute("aria-disabled",b._off)}
-})}
+});if(briefBox)fitBox()} // an answer's small print may have taken a line, or given one back
 // What a reform improves: a floor, stamping or the whole building. The Reforms page is in that order, then by floor. Pass all still goes cheapest first
 const UPS_FOR=["Make a floor faster","Make stamping count for more","Improve the whole building"],floorOf=u=>u.dept??u.helps,upsFor=u=>floorOf(u)!=null?0:u.m||u.p?1:2,upsOrder=u=>upsFor(u)*100+(floorOf(u)??0);
 let upsAt=0,allGives="",cabAt=0,upsSig=null,cabSig=null,seatSig=null,seatEls=[],upEls=[],trayEls=[];
@@ -342,7 +357,7 @@ function paint(){
   const fps=speed(),x=boostX();
   const have=fmt(S.forms),papers=papersOf(have);txt($("count"),have);txt($("countL"),papers+" to spend");txt($("bal"),`${have} ${papers}`);
   // approval drifts all the time, so this line waits for a second to pass or a change worth seeing
-  const now=fps*x,per=clickVal();if(frame%10===1||!S.all||rateWas===null||Math.abs(now-rateWas)>rateWas*.005||Math.abs(per-perWas)>perWas*.005){rateWas=now;perWas=per;txt($("rate"),!S.all?(TOUCH?"Tap":"Click")+" the Beehive to stamp your first paper.":`${rateFmt(now)} per second. ${rateFmt(per)} per stamp.`)}
+  const now=fps*x,per=S.paper?0:clickVal();if(frame%10===1||!S.all||rateWas===null||Math.abs(now-rateWas)>rateWas*.005||Math.abs(per-perWas)>perWas*.005){rateWas=now;perWas=per;txt($("rate"),!S.all?(TOUCH?"Tap":"Click")+" the Beehive to stamp your first paper.":`${rateFmt(now)} per second.${per?` ${rateFmt(per)} per stamp.`:""}`)} // the flying paper says what a stamp is worth. With that switched off, this line still does
   const bs=[];if(S.fever>0)bs.push(`Kererū fever ×7, ${Math.ceil(S.fever)}s`);if(S.urg>0)bs.push(`Urgency ×3, ${Math.ceil(S.urg)}s`);
   if(S.plan>0)bs.push(`New strategy ×1.5, ${Math.ceil(S.plan)}s`);
   hid($("aim"),$("t-elect").hidden||S.terms<2&&!S.seats); // a count of seats means nothing before you've had an election
@@ -355,7 +370,7 @@ function paint(){
   hid($("campN"),!phone||S.camp===null||S.tut>=0||!!S.talks);if(!$("campN").hidden)txt($("campN"),S.camp>0?`Campaign: polls open in ${clock(S.camp)}`:"It's polling day. Go when you're ready");
   hid($("boost"),!bs.length);txt($("boost"),bs.join(" and "));
   txt($("apv"),Math.round(S.apv)+"%");txt($("apvx"),`Processing at ${Math.round(apvX()*100)}%`);css($("apvbar"),"transform",`scaleX(${(S.apv/100).toFixed(2)})`);
-  css($("sock"),"transform",`rotate(${Math.round((65-S.apv)*(S.apv>65?.17:1.1))}deg)`); // level at 65%. Above that it only lifts a little: no flag flies uphill
+  for(const k of ["sock","hitF"])css($(k),"transform",`rotate(${Math.round((65-S.apv)*(S.apv>65?.17:1.1))}deg)`); // level at 65%. Above that it only lifts a little: no flag flies uphill. hitF: where a click on it counts
   const F=fx();
   const off=(e,no)=>{cls(e,"off",no);if(e.getAttribute("aria-disabled")!==String(!!no))e.setAttribute("aria-disabled",!!no)};
   cls($("announce"),"off",S.annN<1);txt($("announceT"),annReady());if(annOpen)paintAnn();
@@ -371,6 +386,7 @@ function paint(){
 
   const ready=noReforms()?[]:mults().left.filter(u=>u.show(S)),able=canPass(ready),can=able.length;
   hid($("upsN"),!can);
+  if(Date.now()>=allAt||allFor!==S){allAt=Date.now()+500;allFor=S;allPlan=planAll()}hid($("hireN"),S.tut>=0||!worthHiring(allPlan)); // worked out twice a second, and at once for another game. The walkthrough does its own pointing
   const rg=regOn();cls($("p-reg"),"shut",!rg);hid($("regK"),rg);if(!rg)txt($("regLock"),S.seats<REG.from?`The map opens when you hold ${REG.from} seats. You have ${fmt(S.seats)} so far, and every election adds more.`:`You have the seats. The map opens in term ${OPENS.reg}.`);
   if($("t-"+tab).hidden)setTab(mainOf(tab)===tab?"hire":mainOf(tab));
   const g=seatGain();hid($("electN"),!lawsDue()&&!trialDue()&&!(g>0&&S.camp===0)&&!(S.camp===null&&canCall()&&g>=(S.seats?Math.max(3,Math.ceil(S.seats*.2)):1)));paintTerm(); // only when it's worth going
@@ -397,7 +413,6 @@ function paint(){
     dis(el.b,!ok);cls(el.b,"can",ok);
   });
   if(rows){
-    if(!$("bulk").hidden&&Date.now()>=allAt){allAt=Date.now()+500;allPlan=planAll()}
     html($("hireAll"),`Hire all${allPlan.n?` ${GROUPED.format(allPlan.n)}`:""}<small>${allPlan.n?`+${rateFmt(allPlan.gain,true)} a second`:"Not enough papers yet"}</small>`);cls($("hireAll"),"ready",allPlan.n);cls($("hireAll"),"lots",$("hireAll").lastChild.textContent.length>21);
     fit(rows);
   }

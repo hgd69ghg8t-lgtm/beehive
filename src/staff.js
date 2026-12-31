@@ -29,12 +29,15 @@ function planAll(){
   }
   return {add,n,gain};
 }
+// Floors gets its dot when hiring is worth the trip, as Election does: a floor to open, or a fifth more papers a second, and something there to press.
+// A temp can nearly always be afforded, so "you can hire" alone left it lit 98% of the time in simulated games, which says nothing
+const WORTH=.2,worthHiring=p=>p.n>0&&(p.add.some((n,i)=>n&&!S.own[i])||p.gain>=WORTH*baseFps())&&(shown("bulk")&&earned()||DEPTS.some((_,i)=>isOpen(i)&&S.forms>=costOf(i,buyN(i))));
 function hireAll(){
   const p=planAll();if(!p.n){toast("Not enough papers to hire anyone yet.");return}
   let got=0,floors=0;p.add.forEach((n,i)=>{if(n&&hire(i,n,true)){got+=n;floors++;lastHire=Date.now()}});
   sound("buy");toast(`Hired ${GROUPED.format(got)} ${got===1?"person":"people"} on ${floors} ${floors===1?"floor":"floors"}. That's ${rateFmt(p.gain)} more a second.`);allAt=0;paint();
 }
-let allAt=0,allPlan={n:0,gain:0};
+let allAt=0,allFor=null,allPlan={n:0,gain:0};
 function hire(i,how=bulk,quiet){
   if(!isOpen(i))return false;
   const n=buyN(i,how),c=costOf(i,n);if(S.forms<c)return false;

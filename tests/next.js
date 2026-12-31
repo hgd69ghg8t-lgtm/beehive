@@ -44,4 +44,24 @@ for(const [n,o] of [['iPhone',{viewport:{width:402,height:778},isMobile:true,has
  r=await p.evaluate(()=>[nxNow&&nxNow.t,tab]);if(r[0]!=='Fund a regional project')T(n+': the map case is set up',0,[r,await p.evaluate(()=>nxNow&&nxNow.n)]);else{
   await p.evaluate(()=>{for(let i=0;i<REGIONS.length&&nxNow.on();i++){regSel=i;paint()}});r=await bar(p);T(n+': another region showing leaves it a button',button(r),r);await press(p);r=await bar(p);T(n+': and pressing it shows the right one',await p.evaluate(()=>nxNow.on())&&r.tab==='reg',r)}
  await p.context().close()}
+/* ---- the dot on Floors (version 1.7.6) ---- */
+// The other tabs had a dot when something was waiting and Floors had none. A temp can nearly always be afforded, so it lights when hiring is worth the trip: a floor to open, or a fifth more papers a second
+for(const [n,o] of [['computer',{viewport:{width:1280,height:800}}],['phone',{viewport:{width:402,height:874},isMobile:true,hasTouch:true}]]){const p=await(await b.newContext(o)).newPage();await p.goto(GAME);
+ const dot=(x={},hire)=>p.evaluate(([x,hire])=>{Object.assign(S,x);if(hire)hireAll();allAt=0;paint();const e=$('hireN'),r=e.getBoundingClientRect(),t=$('t-hire').getBoundingClientRect(),pl=planAll();return {on:!e.hidden&&r.width>0,inTab:r.left>=t.left&&r.right<=t.right+1&&r.top>=t.top-1,more:baseFps()?pl.gain/baseFps():null,hires:pl.n,opens:pl.add.some((k,i)=>k&&!S.own[i]),says:$('t-hire').textContent,same:getComputedStyle(e).backgroundColor===getComputedStyle($('upsN')).backgroundColor}},[x,hire]); // what's set, the hiring and the look happen in one go: the game's clock ticks ten times a second, and a tick in between earns papers
+ const mid={terms:4,seats:9,guide:0,own:[30,20,10,5],ups:'all'},home=o.isMobile?'home':'ups';
+ await start(p,{...mid,forms:0},home);r=await dot({forms:0});T(n+': with nothing to spend, Floors has no dot',!r.on&&r.hires===0,r);
+ // enough for a temp or two, which is nearly always true: no dot
+ r=await dot({forms:await p.evaluate(()=>costOf(0,1)*2)});T(n+': being able to afford a temp is not enough',!r.on&&r.hires>0&&r.more<.2&&!r.opens,r);
+ // saved up, as in the owner's picture
+ r=await dot({forms:614724});T(n+': saved up, it has one, the same yellow as the others, and says so to a screen reader',r.on&&r.inTab&&r.more>=.2&&r.same&&r.says==='Floors, worth hiring',r);
+ if(o.isMobile){await p.tap('#t-hire');await p.waitForTimeout(150)}else await p.click('#t-hire');r=await dot({},true);T(n+': Hire all puts it out',!r.on&&r.more<.2&&!r.opens,r);
+ // it comes on at a fifth, not before
+ r=await p.evaluate(()=>{const o=[];let was=false;for(let s=1;s<=600&&o.length<2;s++){S.forms+=baseFps();allAt=0;paint();const pl=planAll(),on=!$('hireN').hidden,more=pl.gain/baseFps(),opens=pl.add.some((k,i)=>k&&!S.own[i]);if(on!==(more>=.2||opens))o.push(['wrong',s,more,on]);if(on&&!was)o.push(['on',s,more,opens]);was=on}return o});T(n+': and it comes back when hiring would add a fifth, or open a floor',r.length===1&&r[0][0]==='on'&&(r[0][2]>=.2||r[0][3]),r);
+ // a floor to open counts, however little it adds
+ await start(p,{...mid,own:[400,300,200,0],forms:0},home);r=await dot({forms:await p.evaluate(()=>costOf(3,1))});T(n+': a floor you can open lights it, however little it adds',r.on&&r.opens&&r.more<.2,r);
+ // nothing there to press: ten at a time, before Hire all is earned
+ await start(p,{terms:1,seats:0,guide:3,own:[12,4],forms:0},home);r=await p.evaluate(()=>{setBulk(10);S.forms=costOf(0,10)-1;allAt=0;paint();const a=!$('hireN').hidden,pl=planAll(),more=pl.gain/baseFps();S.forms=costOf(0,10)+costOf(1,10);allAt=0;paint();const c=!$('hireN').hidden;setBulk(1);return [a,more>=.2,earned(),c]});T(n+': not when no button there can be pressed',r.join()==='false,true,false,true',r);
+ // the walkthrough does its own pointing
+ await start(p,{...mid,forms:614724,tut:3},home);r=await p.evaluate(()=>{allAt=0;paint();return [$('hireN').hidden,worthHiring(planAll())]});T(n+': and not during the walkthrough',r.join()==='true,true',r);
+ await p.context().close()}
 console.log('FAILED',bad);process.exitCode=bad?1:0;await b.close()})();
