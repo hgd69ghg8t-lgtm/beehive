@@ -488,7 +488,9 @@ const LEGACY=[
  [()=>true,()=>"Wind continues"],
  [()=>true,()=>"Harbour crossing still being considered"],
  [()=>true,()=>"Papers processed. Reasons for papers under review"],
- [()=>true,()=>"Building remains hive shaped"]
+ [()=>true,()=>"Building remains hive shaped"],
+ // The last story you finished. Its name and nothing else, because the picture gets shown to people who haven't met it. The mark at the end: it goes fourth, wherever it is in this list
+ [s=>Object.keys(s.past).some(taleOf),s=>`File closed on “${Object.keys(s.past).map(taleOf).filter(Boolean).at(-1)?.n}”. Drawer remains open`,true]
 ];
 
 /* ============ breaking news and quotes ============ */
