@@ -62,7 +62,7 @@ function staffWork(dt){ // ministers who do things for you
   if((work+=dt)<1)return;work=0;
   if(has("deleg"))passAll(true);
   if(has("chief"))for(let k=0;k<5;k++){
-    let best=-1,v=S.forms/10;for(let i=0;i<DEPTS.length;i++)if(isOpen(i)){const c=costOf(i,1);if(c<=v&&(best<0||c/deptEach(i)<costOf(best,1)/deptEach(best)))best=i}
+    let best=-1,v=S.forms*CHIEF;for(let i=0;i<DEPTS.length;i++)if(isOpen(i)){const c=costOf(i,1);if(c<=v&&(best<0||c/deptEach(i)<costOf(best,1)/deptEach(best)))best=i}
     if(best<0||!hire(best,1,true))break;
   }
 }

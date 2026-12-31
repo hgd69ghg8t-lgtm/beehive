@@ -22,6 +22,7 @@ This holds what was built as 1.7.6 and 1.7.7. Those went to the beta or were wai
 - After an answer to that story, if a favour is waiting, the next briefing comes within 20 seconds. The story takes an opening the favour would have had, and a favour is gone once the campaign starts.
 - That story's worst moment is a choice between votes and confidence: "−75% at the polls", or "−30% at the polls, −1 confidence". The second used to cost 2 confidence, in the part where the last clause needs all 3. A game that took it at the old cost opens as it was.
 - The campaign box says "This part's own story can still reach you" in the last part, where it now can.
+- The Chief of Staff hires anyone who costs half your papers or less. The rule was a tenth, so it kept nine tenths of your papers back: left alone for ten minutes it sat on three to five minutes of income, and after Hire all it could do nothing for a minute or more, which looked broken. At half it holds about a minute of income and hires 10 to 20 percent more people in that time. Best value first and five people a second, as before. In 15 simulated games before and 15 after, a game took the same time.
 - Tests: the pacing simulations share one seeded player that can be repeated, with a second player that sends ministers on visits, waits for unlocks and takes time to read. The time-away simulation, which had crashed since 1.7.0, runs again.
 
 ## Version 1.7.5

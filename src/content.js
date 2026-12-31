@@ -121,6 +121,7 @@ const PARTNERS=[
 const ALONE={id:"alone",n:"Govern alone",d:"You have the numbers. Everything processes 50% more, and there is nobody else to blame.",all:1.5};
 // Cabinet: one minister per seat threshold. They stay on through elections.
 const SLOTS=[1,10,25,45,61,90];
+const CHIEF=.5; // the Chief of Staff hires anyone who costs this share of your papers or less. At a tenth, the pile it sat on grew to five minutes of income and it looked asleep
 const MINISTERS=[
  {id:"stat",n:"Minister of Stationery",d:"Stamping by hand counts five times over.",fx:{click:5}},
  {id:"auto",n:"Minister for Automatic Doors",d:"Stamps five papers a second on your behalf. Each counts up to five times over."},
@@ -133,7 +134,7 @@ const MINISTERS=[
  {id:"over",n:"Minister of Overtime",d:"Work done while you're away runs 50 points faster, up to full speed.",fx:{away:.5}},
  {id:"base",n:"Minister for Basements",d:"Basement floors process 60% more.",fx:{bm:1.6}},
  {id:"deleg",n:"Minister of Delegation",d:"Passes reforms for you as soon as you can afford them."},
- {id:"chief",n:"Chief of Staff",d:"Hires for you whenever someone costs under a tenth of your papers."},
+ {id:"chief",n:"Chief of Staff",d:"Hires for you whenever someone costs half your papers or less."},
  {id:"diary",n:"Diary Secretary",d:"Answers briefings after 10 seconds, taking the more popular option. Leaves you any that can come back. Sends a junior minister to question time if you're about to miss it."}
 ];
 // The three parts of a term, in seconds. Starts with term 2: a first term stays simple. An election can be called at `call`,
@@ -705,5 +706,5 @@ const VISITS={key:"A-EU-6433739578",site:"hgd69ghg8t-lgtm.github.io"};
 // A new major or minor release replaces everything in this list. A fix goes on top. CHANGELOG.md keeps the older ones
 // It's a summary: five lines at most for a release. When more than that changed, group them and keep the jokes. CHANGELOG.md has every line
 const CHANGES=[
- {v:55,ver:"1.8.0",n:"Worth the Walk",better:["Floors gets a yellow dot like the other tabs, when hiring is worth the walk: a floor to open, or a fifth more papers a second. You can always afford a temp, so a temp alone doesn't count.","On a computer, only the Beehive itself takes a click, and the line above it stops at papers a second. The sky was never hired, and the flying paper already says what a stamp is worth."],fix:["With a bill waiting, a scandal you rode out was back on your desk three seconds later, and three seconds after that. It now comes round at the usual pace, like any other story the press gallery won't drop.","On an iPhone, every box opened with a ring round its first choice, as if you'd already made up your mind. The ring now waits for a keyboard. And on the shortest phones held sideways, a briefing's answers no longer hide behind Decide later: they stay in view while the words scroll behind them, which is how briefings usually go.","The last part's own story was kept waiting outside by every other paper in the building, and most governments never heard it. It now has the first opening, and its worst moment is a real choice: votes or confidence. The Other Lot also get to use their line about the promise you broke, and Empty chairs admits its ministers can still visit regions."]}
+ {v:55,ver:"1.8.0",n:"Worth the Walk",better:["Floors gets a yellow dot like the other tabs, when hiring is worth the walk: a floor to open, or a fifth more papers a second. You can always afford a temp, so a temp alone doesn't count. The Chief of Staff has stopped sitting on nine tenths of your papers, and now hires anyone who costs half of them or less.","On a computer, only the Beehive itself takes a click, and the line above it stops at papers a second. The sky was never hired, and the flying paper already says what a stamp is worth."],fix:["With a bill waiting, a scandal you rode out was back on your desk three seconds later, and three seconds after that. It now comes round at the usual pace, like any other story the press gallery won't drop.","On an iPhone, every box opened with a ring round its first choice, as if you'd already made up your mind. The ring now waits for a keyboard. And on the shortest phones held sideways, a briefing's answers no longer hide behind Decide later: they stay in view while the words scroll behind them, which is how briefings usually go.","The last part's own story was kept waiting outside by every other paper in the building, and most governments never heard it. It now has the first opening, and its worst moment is a real choice: votes or confidence. The Other Lot also get to use their line about the promise you broke, and Empty chairs admits its ministers can still visit regions."]}
 ];
