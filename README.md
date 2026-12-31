@@ -31,7 +31,7 @@ Nothing to download, and it saves as you go. There's a paper on your desk. There
 
 ## Hot off the photocopier
 
-**Version 1.8.0: Worth the Walk**
+**Version 1.8.0: In Due Course**
 
 - Floors gets a yellow dot like the other tabs, when hiring is worth the walk: a floor to open, or a fifth more papers a second. The Chief of Staff now hires anyone who costs half your papers or less, not a tenth.
 - On a computer, only the Beehive itself takes a click, and the line above it stops at papers a second.
