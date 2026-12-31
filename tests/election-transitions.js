@@ -59,7 +59,7 @@ T('a minister lost at every cabinet threshold, with and without the extra seat, 
 r=await ev(()=>{const o=[],cab=['stat','freeze','auto'];
  [[{seats:40,cab},20],[{seats:40,cab},21],[{seats:100,cab},20],[{seats:100,cab},21],[{seats:20,cab,hungs:0},10],[{seats:50,cab,nextCh:'chairs'},8],[{seats:50,cab,nextCh:'grump'},8],[{seats:50,cab,ch:'chairs'},8],[{seats:50,cab,laws:['car','team']},8]].forEach(([x,g],i)=>{
   load(x);if(!gainOf(g)){o.push([i,'no such gain']);return}
-  const d=electionDeal(g),at=S.seats;runElection();const now={'Extra speed from seats':`+${pctOf(Math.round((seatX(S.seats)-1)*100))}`,Staff:fmt(S.own.reduce((a,b)=>a+b,0)),Reforms:String(S.ups.length),'Papers a second':rateFmt(speed(),true)};
+  const d=electionDeal(g),at=S.seats;runElection();const now={'Seats you hold':fmt(S.seats),'Extra speed from seats':`+${pctOf(Math.round((seatX(S.seats)-1)*100))}`,Staff:fmt(S.own.reduce((a,b)=>a+b,0)),Reforms:String(S.ups.length),'Papers a second':rateFmt(speed(),true)};
   if(S.seats!==at+g)o.push([i,'seats',S.seats]);for(const k in now)if(said(d,k)!==now[k])o.push([i,k,said(d,k),now[k]]);after()});return o});
 T('ordinary elections at 60, 61, 120 and 121 seats, hung, and into a challenge start as the table said',!r.length,r);
 // looking is free
