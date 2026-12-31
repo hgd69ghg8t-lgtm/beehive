@@ -20,23 +20,37 @@ function mentionForm(){ // once, after the first election, when nothing else is 
   S.told=[...S.told,"vote"];save();toast(FORM.vote);
 }
 /* ---- the visitor count ---- */
-// Only the live game counts: not the beta, a downloaded copy, or a browser that a test is driving.
-// It says that the game was opened, by someone new or not, and from which site. After that, only the first time a player gets each of the MILES.
+// Only the live game counts: not the beta, a downloaded copy, a browser that a test is driving, or one of the owner's own, which about() can leave out.
+// It says that the game was opened, by someone new or not, and from which site; that a player is back on a later day, and roughly how long it's been;
+// each of the MILES, the first time a player gets there; and what went wrong, if the game stops itself.
 // Never the prime minister's name, or anything else from the save. about() and PRIVACY.md tell players all of this, so change them if this changes.
 const COUNTING=!BETA&&!!VISITS.key&&location.hostname===VISITS.site&&!navigator.webdriver;
+const UNCOUNTED=STORE+"uncounted",leftOut=()=>{try{return localStorage.getItem(UNCOUNTED)==="1"}catch{return false}}; // kept outside the save, so starting over or opening a copy doesn't change it
 let visitNo="",visitAt=0; // a visit's number is made up, is never stored, and changes after an hour with nothing to count
 function report(eventName,more){
-  if(!COUNTING)return;
+  if(!COUNTING||leftOut())return;
   const now=Date.now();if(now-visitAt>3600000)visitNo=Math.floor(now/1000)+String(Math.floor(Math.random()*1e8)).padStart(8,"0");visitAt=now;
   // this is what Aptabase's own web library sends, less the player's language. If it's blocked, or they're offline, it goes uncounted
   try{fetch(`https://${VISITS.key.split("-")[1].toLowerCase()}.aptabase.com/api/v0/event`,{method:"POST",credentials:"omit",headers:{"Content-Type":"application/json","App-Key":VISITS.key},
     body:JSON.stringify({timestamp:new Date(now).toISOString(),sessionId:visitNo,eventName,systemProps:{isDebug:false,appVersion:VERSION,sdkVersion:"beehive@1.0.0"},props:{device:device()||"Other",...more}})}).catch(()=>{})}catch{}
 }
-function reportMiles(){for(const s of MILES)if(!S.miles.includes(s.id)&&s.at(S)){S.miles=[...S.miles,s.id];report(s.id)}} // noted even when nobody's counting, so a copy opened in the live game isn't counted for old news
+function reportMiles(){for(const s of MILES)if(!S.miles.includes(s.id)&&s.at(S)){S.miles=[...S.miles,s.id];report(s.id,s.id==="tour_over"&&toured?{tour:toured}:{})}} // noted even when nobody's counting, so a copy opened in the live game isn't counted for old news
 function reportOpen(){let from="";try{from=new URL(document.referrer).hostname}catch{}report("opened",{who:newcomer?"new":"back",...from&&from!==VISITS.site?{from}:{}})}
-function about(){ // behind the version, in Settings
-  show(`<div class="log"><h2>About Beehive</h2><p class="ver">Version ${VERSION}${BETA?" Beta":""}</p>${COUNTING?`<h3>What we count</h3><p>So we know what to fix, we can see:</p><ul><li>when the game is opened, whether you're new, and which site you came from</li><li>your country and region, and your kind of device and browser</li><li>how far you've got</li></ul><p>Never your name, and no cookies. Aptabase adds it up for us.</p>`:""}
+// Back on a later day by the player's own clock, and at least four hours on, so playing past midnight isn't coming back. was: when they last played
+// Only roughly how long, because nobody needs to know it was 43 days. The first time is told apart, as one keen player could be all the others
+const GAPS=[[2,"1 day"],[7,"2 to 6 days"],[30,"7 to 29 days"],[Infinity,"30 days or more"]];
+function reportBack(was,now=Date.now()){
+  const day=t=>new Date(t).setHours(0,0,0,0),n=Math.round((day(now)-day(was))/864e5);if(!(n>0&&now-was>=144e5))return;
+  const first=!S.miles.includes("came_back");if(first)S.miles=[...S.miles,"came_back"];
+  report("came_back",{gap:GAPS.find(g=>n<g[0])[1],time:first?"first":"again"});
+}
+// What went wrong, less the name if it's in there, and where: the function, line and column, in the ways browsers write them. Not the address
+const whereIn=stack=>{for(const l of String(stack||"").split("\n")){const m=/^\s*(?:at )?(?:async )?(.*?)[\s(@]*(?:https?|file):\S*?:(\d+):(\d+)\)?\s*$/.exec(l);if(m)return `${(/[\w$.]+/.exec(m[1])||["?"])[0]} ${m[2]}:${m[3]}`.slice(0,80)}return ""};
+function reportStop(e){try{let error=String(e&&e.message||e);if(S.pm)error=error.split(S.pm).join("…");const at=whereIn(e&&e.stack);report("stopped",{error:error.slice(0,120),...at?{at}:{}})}catch{}}
+function about(){ // behind the version, in Settings. Seven taps on the version there leave this browser out of the count, or put it back. That's for the owner, whose own visits would drown out everyone else's. A link couldn't do it: a game on the Home Screen has nowhere to type one
+  show(`<div class="log"><h2>About Beehive</h2><p class="ver">Version ${VERSION}${BETA?" Beta":""}</p>${!COUNTING?"":`<h3>What we count</h3>${leftOut()?"<p>Nothing, in this browser. It's left out, so nothing it does is sent. Tap the version seven times to put it back.</p>":"<p>So we know what to fix, we can see:</p><ul><li>when the game is opened, whether you're new, and which site you came from</li><li>when you come back on another day, and roughly how long it's been</li><li>your country and region, and your kind of device and browser</li><li>how far you've got, tour included</li><li>what went wrong, if the game stops</li></ul><p>Never your name, and no cookies. Aptabase adds it up for us.</p>"}`}
    <h3>The small print</h3><p>A work of satire. The parties, projects and briefings are invented. So are the headlines, though some are inspired by real news. Nothing here is connected to the New Zealand Government. The kererū is real and does behave like that.</p></div><button class="opt" data-x="ok" autofocus><b>Back to the game</b></button>`,()=>$("dlg").close());
+  let taps=0;$("dlg").querySelector(".ver").onclick=()=>{if(!COUNTING||++taps<7)return;leftOut()?bin(UNCOUNTED):stow(UNCOUNTED,"1");about()};
 }
 /* ---- iPhones and iPads ---- */
 // Safari can delete a game that hasn't been opened for a week, but not one that's opened from the Home Screen. That one starts empty, so a copy has to come along.

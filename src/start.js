@@ -1,9 +1,9 @@
 named=stow(TAB,ME); // a browser that kept an older tab's name and won't take this one would say "Playing in another tab" for good. It can't save either, so there's nothing to protect
 drawHive();drawChamber();buildLists();drawMap();drawWeather();
-let gone=0,newcomer=true;
+let gone=0,newcomer=true,playedAt=0; // playedAt: when they last played, before anything here saves over it
 // A change of games that was cut short comes first, before anything is read, credited or saved. The game to open is the one it was bringing in, whether or not the browser can finish the writing yet
 const pend=midMove();jammed=pend===false;if(pend)myMove=[pend.raw];
-try{const raw=pend?pend.main:localStorage.getItem(KEY);if(raw){newcomer=false;S=clean(JSON.parse(raw));gone=(Date.now()-S.t)/1000}}catch{
+try{const raw=pend?pend.main:localStorage.getItem(KEY);if(raw){newcomer=false;S=clean(JSON.parse(raw));playedAt=S.t;gone=(Date.now()-S.t)/1000}}catch{
   S=fresh();damaged=peek(KEY)||null;if(damaged)rescued=stow(KEY+"-unreadable",damaged); // keep a copy rather than overwrite it. Without one, canWrite() leaves the damaged save where it is
 }
 if(pend)canSave=endMove();
@@ -17,6 +17,6 @@ if(damaged)tellDamaged();
 if(!$("dlg").open)carryOn(); // if it is, closing it does this
 resumeRound(); // question time or the debate, if the page shut in the middle of one. It waits for any box above
 $("verS").textContent=`Version ${VERSION}${BETA?" Beta":""}`;if(newcomer&&!BETA){try{localStorage.setItem(SEEN,CHANGES[0].v)}catch{}}else newsOnce(); // nothing is news to a new player, unless they've come to try the beta
-reportOpen();
+reportOpen();if(playedAt)reportBack(playedAt);
 $("newB").onclick=()=>whatsNew();$("infoB").onclick=()=>about();
 setInterval(loop,100);setInterval(save,10000);setInterval(news,11000);setInterval(turnNews,200);readWeek();setInterval(readWeek,3600000);

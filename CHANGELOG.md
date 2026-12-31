@@ -4,6 +4,14 @@ Every release from version 22, newest first. "What's new" in the game shows only
 
 **We've changed how we number releases.** They used to be counted, up to version 31. The release after that is 1.0.0. The first number goes up when the game plays differently, the second when there's something new, and the third for fixes.
 
+## Version 1.9.1
+
+- The visitor count has three more things in it, so we can see where new players stop, whether people come back, and what breaks. The info button in Settings and `PRIVACY.md` both say so.
+- The tour: starting it, stamping the 15 papers and hiring the first worker are each counted once a player, and the end of it says whether it was finished, skipped or waved away with "I know how to play". A replay isn't counted, and neither is anyone who was past the tour already.
+- Coming back on a later day, at least four hours after last playing: "1 day", "2 to 6 days", "7 to 29 days" or "30 days or more", and whether it's the first time. It counts a tab or a phone that was left open, too. Someone who was already playing before this release has their next return counted as their first.
+- If the game stops itself, what went wrong and where in the code, with the prime minister's name taken out if it's in there.
+- Seven taps on the version, in About Beehive, leave that browser out of the count, and seven more put it back. It's so our own visits don't drown out everyone else's.
+
 ## Version 1.9.0: The Fine Print
 
 - The front page at the end has a text version under the picture, headed "The front page in words": the name, the terms and seats, the headlines that were drawn and the six statistics. Before, a screen reader got the headlines alone, sometimes with one the picture had dropped.

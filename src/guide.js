@@ -79,9 +79,9 @@ function goNext(){
 
 let phone=false,side=false,squat=false; // see shape()
 let tourAt=null,tourEl=null,ready=false,tip=null,tipGap=0;
-function endTour(skipped){if(!replay&&S.clicks&&S.terms===1)firstNews=true;const knows=skipped&&S.tut===0;if(knows){S.guide=0;S.bar=false;booted=false}S.tut=-1;tourAt=null;tipGap=Date.now()+4000;save();paint();tour();if(skipped)toast(knows?"Good to have you back. The tour is in Settings if you want it.":"Tour skipped. You can replay it from Settings.")}
+function endTour(skipped){if(!replay&&S.clicks&&S.terms===1)firstNews=true;const knows=skipped&&S.tut===0;toured=knows?"knew it":skipped?"skipped":"finished";if(knows){S.guide=0;S.bar=false;booted=false}S.tut=-1;tourAt=null;tipGap=Date.now()+4000;save();paint();tour();if(skipped)toast(knows?"Good to have you back. The tour is in Settings if you want it.":"Tour skipped. You can replay it from Settings.")}
 // On a phone the welcome is two screens, then three steps: stamp, hire, and what the Next bar is for. It introduces reforms itself
-let naming=false,wantTab=null;
+let naming=false,wantTab=null,toured=""; // toured: how the tour ended, for the visitor count
 const PH_STEPS=[1,2,5];
 function nextStep(){
   if(S.tut<0)return;if(!S.tut&&phone&&!naming){naming=true;tour();$("pmNew").focus({preventScroll:true});return}

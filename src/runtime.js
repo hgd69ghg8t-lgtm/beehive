@@ -53,10 +53,10 @@ function tabSays(){
 function loop(){
   level();if(paused||broken||asleep())return;
   try{
-    const now=Date.now(),dt=Math.max(0,(now-last)/1000);last=now;
-    if(dt>120)away(dt);else if(dt>0&&(!eve||eve.done))step(dt); // the new term starts once every region is in
+    const now=Date.now(),was=last,dt=Math.max(0,(now-was)/1000);last=now;
+    if(dt>120){reportBack(was,now);away(dt)}else if(dt>0&&(!eve||eve.done))step(dt); // the new term starts once every region is in
     if(document.hidden)tabSays();else{fall();weather(dt);paint();tour();mentionForm();mentionHome();reportMiles()}
     stumbles=0;
-  }catch(e){console.error(e);if(++stumbles>=3){broken=String(e&&e.message||e).slice(0,120);stopped()}}
+  }catch(e){console.error(e);if(++stumbles>=3){broken=String(e&&e.message||e).slice(0,120);stopped();reportStop(e)}}
 }
 
