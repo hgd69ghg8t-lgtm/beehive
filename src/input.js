@@ -48,9 +48,12 @@ $("tray").onclick=e=>{if((slim||lined)&&S.brief!==null){if(meant||!e.detail)open
   const b=e.target.closest("[data-k]");if(b&&(meant||!e.detail||!popped()))answer(+b.dataset.k)};
 $("ups").onclick=e=>{const b=e.target.closest("[data-u]");if(b)reform(b.dataset.u)};
 $("bulk").onclick=e=>{const b=e.target.closest("[data-n]");if(b)setBulk(+b.dataset.n||b.dataset.n)};$("hireAll").onclick=hireAll;
-[tabs,subs].forEach(set=>set.forEach((b,i)=>{const id=b=>b.dataset.tab||b.dataset.sub,ok=b=>!b.hidden&&!b.classList.contains("away");
+[tabs,subs].forEach(set=>set.forEach(b=>{const id=b=>b.dataset.tab||b.dataset.sub,ok=b=>!b.hidden&&!b.classList.contains("away");
   b.onclick=()=>{const t=id(b);if(phone&&mainOf(tab)===t)(squat?$("game"):$("p-"+tab)).scrollTo({top:0,behavior:smooth()});else setTab(t)}; // pressing the open tab goes back to its top
-  b.onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){let j=i;do j=(j+d+set.length)%set.length;while(!ok(set[j]));setTab(id(set[j]));set[j].focus({preventScroll:true})}}}));
+  b.onkeydown=e=>{ // the arrows, Home and End stay in the list this tab is in now. Up and Down are for a list that stands on its end
+    if(e.ctrlKey||e.metaKey||e.altKey)return;const row=b.parentNode,up=row.getAttribute("aria-orientation")==="vertical",list=set.filter(x=>x.parentNode===row&&ok(x)),n=list.length,at=list.indexOf(b);
+    const to={ArrowRight:at+1,ArrowLeft:at-1,Home:0,End:n-1,...up&&{ArrowDown:at+1,ArrowUp:at-1}}[e.key];if(to===undefined)return;
+    e.preventDefault();const next=list[(to+n)%n];if(next!==b){setTab(id(next));next.focus({preventScroll:true})}}}));
 $("passAll").onclick=()=>passAll();$("cabs").onclick=e=>{const b=e.target.closest("[data-m]");if(b)appoint(b.dataset.m)};
 const pickOne=(id,f)=>$(id).onclick=e=>{const b=e.target.closest("button");if(b){f([...$(id).children].indexOf(b));save();paint()}},flip=(id,f)=>$(id).onclick=()=>{f();save();paint()};
 pickOne("bigB",i=>{S.big=i;looks()});pickOne("numB",i=>S.num=i?"sci":"words");flip("hcB",()=>{S.contrast=!highC();S.hcSet=true;looks()});flip("skyB",()=>{S.sky=!S.sky;weather()});flip("papB",()=>S.paper=!S.paper);flip("barB",()=>S.bar=!S.bar);flip("nitB",()=>S.quick=!S.quick);flip("kbdB",()=>S.keys=!S.keys);
@@ -74,10 +77,13 @@ function shape(){
   if(p){$("game").append($("campN"),$("nx"),$("tabs"));$("mhI").append($("t-prog"),$("t-set"));$("mhA").append($("apvM"));$("elTerm").append($("term"),$("day"))}
   else{$("top").append($("campN"),$("nx"),$("tabs"));$("tabs").append($("t-prog"),$("t-set"));$("mrow").prepend($("apvM"));document.querySelector(".approval").append($("term"),$("day"))}
   (s?$("p-home"):$("scene")).append(document.querySelector(".desk"));
+  if(s)$("tabs").setAttribute("aria-orientation","vertical");else $("tabs").removeAttribute("aria-orientation");
   $("t-home").hidden=!p;css($("coach"),"width","");fitSig="";tourEl=null;
   if(!p&&tab==="home")setTab("hire");
+  rove();
 }
-const reshape=()=>{const now=()=>[phone,side,squat].join(),was=now();shape();if(was!==now()){paint();tour()}};
+// Moving a tab drops the keyboard's place, so it's put back: on the same tab or, if that has gone, on the open one
+const reshape=()=>{const now=()=>[phone,side,squat].join(),was=now(),on=document.activeElement?.closest("[role=tab]");shape();if(was!==now()){paint();tour();if(on&&document.activeElement!==on)(on.hidden?tabs.find(b=>b.tabIndex===0&&!b.hidden):on)?.focus({preventScroll:true})}};
 addEventListener("resize",reshape);for(const q of [PHONE,SIDE,LOW])q.addEventListener("change",reshape); // Firefox and Safari can send "resize" before the queries above have caught up
 for(const ev of ["resize","scroll"])addEventListener(ev,()=>{if(!$("coach").hidden)tour()},{passive:true});
 // A phone's page never scrolls, but an iPhone can leave it scrolled by the height of the clock: after it's turned and turned back, or when you come back to a game on the Home Screen.
