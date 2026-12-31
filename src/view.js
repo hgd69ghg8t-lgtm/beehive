@@ -461,9 +461,11 @@ function paint(){
     if(oppOn()){
       txt($("pollT"),pollText());css($("pollA"),"transform",`scaleX(${(S.apv/100).toFixed(2)})`);css($("pollB"),"transform",`scaleX(${(S.opp/100).toFixed(3)})`);txt($("pollAn"),Math.round(S.apv)+"%");txt($("pollBn"),Math.round(S.opp)+"%");
     }
-    hid($("memoBox"),S.terms<2);const mem=memories();txt($("memoT"),mem.length?"It counts at your next election. Then they forget.":"Nothing yet. It won't last.");
+    hid($("memoBox"),S.terms<2);const mem=memories();const kept=!!promise()?.kept(S),lim=x=>Math.round(Math.abs(x-1)*100)+"%";
+    txt($("memoT"),mem.length?"It counts at your next election. Then they forget."+(mem.length>(kept?1:0)?` They remember the last 12, plus any promise. Together those can't take off more than ${lim(MARK.lo)} of the seats you'd win, or add more than ${lim(MARK.hi)}.`:"")+(kept?` A kept promise ${mem.length>1?"is on top of that:":"wins"} ${VOW_UP*100}% more seats, at least one.`:""):"Nothing yet. It won't last.");
     html($("memo"),mem.map(x=>`<li class="${x[3]?"up1":""}"><span><b>${x[0]}</b>${x[1]?`<small>${x[1]}</small>`:""}</span><strong>${x[2]}</strong></li>`).join(""));
-    txt($("elSeat"),perSeat()+"%");txt($("elRule"),`After your first term, you can call one from ${TERM.call/60} minutes in, and a ${TERM.camp/60} minute campaign comes first.`);
+    txt($("elSeat"),perSeat()+"%");txt($("elFull"),"+"+pctOf((seatX(HOUSE_SEATS)-1)*100));txt($("elOver"),"+"+pctOf((seatX(HOUSE_SEATS+1)-1)*100));
+    txt($("elKeep"),S.cab.length?"Your cabinet stays. ":S.terms<2?"You appoint your first minister next term. ":"");txt($("elFall"),confShown()?` If the House votes you out, you lose ${Math.round(CONF.hit*100)}% of them.`:"");txt($("elRule"),`After your first term, you can call one from ${TERM.call/60} minutes in, and a ${TERM.camp/60} minute campaign comes first.`);
     const p=partner();txt($("elPartner"),S.talks?"None yet. Coalition talks are under way.":walked()?`${p.n} walked out. You get nothing from them until the next election.`:p.n?`${p.n}. ${S.deal?p.dd:p.d}${S.deal?.length?` You agreed to: ${S.deal.map(i=>`${p.wants[i].n.replace(/^./,x=>x.toLowerCase())} (${p.wants[i].d.toLowerCase().replace(/\.$/,"")})`).join("; ")}.`:""}${S.give?.how==="gave"&&S.give.who===p.id?` This term they also got: ${favour().n.replace(/^./,x=>x.toLowerCase())} (${favour().d.toLowerCase().replace(/\.$/,"")}).`:""}`:"None this term. You can choose one after the next election.");
   }
   if(tab==="reg")paintRegions();
@@ -486,7 +488,8 @@ function paintRecord(F){
   put("recB",[["Briefings answered",S.briefs],["Promises kept",S.kept],["Term goals met",S.gdone],["Perfect question times",S.aces],["Challenges complete",S.chDone.length],["Clauses written",S.laws.length],["Regional projects",built()],["Ministerial visits",S.trips],["Breaking news incidents",S.incidents],["Kererū caught",S.birds]]);
   put("recC",[["From seats","+"+pc(seatX(S.seats)-1)],["From honours","+"+S.hon.length+"%"],["Hiring cost",pc(F.cost)],["Speed while away",`${pc(F.away)}, up to ${F.cap} hours`]]);
   const told=Object.keys(S.past).length;hid($("taleBox"),!taleOn()&&!told);txt($("taleT"),`Stories, ${told} of ${TALES.length}`);
-  html($("taleL"),TALES.map(T=>{const last=taleLast(T),met=last||S.beat?.id===T.id||S.tales.some(x=>x.id===T.id);return `<div class="hon${last?"":" no"}"><b>${met?T.n:"???"}</b><span>${last||(met?"Not over yet.":"You haven't met this one.")}</span></div>`}).join(""));
+  const open=S.tales.length+(S.beat?1:0),last4=S.laws.length===FINISHED-1&&!S.done&&open>0; // one clause to go. Says that something is unfinished, never what
+  html($("taleL"),(last4?`<p class="soon">${open>1?"Some stories aren't over yet. Finish them before the last clause if you want them":"A story isn't over yet. Finish it before the last clause if you want it"} remembered.</p>`:"")+TALES.map(T=>{const last=taleLast(T),met=last||S.beat?.id===T.id||S.tales.some(x=>x.id===T.id);return `<div class="hon${last?"":" no"}"><b>${met?T.n:"???"}</b><span>${last||(met?"Not over yet.":"You haven't met this one.")}</span></div>`}).join(""));
 }
 const attr=(n,k,v)=>{v=String(v);if(n.getAttribute(k)!==v)n.setAttribute(k,v)};
 // Until you touch the High contrast switch, it goes along with the device: if that asks for more contrast, you get it
@@ -522,9 +525,15 @@ function setTab(t){
   if(GROUPS[t]){const on=subsOf(t);t=on.find(x=>$(x+"N")?.matches(".dot:not([hidden])"))||(on.includes(lastSub[t])?lastSub[t]:on[0])||"hire"} // go where something is waiting, or back to where you were
   if(squat&&t!==tab)$("game").scrollTop=0; // here the pages share one scroll
   tab=t;const g=mainOf(t);if(g!==t)lastSub[g]=t;
-  tabs.forEach(b=>{const on=b.dataset.tab===g;b.setAttribute("aria-selected",on);b.tabIndex=on?0:-1});
+  tabs.forEach(b=>{const on=b.dataset.tab===g;b.setAttribute("aria-selected",on);if(GROUPS[b.dataset.tab])b.setAttribute("aria-controls","p-"+(lastSub[b.dataset.tab]||GROUPS[b.dataset.tab][0]))}); // a group's tab names the section it shows
   subs.forEach(b=>{const on=b.dataset.sub===t;b.classList.toggle("away",mainOf(b.dataset.sub)!==g);b.setAttribute("aria-selected",on);b.tabIndex=on?0:-1});
   if(g!==t)attr($("subs"),"aria-label",g==="gov"?"Government":"Progress");$("subs").hidden=g===t;$("game").classList.toggle("at-home",t==="home");PANES.forEach(k=>$("p-"+k).hidden=k!==t);if(t==="home")popTray();if(t==="set")save();paint(); // so what Settings says about saving is true
+  rove(); // last, because paint() can hide a tab
+}
+// The Tab key stops once in each list of tabs: on the open one or, in a list where none is open, on the one it stopped at before. A phone has two lists, with Progress and Settings in the top bar
+function rove(){
+  for(const id of ["tabs","mhI"]){const list=tabs.filter(b=>b.parentNode===$(id)),seen=list.filter(b=>!b.hidden),stop=seen.find(b=>b.getAttribute("aria-selected")==="true")||seen.find(b=>b.tabIndex===0)||seen[0];
+    list.forEach(b=>{b.tabIndex=b===stop?0:-1})}
 }
 function setBulk(n){bulk=n;document.querySelectorAll("#bulk [data-n]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.n===String(n)));paint()}
 function paintTerm(){ // where you are in the term

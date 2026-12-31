@@ -79,17 +79,31 @@ let back=null;
 function backNote(){
   if(!back||$("dlg").open)return;const {g,at}=back,list=onDesk();back=null;
   show(`<h2>Back from the bach</h2><p>While you were away the public service kept going at ${Math.round(at*100)}% speed and processed <b class="haul">${fmt(g)} papers.</b></p>
-   ${list.length?`<h3>On your desk</h3>${list.map((q,i)=>`<button class="opt lead" data-x="${i}">${$("t-"+mainOf(q.tab)).querySelector("svg").outerHTML}<span><b>${q.t}</b>${q.n}</span></button>`).join("")}`:""}<button class="opt${list.length?" later":""}" data-x="ok"><b>Back to work</b></button>`,x=>{
+   ${list.length?`<h3>On your desk</h3>${list.map((q,i)=>`<button class="opt lead" data-x="${i}">${$("t-"+mainOf(q.tab)).querySelector("svg").outerHTML}<span><b>${q.or?"Or "+q.t.replace(/^./,x=>x.toLowerCase()):q.t}</b>${q.n}</span></button>`).join("")}`:""}<button class="opt${list.length?" later":""}" data-x="ok"><b>Back to work</b></button>`,x=>{
     $("dlg").close();const q=list[x];if(!q)return;setTab(q.tab);const e=q.at();if(!e)return; // it shows you where. Doing it is up to you
-    glide(e,"center");e.classList.remove("wave");void e.offsetWidth;e.classList.add("wave");if(byKeys)landOn(e); // and the keyboard's place comes too
+    glide(e,"center");e.classList.remove("wave");void e.offsetWidth;e.classList.add("wave");if(byKeys)e===$("tray")?landTray():landOn(e); // and the keyboard's place comes too. In the in-tray that's its heading, so a screen reader reads it
   });
   $("dlg").querySelector("[data-x=ok]").focus({preventScroll:true});
 }
-// What's ready when you come back. The biggest decision comes first, then what your papers will buy, best value first, then whatever else there's room for.
+// What's ready when you come back. Whatever is pressing comes first, then the biggest decision, then the best thing your papers will buy, then any other decisions.
+// Staff and reforms are each counted with all your papers, so the second one says "or", and gives way to a decision: it's another way to spend the same papers.
 // It says what's there and never what to do about it. It leaves out what a minister is about to do for you, and any part of the screen a new player hasn't got yet
 const HAVE=3; // how many things it lists at most
+function pressing(){ // the one row for what won't keep: what the in-tray has, in the words of what kind of thing it is. The in-tray tells you the rest
+  const row=(t,n,at=()=>$("tray"))=>({t,n,tab:"home",at});
+  if(S.talks)return row("Coalition talks, unfinished","You're in caretaker mode until someone signs");
+  if(fallDue())return row("The House has lost confidence in you","It didn't wait for you to unpack",()=>phone?$("mhA"):$("conf"));
+  const k=S.brief,own=k==="scandal"||k===null&&S.scandal;if(!shown("desk")||k===null&&!own)return null;
+  // your Diary Secretary is about to answer it, perhaps before you've read this
+  if(k!==null&&S.cab.includes("diary")&&here("diary")&&S.ch!=="chairs"&&!OWN.includes(k)&&!(k==="gaffe"&&S.gaffe==="guest")&&k!=="ask"&&brief().o.every(o=>priceOf(o[1])<=S.forms))return S.scandal?row("A scandal, still running","It didn't go away when you did"):null;
+  if(own)return row("A scandal, still running","It didn't go away when you did");
+  if(k==="gaffe")return row("A minister in the news","Not for anything they announced");
+  if(k==="ask")return row("Question time",S.relaxed?"They can wait. They've been practising":"The bells are ringing");
+  return row(k==="trail"?"A campaign stop to make":"A briefing to answer",S.scandal?"And the scandal is still running":"It has waited very patiently");
+}
 function onDesk(){
-  if(S.tut>=0||S.talks)return [];
+  if(S.tut>=0)return [];
+  const now=pressing();if(S.talks||fallDue())return [now]; // nothing else can be got at first: the talks hold up the rest, and a lost vote opens the election as soon as this shuts
   const big=[],buy=[],rest=[],add=(list,t,n,tab,at,x)=>list.push({t,n,tab,at,x}),g=seatGain(),call=()=>$("callEl");
   if(lawsDue())add(big,`Clause ${S.laws.length+1}, ready to write`,"You have the seats for it, and the House","elect",()=>$("conB"));
   if(trialDue())add(big,"A clause to try out","You're halfway to writing your own","elect",()=>$("conB"));
@@ -102,7 +116,7 @@ function onDesk(){
   const {add:staff,n,gain}=planAll(),next=staff.findIndex((k,i)=>k&&!S.own[i]),say=`+${rateFmt(gain,true)} a second`; // next: the next floor to open. Your papers may open more, but the ones above it aren't on the page yet
   if(next>=0)add(buy,`Your first ${DEPTS[next].n.toLowerCase()}`,`${GROUPED.format(n)} staff, ${say}`,"hire",()=>deptEls[next].b,gain);
   else if(gain>baseFps()*.01)add(buy,`${GROUPED.format(n)} staff you can afford`,say,"hire",()=>earned()?$("hireAll"):$("bulk"),gain); // a few more temps aren't worth a line
-  buy.sort((a,b)=>b.x-a.x);
+  buy.sort((a,b)=>b.x-a.x);if(buy[1])buy[1].or=true;
   if(shown("urg")&&S.urgCd<=0&&S.urg<=0)add(rest,"Urgency is ready",`Triple speed for ${wait(fx().urgLen)}, for ${r1(fx().urgA)} approval`,"home",()=>$("urgency"));
-  return [...big.splice(0,1),...buy,...big,...rest].slice(0,HAVE);
+  return [...now?[now]:[],...big.splice(0,1),...buy.splice(0,1),...big,...buy,...rest].slice(0,HAVE);
 }
