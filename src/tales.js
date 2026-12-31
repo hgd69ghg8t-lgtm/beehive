@@ -388,8 +388,11 @@ const INK=`<svg viewBox="0 0 120 92" aria-hidden="true"><g fill="none" stroke="c
 function page(old,marks){ // the constitution, or Paper 1, which is the same thing
   return `<div class="page${old?" old":""}"><b>${old?"Paper 1":"The constitution"}</b><ol>${S.laws.map(id=>`<li>${CLAUSES.find(c=>c.id===id).n}</li>`).join("")}</ol><div class="inks">${marks.map(m=>`<i class="ink ${m}">${INK}</i>`).join("")}</div></div>`;
 }
+// How the story "friday" ended, by the key it's saved under. It has this line to itself, so pastLines() leaves it out. With no ending saved, there's no line
+const RUSH={good:"He's permanent now.",own:"You came down for him once, so he'll wait.",blow:"It has been to every other floor first.",quiet:"His contract ends on Friday."};
+const rushLine=()=>{const t=RUSH[S.past.friday];return t?" "+t:""};
 function pastLines(){ // up to five endings, the latest first, with something that went well and something that didn't if there are any
-  const all=Object.keys(S.past).reverse().map(taleOf),is=(...k)=>all.find(T=>k.includes(S.past[T.id])),pick=[...new Set([is("good","open"),is("blow","own"),...all].filter(Boolean))].slice(0,5);
+  const all=Object.keys(S.past).filter(id=>id!=="friday").reverse().map(taleOf),is=(...k)=>all.find(T=>k.includes(S.past[T.id])),pick=[...new Set([is("good","open"),is("blow","own"),...all].filter(Boolean))].slice(0,5);
   return all.filter(T=>pick.includes(T)).map(taleLast);
 }
 function ending(){
@@ -409,7 +412,7 @@ function ending(){
     const past=pastLines(),fell=S.fell?`The House lost confidence in you ${S.fell===1?"once":S.fell+" times"}. It has asked for it back.`:"",list=[...past,fell].filter(Boolean);
     scene(`${h("It has been law the whole time")}<p>The elections, the ${fmt(S.all)} papers and the biscuits were all, strictly speaking, optional.</p>${list.length?`<h3>What you did with the time</h3><ul class="plain">${list.map(t=>`<li>${t}</li>`).join("")}</ul>`:""}${b("go","See the front page")}`,()=>legacy(six));
   };
-  const six=()=>scene(`${h("There's a new paper on your desk")}<p>The Mail Clerk says there's no rush.</p>${b("read","Read it first")}${b("stamp","Stamp it")}`,x=>{
+  const six=()=>scene(`${h("There's a new paper on your desk")}<p>The Mail Clerk says there's no rush.${rushLine()}</p>${b("read","Read it first")}${b("stamp","Stamp it")}`,x=>{
     if(x==="read")flags|=P1.read;else sound("stamp");
     if(ask)S.told=[...S.told,"end"];const left=CLAUSES.length-S.laws.length;
     scene(`${h(x==="read"?"“This paper confirms that you have read this paper.” You stamp it.":`Filed. See you in ${termsN()}.`)}${ask?`<p>${FORM.end}</p>`:""}${b("stay","Keep governing",left?`There ${left===1?"is 1 clause":`are ${left} clauses`} left to write, challenge terms to try, and always more papers.`:"There are always more papers.")}`,()=>{S.p1=flags;save();$("dlg").close();paint()});

@@ -67,4 +67,32 @@ const sizes=async()=>{let r;
  for(const [n,o] of [['360 wide',PH(360,640)],['320 wide',PH(320,568)],['sideways',PH(640,360)],['a computer',{}]]){const q=await open(o);await q.evaluate(l=>{load({laws:l,done:true,big:2,terms:15,fell:2,pm:'Wwwwwwwwwwwwwwwwwwwwwwww',past:Object.fromEntries(TALES.map((T,i)=>[T.id,i%2?'blow':'good'].map((x,k)=>k&&T.warn&&x==='good'?'open':x))),spot:Object.fromEntries(TALES.filter(T=>T.warn).map(T=>[T.id,6]))});ending()},five);r=[];
   for(let i=0;i<8;i++){await q.waitForFunction(s=>new RegExp(s).test($('dlg').querySelector('h2').textContent),SCREENS[i][0].source);r.push(await q.evaluate(()=>{const d=$('dlg');if(d.scrollWidth>d.clientWidth)return 'wide';d.scrollTop=1e9;const e=[...d.querySelectorAll('.opt')].pop().getBoundingClientRect();return e.bottom<=innerHeight&&e.right<=innerWidth||'out of reach'}));await q.click(`dialog button[data-x=${SCREENS[i][1]}]`)}T('largest text, '+n,r.every(x=>x===true),r);await q.context().close()}
 };
-await Promise.all([opening(),clues(),scene(),sizes()]);T('no errors',!errs.length,errs);console.log('FAILED',bad);await b.close()})().catch(e=>{console.log('CRASH',e.stack.slice(0,900));process.exit(1)});
+// one line depends on how the story "friday" ended. The words are in RUSH, so they can be rewritten without touching this
+const HOW=['good','own','blow','quiet',null];
+const lastStory=async()=>{let r;
+ const p=await open(),ev=(f,a)=>p.evaluate(f,a),lines=await ev(()=>typeof RUSH==='undefined'?{}:RUSH),all=Object.values(lines),plain="The Mail Clerk says there's no rush.";
+ T('there is a different short line for each way it can end',Object.keys(lines).sort().join()===await ev(()=>Object.keys(taleOf('friday').end).sort().join())&&new Set(all).size===4&&all.every(t=>t&&(plain+' '+t).length<=95&&!/undefined|[<>{}]/.test(t)),lines);
+ r=await ev(()=>{const o=[];for(const h of Object.keys(taleOf('friday').end)){load({past:{tea:'good',friday:h,app:'quiet'}});const l=pastLines();o.push(l.length===2&&l[0]===taleLast(taleOf('app'))&&l[1]===taleLast(taleOf('tea')));load({past:{friday:h}});o.push(pastLines().length===0)}return o});T('and the list of the others does not say it as well',r.length===8&&r.every(Boolean),r);
+ await p.context().close();const after=[];
+ await Promise.all(HOW.map(async how=>{const n=how||'no ending saved',q=await open(),want=how?plain+' '+lines[how]:plain,bad=[],p1=[];
+  // each walk starts from a saved game, so no box that's still closing can draw the scene a second time
+  const start=async()=>{await q.evaluate(([l,how])=>{load({laws:l,done:true,clue:6,terms:15,past:how?{tea:'good',friday:how}:{tea:'good'}});save()},[five,how]);await q.reload()};
+  for(const [a,z] of [['yes','read'],['yes','stamp'],['no','read'],['no','stamp']]){await start();
+   for(let i=0;i<8;i++){await q.waitForFunction(s=>$('dlg').open&&new RegExp(s).test($('dlg').querySelector('h2')?.textContent||''),SCREENS[i][0].source);
+    const d=await q.evaluate(()=>[$('dlg').textContent,[...$('dlg').querySelectorAll('p')].map(e=>e.textContent),[...$('dlg').querySelectorAll('button.opt')].map(e=>e.dataset.x).join(),taleOf('friday').n,S.past.friday?taleLast(taleOf('friday')):null]),here=all.filter(t=>d[0].includes(t));
+    if(i===6?J(d[1])!==J([want])||d[2]!=='read,stamp'||J(here)!==J(how?[lines[how]]:[]):here.length||d[4]&&d[0].includes(d[4]))bad.push([a,z,i,d]);if(i===7)after.push([z,d[0]]);
+    await q.click(`dialog button[data-x=${i===2?a:i===6?z:SCREENS[i][1]}]`)}
+   p1.push(await q.evaluate(()=>[S.p1,...['Signed, unseen','Read the small print'].map(n=>+!!HONOURS.find(x=>x[0]===n)[2](S)),$('dlg').open,S.past.friday??null]))}
+  T(`${n}: the seventh screen has its line and no other, and the eight screens come in order`,!bad.length&&(!how||!!lines[how]),bad);
+  T(`${n}: the two choices and their honours are as they were`,J(p1)===J([[7,1,1,false,how],[3,1,0,false,how],[5,0,1,false,how],[1,0,0,false,how]]),p1);
+  await start();await finale(q,{},6);const text=()=>q.evaluate(()=>$('dlg').querySelector('p').textContent),one=await text();await q.reload();await finale(q,{},6);const two=await text();
+  T(`${n}: closing the game there and opening it again shows the same line`,one===want&&two===want&&(!how||!!lines[how]),[one,two]);await q.context().close()}));
+ T('the last screen is the same however it ended',['read','stamp'].every(z=>new Set(after.filter(x=>x[0]===z).map(x=>x[1])).size===1)&&after.length===20,after);
+ {const q=await open();r=[];for(const past of [undefined,null,{friday:'open'},{friday:'constructor'},{friday:3}]){await q.evaluate(([l,past])=>{const o=JSON.parse(JSON.stringify(Object.assign(fresh(),{tut:-1,guide:0,terms:15,laws:l,done:true,clue:6})));delete o.past;if(past!==undefined)o.past=past;Storage.prototype.setItem.call(localStorage,KEY,JSON.stringify(o));Storage.prototype.setItem=()=>{}},[five,past]);await q.reload();await finale(q,{},6);r.push(await q.evaluate(()=>$('dlg').querySelector('p').textContent))}
+  T('a save from before stories, or with an ending that is not one, has the words as they were',r.length===5&&r.every(t=>t===plain),r);await q.context().close()}
+ await Promise.all([['320 wide',PH(320,568)],['360 wide',PH(360,640)],['390 wide',PH(390,760)],['sideways',PH(640,360)],['a computer',{}]].map(async([n,o])=>{const q=await open(o),res=[];await q.evaluate(l=>{load({laws:l,done:true,big:2,terms:15});ending()},five);await finale(q,{},6);
+  // the words are swapped in place, and drawn a little wider as well
+  for(const how of HOW)for(const wide of [0,.1])res.push(await q.evaluate(([how,wide,plain])=>{const d=$('dlg'),e=d.querySelector('p');S.past=how?{friday:how}:{};e.textContent=plain+(typeof rushLine==='function'?rushLine():'');d.style.letterSpacing=wide?wide+'px':'';const g=[...d.querySelectorAll('.opt')].pop().getBoundingClientRect(),h=d.querySelector('h2').getBoundingClientRect();return d.scrollWidth<=d.clientWidth&&e.scrollWidth<=e.clientWidth&&d.scrollHeight<=d.clientHeight+1&&h.top>=0&&g.bottom<=innerHeight&&(!how||e.textContent.length>plain.length)||[how,wide,d.scrollHeight,d.clientHeight]},[how,wide,plain]));
+  T('largest text, '+n+': every version of the line fits without scrolling',res.every(x=>x===true),res);await q.context().close()}));
+};
+await Promise.all([opening(),clues(),scene(),sizes(),lastStory()]);T('no errors',!errs.length,errs);console.log('FAILED',bad);await b.close()})().catch(e=>{console.log('CRASH',e.stack.slice(0,900));process.exit(1)});
