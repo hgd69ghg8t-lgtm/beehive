@@ -40,4 +40,8 @@ for(const w of [320,360,393,430])for(const big of [0,2]){const p=await open(phon
  await p.evaluate(()=>{load({laws:['team'],past:{ferry:'good'}});return look()});await p.click('[data-x=share]');await p.waitForFunction(()=>SENT.length);let r=await p.evaluate(()=>[SENT.join('|'),$('dlg').open]);T('sharing still hands over the picture alone, at full size',r[0]==='files beehive-legacy.png 1080x1350'&&r[1],r);
  const [d]=await Promise.all([p.waitForEvent('download'),p.click('a.save')]);await d.saveAs('souvenir.png');const f=require('fs').readFileSync('souvenir.png');T('and saving still saves it',d.suggestedFilename()==='beehive-legacy.png'&&f.readUInt32BE(16)===1080&&f.readUInt32BE(20)===1350);
  await p.click('dialog button[data-x=x]');T('and Close closes it',await p.evaluate(()=>!$('dlg').open));await p.context().close()}
+{const p=await open({viewport:{width:390,height:844}}); // in the last scene the way on comes before the words, where it always was
+ const r=await p.evaluate(async()=>{load({laws:['team'],past:{ferry:'good'}});let went=0;await legacy(()=>{went++});const d=$('dlg'),go=d.querySelector('button[data-x=x]'),w=d.querySelector('.legacy').getBoundingClientRect(),g=go.getBoundingClientRect(),words=[...d.querySelectorAll('*')].find(e=>/^The front page in words/.test(e.textContent)&&!e.children.length);
+  return [go.textContent,g.top>=w.bottom,!!(go.compareDocumentPosition(words)&4),went]});
+ T('in the last scene, Back to your desk comes after the picture and before the words',r.join()==='Back to your desk,true,true,0',r);await p.context().close()}
 console.log('FAILED',bad,'errs',errs);await b.close()})().catch(e=>{console.log('CRASH',e.message.slice(0,600));process.exit(1)})

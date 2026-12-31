@@ -4,6 +4,21 @@ Every release from version 22, newest first. "What's new" in the game shows only
 
 **We've changed how we number releases.** They used to be counted, up to version 31. The release after that is 1.0.0. The first number goes up when the game plays differently, the second when there's something new, and the third for fixes.
 
+## Version 1.9.0: The Fine Print
+
+- The front page at the end has a text version under the picture, headed "The front page in words": the name, the terms and seats, the headlines that were drawn and the six statistics. Before, a screen reader got the headlines alone, sometimes with one the picture had dropped.
+- The clauses statistic says "Clauses written, 3 of 5" until the constitution is finished and "Constitution finished, 5 of 13 clauses" after. It said "5 of 13" and never that five finishes it.
+- The latest story you finished can be a headline on the front page, by its Record title only.
+- The election box says what resets and what stays. A first-term player was told "Your cabinet stays" with no cabinet. It also says "A kept promise wins at least one extra seat" when one applies.
+- Seats are "Seats you hold", not "Seats, kept for good": a convention takes them all and losing the House's confidence takes 35%. The Election tab says so once confidence shows, and says what seats are worth: each of the first 120 adds 5%, and each one past 120 adds 2%.
+- "What voters remember" gives its limits: the last 12 are remembered, and together they can't take off more than 75% of the seats you'd win or add more than 100%.
+- With one clause to go, the Record says when a story isn't over yet.
+- "Back from the bach" lists first whatever is pressing: coalition talks, a lost confidence vote, a scandal, a minister in the news, question time, a campaign stop or a briefing. It names the kind of thing and never what it's about. It leaves out a briefing the Diary Secretary is about to answer, unless a scandal will outlast the answer.
+- When that box lists both staff and reforms you can afford, the second starts "Or": they are the same papers. A Budget or a free cabinet seat now goes ahead of the second of them.
+- The last scene has one more line, which depends on how the last part's own story ended. A game that never finished that story reads as it did.
+- Phone tabs with a keyboard: each of the two lists has its own Tab stop, and the arrow keys, Home and End stay inside one list and wrap. Sideways, Up and Down work too. Turning the phone keeps keyboard focus. Alt, Ctrl or Cmd with an arrow is left to the browser.
+- Tests: three new suites (`first-election`, `souvenir`, `tab-keys`), and more checks in `back`, `finale` and `phone`.
+
 ## Version 1.8.0: In Due Course
 
 This holds what was built as 1.7.6 and 1.7.7. Those went to the beta or were waiting for it, and never reached the live game.

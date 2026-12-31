@@ -489,7 +489,7 @@ function paintRecord(F){
   put("recC",[["From seats","+"+pc(seatX(S.seats)-1)],["From honours","+"+S.hon.length+"%"],["Hiring cost",pc(F.cost)],["Speed while away",`${pc(F.away)}, up to ${F.cap} hours`]]);
   const told=Object.keys(S.past).length;hid($("taleBox"),!taleOn()&&!told);txt($("taleT"),`Stories, ${told} of ${TALES.length}`);
   const open=S.tales.length+(S.beat?1:0),last4=S.laws.length===FINISHED-1&&!S.done&&open>0; // one clause to go. Says that something is unfinished, never what
-  html($("taleL"),(last4?`<p class="soon">${open>1?"Some stories aren't over yet. They":"A story isn't over yet. It"} won't wait for the constitution.</p>`:"")+TALES.map(T=>{const last=taleLast(T),met=last||S.beat?.id===T.id||S.tales.some(x=>x.id===T.id);return `<div class="hon${last?"":" no"}"><b>${met?T.n:"???"}</b><span>${last||(met?"Not over yet.":"You haven't met this one.")}</span></div>`}).join(""));
+  html($("taleL"),(last4?`<p class="soon">${open>1?"Some stories aren't over yet. Finish them before the last clause if you want them":"A story isn't over yet. Finish it before the last clause if you want it"} remembered.</p>`:"")+TALES.map(T=>{const last=taleLast(T),met=last||S.beat?.id===T.id||S.tales.some(x=>x.id===T.id);return `<div class="hon${last?"":" no"}"><b>${met?T.n:"???"}</b><span>${last||(met?"Not over yet.":"You haven't met this one.")}</span></div>`}).join(""));
 }
 const attr=(n,k,v)=>{v=String(v);if(n.getAttribute(k)!==v)n.setAttribute(k,v)};
 // Until you touch the High contrast switch, it goes along with the device: if that asks for more contrast, you get it

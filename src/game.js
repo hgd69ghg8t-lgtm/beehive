@@ -95,7 +95,7 @@ function pressing(){ // the one row for what won't keep: what the in-tray has, i
   if(fallDue())return row("The House has lost confidence in you","It didn't wait for you to unpack",()=>phone?$("mhA"):$("conf"));
   const k=S.brief,own=k==="scandal"||k===null&&S.scandal;if(!shown("desk")||k===null&&!own)return null;
   // your Diary Secretary is about to answer it, perhaps before you've read this
-  if(k!==null&&S.cab.includes("diary")&&here("diary")&&S.ch!=="chairs"&&!OWN.includes(k)&&!(k==="gaffe"&&S.gaffe==="guest")&&!(k==="ask"&&S.relaxed)&&brief().o.every(o=>priceOf(o[1])<=S.forms))return null;
+  if(k!==null&&S.cab.includes("diary")&&here("diary")&&S.ch!=="chairs"&&!OWN.includes(k)&&!(k==="gaffe"&&S.gaffe==="guest")&&k!=="ask"&&brief().o.every(o=>priceOf(o[1])<=S.forms))return S.scandal?row("A scandal, still running","It didn't go away when you did"):null;
   if(own)return row("A scandal, still running","It didn't go away when you did");
   if(k==="gaffe")return row("A minister in the news","Not for anything they announced");
   if(k==="ask")return row("Question time",S.relaxed?"They can wait. They've been practising":"The bells are ringing");

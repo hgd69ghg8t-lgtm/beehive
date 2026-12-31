@@ -54,7 +54,7 @@ T('a kept promise says at least one seat, and wins it. A broken or unfinished on
 /* ---- Record: unfinished stories, one clause from the end ---- */
 r=await ev(()=>{const L=n=>CLAUSES.slice(0,n).map(c=>c.id),A={id:TALES[1].id,b:'good',r:-1,w:99},B={id:TALES[2].id,b:'good',r:-1,w:0},line=o=>{load({terms:9,conf:3,...o});setTab('rec');return [...$('taleL').querySelectorAll('p')].map(x=>x.textContent).join('/')};
  const one=line({laws:L(4),tales:[A]});return {one,two:line({laws:L(4),tales:[A,B]}),desk:line({laws:L(4),beat:{id:A.id,b:'good',r:-1,flip:false},brief:'tale'}),names:TALES.some(x=>one.includes(x.n)),no:[line({laws:L(4)}),line({laws:L(3),tales:[A]}),line({laws:L(5),done:true,tales:[A]}),line({tales:[A]}),line({laws:L(4),past:{[A.id]:'good'}})].join('')}});
-T('with four clauses written, Record says what is unfinished won’t wait, and names nothing',r.one==="A story isn't over yet. It won't wait for the constitution."&&r.two==="Some stories aren't over yet. They won't wait for the constitution."&&r.desk===r.one&&!r.names,r);
+T('with four clauses written, Record says what is unfinished, and names nothing',r.one==="A story isn't over yet. Finish it before the last clause if you want it remembered."&&r.two==="Some stories aren't over yet. Finish them before the last clause if you want them remembered."&&r.desk===r.one&&!r.names,r);
 T('and is quiet at any other time',r.no==='',r.no);
 r=await ev(()=>[...Object.keys(fresh())].length===Object.keys(clean(JSON.parse(JSON.stringify(S)))).length);T('a save holds what it held',r,r);
 
