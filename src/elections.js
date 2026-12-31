@@ -88,11 +88,24 @@ function finish(){if(S.p1||S.picks||!S.done&&S.laws.length<FINISHED)return false
 // Whatever has to happen before play goes on: after opening a save, and after closing a box
 function carryOn(){if(broken){if(!$("dlg").open)stopped();return}if(paused){if(!$("dlg").open)elsewhere();return}if(S.picks)pickLaw();else if(S.pending)coalition();else if(S.guest?.at==="ask")offerSeat();else if(!finish()&&!partCard()){resumeRound();if(!$("dlg").open){fall();backNote()}}} // a round the page shut on comes back before a fall, as it would have finished before one
 /* ---- legacy page ---- */
-const headlines=()=>LEGACY.filter(l=>l[0](S)).slice(0,5).map(l=>l[1](S));
-function drawLegacy(){
-  const W=1080,H=1350,c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d"),F='"Overpass Variable",Overpass,sans-serif';
+// Best match first, five at most. A story you finished goes fourth, because the fifth is the one that gives way when there's no room
+const headlines=()=>{const on=LEGACY.filter(l=>l[0](S)),tale=on.find(l=>l[2]),top=on.filter(l=>l!==tale).slice(0,5);if(tale)top.splice(3,2,tale,top[3]);return top.map(l=>l[1](S))};
+const SHEET={w:1080,h:1350,foot:1350-306,font:'"Overpass Variable",Overpass,sans-serif'};
+const wrapped=(g,t,max,size,wt)=>{g.font=`${wt} ${size}px ${SHEET.font}`;const o=[];let l="";for(const w of t.split(" ")){const n=l?l+" "+w:w;if(g.measureText(n).width>max&&l){o.push(l);l=w}else l=n}o.push(l);return o};
+// What the front page says. The picture and the words under it both come from here, so they can't disagree: a headline there's no room for is in neither
+function frontPage(){
+  const g=document.createElement("canvas").getContext("2d"),heads=[];let y=640;
+  headlines().every((t,i)=>{const sz=i?33:46,wt=i?700:900,ls=wrapped(g,t,SHEET.w-120,sz,wt);if(y+(ls.length-1)*sz*1.16>SHEET.foot-14)return false; // no room left for this one
+    heads.push({t,ls,sz,wt,y});return y+=ls.length*sz*1.16+(i?16:22)});
+  return {over:S.pm?"The legacy of":"The legacy of a",name:S.pm||"government of papers",time:`${S.terms} ${S.terms===1?"term":"terms"} in office${S.seats?`, ${S.seats} ${S.seats===1?"seat":"seats"}`:""}`,heads,
+    stats:[["Papers processed",fmt(S.all)],S.done?["Constitution finished",`${S.laws.length} of ${CLAUSES.length} clauses`]:["Clauses written",`${S.laws.length} of ${FINISHED}`],["Honours",`${S.hon.length} of ${HONOURS.length}`],["Promises kept",fmt(S.kept)],["Scandals survived",fmt(S.weathered)],["Kererū caught",fmt(S.birds)]]};
+}
+// The same page as words, for a screen reader, and for anyone who can't read print this small on a phone
+const pageWords=f=>{const list=a=>`<ul class="plain">${a.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>`;
+  return `<div class="words"><h3>The front page in words</h3><p><b>${esc(`${f.over} ${f.name}`)}</b><br>${f.time}</p>${list(f.heads.map(h=>h.t))}${list(f.stats.map(([a,b])=>`${a}: ${b}`))}</div>`};
+function drawLegacy(f=frontPage()){
+  const {w:W,h:H,foot,font:F}=SHEET,c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d");
   const box=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h)},say=(t,x,y,size,wt,col,al="left")=>{g.font=`${wt} ${size}px ${F}`;g.fillStyle=col;g.textAlign=al;g.fillText(t,x,y)};
-  const lines=(t,max,size,wt)=>{g.font=`${wt} ${size}px ${F}`;const o=[];let l="";for(const w of t.split(" ")){const n=l?l+" "+w:w;if(g.measureText(n).width>max&&l){o.push(l);l=w}else l=n}o.push(l);return o};
   const sky=g.createLinearGradient(0,0,0,560);sky.addColorStop(0,"#1C4A58");sky.addColorStop(.6,"#4A8088");sky.addColorStop(1,"#E8C79B");g.fillStyle=sky;g.fillRect(0,0,W,560);
   const hill=(p,col)=>{g.fillStyle=col;g.beginPath();g.moveTo(0,560);p.forEach((y,i)=>g.lineTo(i*W/(p.length-1),y));g.lineTo(W,560);g.fill()};
   hill([430,370,420,350,410,360,425],"#527C78");hill([480,440,475,430,480,445,470],"#2C5B54");
@@ -107,15 +120,14 @@ function drawLegacy(){
   });
   g.restore();
   if(S.pm){ // shrink the name until it fits beside the building
-    let z=78,ls;const fits=()=>{ls=lines(S.pm,530,z,900);return ls.length<=2&&ls.every(l=>g.measureText(l).width<=530)};while(!fits()&&z>24)z-=2;
-    say("The legacy of",60,120,34,600,"#FBFCF9");const gap=ls.length>1?z:0,top=ls.length>1?196-(78-z)*.5:228;ls.forEach((t,i)=>say(t,56,top+i*gap,z,900,"#FBFCF9"));
-  }else{say("The legacy of a",60,120,34,600,"#FBFCF9");["government","of papers"].forEach((t,i)=>say(t,56,196+i*78,78,900,"#FBFCF9"))}
-  say(`${S.terms} ${S.terms===1?"term":"terms"} in office${S.seats?`, ${S.seats} ${S.seats===1?"seat":"seats"}`:""}`,60,330,30,700,"#F5BE1E");
+    let z=78,ls;const fits=()=>{ls=wrapped(g,f.name,530,z,900);return ls.length<=2&&ls.every(l=>g.measureText(l).width<=530)};while(!fits()&&z>24)z-=2;
+    say(f.over,60,120,34,600,"#FBFCF9");const gap=ls.length>1?z:0,top=ls.length>1?196-(78-z)*.5:228;ls.forEach((t,i)=>say(t,56,top+i*gap,z,900,"#FBFCF9"));
+  }else{say(f.over,60,120,34,600,"#FBFCF9");["government","of papers"].forEach((t,i)=>say(t,56,196+i*78,78,900,"#FBFCF9"))}
+  say(f.time,60,330,30,700,"#F5BE1E");
   box(0,560,W,H-560,"#FBFCF9");box(0,560,W,14,"#8C4A33");
-  const foot=H-306;let y=640;headlines().every((t,i)=>{const sz=i?33:46,ls=lines(t,W-120,sz,i?700:900);if(y+(ls.length-1)*sz*1.16>foot-14)return false; // no room left for this one
-    ls.forEach(l=>{say(l,60,y,sz,i?700:900,"#10292B");y+=sz*1.16});return y+=i?16:22});
+  f.heads.forEach(({ls,sz,wt,y})=>ls.forEach((l,i)=>say(l,60,y+i*sz*1.16,sz,wt,"#10292B")));
   box(0,foot,W,H-foot,"#1E5A49");
-  [["Papers processed",fmt(S.all)],["Clauses written",`${S.laws.length} of ${CLAUSES.length}`],["Honours",`${S.hon.length} of ${HONOURS.length}`],["Promises kept",fmt(S.kept)],["Scandals survived",fmt(S.weathered)],["Kererū caught",fmt(S.birds)]].forEach(([a,b],i)=>{const x=60+(i%3)*330,yy=foot+66+Math.floor(i/3)*92;say(b,x,yy,b.length>14?31:38,900,"#FBFCF9");say(a,x,yy+32,23,600,"#CFE3D8")});
+  f.stats.forEach(([a,b],i)=>{const x=60+(i%3)*330,yy=foot+66+Math.floor(i/3)*92;say(b,x,yy,b.length>14?31:38,900,"#FBFCF9");say(a,x,yy+32,23,600,"#CFE3D8")});
   box(0,H-84,W,84,"#10292B");say(`Play Beehive at ${VISITS.site}/beehive`,60,H-31,30,800,"#F5BE1E");say("A work of satire",W-40,H-32,22,500,"#CFE3D8","right");
   return c;
 }
@@ -126,8 +138,8 @@ const shareLegacy=file=>navigator.share({files:[file]})
   .catch(e=>{if(e.name!=="AbortError")toast("This browser wouldn't share it. You can save it as a picture instead.")}); // AbortError: they closed the sheet
 async function legacy(next){ // next: in the last scene, where to go afterwards
   try{await Promise.all([500,700,900].map(w=>document.fonts.load(w+' 40px "Overpass Variable"',"Aaāū")))}catch{}
-  const pic=drawLegacy(),url=pic.toDataURL("image/png"),blob=await new Promise(done=>pic.toBlob(done)),file=blob&&new File([blob],"beehive-legacy.png",{type:"image/png"}),can=canShare(file); // made ready now, because a browser only shares straight after a press
-  show(`<h2>Your legacy${S.done?"":" so far"}</h2><img class="legacy" src="${url}" alt="${esc("Front page. "+headlines().join(". "))}">${can?'<button class="opt sign" data-x="share"><b>Share it</b></button>':""}<a class="opt save" href="${url}" download="beehive-legacy.png"><b>Save as a picture</b></a>${TOUCH&&!can?'<p style="margin-top:8px">If nothing happens, press and hold the picture to save it.</p>':""}<button class="opt" data-x="x"><b>${next?"Back to your desk":"Close"}</b></button>`,x=>{if(x==="share")shareLegacy(file);else if(next)next();else $("dlg").close()},!!next);if(next){$("dlg").scrollTop=0;const h=$("dlg").querySelector("h2");if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}
+  const says=frontPage(),pic=drawLegacy(says),url=pic.toDataURL("image/png"),blob=await new Promise(done=>pic.toBlob(done)),file=blob&&new File([blob],"beehive-legacy.png",{type:"image/png"}),can=canShare(file); // made ready now, because a browser only shares straight after a press
+  show(`<h2>Your legacy${S.done?"":" so far"}</h2><img class="legacy" src="${url}" alt="The front page: a drawing of the Beehive, with the game's address at the foot. The rest is in words below.">${can?'<button class="opt sign" data-x="share"><b>Share it</b></button>':""}<a class="opt save" href="${url}" download="beehive-legacy.png"><b>Save as a picture</b></a>${TOUCH&&!can?'<p style="margin-top:8px">If nothing happens, press and hold the picture to save it.</p>':""}${pageWords(says)}<button class="opt" data-x="x"><b>${next?"Back to your desk":"Close"}</b></button>`,x=>{if(x==="share")shareLegacy(file);else if(next)next();else $("dlg").close()},!!next);if(next){$("dlg").scrollTop=0;const h=$("dlg").querySelector("h2");if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}
 }
 const esc=t=>t.replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
 // At 0 confidence there's a snap election. It waits for any other box, and only comes up while you're here
