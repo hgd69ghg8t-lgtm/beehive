@@ -38,4 +38,4 @@ The first five were always separate. The other fifteen were one file, `src/game.
 
 ## Adding a test
 
-Put the file in `tests/` and add its name to the list in `tests/run.js`. A test that isn't on the list doesn't run.
+Put the file in `tests/` and add its name to the list in `tests/run.js`. A file that isn't on a list there stops the run. [testing.md](testing.md) has the rest.

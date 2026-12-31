@@ -2,6 +2,10 @@
 const pw=require("playwright"),path=require("path"),fs=require("fs");
 const GAME="file://"+path.join(__dirname,"..","index.html"),OUT=path.join(__dirname,"out");
 fs.mkdirSync(OUT,{recursive:true});process.chdir(OUT);
+// A suite that printed a line starting FAIL ends with a failure code, whatever else it does on the way out
+{let part="",failed=false;const write=process.stdout.write.bind(process.stdout);
+  process.stdout.write=(d,...a)=>{const l=(part+d).split("\n");part=l.pop();if(l.some(x=>x.startsWith("FAIL ")))failed=true;return write(d,...a)};
+  process.on("exit",()=>{if((failed||part.startsWith("FAIL "))&&!process.exitCode)process.exitCode=1})}
 process.on("unhandledRejection",e=>{console.log("CRASH",String(e&&e.message||e).slice(0,600));process.exit(1)});
 const chromium={async launch(){
   const b=await pw.chromium.launch(),make=b.newContext.bind(b);
