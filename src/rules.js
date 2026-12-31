@@ -159,7 +159,7 @@ function electionPlan(snap=false,g=snap?snapGain():seatGain()){
 const seatBonus=()=>Math.round((seatX(S.seats)-1)*100);
 function electionDeal(g,snap=false){ // [what, now, after]
   const p=electionPlan(snap,g),n=p.seats,h=p.head,sum=a=>a.reduce((x,y)=>x+y,0);
-  const o=[["Seats, kept for good",fmt(S.seats),fmt(n)],["Extra speed from seats","+"+pctOf(seatBonus()),"+"+pctOf(p.bonus)]];
+  const o=[["Seats you hold",fmt(S.seats),fmt(n)],["Extra speed from seats","+"+pctOf(seatBonus()),"+"+pctOf(p.bonus)]];
   if(p.places!==slots())o.push(["Cabinet seats",slots(),p.places]);
   if(confShown())o.push(["Confidence",confOf(S.conf),confOf(p.conf)]);
   if(snap)return [...o,["Papers a second",rateFmt(speed(),true),rateFmt(p.rate,true)]];
